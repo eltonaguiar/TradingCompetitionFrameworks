@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h1-eth-carry-peak",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "funding-peak-fade-eth",
+  "trials_declared": 90,
+  "justification": {
+    "why": "funding above 0.5bp/8h means longs are paying to stay long, a crowded positioning signal after which ETH tends to mean-revert",
+    "payer": "late momentum longs who chase the move and pay carry while the position unwinds",
+    "entry_trigger": "carry funding_8h_bps > 0.5 on the signal bar close",
+    "timing": "signal on bar close, entry next open so the funding print is fully known",
+    "invalidation_reason": "a gap past the stop means the crowd was right and the fade is dead at entry",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop because the edge decays as funding normalizes",
+    "regime": "high-vol or trend-exhaustion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
