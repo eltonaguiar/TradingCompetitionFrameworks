@@ -19,7 +19,6 @@
  },
  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
  "hypothesis_id": "rsi-mean-reversion",
- "trials_declared": 40,
  "justification": {
   "why": "Oversold RSI on ETH marks capitulation where sellers are exhausted and a bounce is more likely than continuation.",
   "payer": "Momentum sellers who chase the final leg of a decline and get squeezed by the snapback.",
