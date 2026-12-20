@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0002-rsi-oversold",
+  "submitted_at": "2026-12-20T03:06:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "meanreversion-oversold",
+  "justification": {
+    "why": "RSI below 30 on ETH marks short-term capitulation; mean reversion after forced selling has been one of the most replicated short-horizon crypto effects",
+    "payer": "panic sellers who exit at the worst price and momentum chasers who short into exhaustion",
+    "entry_trigger": "RSI(14) closes below 30",
+    "timing": "enter next open after the oversold bar closes, so the reading is final",
+    "invalidation_reason": "a close below the signal-bar low means selling continued - the capitulation call was wrong",
+    "exit_logic": "3 ATR target, 1.5 ATR stop (asymmetric in favor), 10-bar time stop to avoid holding dead bounces",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}
