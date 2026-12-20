@@ -314,6 +314,12 @@ and a one-line \`digest.php\` is enough:
 <?php header('Content-Type: text/plain; charset=utf-8'); readfile(__DIR__ . '/digest_prompt.md');
 \`\`\`
 
+Latest runs: <https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml>
+
+The digest starts with `DIGEST GENERATED: YYYY-MM-DD HH:MM EST` (plus the UTC time), so
+you can tell at a glance whether it is stale. The GitHub run page shows its own start
+time; the stamp is the one to trust for the content.
+
 Regenerate the file after entries change; it is a snapshot, not a live view.
 
 
