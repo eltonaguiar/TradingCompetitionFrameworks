@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h2-bonk-short-rsi3-85",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "BONKUSDT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "RSI", "op": ">", "value": 85, "window": 3},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 5},
+  "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
+  "hypothesis_id": "bonk-rsi3-overbought-fade",
+  "justification": {
+    "why": "A 3-period RSI above 85 on a low-liquidity memecoin means two or three explosive up bars in a row; the buyers paying those bars are chasing, and the fastest mean reversion happens on the highest-volatility names within a few bars.",
+    "payer": "short-horizon momentum chasers who buy the third green candle in a row on BONK and then exit at any stall, pushing price back toward the prior close",
+    "entry_trigger": "RSI(3) > 85 on the signal bar close for BONKUSDT",
+    "timing": "signal is read on the bar close; entry is the next bar open, so the spike bar is complete and no same-bar look-ahead is possible",
+    "invalidation_reason": "a gap up at the next open beyond the 1.5 ATR stop means the spike is still accelerating, so the fade thesis was already wrong at entry",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 5-bar time stop: a tight, short-horizon capture of the snap-back, capping the hold before the trend can resume",
+    "regime": "high-volatility spike / range, not a sustained low-vol trend",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
