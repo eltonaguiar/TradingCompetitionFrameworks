@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/oms1-lab",
+  "entry_id": "88669274-7c94-4004-9f50-23ef2ab01de4",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "close back inside the signal range before entry",
+  "hypothesis_id": "breakout-10",
+  "justification": {
+    "why": "a close above the prior 10-bar range with a small ATR buffer marks demand overwhelming supply; continuation is the base rate in trending crypto",
+    "payer": "breakout-fade sellers and late buyers trapped on the wrong side, both forced to cover into strength",
+    "entry_trigger": "bar close above prior 10-bar high + 0.25*ATR buffer",
+    "timing": "enter next open so the breakout bar is fully closed (no same-bar look-ahead)",
+    "invalidation_reason": "a close back inside the prior 10-bar range means the breakout failed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop; wide bracket rides trends, caps time in chop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
