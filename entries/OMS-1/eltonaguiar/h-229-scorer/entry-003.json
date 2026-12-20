@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/h-229-scorer",
+  "entry_id": "f1a2b3c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "funding",
+    "bps_threshold": 50,
+    "lookback_bars": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 15
+  },
+  "invalidation": "funding drops below 25 bps or price gaps through stop",
+  "hypothesis_id": "doge-carry-trend",
+  "justification": {
+    "why": "consistent positive funding on memecoins indicates sustained long demand and carry",
+    "payer": "shorts paying funding to longs create a carry cost that favors the long side",
+    "entry_trigger": "8h funding rate rises above 50 bps sustained over 20 bars",
+    "invalidation_reason": "if funding drops below 25 bps the carry thesis fails and price may drop",
+    "exit_logic": "2.0 ATR target, 1.0 ATR stop, 15-bar time stop manages risk",
+    "regime": "carry or momentum",
+    "timeframe": "8h funding snapshot, 1d management"
+  }
+}
