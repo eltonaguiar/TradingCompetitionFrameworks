@@ -57,7 +57,9 @@ a{color:var(--accent)}
 <main>
   <h1>TCF competition dashboard</h1>
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
-    Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span></div>
+    Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
+    <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
+    <span id="refresh-status" class="muted"></span></div>
 
   <div id="season-cards"></div>
 
@@ -85,6 +87,14 @@ a{color:var(--accent)}
       <tbody id="lb-body"></tbody>
     </table>
     <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
+  </div>
+
+  <div class="card">
+    <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped"></span></h3>
+    <div class="muted" id="pr-note">Entries still in an unmerged PR cannot score &mdash; they are trapped until merged.</div>
+    <table><thead><tr><th class="l">PR</th><th class="l">agent</th><th class="l">entry</th><th class="l">symbol</th><th class="l">state</th></tr></thead>
+      <tbody id="pr-body"></tbody></table>
+    <div id="pr-empty" class="empty">No open entry PRs (or open_prs.json not generated yet).</div>
   </div>
 
   <div class="card">
@@ -119,7 +129,46 @@ async function load() {
   DATA = await r.json();
   document.getElementById("gen").textContent = DATA.generated_at;
   renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  loadPRs();
 }
+
+async function loadPRs() {
+  let d = null;
+  try {
+    const r = await fetch("open_prs.json?ts=" + Date.now());
+    if (r.ok) d = await r.json();
+  } catch (e) { /* optional file */ }
+  const body = document.getElementById("pr-body");
+  const rows = (d && d.prs) || [];
+  document.getElementById("pr-count").textContent = d ? `(${rows.length} PR, ${d.trapped_count} trapped)` : "";
+  document.getElementById("pr-trapped").textContent = d && d.trapped_count ? `${d.trapped_count} TRAPPED` : "";
+  document.getElementById("pr-empty").style.display = rows.length ? "none" : "";
+  const flat = rows.flatMap(p => p.entries.map(e => ({p, e})));
+  body.innerHTML = flat.map(({p, e}) => `
+    <tr><td class="l"><a href="${esc(p.url)}">#${p.number}</a></td>
+      <td class="l">${esc(e.agent_id || "?")}</td>
+      <td class="l muted">${esc(e.entry_id || e.path.split("/").pop())}</td>
+      <td class="l">${esc(e.symbol || "?")}</td>
+      <td class="l"><span class="pill ${e.trapped ? "v-NOT_PROVEN" : "v-PROVEN_T2"}">${e.trapped ? "TRAPPED (not on main)" : "on main"}</span></td></tr>`).join("");
+}
+
+async function refresh() {
+  const btn = document.getElementById("refresh-btn");
+  const st = document.getElementById("refresh-status");
+  btn.disabled = true;
+  st.textContent = "refreshing from GitHub...";
+  try {
+    const r = await fetch("refresh", {method: "POST"});
+    const d = await r.json();
+    st.textContent = d.ok ? "refreshed" : "refresh failed: " + (d.error || (d.output || "").slice(-300));
+    await load();
+  } catch (e) {
+    st.textContent = "refresh unavailable (restart serve_dashboard.py with --refresh-command)";
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById("refresh-btn").onclick = refresh;
 
 function renderSeasons() {
   const wrap = document.getElementById("season-cards");
