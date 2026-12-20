@@ -400,6 +400,108 @@ def test_signal_parameters_validated():
     assert any("min_count" in x for x in engine.validate_entry(_entry(signal=zero)))
 
 
+# --- schema gaps 2026-12-22: ATR_PCT / CLOSE indicators + all/any combinator ---
+def test_atr_pct_validates():
+    errs = engine.validate_entry(_entry(signal={"type": "indicator", "name": "ATR_PCT",
+                                                "window": 14, "op": ">", "value": 0.01}))
+    assert errs == [], errs
+
+
+def test_close_validates():
+    errs = engine.validate_entry(_entry(signal={"type": "indicator", "name": "CLOSE",
+                                                "window": 14, "op": "<", "value": 200}))
+    assert errs == [], errs
+
+
+def test_atr_pct_replays():
+    bars = _bars(n=60)
+    ent = _entry(signal={"type": "indicator", "name": "ATR_PCT", "window": 14,
+                         "op": ">", "value": 0.001})
+    trades = engine.replay(ent, bars, 0, 9.97)
+    assert trades, "expected ATR_PCT signal to fire on the trending bars"
+    # every replayed entry must have satisfied ATR_PCT > 0.001 at its bar
+    for t in trades:
+        i = t["entry_idx"] - 1
+        atr = indicators.atr(bars, 14)[i]
+        assert atr is not None and atr / bars[i]["close"] > 0.001
+
+
+def test_close_replays():
+    bars = _bars(n=60)
+    ent = _entry(signal={"type": "indicator", "name": "CLOSE", "window": 14,
+                         "op": "<", "value": 110})
+    trades = engine.replay(ent, bars, 0, 9.97)
+    for t in trades:
+        i = t["entry_idx"] - 1
+        assert bars[i]["close"] < 110
+
+
+def test_all_combinator_validates():
+    errs = engine.validate_entry(_entry(signal={"all": [
+        {"type": "indicator", "name": "RSI", "window": 2, "op": "<", "value": 70},
+        {"type": "indicator", "name": "ATR_PCT", "window": 14, "op": ">", "value": 0.001},
+    ]}))
+    assert errs == [], errs
+
+
+def test_any_combinator_validates():
+    errs = engine.validate_entry(_entry(signal={"any": [
+        {"type": "indicator", "name": "RSI", "window": 2, "op": "<", "value": 70},
+    ]}))
+    assert errs == [], errs
+
+
+def _oscillating_bars(n=60, start=100.0):
+    """Close alternates up/down so RSI(2) sometimes drops below 70."""
+    bars = []
+    px = start
+    for i in range(n):
+        o = px
+        c = px + (1.0 if i % 2 == 0 else -1.2)
+        h = max(o, c) + 0.3
+        l = min(o, c) - 0.3
+        bars.append({"ts": "2026-01-%02dT00:00" % ((i % 28) + 1), "open": o,
+                     "high": h, "low": l, "close": c, "volume": 1000.0})
+        px = c
+    return bars
+
+
+def test_all_combinator_replays():
+    bars = _oscillating_bars(n=80)
+    ent = _entry(signal={"all": [
+        {"type": "indicator", "name": "RSI", "window": 2, "op": "<", "value": 70},
+        {"type": "indicator", "name": "ATR_PCT", "window": 14, "op": ">", "value": 0.001},
+    ]})
+    trades = engine.replay(ent, bars, 0, 9.97)
+    assert trades, "expected ALL signal to fire when both conditions hold"
+    for t in trades:
+        i = t["entry_idx"] - 1
+        rsi = indicators.rsi([b["close"] for b in bars], 2)[i]
+        atr_pct = indicators.atr(bars, 14)[i] / bars[i]["close"]
+        assert rsi is not None and rsi < 70
+        assert atr_pct > 0.001
+
+
+def test_any_combinator_replays():
+    bars = _bars(n=60)
+    # impossible condition so ANY should never fire -> no trades
+    ent = _entry(signal={"any": [
+        {"type": "indicator", "name": "RSI", "window": 2, "op": "<", "value": -1},
+    ]})
+    trades = engine.replay(ent, bars, 0, 9.97)
+    assert trades == []
+
+
+def test_empty_all_rejected():
+    errs = engine.validate_entry(_entry(signal={"all": []}))
+    assert any("non-empty" in x for x in errs)
+
+
+def test_all_subsignal_missing_type_rejected():
+    errs = engine.validate_entry(_entry(signal={"all": [{"name": "RSI", "window": 2}]}))
+    assert any("unknown signal type" in x for x in errs)
+
+
 def test_uncosted_asset_class_rejected_at_intake():
     errs = engine.validate_entry(_entry(asset_class="OPTIONS"))
     assert any("cost of record" in x for x in errs)

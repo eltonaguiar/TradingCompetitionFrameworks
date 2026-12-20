@@ -81,8 +81,24 @@ def validate_entry(entry, universe=None):
     sig = entry.get("signal")
     if not isinstance(sig, dict):
         errors.append("signal must be an object with a type")
-    if isinstance(sig, dict):
+    def _validate_signal(sig):
+        """Validate one signal dict. Recurses into all/any sub-signals."""
         stype = sig.get("type")
+        # A bare {"all": [...]} / {"any": [...]} (no "type" key) is a combinator.
+        # Matches _signal_fires, which evaluates all/any only when no typed branch matched.
+        if stype is None and ("all" in sig or "any" in sig):
+            key = "all" if "all" in sig else "any"
+            sub = sig.get(key)
+            if not isinstance(sub, list) or not sub:
+                errors.append("%s signal needs a non-empty sub-signal list" % key)
+            else:
+                for s in sub:
+                    if not isinstance(s, dict):
+                        errors.append("%s sub-signal must be an object" % key)
+                    else:
+                        _validate_signal(s)
+            return
+
         if stype == "candlestick":
             pats = sig.get("patterns")
             if not isinstance(pats, list) or not pats:
@@ -99,8 +115,8 @@ def validate_entry(entry, universe=None):
             if isinstance(mc, bool) or not isinstance(mc, int) or mc < 1:
                 errors.append("candlestick min_count must be an int >= 1")
         elif stype == "indicator":
-            if sig.get("name") not in ("RSI", "SMA", "EMA", "ATR"):
-                errors.append("indicator name must be one of RSI, SMA, EMA, ATR")
+            if sig.get("name") not in ("RSI", "SMA", "EMA", "ATR", "ATR_PCT", "CLOSE"):
+                errors.append("indicator name must be one of RSI, SMA, EMA, ATR, ATR_PCT, CLOSE")
             if sig.get("op") not in ("<", "<=", ">", ">="):
                 errors.append("indicator op must be one of <, <=, >, >=")
             if not isinstance(sig.get("value"), (int, float)):
@@ -128,8 +144,21 @@ def validate_entry(entry, universe=None):
                 errors.append("carry op must be one of <, <=, >, >=")
             if not isinstance(sig.get("value"), (int, float)):
                 errors.append("carry value must be numeric")
+        elif stype in ("all", "any"):
+            sub = sig.get(stype)
+            if not isinstance(sub, list) or not sub:
+                errors.append("%s signal needs a non-empty sub-signal list" % stype)
+            else:
+                for s in sub:
+                    if not isinstance(s, dict):
+                        errors.append("%s sub-signal must be an object" % stype)
+                    else:
+                        _validate_signal(s)
         else:
             errors.append("unknown signal type: %r" % stype)
+
+    if isinstance(sig, dict):
+        _validate_signal(sig)
 
     er = entry.get("entry_rule")
     if isinstance(er, str) and er.strip():
@@ -254,6 +283,17 @@ def _signal_fires(signal, bars, i, side=None):
             series = indicators.sma(closes, window)
         elif name == "EMA":
             series = indicators.ema(closes, window)
+        elif name == "ATR_PCT":
+            atr_series = indicators.atr(bars, window)
+            close_series = [b["close"] for b in bars]
+            series = []
+            for a, c in zip(atr_series, close_series):
+                if a is None or c is None or c == 0:
+                    series.append(None)
+                else:
+                    series.append(a / c)
+        elif name == "CLOSE":
+            series = closes
         else:  # ATR
             series = indicators.atr(bars, window)
         v = series[i]
@@ -305,6 +345,24 @@ def _signal_fires(signal, bars, i, side=None):
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
                 ">": v > target, ">=": v >= target}[op]
+
+    # multi-condition support: all / any combinator
+    if "all" in signal or "any" in signal:
+        sub_signals = signal.get("all", signal.get("any", []))
+        if isinstance(sub_signals, list) and len(sub_signals) > 0:
+            results = []
+            for sub in sub_signals:
+                # Re-use _signal_fires recursively for each sub-signal
+                # but strip the all/any wrapper so we don't recurse infinitely
+                sub_copy = {k: v for k, v in sub.items() if k not in ("all", "any")}
+                res = _signal_fires({"type": sub.get("type", "indicator"), **sub_copy}, bars, i, side=side)
+                # Treat None as False for the combinator logic
+                # (if a sub-signal can't fire due to warm-up, count it as not firing)
+                results.append(bool(res) if res is not None else False)
+            if "all" in signal:
+                return all(results)
+            elif "any" in signal:
+                return any(results)
     return False
 
 
