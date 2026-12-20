@@ -15,6 +15,7 @@ on:
       - "harness/**"
       - "entries/**"
       - "scripts/build_dashboard_feed.py"
+      - "scripts/refresh_dashboard.py"
       - "data/season-OMS-1/**"
       - ".github/workflows/pages.yml"
 
@@ -22,6 +23,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: pages
@@ -43,8 +46,10 @@ jobs:
           python -m pytest harness/tests -q
 
       - name: Rebuild the dashboard feed from entries/
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/build_dashboard_feed.py --season OMS-1
+          python scripts/refresh_dashboard.py --no-git
           python - <<'PY'
           import json
           d = json.load(open("dashboard/data.json"))

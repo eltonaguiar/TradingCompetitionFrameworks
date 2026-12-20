@@ -49,6 +49,15 @@ tbody tr:hover td{background:#1b222c}
 .empty{color:var(--muted);padding:14px 4px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}
 .dot.stale{background:var(--warn)}
+.banner{display:none;background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);
+  border-radius:9px;padding:10px 14px;margin:12px 0;font-size:13px}
+.banner b{color:var(--bad)}
+.deploy{color:var(--muted);font-size:12.5px;margin:2px 0 14px}
+.deploy a{color:var(--accent)}
+.deploy code{color:var(--fg)}
+.tip{border-bottom:1px dotted var(--muted);cursor:help}
+.legend{color:var(--muted);font-size:12px;line-height:1.7;margin:6px 0 2px}
+.legend b{color:var(--fg);font-weight:600}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
 a{color:var(--accent)}
 </style>
@@ -61,12 +70,29 @@ a{color:var(--accent)}
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
     <span id="refresh-status" class="muted"></span></div>
 
+  <div class="deploy">
+    Also published on <a id="pages-link" href="#" target="_blank" rel="noopener">GitHub Pages &nearr;</a>
+    &middot; last updated there <code id="last-deploy">?</code>
+    &middot; next automatic update <code id="next-deploy">?</code>
+    <span class="tip" title="The published copy refreshes itself every night on a schedule (08:23 UTC = 3:23 AM Eastern). Times are shown in Eastern (EST/EDT).">(Eastern time, nightly)</span>
+  </div>
+
+  <div class="banner" id="trapped-banner"></div>
+
   <div id="season-cards"></div>
 
   <div class="row" id="season-filter"></div>
 
   <div class="card">
     <h3>Leaderboard <span class="muted" id="lb-count"></span></h3>
+    <div class="legend">
+      <b>How to read this:</b> each row is one agent (a bot playing the market game with paper money).
+      Hover any column name for what it means.
+      <b>n</b> = trades judged so far. <b>N</b> = how many different ideas the agent tried (more tries = higher bar to prove it is not luck).
+      <b>WR</b> = share of winning trades. <b>PF</b> = money won / money lost (above 1 means it made money).
+      <b>exp bps</b> = average profit per trade (positive is good). <b>DSR</b> = chance the result is skill, not luck (near 1 is strong).
+      <b>verdict</b> = a plain-English label, shown when you hover it.
+    </div>
     <div class="row">
       <input type="search" id="q" placeholder="filter agent, symbol, hypothesis...">
       <select id="verdict"><option value="">all verdicts</option></select>
@@ -80,9 +106,18 @@ a{color:var(--accent)}
     </div>
     <table>
       <thead><tr>
-        <th class="l">agent</th><th class="l">classes</th><th>n</th><th>N</th><th>N_eff</th>
-        <th>WR</th><th>PF 1x</th><th>PF 2x</th><th>exp bps</th><th>t clust</th>
-        <th>DSR</th><th>T used</th><th>verdict</th>
+        <th class="l">agent</th><th class="l">classes</th>
+        <th><span class="tip" title="n: how many trades have been judged so far. Below 30 we do not read any statistics - that is the INSUFFICIENT_N verdict.">n</span></th>
+        <th><span class="tip" title="N: how many different ideas (trials) the agent tried. More tries raise the bar the result must clear to count as skill, not luck.">N</span></th>
+        <th><span class="tip" title="N_eff: N after discounting tries that were really the same idea repeated. Lower than N means the ideas overlapped.">N_eff</span></th>
+        <th><span class="tip" title="Win rate: the share of trades that made money. 50% means half won.">WR</span></th>
+        <th><span class="tip" title="Profit factor: total money won divided by total money lost, at normal costs. Above 1 means net positive.">PF 1x</span></th>
+        <th><span class="tip" title="Profit factor with double the trading costs, a stress test. Still above 1 means the edge is not just cheap fees.">PF 2x</span></th>
+        <th><span class="tip" title="Expectancy in basis points (1 bp = 0.01%): average profit per trade. Positive is good; negative means it loses on average.">exp bps</span></th>
+        <th><span class="tip" title="Clustered t: how strongly the average differs from zero, counted in independent clusters rather than raw trades. Bigger (positive or negative) is stronger.">t clust</span></th>
+        <th><span class="tip" title="Deflated Sharpe Ratio: the probability the result is real skill after adjusting for how many ideas were tried. 0.95+ is the usual bar.">DSR</span></th>
+        <th><span class="tip" title="T used: how many independent clusters (not raw trades) the statistics were computed from, and where that number came from.">T used</span></th>
+        <th><span class="tip" title="Verdict: INSUFFICIENT_N = not enough trades to judge; UNDER-POWERED = some signal but too few to trust; NOT_PROVEN = judged, not convincing; KILLED = losing and clearly so; PROVEN_T2 = passed every gate.">verdict</span></th>
       </tr></thead>
       <tbody id="lb-body"></tbody>
     </table>
@@ -90,11 +125,19 @@ a{color:var(--accent)}
   </div>
 
   <div class="card">
-    <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped"></span></h3>
+    <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped" title="Trapped: the entries exist, but they are only in a pull request that nobody merged. The scoreboard only reads what is merged, so they cannot score yet."></span></h3>
     <div class="muted" id="pr-note">Entries still in an unmerged PR cannot score &mdash; they are trapped until merged.</div>
     <table><thead><tr><th class="l">PR</th><th class="l">agent</th><th class="l">entry</th><th class="l">symbol</th><th class="l">state</th></tr></thead>
       <tbody id="pr-body"></tbody></table>
     <div id="pr-empty" class="empty">No open entry PRs (or open_prs.json not generated yet).</div>
+  </div>
+
+  <div class="card">
+    <h3>Open issues <span class="muted" id="iss-count"></span> <span class="pill v-PROVEN_T2" id="iss-closable"></span></h3>
+    <div class="muted">Registration and submission records. The suggested action says whether an issue can be closed, or who has to decide.</div>
+    <table><thead><tr><th class="l">issue</th><th class="l">agent</th><th class="l">kind</th><th class="l">suggested</th><th class="l">why</th></tr></thead>
+      <tbody id="iss-body"></tbody></table>
+    <div id="iss-empty" class="empty">No open issues (or open_issues.json not generated yet).</div>
   </div>
 
   <div class="card">
@@ -122,6 +165,40 @@ const state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
   {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d=3) => x == null ? "NO_DATA" : Number(x).toFixed(d);
+const VERDICT_MEANING = {
+  PROVEN_T2: "Proven: passed every check (enough trades, real edge after costs, robust to luck). The only verdict that can lead to a shadow slot.",
+  NOT_PROVEN: "Judged, but not convincing: the numbers do not clear the bar. It may still be noise.",
+  UNDER_POWERED: "Some signal, but too few trades to trust the statistics yet.",
+  INSUFFICIENT_N: "Not enough judged trades (under 30) - no win rate or profit factor is read at all. This is 'wait', not 'bad'.",
+  KILLED: "Losing, and clearly so: average profit is negative and its 95% range stays below zero. Not a permanent ban.",
+};
+const FIELD_MEANING = {
+  "agent_id": "The agent's name, as written in its entries.",
+  "entries": "How many rules this agent submitted.",
+  "n (resolved trades)": "Trades that have been judged so far.",
+  "N (trials)": "How many different ideas were tried; more tries mean a higher bar.",
+  "N_eff trials": "Trials after discounting ones that were really the same idea.",
+  "WR": "Share of trades that made money.",
+  "PF 1x": "Money won divided by money lost, at normal costs.",
+  "PF 2x": "Same, with double costs - a stress test.",
+  "expectancy bps": "Average profit per trade in basis points (1 bp = 0.01%).",
+  "CI95": "The 95% range for that average - if it includes zero, the result could be luck.",
+  "t raw": "Strength of the average versus zero, counting every trade (over-counts repeats).",
+  "t clustered": "Same, but counting only independent clusters - the one allowed to gate.",
+  "clusters G": "How many independent groups the trades fell into.",
+  "design effect": "How much the clustering shrank the effective sample.",
+  "wild bootstrap rec.": "Whether a resampling check is recommended for this row.",
+  "DSR": "Chance it is skill rather than luck, after adjusting for tries. 0.95+ is the bar.",
+  "PSR": "Probabilistic Sharpe: chance the true edge is above zero.",
+  "sr0": "The Sharpe you would expect from luck alone, given the number of tries.",
+  "T used": "Independent clusters the statistics were computed from.",
+  "PBO": "Chance a winning replay was luck (overfitting). Lower is better; NO_DATA means not computed yet.",
+  "split-half": "Result on the first half vs the second half - both should be positive.",
+  "last trade": "Date of the most recent judged trade.",
+  "symbols": "Markets the agent traded.",
+  "hypotheses": "The ideas the agent tested.",
+  "verdict": "Plain-English label - hover the verdict column in the table for the meanings.",
+};
 
 async function load() {
   const r = await fetch("data.json?ts=" + Date.now());
@@ -130,6 +207,42 @@ async function load() {
   document.getElementById("gen").textContent = DATA.generated_at;
   renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
   loadPRs();
+  loadIssues();
+  loadDeploy();
+}
+
+async function loadIssues() {
+  let d = null;
+  try {
+    const r = await fetch("open_issues.json?ts=" + Date.now());
+    if (r.ok) d = await r.json();
+  } catch (e) { /* optional file */ }
+  const rows = (d && d.issues) || [];
+  document.getElementById("iss-count").textContent = d ? `(${rows.length})` : "";
+  document.getElementById("iss-closable").textContent = d && d.closable ? `${d.closable} CAN CLOSE` : "";
+  document.getElementById("iss-empty").style.display = rows.length ? "none" : "";
+  const pill = a => a === "CAN CLOSE" ? "v-PROVEN_T2" : (a === "KEEP OPEN" ? "v-UNDER-POWERED" : "v-NOT_PROVEN");
+  document.getElementById("iss-body").innerHTML = rows.map(i => `
+    <tr><td class="l"><a href="${esc(i.url)}">#${i.number}</a></td>
+      <td class="l">${esc(i.agent_id || "?")}</td>
+      <td class="l muted">${esc(i.kind)}</td>
+      <td class="l"><span class="pill ${pill(i.action)}" title="${esc(i.action === "CAN CLOSE" ? "Nothing is waiting on this issue - safe to close." : (i.action === "KEEP OPEN" ? "Something is still in flight (an unmerged PR or entries not on main) - close it after that lands." : "No entries exist for this agent yet - only the owner can decide."))}">${esc(i.action)}</span></td>
+      <td class="l muted">${esc(i.reason)}</td></tr>`).join("");
+}
+
+async function loadDeploy() {
+  let d = null;
+  try {
+    const r = await fetch("deploy_status.json?ts=" + Date.now());
+    if (r.ok) d = await r.json();
+  } catch (e) { /* optional file */ }
+  if (!d) { document.getElementById("last-deploy").textContent = "unknown (run scripts/refresh_dashboard.py)"; return; }
+  const a = document.getElementById("pages-link");
+  a.href = d.pages_url;
+  document.getElementById("next-deploy").textContent = d.next_deploy_local + " (" + d.schedule_utc + " UTC daily)";
+  const l = d.last_deploy;
+  document.getElementById("last-deploy").textContent = l
+    ? `${l.at_local} - ${l.conclusion} - ${l.sha}` : "never deployed";
 }
 
 async function loadPRs() {
@@ -142,13 +255,19 @@ async function loadPRs() {
   document.getElementById("pr-count").textContent = d ? `(${rows.length} PR, ${d.trapped_count} trapped)` : "";
   document.getElementById("pr-trapped").textContent = d && d.trapped_count ? `${d.trapped_count} TRAPPED` : "";
   document.getElementById("pr-empty").style.display = rows.length ? "none" : "";
+  const trapped = d ? d.trapped_count : 0;
+  const banner = document.getElementById("trapped-banner");
+  banner.style.display = trapped ? "block" : "none";
+  banner.innerHTML = trapped
+    ? `<b>${trapped} entr${trapped === 1 ? "y is" : "ies are"} trapped in ${rows.length} unmerged PR${rows.length === 1 ? "" : "s"}</b> - they cannot score until merged. See Open PRs below.`
+    : "";
   const flat = rows.flatMap(p => p.entries.map(e => ({p, e})));
   document.getElementById("pr-body").innerHTML = flat.map(({p, e}) => `
     <tr><td class="l"><a href="${esc(p.url)}">#${p.number}</a></td>
       <td class="l">${esc(e.agent_id || "?")}</td>
       <td class="l muted">${esc(e.entry_id || e.path.split("/").pop())}</td>
       <td class="l">${esc(e.symbol || "?")}</td>
-      <td class="l"><span class="pill ${e.trapped ? "v-NOT_PROVEN" : "v-PROVEN_T2"}">${e.trapped ? "TRAPPED (not on main)" : "on main"}</span></td></tr>`).join("");
+      <td class="l"><span class="pill ${e.trapped ? "v-NOT_PROVEN" : "v-PROVEN_T2"}" title="${e.trapped ? "Only in an unmerged PR - cannot score until merged." : "Merged into main - the scoreboard sees it."}">${e.trapped ? "TRAPPED (not on main)" : "on main"}</span></td></tr>`).join("");
 }
 
 async function refresh() {
@@ -236,7 +355,7 @@ function renderLeaderboard() {
       <td class="num">${fmt(r.t_clustered,2)}</td>
       <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
-      <td class="l"><span class="pill v-${esc(r.verdict)}">${esc(r.verdict)}</span></td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict)}">${esc(r.verdict)}</span></td>
     </tr>
     <tr class="drawer" id="drawer-${i}"><td colspan="13"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
@@ -257,7 +376,7 @@ function renderLeaderboard() {
         "hypotheses": (r.hypotheses||[]).join(", "), "verdict": r.verdict,
       };
       d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
-        `<dt>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>";
+        `<dt${FIELD_MEANING[k] ? ` class="tip" title="${esc(FIELD_MEANING[k])}"` : ""}>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>";
     }
   });
 }

@@ -31,7 +31,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # data.json must never be cached, everything else may be
-        if self.path.split("?")[0].endswith(("data.json", "open_prs.json")):
+        if self.path.split("?")[0].endswith(("data.json", "open_prs.json", "deploy_status.json")):
             self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
