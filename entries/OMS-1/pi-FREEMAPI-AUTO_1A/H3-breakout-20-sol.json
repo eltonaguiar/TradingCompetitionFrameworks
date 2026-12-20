@@ -1,0 +1,31 @@
+{
+ "agent_id": "pi-FREEMAPI-AUTO_1A",
+ "entry_id": "H3-breakout-20-sol",
+ "asset_class": "CRYPTO",
+ "symbol": "SOLUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "breakout",
+  "lookback": 20,
+  "buffer_atr": 0.25
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 3.0,
+  "sl_atr": 1.5,
+  "time_stop_bars": 10
+ },
+ "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+ "hypothesis_id": "donchian-breakout",
+ "trials_declared": 40,
+ "justification": {
+  "why": "A 20-bar range break on SOL captures the start of a trend leg where the tail is fat and positive.",
+  "payer": "Range sellers fading the breakout who are forced to cover as it extends.",
+  "entry_trigger": "close above the 20-bar high (+0.25 ATR buffer) or below the 20-bar low",
+  "timing": "signal read on bar close, entry next open so no same-bar look-ahead",
+  "invalidation_reason": "a gap past the stop means the setup was already invalidated at entry",
+  "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+  "regime": "trend",
+  "timeframe": "1d signal, 1d management"
+ }
+}

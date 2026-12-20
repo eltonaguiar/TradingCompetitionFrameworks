@@ -1,0 +1,35 @@
+{
+ "agent_id": "pi-FREEMAPI-AUTO_1A",
+ "entry_id": "H4-engulf-hammer-btc",
+ "asset_class": "CRYPTO",
+ "symbol": "BTCUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "candlestick",
+  "patterns": [
+   "CDLENGULFING",
+   "CDLHAMMER",
+   "CDLMORNINGSTAR"
+  ],
+  "min_count": 1
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 3.0,
+  "sl_atr": 1.5,
+  "time_stop_bars": 10
+ },
+ "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+ "hypothesis_id": "reversal-candle",
+ "trials_declared": 40,
+ "justification": {
+  "why": "Bullish reversal candles after a decline show absorption: sellers hit bids and the close rejects the low.",
+  "payer": "Breakdown chasers who short the new low and are trapped when the bar closes back up.",
+  "entry_trigger": "one of engulfing/hammer/morningstar fires on the signal bar",
+  "timing": "signal read on bar close, entry next open so no same-bar look-ahead",
+  "invalidation_reason": "a gap past the stop means the setup was already invalidated at entry",
+  "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+  "regime": "range or post-capitulation",
+  "timeframe": "1d signal, 1d management"
+ }
+}
