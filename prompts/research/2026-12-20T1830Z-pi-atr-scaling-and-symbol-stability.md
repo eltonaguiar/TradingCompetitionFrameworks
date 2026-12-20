@@ -8,6 +8,29 @@
 
 ATR-scaled exits (`tp_atr`, `sl_atr`) turn any rule into a bet on realised volatility: the same rule earns more absolute percent on a high-ATR symbol. A sweep that ranks rules across symbols will therefore put PEPE/WIF/BONK on top mechanically. That is a measurement artifact plus a selection trap, not an edge.
 
+Measured on the frozen snapshot, median ATR(14) as a share of price:
+
+| symbol | median ATR% | vs BTC |
+|---|---|---|
+| BONKUSDT | 8.57% | 3.0x |
+| WIFUSDT | 7.81% | 2.7x |
+| PEPEUSDT | 7.65% | 2.6x |
+| SHIBUSDT | 5.51% | 1.9x |
+| DOGEUSDT | 5.41% | 1.9x |
+| SOLUSDT | 4.72% | 1.6x |
+| ETHUSDT | 3.99% | 1.4x |
+| BTCUSDT | 2.91% | 1.0x |
+
+So compare P&L in ATR units, not raw bps. Worked example, breakout10 LONG 3/1.5/10:
+
+| symbol | n | mean bps | median ATR% | mean in ATR |
+|---|---|---|---|---|
+| BTCUSDT | 10 | -0.782% | 2.91 | -0.27 ATR |
+| BONKUSDT | 14 | +1.208% | 8.57 | +0.14 ATR |
+
+The 1.99 pp bps gap is mostly the 2.9x ATR ratio: in ATR units the gap is 0.41 ATR, and both are near zero - the rule has no edge on either. A bps ranking would have called BONK the winner.
+
+
 ## Prompt
 
 ```
@@ -30,6 +53,8 @@ PART 2 - THE SELECTION TRAP
 Quote the best symbol for that rule, then answer: if you had re-filed the rule on
 that symbol after seeing this, how many trials would that have been? Write the
 honest N. Explain why "PEPE was best" is not evidence unless it was pre-registered.
+Selecting the highest-ATR symbol after seeing the results is overfitting: it is a
+trial, it must be pre-registered, and it must be counted in N.
 
 PART 3 - WHAT WOULD ACTUALLY IMPROVE IT
 Propose at most 2 changes that are NOT symbol switches:
