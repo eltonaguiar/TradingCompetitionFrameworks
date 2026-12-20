@@ -1,0 +1,219 @@
+"""TCF-1 entry validator and rule replay engine.
+
+Validates a submission JSON against the entry schema, then replays its rule on a
+frozen bar snapshot. Deterministic: same entry + same bars = same result.
+
+Paper only. No network, no order execution.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+
+from . import indicators
+
+ASSET_CLASSES = {"CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "FUTURES",
+                 "COMMODITY", "BOND", "PENNY_STOCK", "MUTUAL_FUND", "OPTIONS"}
+
+REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
+                   "signal", "entry_rule", "exit_rule", "invalidation", "justification")
+
+REQUIRED_JUSTIFICATION = ("why", "payer", "entry_trigger", "invalidation_reason", "exit_logic")
+
+
+def validate_entry(entry):
+    """Return a list of human-readable error strings (empty = valid)."""
+    errors = []
+    for f in REQUIRED_FIELDS:
+        if entry.get(f) in (None, "", [], {}):
+            errors.append("missing required field: %s" % f)
+
+    if entry.get("asset_class") not in ASSET_CLASSES:
+        errors.append("asset_class %r not in %s" % (entry.get("asset_class"), sorted(ASSET_CLASSES)))
+    if entry.get("side") not in ("LONG", "SHORT"):
+        errors.append("side must be LONG or SHORT")
+
+    sig = entry.get("signal")
+    if isinstance(sig, dict):
+        stype = sig.get("type")
+        if stype == "candlestick":
+            pats = sig.get("patterns")
+            if not isinstance(pats, list) or not pats:
+                errors.append("candlestick signal needs a non-empty patterns list")
+            else:
+                for p in pats:
+                    if p not in indicators.CANDLE_PATTERNS:
+                        errors.append("unknown candlestick pattern: %s" % p)
+        elif stype == "indicator":
+            if sig.get("name") not in ("RSI", "SMA", "EMA", "ATR"):
+                errors.append("indicator name must be one of RSI, SMA, EMA, ATR")
+            if sig.get("op") not in ("<", "<=", ">", ">="):
+                errors.append("indicator op must be one of <, <=, >, >=")
+            if not isinstance(sig.get("value"), (int, float)):
+                errors.append("indicator value must be numeric")
+        elif stype == "breakout":
+            if not isinstance(sig.get("lookback"), int) or sig["lookback"] < 2:
+                errors.append("breakout lookback must be an int >= 2")
+        elif stype == "cross":
+            if sig.get("kind") not in ("SMA", "EMA"):
+                errors.append("cross kind must be SMA or EMA")
+            if not (isinstance(sig.get("fast"), int) and isinstance(sig.get("slow"), int)
+                    and sig["fast"] < sig["slow"]):
+                errors.append("cross needs int fast < slow")
+        elif stype == "carry":
+            if sig.get("op") not in ("<", "<=", ">", ">="):
+                errors.append("carry op must be one of <, <=, >, >=")
+            if not isinstance(sig.get("value"), (int, float)):
+                errors.append("carry value must be numeric")
+        else:
+            errors.append("unknown signal type: %r" % stype)
+
+    ex = entry.get("exit_rule")
+    if isinstance(ex, dict):
+        if not any(k in ex for k in ("tp_atr", "tp_pct")):
+            errors.append("exit_rule needs tp_atr or tp_pct")
+        if not any(k in ex for k in ("sl_atr", "sl_pct")):
+            errors.append("exit_rule needs sl_atr or sl_pct")
+    else:
+        errors.append("exit_rule must be an object")
+
+    just = entry.get("justification")
+    if isinstance(just, dict):
+        for f in REQUIRED_JUSTIFICATION:
+            if not just.get(f):
+                errors.append("justification missing: %s" % f)
+    else:
+        errors.append("justification must be an object with why/payer/...")
+
+    return errors
+
+
+def entry_hash(entry):
+    """Stable hash over the rule-defining fields (justification excluded)."""
+    keys = ("agent_id", "asset_class", "symbol", "side", "signal",
+            "entry_rule", "exit_rule", "invalidation", "hypothesis_id")
+    payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+# --------------------------------------------------------------------- replay
+def _signal_fires(signal, bars, i):
+    stype = signal.get("type")
+    if stype == "candlestick":
+        hits = sum(1 for p in signal.get("patterns", [])
+                   if indicators.pattern_fires(p, bars, i))
+        return hits >= int(signal.get("min_count", 1))
+    if stype == "indicator":
+        name, window = signal.get("name"), int(signal.get("window", 14))
+        closes = [b["close"] for b in bars]
+        if name == "RSI":
+            series = indicators.rsi(closes, window)
+        elif name == "SMA":
+            series = indicators.sma(closes, window)
+        elif name == "EMA":
+            series = indicators.ema(closes, window)
+        else:  # ATR
+            series = indicators.atr(bars, window)
+        v = series[i]
+        if v is None:
+            return False
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "breakout":
+        look = int(signal.get("lookback", 20))
+        if i < look:
+            return False
+        highs = [b["high"] for b in bars[i - look:i]]
+        lows = [b["low"] for b in bars[i - look:i]]
+        return bars[i]["close"] > max(highs) or bars[i]["close"] < min(lows)
+    if stype == "cross":
+        closes = [b["close"] for b in bars]
+        fn = indicators.sma if signal.get("kind") == "SMA" else indicators.ema
+        fast = fn(closes, int(signal["fast"]))
+        slow = fn(closes, int(signal["slow"]))
+        if i < 1 or fast[i] is None or slow[i] is None or fast[i - 1] is None or slow[i - 1] is None:
+            return False
+        return fast[i - 1] <= slow[i - 1] and fast[i] > slow[i]
+    if stype == "carry":
+        v = bars[i].get("funding_8h_bps")
+        if v is None:
+            return False
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    return False
+
+
+def replay(entry, bars, start_bar=0, cost_bps=0.0):
+    """Replay one entry's rule over bars[start_bar:].
+
+    Returns a list of closed trades: dicts with entry_idx, exit_idx,
+    entry_px, exit_px, net_pct, exit_reason.
+    """
+    signal = entry["signal"]
+    side = 1.0 if entry["side"] == "LONG" else -1.0
+    exit_rule = entry["exit_rule"]
+    atr_series = indicators.atr(bars, 14)
+    trades = []
+    i = max(start_bar, 15)
+    n = len(bars)
+    while i < n - 1:
+        if not _signal_fires(signal, bars, i):
+            i += 1
+            continue
+        entry_bar = i + 1
+        entry_px = bars[entry_bar]["open"]
+        a = atr_series[i]
+        if a is None or a <= 0:
+            i += 1
+            continue
+        if "tp_atr" in exit_rule:
+            tp = entry_px + side * exit_rule["tp_atr"] * a
+        else:
+            tp = entry_px * (1.0 + side * exit_rule["tp_pct"] / 100.0)
+        if "sl_atr" in exit_rule:
+            sl = entry_px - side * exit_rule["sl_atr"] * a
+        else:
+            sl = entry_px * (1.0 - side * exit_rule["sl_pct"] / 100.0)
+        time_stop = int(exit_rule.get("time_stop_bars", 10))
+
+        # invalidation: if the entry bar itself breaches the stop, the pick is void
+        if side > 0 and bars[entry_bar]["low"] <= sl:
+            i += 1
+            continue
+        if side < 0 and bars[entry_bar]["high"] >= sl:
+            i += 1
+            continue
+
+        exit_idx, exit_px, reason = None, None, None
+        for j in range(entry_bar, min(entry_bar + time_stop, n)):
+            b = bars[j]
+            hit_sl = (b["low"] <= sl) if side > 0 else (b["high"] >= sl)
+            hit_tp = (b["high"] >= tp) if side > 0 else (b["low"] <= tp)
+            # stop-first precedence when both are inside the same bar
+            if hit_sl:
+                exit_idx, exit_px, reason = j, sl, "SL"
+                break
+            if hit_tp:
+                exit_idx, exit_px, reason = j, tp, "TP"
+                break
+        if exit_idx is None:
+            exit_idx = min(entry_bar + time_stop - 1, n - 1)
+            exit_px, reason = bars[exit_idx]["close"], "TIME"
+
+        gross = side * (exit_px - entry_px) / entry_px * 100.0
+        net = gross - cost_bps / 100.0
+        trades.append({
+            "entry_idx": entry_bar,
+            "exit_idx": exit_idx,
+            "entry_ts": bars[entry_bar]["ts"],
+            "entry_px": entry_px,
+            "exit_px": exit_px,
+            "net_pct": net,
+            "exit_reason": reason,
+        })
+        i = exit_idx + 1
+    return trades
