@@ -11,6 +11,7 @@ default; pass --format text for a plain block.
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import glob
 import json
 import os
@@ -57,7 +58,17 @@ def main(argv=None):
     args = ap.parse_args(argv)
     from harness import engine, scoring
     best, _ = collect(args.top, args.min_n)
+    now = _dt.datetime.now(_dt.timezone.utc)
+    try:
+        from zoneinfo import ZoneInfo
+        local = now.astimezone(ZoneInfo("America/New_York"))
+    except Exception:  # no tzdata: December is EST = UTC-5
+        local = now - _dt.timedelta(hours=5)
+    stamp = local.strftime("%Y-%m-%d %H:%M %Z")
     lines = [
+        "DIGEST GENERATED: %s (%s UTC) - regenerate if older than the latest entries." % (
+            stamp, now.strftime("%Y-%m-%dT%H:%MZ")),
+        "",
         "You are helping design entries for TCF OMS-1 (paper only). You have NO access to the",
         "repository, so every rule you need is below.",
         "",
