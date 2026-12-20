@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "c3d4e5f6-a7b8-9012-cde-f34567890123",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.5, "time_stop_bars": 15},
+  "invalidation": "close below signal bar low or RSI crosses above 70",
+  "hypothesis_id": "rsi-oversold-sol",
+  "trials_declared": 5,
+  "justification": {
+    "why": "RSI(14) < 30 indicates oversold conditions after a sharp decline, mean reversion likely as SOL finds support",
+    "payer": "sellers who panic-sell during the decline and become bag-holders when price rebounds",
+    "entry_trigger": "RSI(14) crosses below 30 on the signal bar with price at or near recent support level",
+    "timing": "enter next open to capture the bounce within 1-2 days",
+    "invalidation_reason": "close below signal bar low indicates deeper decline; RSI > 70 suggests momentum shift up",
+    "exit_logic": "2.5 ATR take profit, 1.5 ATR stop loss, 15-bar time stop for mean reversion",
+    "regime": "mean-reversion after sharp decline in volatile meme market",
+    "timeframe": "1d signal, 1d management"
+  }
+}

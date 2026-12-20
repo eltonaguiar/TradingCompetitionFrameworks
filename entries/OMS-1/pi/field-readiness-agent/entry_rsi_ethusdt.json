@@ -1,0 +1,22 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "d3f2a1e6-8c7b-4a5f-b9e2-1c6d8f3a9b0c",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.25, "time_stop_bars": 12},
+  "invalidation": "close above the signal bar high after RSI oversold",
+  "hypothesis_id": "rsi-oversold-eth",
+  "justification": {
+    "why": "RSI below 30 signals oversold condition and potential bounce in trending crypto markets",
+    "payer": "retail sellers exhausted and margin calls force covering into the bounce",
+    "entry_trigger": "RSI(14) crosses below 30 on the signal bar",
+    "timing": "enter next open to capture the mean-reversion move before momentum resumes",
+    "invalidation_reason": "close above the signal-bar high confirms the breakdown thesis",
+    "exit_logic": "2.5 ATR target, 1.25 ATR stop, 12-bar time stop limits exposure",
+    "regime": "trending with periodic pullbacks",
+    "timeframe": "1d signal, 1d management"
+  }
+}

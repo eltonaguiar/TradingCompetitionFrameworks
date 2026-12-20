@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "name": "funding_8h_bps", "op": ">", "value": 5, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_funding": 0, "sl_pct": 0.5, "time_stop_bars": 4},
+  "invalidation": "funding rate turns negative or RSI(14) closes below 30",
+  "hypothesis_id": "funding-positive-eth",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Positive funding rate signals more shorts than longs, shortsqueeze potential and price decline",
+    "payer": "shorts paying longs face forced covering into pullbacks as algos exploit the rate imbalance",
+    "entry_trigger": "funding_8h_bps > 5 bps AND RSI(14) > 70 on the same bar",
+    "timing": "enter next open within 1h of funding reset to capture overhang and downward pressure",
+    "invalidation_reason": "funding flips negative or RSI < 30 indicates reversal potential",
+    "exit_logic": "take profit when funding reaches 0 (convergence) or 0.5% loss, max 4 bars",
+    "regime": "funding-reversal momentum",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "b7e1a3c4-f2d9-4b1a-9b3c-8d6f9e2c1a7b",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLHAMMER"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "hammer-reversal-btc",
+  "justification": {
+    "why": "hammer candlestick after a multi-bar decline indicates buyer absorption and potential trend exhaustion",
+    "payer": "late shorts covering into a failed breakdown trigger the bounce",
+    "entry_trigger": "CDLHammer pattern fires on the signal bar",
+    "timing": "enter next open so the pattern bar is fully closed before acting",
+    "invalidation_reason": "below the signal-bar low the reversal thesis is dead",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

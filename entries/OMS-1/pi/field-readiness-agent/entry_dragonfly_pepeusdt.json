@@ -1,0 +1,22 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "f4a7c2d9-1e3b-47aa-8c5d-6b8f2e1a7c3d",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLDRAGONFLYDOJI"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 8},
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "dragonfly-doji-pepe",
+  "justification": {
+    "why": "dragonfly doji after a memecoin decline signals strong buying pressure at lows and potential reversal",
+    "payer": "FOMO buyers step in at perceived value after the trap lower",
+    "entry_trigger": "CDLDragonflyDoji pattern fires on the signal bar",
+    "timing": "enter next open to capture the reversal before momentum shifts again",
+    "invalidation_reason": "below the signal-bar low the reversal thesis is dead",
+    "exit_logic": "4 ATR target, 2 ATR stop, 8-bar time stop cuts risk quickly",
+    "regime": "high-volatility memecoin range",
+    "timeframe": "1d signal, 1d management"
+  }
+}

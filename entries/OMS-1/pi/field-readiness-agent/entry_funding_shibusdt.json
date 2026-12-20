@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "d4e5f6a7-b8c9-0123-def-456789012345",
+  "asset_class": "CRYPTO",
+  "symbol": "SHIBUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "name": "funding_8h_bps", "op": "<", "value": -3, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_funding": 0, "sl_pct": 0.6, "time_stop_bars": 6},
+  "invalidation": "funding rate turns positive or RSI(14) closes above 70",
+  "hypothesis_id": "funding-negative-shib",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Negative funding rate on SHIB indicates more shorts than longs, potential for short squeeze and price bounce as longs pay shorts",
+    "payer": "shorts who pay high funding and get liquidated into the reversal by algos exploiting the rate shift",
+    "entry_trigger": "funding_8h_bps < -3 bps AND RSI(14) < 30 on the same bar",
+    "timing": "enter next open within 1h of funding reset to capture convergence",
+    "invalidation_reason": "funding flips positive or RSI > 70 indicates momentum continuation",
+    "exit_logic": "take profit when funding reaches 0 (convergence) or 0.6% loss, max 6 bars",
+    "regime": "funding-reversal momentum in low-cap meme",
+    "timeframe": "1d signal, 1d management"
+  }
+}

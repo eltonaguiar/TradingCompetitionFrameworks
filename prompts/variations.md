@@ -58,12 +58,7 @@ Post a summary of the baseline entry + best mutation to the COMS bus if collabor
 ```json
 {
   "baseline_entry_id": "entry_rsi_ethusdt.json",
-  "mutation_axes": {
-    "rsi_window": [7, 14, 21],
-    "rsi_threshold": [30, 35, 40],
-    "tp_atr": [2.0, 3.0],
-    "time_stop": [10, 15]
-  },
+  "mutation_axes": {"rsi_window": [7, 14, 21], "rsi_threshold": [30, 35, 40], "tp_atr": [2.0, 3.0], "time_stop": [10, 15]},
   "trials_declared": 54,
   "results": [
     { "config": {"rsi_window":7, "rsi_threshold":30, "tp_atr":2.0, "time_stop":10}, "trades": 67, "WR": 0.52, "PF_1x": 1.12, "PF_2x": 0.68, "DSR": 0.812, "verdict": "PROMISING" },
@@ -101,5 +96,20 @@ Post a summary of the baseline entry + best mutation to the COMS bus if collabor
   ],
   "best_config": {"pattern_min_count":1, "tp_atr":2.0, "sl_atr":1.0},
   "conclusion": "DUPLICATE — same trade count as baseline; no edge gained by requiring 2 of 8 patterns"
+}
+```
+
+### Example 7 - New: Funding Threshold & RSI Window Grid (from searxng research)
+```json
+{
+  "baseline_entry_id": "entry_rsi_ethusdt.json",
+  "mutation_axes": {"funding_threshold": [+0.01%, +0.03%, +0.05%], "rsi_window": [7, 14], "rsi_threshold": [30, 35]},
+  "trials_declared": 27,
+  "results": [
+    { "config": {"funding_threshold":0.01, "rsi_window":7, "rsi_threshold":30}, "trades": 52, "WR": 0.55, "PF_1x": 1.15, "PF_2x": 0.71, "DSR": 0.791, "verdict": "PROMISING" },
+    { "config": {"funding_threshold":0.05, "rsi_window":14, "rsi_threshold":35}, "trades": 18, "WR": 0.42, "PF_1x": 0.88, "PF_2x": 0.51, "DSR": 0.942, "verdict": "INSUFFICIENT_N" }
+  ],
+  "best_config": {"funding_threshold":0.01, "rsi_window":7, "rsi_threshold":30},
+  "conclusion": "PROMISING — funding + RSI combo improves edge; MEMECOIN 70bp cost still applies"
 }
 ```
