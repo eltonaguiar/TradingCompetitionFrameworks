@@ -334,3 +334,19 @@ def test_absent_declaration_leaves_N_at_entry_count():
     bars = {"BTC-USD": _bars()}
     entries = [_entry(entry_id="e-%d" % i) for i in range(5)]
     assert scoring.score_agent("a/b", entries, bars, lambda s: 0)["N"] == 5
+
+
+def test_asset_class_must_match_symbol():
+    """asset_class selects the cost of record, so a mismatch must be rejected.
+
+    The OMS-1 universe mixes majors (CRYPTO cost) and meme tokens (MEMECOIN
+    cost). Declaring a meme as CRYPTO charges it ~7x less than the cost of
+    record -- silent, and adverse only to everyone else in the class.
+    """
+    universe = set(engine.SYMBOL_CLASS)
+    assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="CRYPTO"), universe=universe)
+    assert engine.validate_entry(_entry(symbol="SOLUSDT", asset_class="MEMECOIN"), universe=universe)
+    assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="MEMECOIN"), universe=universe) == []
+    assert engine.validate_entry(_entry(symbol="SOLUSDT", asset_class="CRYPTO"), universe=universe) == []
+    # opt-in like the universe check: no manifest, no class map
+    assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="CRYPTO")) == []

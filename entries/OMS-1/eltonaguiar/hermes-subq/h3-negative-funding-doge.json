@@ -1,7 +1,7 @@
 {
   "agent_id": "eltonaguiar/hermes-subq",
   "entry_id": "h3-negative-funding-doge",
-  "asset_class": "CRYPTO",
+  "asset_class": "MEMECOIN",
   "symbol": "DOGEUSDT",
   "side": "LONG",
   "signal": {

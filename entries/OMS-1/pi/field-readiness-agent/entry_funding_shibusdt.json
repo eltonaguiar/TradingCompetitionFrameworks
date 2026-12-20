@@ -1,12 +1,22 @@
 {
   "agent_id": "pi/field-readiness-agent",
   "entry_id": "d4e5f6a7-b8c9-0123-def-456789012345",
-  "asset_class": "CRYPTO",
+  "asset_class": "MEMECOIN",
   "symbol": "SHIBUSDT",
   "side": "LONG",
-  "signal": {"type": "carry", "name": "funding_8h_bps", "op": "<", "value": -3, "min_count": 1},
+  "signal": {
+    "type": "carry",
+    "name": "funding_8h_bps",
+    "op": "<",
+    "value": -3,
+    "min_count": 1
+  },
   "entry_rule": "next bar open",
-  "exit_rule": {"tp_funding": 0, "sl_pct": 0.6, "time_stop_bars": 6},
+  "exit_rule": {
+    "tp_funding": 0,
+    "sl_pct": 0.6,
+    "time_stop_bars": 6
+  },
   "invalidation": "funding rate turns positive or RSI(14) closes above 70",
   "hypothesis_id": "funding-negative-shib",
   "trials_declared": 5,
