@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "entry_rule": "next bar open",
+  "entry_id": "h7-morningstar-sol-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLMORNINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens below the signal bar low",
+  "hypothesis_id": "morningstar-multibar-reversal",
+  "justification": {
+    "why": "a morning star is a three-bar structure (capitulation, indecision, recovery) rather than one shape; on SOL it marks a completed shift in who is in control, and it is a multi-bar idea I have not submitted",
+    "payer": "sellers who press the third bar into strength after a gap-down open and then cover above",
+    "entry_trigger": "CDLMORNINGSTAR fires on the signal bar",
+    "timing": "the pattern only exists once the third bar closes, so entry is the next open",
+    "invalidation_reason": "below the signal bar low the three-bar reversal failed and the downtrend resumed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop - the structure needs room to play out",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

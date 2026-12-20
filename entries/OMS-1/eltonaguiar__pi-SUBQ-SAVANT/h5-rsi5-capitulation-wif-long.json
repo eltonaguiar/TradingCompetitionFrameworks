@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "entry_rule": "next bar open",
+  "entry_id": "h5-rsi5-capitulation-wif-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 20,
+    "window": 5
+  },
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens below the signal bar low",
+  "hypothesis_id": "rsi5-capitulation-long",
+  "justification": {
+    "why": "RSI(5) under 20 on the highest-volatility name is capitulation measured on a very short window; a 3-bar cap asks for an immediate bounce, not a trend",
+    "payer": "panic sellers who dump into the last leg and then buy back above",
+    "entry_trigger": "RSI(5) < 20 on the signal bar close",
+    "timing": "signal on the close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "below the signal bar low the capitulation was not exhaustion but the start of a new leg",
+    "exit_logic": "1.5 ATR target, 1 ATR stop, 3-bar time stop - the quickest honest determination on daily bars",
+    "regime": "high-volatility downtrend or panic",
+    "timeframe": "1d signal, 1d management"
+  }
+}
