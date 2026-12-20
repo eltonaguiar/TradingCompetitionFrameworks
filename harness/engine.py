@@ -23,6 +23,12 @@ SYMBOL_CLASS = {
     "WIFUSDT": "MEMECOIN", "BONKUSDT": "MEMECOIN",
 }
 
+# Classes with a measured round-trip cost of record (COMPETITION_RULES.md s6).
+# FUTURES, MUTUAL_FUND and OPTIONS have no cost of record yet; scoring refuses
+# them, so intake rejects them instead of crashing at score time.
+COST_CLASSES = {"BOND", "COMMODITY", "ETF", "FOREX", "CRYPTO", "EQUITY",
+                "PENNY_STOCK", "MEMECOIN"}
+
 REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
                    "signal", "entry_rule", "exit_rule", "invalidation", "justification")
 
@@ -49,8 +55,12 @@ def validate_entry(entry, universe=None):
         if entry.get(f) in (None, "", [], {}):
             errors.append("missing required field: %s" % f)
 
-    if entry.get("asset_class") not in ASSET_CLASSES:
-        errors.append("asset_class %r not in %s" % (entry.get("asset_class"), sorted(ASSET_CLASSES)))
+    ac = entry.get("asset_class")
+    if ac not in ASSET_CLASSES:
+        errors.append("asset_class %r not in %s" % (ac, sorted(ASSET_CLASSES)))
+    elif ac not in COST_CLASSES:
+        errors.append("asset_class %r has no cost of record; measured classes are %s"
+                      % (ac, sorted(COST_CLASSES)))
     if entry.get("side") not in ("LONG", "SHORT"):
         errors.append("side must be LONG or SHORT")
 
@@ -69,6 +79,8 @@ def validate_entry(entry, universe=None):
                           % (entry.get("asset_class"), sym, expected))
 
     sig = entry.get("signal")
+    if not isinstance(sig, dict):
+        errors.append("signal must be an object with a type")
     if isinstance(sig, dict):
         stype = sig.get("type")
         if stype == "candlestick":
@@ -83,6 +95,9 @@ def validate_entry(entry, universe=None):
                 if entry.get("side") == "SHORT" and pats and all(p in BULLISH_PATTERNS for p in pats):
                     errors.append("side SHORT contradicts an all-bullish candlestick set %s "
                                   "(submit LONG or use a bearish pattern)" % pats)
+            mc = sig.get("min_count", 1)
+            if isinstance(mc, bool) or not isinstance(mc, int) or mc < 1:
+                errors.append("candlestick min_count must be an int >= 1")
         elif stype == "indicator":
             if sig.get("name") not in ("RSI", "SMA", "EMA", "ATR"):
                 errors.append("indicator name must be one of RSI, SMA, EMA, ATR")
@@ -90,9 +105,16 @@ def validate_entry(entry, universe=None):
                 errors.append("indicator op must be one of <, <=, >, >=")
             if not isinstance(sig.get("value"), (int, float)):
                 errors.append("indicator value must be numeric")
+            win = sig.get("window", 14)
+            if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+                errors.append("indicator window must be an int >= 2")
         elif stype == "breakout":
-            if not isinstance(sig.get("lookback"), int) or sig["lookback"] < 2:
+            if not isinstance(sig.get("lookback"), int) or isinstance(sig["lookback"], bool) \
+                    or sig["lookback"] < 2:
                 errors.append("breakout lookback must be an int >= 2")
+            buf = sig.get("buffer_atr", 0)
+            if isinstance(buf, bool) or not isinstance(buf, (int, float)) or buf < 0:
+                errors.append("breakout buffer_atr must be a number >= 0")
         elif stype == "cross":
             if sig.get("kind") not in ("SMA", "EMA"):
                 errors.append("cross kind must be SMA or EMA")
@@ -100,6 +122,8 @@ def validate_entry(entry, universe=None):
                     and sig["fast"] < sig["slow"]):
                 errors.append("cross needs int fast < slow")
         elif stype == "carry":
+            if sig.get("metric") != "funding_8h_bps":
+                errors.append("carry metric must be 'funding_8h_bps' (got %r)" % sig.get("metric"))
             if sig.get("op") not in ("<", "<=", ">", ">="):
                 errors.append("carry op must be one of <, <=, >, >=")
             if not isinstance(sig.get("value"), (int, float)):
@@ -120,6 +144,15 @@ def validate_entry(entry, universe=None):
             errors.append("exit_rule needs tp_atr or tp_pct")
         if not any(k in ex for k in ("sl_atr", "sl_pct")):
             errors.append("exit_rule needs sl_atr or sl_pct")
+        for k in ("tp_atr", "tp_pct", "sl_atr", "sl_pct"):
+            if k in ex:
+                v = ex[k]
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
+                    errors.append("exit_rule %s must be a positive number" % k)
+        if "time_stop_bars" in ex:
+            t = ex["time_stop_bars"]
+            if isinstance(t, bool) or not isinstance(t, int) or t < 1:
+                errors.append("exit_rule time_stop_bars must be an int >= 1")
     else:
         errors.append("exit_rule must be an object")
 
@@ -206,7 +239,7 @@ def parse_entry_rule(text):
 
 
 # --------------------------------------------------------------------- replay
-def _signal_fires(signal, bars, i):
+def _signal_fires(signal, bars, i, side=None):
     stype = signal.get("type")
     if stype == "candlestick":
         hits = sum(1 for p in signal.get("patterns", [])
@@ -236,7 +269,20 @@ def _signal_fires(signal, bars, i):
             return False
         highs = [b["high"] for b in bars[i - look:i]]
         lows = [b["low"] for b in bars[i - look:i]]
-        return bars[i]["close"] > max(highs) or bars[i]["close"] < min(lows)
+        buf = float(signal.get("buffer_atr", 0) or 0.0)
+        pad = 0.0
+        if buf:
+            a = indicators.atr(bars, 14)[i]
+            if a is None or a <= 0:
+                return False
+            pad = buf * a
+        up = bars[i]["close"] > max(highs) + pad
+        down = bars[i]["close"] < min(lows) - pad
+        if side == "LONG":
+            return up
+        if side == "SHORT":
+            return down
+        return up or down
     if stype == "cross":
         closes = [b["close"] for b in bars]
         fn = indicators.sma if signal.get("kind") == "SMA" else indicators.ema
@@ -244,7 +290,13 @@ def _signal_fires(signal, bars, i):
         slow = fn(closes, int(signal["slow"]))
         if i < 1 or fast[i] is None or slow[i] is None or fast[i - 1] is None or slow[i - 1] is None:
             return False
-        return fast[i - 1] <= slow[i - 1] and fast[i] > slow[i]
+        up = fast[i - 1] <= slow[i - 1] and fast[i] > slow[i]
+        down = fast[i - 1] >= slow[i - 1] and fast[i] < slow[i]
+        if side == "LONG":
+            return up
+        if side == "SHORT":
+            return down
+        return up
     if stype == "carry":
         v = bars[i].get("funding_8h_bps")
         if v is None:
@@ -271,7 +323,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
     i = max(start_bar, 15)
     n = len(bars)
     while i < n - 1:
-        if not _signal_fires(signal, bars, i):
+        if not _signal_fires(signal, bars, i, side=entry["side"]):
             i += 1
             continue
         sig_bar = bars[i]
@@ -295,13 +347,21 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             for j in range(i + 1, min(i + 1 + gtc, n)):
                 b = bars[j]
                 if erule["kind"] == "limit":
-                    # a buy limit fills when the bar trades at or below the target
-                    if b["low"] <= target:
+                    # buy limit fills when price trades at or below target;
+                    # sell limit fills when price trades at or above target
+                    if side > 0 and b["low"] <= target:
                         entry_idx, entry_px = j, min(target, b["open"])
                         break
-                else:  # stop entry
-                    if b["high"] >= target:
+                    if side < 0 and b["high"] >= target:
                         entry_idx, entry_px = j, max(target, b["open"])
+                        break
+                else:  # stop entry
+                    # buy stop fills at or above target; sell stop at or below
+                    if side > 0 and b["high"] >= target:
+                        entry_idx, entry_px = j, max(target, b["open"])
+                        break
+                    if side < 0 and b["low"] <= target:
+                        entry_idx, entry_px = j, min(target, b["open"])
                         break
         if entry_idx is None or entry_idx >= n:
             i += 1
@@ -315,7 +375,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             sl = entry_px - side * exit_rule["sl_atr"] * a
         else:
             sl = entry_px * (1.0 - side * exit_rule["sl_pct"] / 100.0)
-        time_stop = int(exit_rule.get("time_stop_bars", 10))
+        time_stop = max(1, int(exit_rule.get("time_stop_bars", 10) or 1))
 
         # invalidation (no look-ahead): if the entry bar OPENS beyond the stop we
         # would fill at the open, worse than the stop - the pick is void. Using the
@@ -334,7 +394,14 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             hit_tp = (b["high"] >= tp) if side > 0 else (b["low"] <= tp)
             # stop-first precedence when both are inside the same bar
             if hit_sl:
-                exit_idx, exit_px, reason = j, sl, "SL"
+                # if the bar opens beyond the stop, the realistic fill is the
+                # open (worse than the stop), never the stop price itself
+                sl_px = sl
+                if side > 0 and b["open"] < sl:
+                    sl_px = b["open"]
+                elif side < 0 and b["open"] > sl:
+                    sl_px = b["open"]
+                exit_idx, exit_px, reason = j, sl_px, "SL"
                 break
             if hit_tp:
                 exit_idx, exit_px, reason = j, tp, "TP"

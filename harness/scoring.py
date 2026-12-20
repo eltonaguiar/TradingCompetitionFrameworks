@@ -79,7 +79,8 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "N": int(N),
         "N_eff_trials": round(n_eff_trials, 2),
         "WR": None, "PF_1x": None, "PF_2x": None, "expectancy_bps": None,
-        "CI95": None, "t_raw": None, "t_clustered": None,
+        "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
+        "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
     }
@@ -99,6 +100,13 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     losses2 = [x for x in nets2 if x <= 0]
     row["PF_2x"] = round(sum(wins2) / -sum(losses2), 4) if losses2 and sum(losses2) < 0 else None
     row["expectancy_bps"] = round(stats.mean(nets) * 100.0, 2)
+    mean2 = stats.mean(nets2)
+    row["expectancy_bps_2x"] = round(mean2 * 100.0, 2)
+    sd2 = stats.stdev(nets2)
+    if sd2 > 0:
+        half2 = 1.96 * sd2 / (n ** 0.5)
+        row["CI95_2x"] = [round((mean2 - half2) * 100.0, 2),
+                          round((mean2 + half2) * 100.0, 2)]
     sd = stats.stdev(nets)
     if sd > 0:
         half = 1.96 * sd / (n ** 0.5)
@@ -162,7 +170,10 @@ def _verdict(row, n):
     if n < MIN_RESOLVED:
         return "INSUFFICIENT_N"
     ci = row.get("CI95")
-    if row.get("expectancy_bps") is not None and row["expectancy_bps"] < 0 and ci and ci[1] < 0:
+    # KILLED is defined at the 2x cost stress (COMPETITION_RULES.md s9), not 1x.
+    exp2 = row.get("expectancy_bps_2x", row.get("expectancy_bps"))
+    ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
+    if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
     if row.get("t_clustered") is None or n < 100:
         return "UNDER-POWERED"
