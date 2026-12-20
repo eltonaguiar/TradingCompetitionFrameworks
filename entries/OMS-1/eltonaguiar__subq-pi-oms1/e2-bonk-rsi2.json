@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "e2-bonk-rsi2",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BONKUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 10,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 0.75,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "hub-rsi2-lt10",
+  "justification": {
+    "why": "the hub's third-best expressible candidate is RSI(2)<10; BONK is the highest-vol name for a fast snap-back",
+    "payer": "panic sellers exiting the last leg of a sharp drop",
+    "entry_trigger": "RSI(2) < 10 on close",
+    "timing": "signal on bar close, entry next open (no same-bar look-ahead)",
+    "invalidation_reason": "a gap past the stop distance means the setup was dead at entry",
+    "exit_logic": "1.5 ATR target / 0.75 ATR stop / 5-bar time stop",
+    "regime": "range",
+    "timeframe": "1d signal, 1d management"
+  }
+}
