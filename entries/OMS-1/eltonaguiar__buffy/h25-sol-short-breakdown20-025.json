@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h25-sol-short-breakdown20-025",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sol-range-breakdown",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "A close 0.25 ATR below the 20-day low on SOL confirms a range break on the short side, which the existing SOL breakout entries do not cover.",
+    "payer": "Range-support buyers who defend the 20-day low and then sell the break.",
+    "entry_trigger": "Close below the 20-day low minus 0.25 ATR on the signal bar",
+    "timing": "Signal on bar close; entry next bar open.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 2.0 ATR stop measured from the entry price.",
+    "exit_logic": "4 ATR target, 2 ATR stop, 12-bar time stop.",
+    "regime": "Range breakdown / down-trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

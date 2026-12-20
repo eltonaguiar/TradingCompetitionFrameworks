@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h26-sol-long-breakout30-limit",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 30,
+    "buffer_atr": 0.2
+  },
+  "entry_rule": "limit 0.5atr below signal close GTC 1h",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sol-breakout-pullback",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "After a 30-day breakout on SOL, a resting limit 0.5 ATR below the signal close buys the pullback instead of the breakout bar itself.",
+    "payer": "Breakout chasers who sell back into the resting bid on the first pullback.",
+    "entry_trigger": "30-day breakout plus 0.2 ATR on the signal bar, then a buy limit 0.5 ATR below the signal close, GTC 1 bar",
+    "timing": "Signal on bar close; the limit order rests on the next bar only.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "4 ATR target, 1.5 ATR stop, 12-bar time stop.",
+    "regime": "Breakout with a pullback entry",
+    "timeframe": "1d signal, 1d management"
+  }
+}

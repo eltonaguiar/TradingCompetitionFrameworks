@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h19-doge-long-ema8-21",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 8,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "doge-ema-swing",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "An 8/21 EMA cross on DOGE is a common swing trigger that reacts faster than the existing SMA crosses.",
+    "payer": "Trend followers who buy after the fast EMA clears the slow one.",
+    "entry_trigger": "EMA(8) crosses above EMA(21) on the signal bar",
+    "timing": "Signal on bar close; entry next bar open.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop.",
+    "regime": "Swing up-trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

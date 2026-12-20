@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h13-pepe-long-ema7-21",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 7,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "pepe-ema-flip",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "EMA weights recent bars more than SMA, so a 7/21 EMA cross on PEPE catches its sharp rotations earlier than existing SMA crosses.",
+    "payer": "Late sellers who fade the move after the fast EMA turns up.",
+    "entry_trigger": "EMA(7) crosses above EMA(21) on the signal bar",
+    "timing": "Signal on bar close; entry next bar open.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop.",
+    "regime": "Fast trend flip",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h24-sol-short-rsi14-75",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sol-rsi14-overbought",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "SOL RSI(14) above 75 flags an overbought rally that tends to fade over a short hold.",
+    "payer": "Momentum buyers chasing the top of a sharp SOL rally.",
+    "entry_trigger": "RSI(14) above 75 on the closed signal bar",
+    "timing": "Signal on bar close; entry next bar open.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 6-bar time stop.",
+    "regime": "Short-term overbought rally",
+    "timeframe": "1d signal, 1d management"
+  }
+}

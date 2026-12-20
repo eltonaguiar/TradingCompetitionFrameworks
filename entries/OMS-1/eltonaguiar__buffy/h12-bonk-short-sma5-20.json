@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h12-bonk-short-sma5-20",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "BONKUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "bonk-death-cross",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "A fast 5/20 SMA death cross on BONK marks a failed rebound where recent dip buyers turn into sellers.",
+    "payer": "Dip buyers from the last two weeks who sell as the short average rolls over.",
+    "entry_trigger": "SMA(5) crosses below SMA(20) on the signal bar",
+    "timing": "Signal on bar close; entry next bar open.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 8-bar time stop.",
+    "regime": "Failed rebound / down-trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
