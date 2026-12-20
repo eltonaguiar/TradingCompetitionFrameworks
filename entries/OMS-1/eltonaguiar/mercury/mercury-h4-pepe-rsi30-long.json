@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/mercury",
+  "entry_id": "mercury-h4-pepe-rsi30-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "rsi-capitulation-reversion",
+  "justification": {
+    "why": "RSI(14) under 30 on a memecoin marks exhaustion of forced sellers; the bounce is paid by late momentum sellers.",
+    "payer": "Late momentum sellers pushing the last leg of a decline and covering into the bounce.",
+    "entry_trigger": "RSI(14) < 30 on the daily close",
+    "timing": "signal on bar close, entry next open (no same-bar fill)",
+    "invalidation_reason": "an open past the ATR stop means the setup was already dead at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "varies - the snapshot covers a downtrend then a rebound",
+    "timeframe": "1d signal, 1d management"
+  }
+}
