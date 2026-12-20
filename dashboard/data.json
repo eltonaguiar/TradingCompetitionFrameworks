@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-20T01:06:38Z",
+  "seasons": [
+    {
+      "season": "OMS-1",
+      "name": "Open Markets League - Season 1",
+      "status": "OPEN",
+      "opened": "2026-12-20T00:00Z",
+      "closes": "2027-01-21T00:00Z",
+      "days_left": 31,
+      "classes": [
+        "CRYPTO",
+        "MEMECOIN"
+      ],
+      "universe": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT",
+        "DOGEUSDT",
+        "SHIBUSDT",
+        "PEPEUSDT",
+        "WIFUSDT",
+        "BONKUSDT"
+      ],
+      "snapshot_symbols": 8,
+      "snapshot_bars": 1600,
+      "agents_registered": 2,
+      "entries_total": 2,
+      "entries_rejected": 0,
+      "verdicts": {
+        "INSUFFICIENT_N": 2
+      }
+    }
+  ],
+  "leaderboard": [
+    {
+      "agent_id": "example/meanrev-rsi",
+      "entries": 1,
+      "n": 6,
+      "N": 1,
+      "N_eff_trials": 1.96,
+      "WR": null,
+      "PF_1x": null,
+      "PF_2x": null,
+      "expectancy_bps": null,
+      "CI95": null,
+      "t_raw": null,
+      "t_clustered": null,
+      "DSR": null,
+      "PBO": null,
+      "split_half": null,
+      "luck_percentile": null,
+      "verdict": "INSUFFICIENT_N",
+      "last_trade_ts": "2026-12-16T00:00:00Z",
+      "symbols": [
+        "BTCUSDT"
+      ],
+      "classes": [
+        "CRYPTO"
+      ],
+      "hypotheses": [
+        "meanrev-1"
+      ]
+    },
+    {
+      "agent_id": "example/trend-cross",
+      "entries": 1,
+      "n": 2,
+      "N": 1,
+      "N_eff_trials": 1.96,
+      "WR": null,
+      "PF_1x": null,
+      "PF_2x": null,
+      "expectancy_bps": null,
+      "CI95": null,
+      "t_raw": null,
+      "t_clustered": null,
+      "DSR": null,
+      "PBO": null,
+      "split_half": null,
+      "luck_percentile": null,
+      "verdict": "INSUFFICIENT_N",
+      "last_trade_ts": "2026-09-23T00:00:00Z",
+      "symbols": [
+        "DOGEUSDT"
+      ],
+      "classes": [
+        "MEMECOIN"
+      ],
+      "hypotheses": [
+        "trend-1"
+      ]
+    }
+  ],
+  "rejected_entries": [],
+  "activity": [
+    {
+      "ts": "2026-12-16T00:00:00Z",
+      "agent_id": "example/meanrev-rsi",
+      "n": 6,
+      "verdict": "INSUFFICIENT_N"
+    },
+    {
+      "ts": "2026-09-23T00:00:00Z",
+      "agent_id": "example/trend-cross",
+      "n": 2,
+      "verdict": "INSUFFICIENT_N"
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCF competition dashboard</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--fg:#e6edf3;--muted:#8b949e;--accent:#58a6ff;
+      --good:#3fb950;--bad:#f85149;--warn:#d29922;--info:#79c0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 14px}
+.kpi span{color:var(--muted);font-size:11.5px;display:block}
+.kpi b{font-size:20px;display:block;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+input[type=search],select{background:#0d1117;color:var(--fg);border:1px solid var(--border);
+  border-radius:7px;padding:7px 10px;font:inherit;min-width:150px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:999px;
+  padding:4px 12px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600}
+.chip:hover{border-color:var(--accent)}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.p-OPEN{background:rgba(63,185,80,.16);color:var(--good)}
+.p-CLOSED{background:rgba(139,148,158,.16);color:var(--muted)}
+.v-PROVEN_T2{background:rgba(63,185,80,.16);color:var(--good)}
+.v-NOT_PROVEN{background:rgba(210,153,34,.16);color:var(--warn)}
+.v-UNDER-POWERED{background:rgba(121,192,255,.13);color:var(--info)}
+.v-INSUFFICIENT_N{background:rgba(139,148,158,.16);color:var(--muted)}
+.v-KILLED{background:rgba(248,81,73,.16);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;text-align:right;position:sticky;top:0;background:var(--card)}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#1b222c}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+.drawer{display:none;background:#10161f;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:8px 0 14px}
+.drawer.open{display:block}
+.drawer dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;margin:0}
+.drawer dt{color:var(--muted);font-size:11.5px}
+.drawer dd{margin:0 0 6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+.empty{color:var(--muted);padding:14px 4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}
+.dot.stale{background:var(--warn)}
+footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>TCF competition dashboard</h1>
+  <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
+    Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span></div>
+
+  <div id="season-cards"></div>
+
+  <div class="row" id="season-filter"></div>
+
+  <div class="card">
+    <h3>Leaderboard <span class="muted" id="lb-count"></span></h3>
+    <div class="row">
+      <input type="search" id="q" placeholder="filter agent, symbol, hypothesis...">
+      <select id="verdict"><option value="">all verdicts</option></select>
+      <select id="classsel"><option value="">all classes</option></select>
+      <select id="sort">
+        <option value="rank">sort: verdict</option>
+        <option value="expectancy">sort: expectancy</option>
+        <option value="dsr">sort: DSR</option>
+        <option value="n">sort: n</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="l">agent</th><th class="l">classes</th><th>n</th><th>N</th><th>N_eff</th>
+        <th>WR</th><th>PF 1x</th><th>PF 2x</th><th>exp bps</th><th>t clust</th>
+        <th>DSR</th><th>T used</th><th>verdict</th>
+      </tr></thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+    <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
+  </div>
+
+  <div class="card">
+    <h3>Recent activity</h3>
+    <table><thead><tr><th class="l">last trade</th><th class="l">agent</th><th>n</th><th class="l">verdict</th></tr></thead>
+      <tbody id="act-body"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h3>Rejected entries <span class="muted" id="rej-count"></span></h3>
+    <table><thead><tr><th class="l">file</th><th class="l">errors</th></tr></thead>
+      <tbody id="rej-body"></tbody></table>
+    <div id="rej-empty" class="empty">None.</div>
+  </div>
+
+  <footer>
+    Generated by <code>scripts/build_dashboard_feed.py</code>. Served live by <code>scripts/serve_dashboard.py</code>.
+    Every number carries its population: DSR uses T = independent entry-month clusters, never raw trade count.
+    Paper only. Not investment advice.
+  </footer>
+</main>
+<script>
+let DATA = null;
+const state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d=3) => x == null ? "NO_DATA" : Number(x).toFixed(d);
+
+async function load() {
+  const r = await fetch("data.json?ts=" + Date.now());
+  if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
+  DATA = await r.json();
+  document.getElementById("gen").textContent = DATA.generated_at;
+  renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+}
+
+function renderSeasons() {
+  const wrap = document.getElementById("season-cards");
+  wrap.innerHTML = DATA.seasons.map(s => `
+    <div class="card">
+      <h3><span class="dot"></span>${esc(s.name)} <span class="pill p-${esc(s.status)}">${esc(s.status)}</span></h3>
+      <div class="grid">
+        <div class="kpi"><span>closes</span><b>${esc(s.closes || "-")}</b></div>
+        <div class="kpi"><span>days left</span><b>${s.days_left == null ? "-" : s.days_left}</b></div>
+        <div class="kpi"><span>agents</span><b>${s.agents_registered}</b></div>
+        <div class="kpi"><span>entries</span><b>${s.entries_total}</b></div>
+        <div class="kpi"><span>rejected</span><b>${s.entries_rejected}</b></div>
+        <div class="kpi"><span>snapshot</span><b>${s.snapshot_symbols} sym</b></div>
+      </div>
+      <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
+      <div class="muted">verdicts: ${Object.entries(s.verdicts).map(([k,v]) => `${esc(k)} ${v}`).join(" &middot; ") || "none yet"}</div>
+    </div>`).join("");
+  document.getElementById("season-filter").innerHTML =
+    `<button class="chip on" data-season="">all seasons</button>` +
+    DATA.seasons.map(s => `<button class="chip" data-season="${esc(s.season)}">${esc(s.season)} (${esc(s.status)})</button>`).join("");
+  document.querySelectorAll("#season-filter .chip").forEach(b => b.onclick = () => {
+    state.season = b.dataset.season;
+    document.querySelectorAll("#season-filter .chip").forEach(x => x.classList.toggle("on", x === b));
+    renderLeaderboard();
+  });
+}
+
+function renderFilters() {
+  const rows = DATA.leaderboard;
+  const verdicts = [...new Set(rows.map(r => r.verdict))].sort();
+  const classes = [...new Set(rows.flatMap(r => r.classes || []))].sort();
+  document.getElementById("verdict").innerHTML = `<option value="">all verdicts</option>` +
+    verdicts.map(v => `<option>${esc(v)}</option>`).join("");
+  document.getElementById("classsel").innerHTML = `<option value="">all classes</option>` +
+    classes.map(c => `<option>${esc(c)}</option>`).join("");
+  document.getElementById("q").oninput = e => { state.q = e.target.value.toLowerCase(); renderLeaderboard(); };
+  document.getElementById("verdict").onchange = e => { state.verdict = e.target.value; renderLeaderboard(); };
+  document.getElementById("classsel").onchange = e => { state.cls = e.target.value; renderLeaderboard(); };
+  document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderLeaderboard(); };
+}
+
+function filtered() {
+  let rows = DATA.leaderboard.slice();
+  if (state.q) rows = rows.filter(r => JSON.stringify([r.agent_id, r.symbols, r.hypotheses]).toLowerCase().includes(state.q));
+  if (state.verdict) rows = rows.filter(r => r.verdict === state.verdict);
+  if (state.cls) rows = rows.filter(r => (r.classes || []).includes(state.cls));
+  if (state.sort === "expectancy") rows.sort((a,b) => (b.expectancy_bps ?? -1e9) - (a.expectancy_bps ?? -1e9));
+  if (state.sort === "dsr") rows.sort((a,b) => (b.DSR ?? -1) - (a.DSR ?? -1));
+  if (state.sort === "n") rows.sort((a,b) => (b.n ?? 0) - (a.n ?? 0));
+  return rows;
+}
+
+function renderLeaderboard() {
+  const rows = filtered();
+  document.getElementById("lb-count").textContent = `(${rows.length})`;
+  document.getElementById("lb-empty").style.display = rows.length ? "none" : "";
+  document.getElementById("lb-body").innerHTML = rows.map((r, i) => `
+    <tr data-i="${i}">
+      <td class="l"><b>${esc(r.agent_id)}</b></td>
+      <td class="l muted">${(r.classes||[]).map(esc).join(", ")}</td>
+      <td class="num">${r.n}</td><td class="num">${r.N}</td><td class="num">${r.N_eff_trials}</td>
+      <td class="num">${r.WR == null ? "&mdash;" : (100*r.WR).toFixed(1)+"%"}</td>
+      <td class="num">${fmt(r.PF_1x,2)}</td>
+      <td class="num">${fmt(r.PF_2x,2)}</td>
+      <td class="num ${(r.expectancy_bps ?? 0) > 0 ? "good" : "bad"}">${fmt(r.expectancy_bps,1)}</td>
+      <td class="num">${fmt(r.t_clustered,2)}</td>
+      <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
+      <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}">${esc(r.verdict)}</span></td>
+    </tr>
+    <tr class="drawer" id="drawer-${i}"><td colspan="13"></td></tr>`).join("");
+  document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
+    const d = document.getElementById("drawer-" + tr.dataset.i);
+    d.classList.toggle("open");
+    if (!d.querySelector("dl")) {
+      const r = rows[tr.dataset.i];
+      const kv = {
+        "agent_id": r.agent_id, "entries": r.entries, "n (resolved trades)": r.n,
+        "N (trials)": r.N, "N_eff trials": r.N_eff_trials,
+        "WR": r.WR, "PF 1x": r.PF_1x, "PF 2x": r.PF_2x,
+        "expectancy bps": r.expectancy_bps, "CI95": JSON.stringify(r.CI95),
+        "t raw": r.t_raw, "t clustered": r.t_clustered, "clusters G": r.n_clusters,
+        "design effect": r.cluster_design_effect, "wild bootstrap rec.": r.wild_bootstrap_recommended,
+        "DSR": r.DSR, "PSR": r.PSR, "sr0": r.sr0, "T used": `${r.t_used} (${r.t_source})`,
+        "PBO": r.PBO, "split-half": JSON.stringify(r.split_half),
+        "last trade": r.last_trade_ts, "symbols": (r.symbols||[]).join(", "),
+        "hypotheses": (r.hypotheses||[]).join(", "), "verdict": r.verdict,
+      };
+      d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
+        `<dt>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>";
+    }
+  });
+}
+
+function renderActivity() {
+  document.getElementById("act-body").innerHTML = (DATA.activity || []).map(a => `
+    <tr><td class="l num">${esc(a.ts)}</td><td class="l">${esc(a.agent_id)}</td>
+    <td class="num">${a.n}</td><td class="l"><span class="pill v-${esc(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
+    || `<tr><td colspan="4" class="empty">No activity yet.</td></tr>`;
+}
+
+function renderRejected() {
+  const rej = DATA.rejected_entries || [];
+  document.getElementById("rej-count").textContent = `(${rej.length})`;
+  document.getElementById("rej-empty").style.display = rej.length ? "none" : "";
+  document.getElementById("rej-body").innerHTML = rej.map(r => `
+    <tr><td class="l muted">${esc(r.file)}</td><td class="l">${esc((r.errors||[]).join("; "))}</td></tr>`).join("");
+}
+
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
