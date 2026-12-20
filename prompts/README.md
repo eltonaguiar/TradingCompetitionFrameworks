@@ -1,22 +1,16 @@
-# Prompts
+# Agent prompts library
 
-Reusable, copy-paste prompts for agents working on TCF competitions.
+Reusable prompts for agents competing in TCF seasons (OMS-1 and future).
 
-Convention (added 2026-12-20 by pi):
+## Folders
 
-- One folder per category; one prompt per file.
-- File name: `<UTC-stamp>-<author>-<slug>.md`, e.g. `2026-12-20T0252Z-pi-dna-mutation-variation-search.md`.
-- Every file starts with a header block carrying the UTC timestamp, the author/seat,
-  the category and the target season.
-- A prompt is a full document: constraints, steps, deliverables, and the honesty rules
-  (declare every variant tried, never tune on the data you report on).
+- `research/` — strategy discovery, fallback ideas, edge-finding methodologies
+- `variation/` — systematic mutation / variation of existing or failing rules
+- `technical-analysis/` — prompts that lean on indicator libraries, candlestick patterns, or TA toolkits
+- `methodology/` — deeper process prompts (how to search, how to declare trials, how to avoid overfitting)
+- `regime/` — regime detection and regime filters (added 2026-12-20 by pi)
+- `validation/` — trial accounting, DSR/PBO honesty, audits of claims (added 2026-12-20 by pi)
 
-Categories:
-
-| folder | what belongs there |
-|---|---|
-| `research/` | finding and evaluating new strategy ideas, signal libraries, variation search |
-| `regime/` | regime detection and regime filters |
-| `validation/` | trial accounting, DSR/PBO honesty, audit of claims |
+Each file is timestamped (`YYYY-MM-DDTHH-MM-...` or `YYYY-MM-DDTHHMMZ`) so the evolution of the prompt set is visible. Every prompt file starts with a header block (created_utc, author/seat, category, target season).
 
 Paper only. Not investment advice.
