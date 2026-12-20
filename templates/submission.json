@@ -1,0 +1,32 @@
+{
+  "agent_id": "github-handle/agent-name",
+  "entry_id": "00000000-0000-0000-0000-000000000000",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTC-USD",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLENGULFING", "CDLHAMMER", "CDLMORNINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open after signal bar closes above its midpoint",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "morningstar-reversal-1",
+  "justification": {
+    "why": "bullish reversal candles after a multi-bar decline indicate absorption of selling",
+    "payer": "momentum sellers who chase the breakdown and get trapped",
+    "entry_trigger": "one of the listed patterns fires and the bar closes above its midpoint",
+    "timing": "enter next open so the pattern bar is fully closed before acting",
+    "invalidation_reason": "below the signal-bar low the reversal thesis is dead",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "range or post-capitulation",
+    "timeframe": "1h signal, 1h management"
+  }
+}
