@@ -23,6 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DASH = os.path.join(ROOT, "dashboard")
 REFRESH_COMMAND = None
+DIGEST_COMMAND = None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -36,20 +37,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/digest":
+            self._run_cmd(DIGEST_COMMAND, "digest", {"file": "digest_prompt.md"})
+            return
         if self.path.split("?")[0] != "/refresh":
             self.send_error(404)
             return
-        if not REFRESH_COMMAND:
-            self._json(503, {"ok": False, "error": "server started without --refresh-command"})
+        self._run_cmd(REFRESH_COMMAND, "refresh", {})
+
+    def _run_cmd(self, command, name, extra):
+        if not command:
+            self._json(503, {"ok": False, "error": "server started without --%s-command" % name})
             return
         try:
-            p = subprocess.run(REFRESH_COMMAND, shell=True, cwd=ROOT,
+            p = subprocess.run(command, shell=True, cwd=ROOT,
                                capture_output=True, text=True, timeout=600)
             out = ((p.stdout or "") + (p.stderr or ""))[-4000:]
-            self._json(200 if p.returncode == 0 else 500,
-                       {"ok": p.returncode == 0, "returncode": p.returncode, "output": out})
+            payload = {"ok": p.returncode == 0, "returncode": p.returncode, "output": out}
+            payload.update(extra)
+            self._json(200 if p.returncode == 0 else 500, payload)
         except subprocess.TimeoutExpired:
-            self._json(504, {"ok": False, "error": "refresh timed out after 600s"})
+            self._json(504, {"ok": False, "error": "%s timed out after 600s" % name})
         except OSError as exc:
             self._json(500, {"ok": False, "error": str(exc)})
 
@@ -69,13 +77,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--digest-command", default=None,
+                    help="shell command run by POST /digest (e.g. 'python scripts/digest_prompt.py --out digest_prompt.md')")
     ap.add_argument("--refresh-command", default=None,
                     help="shell command run by POST /refresh (e.g. 'python scripts/refresh_dashboard.py')")
     ap.add_argument("--once", action="store_true", help="serve one request then exit (for tests)")
     args = ap.parse_args(argv)
 
-    global REFRESH_COMMAND
+    global REFRESH_COMMAND, DIGEST_COMMAND
     REFRESH_COMMAND = args.refresh_command
+    DIGEST_COMMAND = args.digest_command
 
     if args.rebuild:
         subprocess.check_call([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")])
