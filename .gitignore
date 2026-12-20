@@ -4,3 +4,4 @@ __pycache__/
 dashboard/open_prs.json
 dashboard/open_issues.json
 dashboard/deploy_status.json
+dashboard/strategy_ranking.json
