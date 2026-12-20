@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/subq-savant",
+  "entry_id": "sav-h1-donch20-sol",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens more than sl_atr*1.5 below the signal close (the break failed immediately at a gap through the stop)",
+  "hypothesis_id": "donchian-trend-following",
+  "justification": {
+    "why": "A daily close above the prior 20-bar high marks upside range expansion. This trend-following family is the only pre-candidate from our own ledger lane work (252-split CSCV PBO 0.04, SR 1.689 at 26bp round-trip costs on 8 majors), so it is the idea most worth a forward test.",
+    "payer": "Anchored sellers defending the old range high and shorts who fade the break, forced to cover as price confirms above the range.",
+    "entry_trigger": "Close > max(high[i-20:i]) on the signal bar close.",
+    "timing": "Signal on the bar close, entry at the next bar open, so the breakout bar is fully closed and there is no same-bar look-ahead.",
+    "invalidation_reason": "A gap past the stop at the next open means the breakout was already dead at entry; the pick is void, not filled, rather than entering into a failed break.",
+    "exit_logic": "TP 3 ATR, SL 1.5 ATR, 10-bar time stop - the fixed-hold variant we tested in the ledger lane (BTC fixed-hold PF 1.94, n=89), not a channel exit; wide target to ride a trend leg, time stop exits a stall.",
+    "regime": "Trend / range-expansion. Disclosed: the 40% OOS slice of the earlier test had PF 1.18 < 1.30, so this is a pre-candidate, not a proven edge; 8 donchian variants were evaluated earlier in that lane work (all sharing this hypothesis_id).",
+    "timeframe": "1d signal, 1d management."
+  }
+}
