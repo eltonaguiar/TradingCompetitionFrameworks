@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "c1-wif-rsi7",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 20,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "rsi7-highvol-mr",
+  "justification": {
+    "why": "highest-volatility name, short RSI window for a fast snap-back",
+    "payer": "late sellers exhausting into a sharp drop who cover on the bounce",
+    "entry_trigger": "RSI(7) < 20 on close",
+    "timing": "signal on bar close, entry next open (no same-bar look-ahead)",
+    "invalidation_reason": "a gap past the stop distance means the setup was dead at entry",
+    "exit_logic": "2.0 ATR target / 1.0 ATR stop / 6-bar time stop",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  }
+}
