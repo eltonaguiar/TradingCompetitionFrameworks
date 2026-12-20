@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h1-rsi7-overbought-doge-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "RSI", "op": ">", "value": 75, "window": 7},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.5, "sl_atr": 1.0, "time_stop_bars": 4},
+  "invalidation": "void if the next bar opens above the signal close by more than 1 ATR",
+  "hypothesis_id": "rsi7-overbought-short",
+  "justification": {
+    "why": "RSI(7) above 75 is a short-term overbought spike in a fast memecoin; fading it with a tight stop and a 4-bar cap asks for mean reversion, not a trend call",
+    "payer": "late momentum buyers who chase the last leg of a spike and then sell into exhaustion",
+    "entry_trigger": "RSI(7) > 75 on the signal bar close",
+    "timing": "signal is read on the close, entry is the next open, so no same-bar look-ahead is possible",
+    "invalidation_reason": "a gap above the signal close by more than the stop means the exhaustion thesis was already wrong at entry",
+    "exit_logic": "1.5 ATR target, 1 ATR stop, 4-bar time stop: the shortest honest determination the daily snapshot allows",
+    "regime": "range or high-volatility spike, not a sustained uptrend",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

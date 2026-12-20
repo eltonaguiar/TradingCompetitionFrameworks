@@ -1,0 +1,32 @@
+{
+ "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+ "submitted_at": null,
+ "season": "OMS-1",
+ "entry_rule": "next bar open",
+ "entry_id": "k8-double7-sol-long",
+ "asset_class": "CRYPTO",
+ "symbol": "SOLUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "breakout",
+  "lookback": 7,
+  "buffer_atr": 0.0
+ },
+ "exit_rule": {
+  "tp_atr": 2.0,
+  "sl_atr": 1.0,
+  "time_stop_bars": 8
+ },
+ "invalidation": "void if the next bar opens below the signal bar low",
+ "hypothesis_id": "double7-breakout",
+ "justification": {
+  "why": "a 7-bar Donchian break is the shortest classic trend trigger; on SOL it fires often enough to be measured in a season, and the tight 2/1 ATR exits cut a failed break fast",
+  "payer": "range faders who sell the 7-day high and must cover when it breaks",
+  "entry_trigger": "close outside the prior 7-bar high/low range on the signal bar",
+  "timing": "signal on the close, entry the next open, so the breakout bar is complete",
+  "invalidation_reason": "a close back inside the 7-bar range says the break was noise",
+  "exit_logic": "2 ATR target, 1 ATR stop, 8-bar time stop - short leash because most 7-bar breaks fail fast",
+  "regime": "trending or expanding",
+  "timeframe": "1d signal, 1d management"
+ }
+}

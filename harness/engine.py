@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from . import indicators
+from . import indicators, portfolio
 
 ASSET_CLASSES = {"CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "FUTURES",
                  "COMMODITY", "BOND", "PENNY_STOCK", "MUTUAL_FUND", "OPTIONS"}
@@ -84,6 +84,10 @@ def validate_entry(entry):
                 errors.append("justification missing: %s" % f)
     else:
         errors.append("justification must be an object with why/payer/...")
+
+    if entry.get("allocation") is not None:
+        for err in portfolio.validate_allocation(entry["allocation"]):
+            errors.append("allocation: %s" % err)
 
     return errors
 

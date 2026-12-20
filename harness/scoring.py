@@ -5,7 +5,7 @@ Pure functions over in-memory data.
 """
 from __future__ import annotations
 
-from . import engine, stats
+from . import engine, portfolio, stats
 
 CLASS_COST_BP = {
     "BOND": 1.21, "COMMODITY": 6.32, "ETF": 6.71, "FOREX": 7.533,
@@ -42,14 +42,22 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
 
 
 def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
-                n_trials=None, avg_corr=0.02):
-    """Build one leaderboard row for an agent."""
+                n_trials=None, avg_corr=0.02, allocation=None):
+    """Build one leaderboard row for an agent.
+
+    Per-trade expectancy and the account-level survival column are computed from
+    the same replayed trades. ``allocation`` overrides the block carried in the
+    entries; costs stay per-class measured because they are already baked into
+    each trade's ``net_pct`` by :func:`replay_agent`.
+    """
     trades = replay_agent(entries, bars_by_symbol, start_bar_of)
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
     n = len(nets)
     N = n_trials if n_trials is not None else len(entries)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
+
+    acct = _account_row(trades, entries, bars_by_symbol, allocation)
 
     row = {
         "agent_id": agent_id,
@@ -61,6 +69,13 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "CI95": None, "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
+        "equity_final": acct["equity_final"],
+        "max_dd": acct["max_dd"],
+        "ruin": acct["ruin"],
+        "account_verdict": acct["account_verdict"],
+        "equity_curve": acct["equity_curve"],
+        "allocation": acct["allocation"],
+        "positions_skipped": acct["positions_skipped"],
     }
     if n < MIN_RESOLVED:
         return row
@@ -92,6 +107,24 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _account_row(trades, entries, bars_by_symbol, allocation):
+    """Run the account simulation and flatten it to leaderboard columns."""
+    alloc = portfolio.allocation_from_entries(entries, allocation)
+    clock = portfolio.bar_clock(bars_by_symbol) if bars_by_symbol else None
+    sim = portfolio.simulate(trades, allocation=alloc,
+                             n_bars=len(clock) if clock is not None else None,
+                             bar_ts=clock)
+    return {
+        "allocation": sim["allocation"],
+        "equity_final": round(sim["final_equity"], 2),
+        "max_dd": round(sim["max_dd_pct"], 4),
+        "ruin": bool(sim["ruin"]),
+        "account_verdict": sim["account_verdict"],
+        "equity_curve": [round(x, 2) for x in sim["equity_curve"]],
+        "positions_skipped": sim["n_skipped"],
+    }
 
 
 def _verdict(row, n):
