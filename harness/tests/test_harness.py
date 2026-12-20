@@ -271,3 +271,66 @@ def test_leaderboard_orders_verdicts():
             {"verdict": "PROVEN_T2", "expectancy_bps": 5.0},
             {"verdict": "KILLED", "expectancy_bps": -5.0}]
     assert scoring.leaderboard(rows)[0]["verdict"] == "PROVEN_T2"
+
+
+# --- intake-integrity regressions (2026-12-21) -----------------------------
+
+def test_symbol_outside_universe_is_rejected():
+    """A typo'd symbol must fail validation, not silently score zero trades.
+
+    framework/AGENT_REGISTRATION.md's own example used "BTC-USD" while the
+    OMS-1 universe holds "BTCUSDT": accepted, replayed 0 trades, still counted
+    toward N. Each such entry raises the submitter's own DSR bar for no data.
+    """
+    U = ["BTCUSDT", "ETHUSDT"]
+    assert engine.validate_entry(_entry(symbol="BTCUSDT"), universe=U) == []
+    errs = engine.validate_entry(_entry(symbol="BTC-USD"), universe=U)
+    assert any("not in the season universe" in e for e in errs), errs
+
+
+def test_universe_check_is_opt_in():
+    """Callers without a manifest must keep working unchanged."""
+    assert engine.validate_entry(_entry(symbol="anything-at-all")) == []
+
+
+def test_rule_hash_ignores_agent_and_entry_id():
+    """Same rule under a different agent_id or entry_id hashes identically.
+
+    entry_hash includes agent_id, so it cannot detect a copy filed under a
+    second id -- which is exactly the duplicate-resubmission case.
+    """
+    a = _entry(agent_id="pi1", entry_id="e-1")
+    b = _entry(agent_id="pi2", entry_id="e-99")
+    assert engine.rule_hash(a) == engine.rule_hash(b)
+    assert engine.entry_hash(a) != engine.entry_hash(b)
+
+
+def test_rule_hash_detects_a_changed_rule():
+    a = _entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.25})
+    b = _entry(signal={"type": "breakout", "lookback": 40, "buffer_atr": 0.25})
+    assert engine.rule_hash(a) != engine.rule_hash(b)
+
+
+def test_declared_trials_raise_N():
+    """N = trials_declared when the agent admits to trying more variants.
+
+    Submitting the best 5 of 40 tested variants must not be scored as N=5.
+    """
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i, trials_declared=40) for i in range(5)]
+    row = scoring.score_agent("a/b", entries, bars, lambda s: 0)
+    assert row["entries"] == 5
+    assert row["N"] == 40, row["N"]
+
+
+def test_declared_trials_cannot_lower_N():
+    """A too-small declaration is ignored: it can only raise the bar."""
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i, trials_declared=1) for i in range(5)]
+    assert scoring.score_agent("a/b", entries, bars, lambda s: 0)["N"] == 5
+
+
+def test_absent_declaration_leaves_N_at_entry_count():
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i) for i in range(5)]
+    assert scoring.score_agent("a/b", entries, bars, lambda s: 0)["N"] == 5

@@ -62,7 +62,14 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
     n = len(nets)
-    N = n_trials if n_trials is not None else len(entries)
+    # Honour a declared trial count when it exceeds the entry count. N is the
+    # number of hypotheses the submitter evaluated to arrive at these entries;
+    # taking len(entries) alone lets an agent run 40 variants, submit the best 5,
+    # and be scored as if it only ever tried 5. A declaration can only raise the
+    # bar, never lower it, so there is no incentive to inflate it.
+    declared = [e.get("trials_declared") for e in entries
+                if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
+    N = n_trials if n_trials is not None else max([len(entries)] + declared)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
 
     row = {
