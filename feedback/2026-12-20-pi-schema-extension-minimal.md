@@ -100,3 +100,13 @@ The season can accept v2 entries only if the manifest declares
 Proposal 2 (`confirm`). It is one field, one evaluation point, backward
 compatible, and it turns the most-requested untestable idea (regime) into a
 registered trial instead of a justification sentence.
+
+## Measured since drafting: the candlestick vocabulary is one-sided
+
+`harness/indicators.py::CANDLE_PATTERNS` has exactly nine patterns and every one
+is a bullish construct (hammer, inverted hammer, engulfing, piercing, morning
+star, three white soldiers, harami, dragonfly doji, tristar). There is no bearish
+reversal pattern, so a SHORT candle entry cannot be expressed at all - confirmed
+when `CDLSHOOTINGSTAR` raised `unknown candlestick pattern` during a replay.
+A third minimal option is therefore: add 2-3 bearish patterns (shooting star,
+bearish engulfing, evening star) under the same `cdl_*` helpers.
