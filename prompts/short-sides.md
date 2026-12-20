@@ -59,3 +59,52 @@ Post meme-fade + funding summary to COMS bus if collaborating. Use `coms_share.s
   }
 ]
 ```
+## Additional Short-Sides Examples
+
+### Example 4 - Funding Arbitrage Between Exchanges
+```json
+{
+  "idea": "Short DOGEUSDT when 8h funding > +0.1% on Binance AND < +0.05% on Kraken, arbitrage the spread",
+  "meme_or_major": "meme",
+  "full_entry": { ... complete JSON entry ... },
+  "variants_tested": ["funding > +0.08% spread only", "funding > +0.15% spread", "funding > +0.2% spread"],
+  "discarded_reasons": ["Spread > +0.08% too rare on memes", "Spread > +0.15% produces n<10", "Spread > +0.2% — funding data not available on frozen snapshot"],
+  "limitations": ["Frozen OMS-1 snapshot may not have multi-exchange funding data; MEMECOIN 70bp cost per entry"]
+}
+```
+
+### Example 5 - Structure Fade with Candlestick Confirmation
+```json
+{
+  "idea": "Short WIFUSDT when 3 consecutive higher closes AND CDLSHOOTINGSTAR pattern AND RSI(14) > 70",
+  "meme_or_major": "meme",
+  "full_entry": { ... complete JSON entry ... },
+  "variants_tested": ["2 consecutive closes only", "CDLHAMMER instead of SHOOTINGSTAR", "RSI > 80 only"],
+  "discarded_reasons": ["2 closes only lacks structure confirmation — many false signals", "CDLHAMMER signals reversal up, not fade down", "RSI > 80 alone — price stays overbought weeks on low liquidity"],
+  "limitations": ["CDLSHOOTINGSTAR not in default TA-Lib OMS-1 candlestick set — verify pattern availability"]
+}
+```
+
+### Example 6 - Relative-Strength Rotation Play
+```json
+{
+  "idea": "Short PEPEUSDT when BTC close > SMA(20) AND ETH close > SMA(20) AND PEPE close < SMA(20) AND RSI(14) > 70",
+  "meme_or_major": "relative-strength",
+  "full_entry": { ... complete JSON entry ... },
+  "variants_tested": ["BTC SMA(10) > SMA(20) only", "ETH SMA(20) > SMA(50) only", "RSI > 80 only"],
+  "discarded_reasons": ["BTC SMA(10) too fast — many false risk-on signals", "ETH SMA(50) too slow — misses the rotation window", "RSI > 80 alone — no regime confirmation"],
+  "limitations": ["Requires both BTC AND EMA confirmation — may reduce trade count significantly; MEMECOIN 70bp cost"]
+}
+```
+
+### Example 7 - Multi-Meme Basket Fade
+```json
+{
+  "idea": "Short a basket of SHIBUSDT PEPEUSDT WIFUSDT simultaneously when funding > +0.05% across all three AND RSI(14) > 70 on each",
+  "meme_or_major": "meme",
+  "full_entry": { ... complete JSON entry ... },
+  "variants_tested": ["2-of-3 memes only", "funding > +0.03% only", "RSI > 80 only"],
+  "discarded_reasons": ["2-of-3 reduces edge — one strong signal drowns the other", "funding > +0.03% too frequent — n too high", "RSI > 80 only — no structure confirmation"],
+  "limitations": ["Submitting multiple meme entries under same agent_id inflates N but may trigger DSR duplicate penalties"]
+}
+```

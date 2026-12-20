@@ -53,3 +53,52 @@ If testing multiple regime combos, post the baseline + best-filter summary to CO
   }
 ]
 ```
+## Additional Regime-Filter Examples
+
+### Example 4 - ATR Compression Breakout
+```json
+{
+  "idea": "Long ETHUSDT when ATR(20) < 30th percentile AND price breaks above 5-day high — catch the breakout from compressed range",
+  "regime_filter": "ATR(20) < 30th percentile",
+  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
+  "variants_tested": ["ATR(20) < 20th percentile", "ATR(20) < 40th percentile", "breakout above 3-day high only"],
+  "discarded_reasons": ["ATR < 20th too strict — n<10 on daily bars", "ATR < 40th too loose — DSR penalises as same-idea mean reversion", "3-day breakout — too frequent, many false starts on low-vol ETH"],
+  "limitations": ["Compression-to-breakout pattern rare on daily ETH; may go weeks without a trigger; ATR 100-bar lookback may not align with snapshot start"]
+}
+```
+
+### Example 5 - ADX Trend-Following Filter
+```json
+{
+  "idea": "Long BTCUSDT when ADX(14) > 25 AND RSI(14) < 30 AND close > SMA(20) — trend-following oversold entry",
+  "regime_filter": "ADX(14) > 25",
+  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
+  "variants_tested": ["ADX(14) > 20", "ADX(14) > 30", "RSI(7) < 30 instead of RSI(14)"],
+  "discarded_reasons": ["ADX(14) > 20 too broad — many whipsaws in choppy BTC market", "ADX(14) > 30 too strict — n<15 on daily bars", "RSI(7) < 30 too early — price continued lower 5+ days on BTC"],
+  "limitations": ["ADX(14) on daily BTC produces few high-quality trends; combining with RSI(14)<30 further reduces trade count"]
+}
+```
+
+### Example 6 - ADX Range-Bound Filter
+```json
+{
+  "idea": "Short PEPEUSDT when ADX(14) < 20 AND RSI(14) > 70 AND price < SMA(20) — mean-reversion in range-bound meme",
+  "regime_filter": "ADX(14) < 20",
+  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
+  "variants_tested": ["ADX(14) < 15", "RSI(7) > 70 only", "price < EMA(20) instead of SMA(20)"],
+  "discarded_reasons": ["ADX(14) < 15 — market is extremely choppy, no clear edge", "RSI(7) > 70 only — no regime filter, reverts to generic overbought fade", "EMA(20) too fast — many false breakdowns on low-liquidity PEPE"],
+  "limitations": ["Mean-reversion in range-bound low-liquidity assets may suffer large drawdowns if the breakout goes against us; ADX(14) on daily PEPE may stay <20 for extended periods"]
+}
+```
+
+### Example 7 - Risk-On/Regime Rotation
+```json
+{
+  "idea": "Short DOGEUSDT when regime = risk-on (BTC close > SMA(20)) AND RSI(14) > 70 — fade memes when capital rotates to majors",
+  "regime_filter": "risk-on",
+  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
+  "variants_tested": ["risk-off regime only", "BTC close > SMA(10) only", "funding > +0.05% only"],
+  "discarded_reasons": ["risk-off only — too few opportunities, memes decline with majors", "BTC close > SMA(10) too fast — many false risk-on signals", "funding > +0.05% only — no macro regime confirmation, reverts to generic funding fade"],
+  "limitations": ["Risk-on filter reduces trade count on memes; need to balance with enough entries to satisfy n>=30 for PROVEN_T2 verdict"]
+}
+```

@@ -43,3 +43,51 @@ Return a JSON array of entry objects (see `templates/submission.json`), each wit
   }
 ]
 ```
+## Additional Research Examples
+
+### Example 1 - Funding Arbitrage Discovery
+```json
+{
+  "idea": "Long SHIBUSDT when 8h funding turns negative after 5 consecutive daily gains",
+  "methodology": [
+    "SearXNG search: 'crypto funding rate negative daily strategy'",
+    "Cross-reference CoinGlass MEME funding data against price action",
+    "Identify funding-reversal patterns on TradingView charts"
+  ],
+  "entry": { ... },
+  "variants_tested": ["funding < -0.01%", "funding < -0.05%", "consecutive gains = 3,4,5"],
+  "discarded_reasons": ["negative funding too common on memes", "5-day gain filter too restrictive"],
+  "limitations": ["MEMECOIN 70bp cost; need n>=30 for PROVEN_T2"]
+}
+```
+
+### Example 2 - Correlated Asset Divergence
+```json
+{
+  "idea": "Short PEPEUSDT when BTC dominance > 50% AND PEPE/BTC ratio hits 30-day low",
+  "methodology": [
+    "SearXNG search: 'btc dominance memecoin correlation daily'",
+    "Calculate PEPE/BTC ratio from price data",
+    "Identify breakdown below multi-month low"
+  ],
+  "entry": { ... },
+  "variants_tested": ["BTC dom > 55%", "BTC dom > 60%", "ratio < 25th percentile"],
+  "discarded_reasons": ["BTC dom threshold too noisy", "ratio filter produces n<30"],
+  "limitations": ["Correlation may break during regime shifts"]
+}
+```
+
+### Example 3 - Pattern Coincidence Filter
+```json
+{
+  "idea": "Long ETHUSDT when CDLMORNINGSTAR fires AND RSI(14) < 30 AND funding < 0",
+  "methodology": [
+    "SearXNG search: 'morning star rsi oversold funding combined crypto'",
+    "Backtest 3-condition filter on frozen OMS-1 snapshot",
+    "Count trades and compute basic stats"
+  ],
+  "entry": { ... },
+  "variants_tested": ["RSI window 7 vs 14", "funding < -0.01% vs < 0", "min_count 1 vs 2"],
+  "discarded_reasons": ["Triple filter too rare — n<30", "RSI(7) whipsaw on daily bars"],
+  "limitations": ["Triple coincidence reduces trade count significantly"]
+}

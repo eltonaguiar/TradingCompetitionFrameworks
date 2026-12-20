@@ -52,3 +52,54 @@ Post a summary of the baseline entry + best mutation to the COMS bus if collabor
   }
 ]
 ```
+## Additional Variations Examples
+
+### Example 4 - Multi-Axis Grid Search
+```json
+{
+  "baseline_entry_id": "entry_rsi_ethusdt.json",
+  "mutation_axes": {
+    "rsi_window": [7, 14, 21],
+    "rsi_threshold": [30, 35, 40],
+    "tp_atr": [2.0, 3.0],
+    "time_stop": [10, 15]
+  },
+  "trials_declared": 54,
+  "results": [
+    { "config": {"rsi_window":7, "rsi_threshold":30, "tp_atr":2.0, "time_stop":10}, "trades": 67, "WR": 0.52, "PF_1x": 1.12, "PF_2x": 0.68, "DSR": 0.812, "verdict": "PROMISING" },
+    { "config": {"rsi_window":21, "rsi_threshold":40, "tp_atr":3.0, "time_stop":15}, "trades": 12, "WR": 0.35, "PF_1x": 0.71, "PF_2x": 0.41, "DSR": 0.978, "verdict": "INSUFFICIENT_N" }
+  ],
+  "best_config": {"rsi_window":7, "rsi_threshold":30, "tp_atr":2.0, "time_stop":10},
+  "conclusion": "PROMISING — n>30 with positive PF_1x; consider submitting across 2 symbols under same hypothesis_id"
+}
+```
+
+### Example 5 - Funding-Focused Mutations
+```json
+{
+  "baseline_entry_id": "entry_funding-carry-btc.json",
+  "mutation_axes": {"funding_threshold": [+0.03%, +0.05%, +0.1%], "rsi_window": [7, 14], "tp_atr": [2.5, 3.5]},
+  "trials_declared": 18,
+  "results": [
+    { "config": {"funding_threshold":0.03, "rsi_window":7, "tp_atr":2.5}, "trades": 34, "WR": 0.45, "PF_1x": 0.98, "PF_2x": 0.57, "DSR": 0.915, "verdict": "UNDER_POWERED" },
+    { "config": {"funding_threshold":0.1, "rsi_window":14, "tp_atr":3.5}, "trades": 8, "WR": 0.29, "PF_1x": 0.63, "PF_2x": 0.31, "DSR": 0.999, "verdict": "INSUFFICIENT_N" }
+  ],
+  "best_config": {"funding_threshold":0.03, "rsi_window":7, "tp_atr":2.5},
+  "conclusion": "FLAWED — extreme funding events too rare for daily bars; consider weekly or 4h timeframe"
+}
+```
+
+### Example 6 - Pattern min_count Escalation
+```json
+{
+  "baseline_entry_id": "entry_hammer_btcusdt.json",
+  "mutation_axes": {"pattern_min_count": [1, 2, 3], "tp_atr": [2.0, 3.0], "sl_atr": [1.0, 1.5]},
+  "trials_declared": 18,
+  "results": [
+    { "config": {"pattern_min_count":1, "tp_atr":2.0, "sl_atr":1.0}, "trades": 51, "WR": 0.49, "PF_1x": 1.03, "PF_2x": 0.61, "DSR": 0.891, "verdict": "INSUFFICIENT_N" },
+    { "config": {"pattern_min_count":2, "tp_atr":3.0, "sl_atr":1.5}, "trades": 28, "WR": 0.55, "PF_1x": 0.94, "PF_2x": 0.52, "DSR": 0.934, "verdict": "UNDER_POWERED" }
+  ],
+  "best_config": {"pattern_min_count":1, "tp_atr":2.0, "sl_atr":1.0},
+  "conclusion": "DUPLICATE — same trade count as baseline; no edge gained by requiring 2 of 8 patterns"
+}
+```
