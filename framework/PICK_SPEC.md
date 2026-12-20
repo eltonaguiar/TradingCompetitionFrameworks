@@ -50,7 +50,7 @@ Every named indicator and pattern has one canonical implementation in the harnes
                  "CDLINVERTEDHAMMER", "CDLDRAGONFLYDOJI", "CDLTRISTAR"],
     "min_count": 1
   },
-  "entry_rule": "next bar open after a signal bar that closes above its own midpoint",
+  "entry_rule": "next bar open",
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "close below the signal bar low before entry",
   "justification": {
