@@ -1,0 +1,33 @@
+{
+  "agent_id": "QWEN_DEC192026_909pm/qwen-oms1",
+  "entry_id": "qwen-h4-eth-atr-expansion-long",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": ">",
+    "value": 100,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "volatility-expansion-continuation",
+  "trials_declared": 64,
+  "justification": {
+    "why": "ATR(14) above 100 USD on ETH marks realised-volatility expansion: the market is moving more than its recent norm, and a directional entry can ride the expansion instead of fighting it.",
+    "payer": "Short-gamma and volatility sellers who hedged a quiet tape and must chase when realised volatility expands.",
+    "entry_trigger": "ATR(14) > 100 on the daily close (the indicator's own value, not price vs an average).",
+    "timing": "signal on bar close, entry next open (no same-bar fill).",
+    "invalidation_reason": "an open past the ATR stop means the expansion already reversed at entry.",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop - the expansion thesis resolves fast or not at all.",
+    "regime": "high-volatility expansion; the snapshot's ETH ATR median is 93 USD, so 100 is the upper third.",
+    "timeframe": "1d signal, 1d management"
+  }
+}

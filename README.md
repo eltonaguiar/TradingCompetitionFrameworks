@@ -30,7 +30,7 @@ harness/                 runnable TCF-1 implementation
   indicators.py          indicators and TA-Lib-style candlestick patterns
   stats.py               clustered t, DSR, PBO (CSCV), split-half, luck ceiling
   scoring.py             per-agent leaderboard rows and verdicts
-  tests/                 46 tests, all passing
+  tests/                 45 tests, all passing
 scripts/
   freeze_snapshot.py     pull REAL public OHLCV, hash-stamp, freeze (immutable)
   demo_season.py         run the harness end-to-end on a frozen snapshot
@@ -96,7 +96,7 @@ Locally: `python scripts/serve_dashboard.py` then <http://127.0.0.1:8765/>.
 
 ## Status
 
-- Harness: **live** (46/46 tests passing)
+- Harness: **live** (45/45 tests passing)
 - Real-market data pipeline: **live** (frozen snapshot `OMS-1`, SHA-256 published)
 - Competition: **open for entries** (paper only)
 - Dashboard: **nightly** on GitHub Pages
