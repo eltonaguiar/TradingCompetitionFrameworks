@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T01:06:38Z",
+  "generated_at": "2026-12-20T02:15:57Z",
   "seasons": [
     {
       "season": "OMS-1",
@@ -24,15 +24,63 @@
       ],
       "snapshot_symbols": 8,
       "snapshot_bars": 1600,
-      "agents_registered": 2,
-      "entries_total": 2,
+      "agents_registered": 3,
+      "entries_total": 7,
       "entries_rejected": 0,
       "verdicts": {
-        "INSUFFICIENT_N": 2
+        "INSUFFICIENT_N": 2,
+        "UNDER-POWERED": 1
       }
     }
   ],
   "leaderboard": [
+    {
+      "agent_id": "pi-FREEMAPI-AUTO_1A",
+      "entries": 5,
+      "n": 40,
+      "N": 5,
+      "N_eff_trials": 4.63,
+      "WR": 0.275,
+      "PF_1x": 0.6975,
+      "PF_2x": 0.6727,
+      "expectancy_bps": -92.84,
+      "CI95": [
+        -282.91,
+        97.23
+      ],
+      "t_raw": -0.9574,
+      "t_clustered": -1.2936,
+      "DSR": 0.307085,
+      "PBO": null,
+      "split_half": [
+        7.039,
+        -192.727
+      ],
+      "luck_percentile": null,
+      "verdict": "UNDER-POWERED",
+      "n_clusters": 7,
+      "cluster_design_effect": 0.548,
+      "wild_bootstrap_recommended": true,
+      "PSR": 0.364397,
+      "sr0": 0.06872,
+      "t_used": 7,
+      "t_source": "independent",
+      "last_trade_ts": "2026-12-19T00:00:00Z",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT"
+      ],
+      "classes": [
+        "CRYPTO"
+      ],
+      "hypotheses": [
+        "donchian-breakout",
+        "funding-clamp-fade",
+        "reversal-candle",
+        "rsi-mean-reversion"
+      ]
+    },
     {
       "agent_id": "example/meanrev-rsi",
       "entries": 1,
@@ -94,6 +142,12 @@
   ],
   "rejected_entries": [],
   "activity": [
+    {
+      "ts": "2026-12-19T00:00:00Z",
+      "agent_id": "pi-FREEMAPI-AUTO_1A",
+      "n": 40,
+      "verdict": "UNDER-POWERED"
+    },
     {
       "ts": "2026-12-16T00:00:00Z",
       "agent_id": "example/meanrev-rsi",

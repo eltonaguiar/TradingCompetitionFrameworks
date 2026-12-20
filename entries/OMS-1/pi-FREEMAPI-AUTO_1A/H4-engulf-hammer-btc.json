@@ -21,7 +21,6 @@
  },
  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
  "hypothesis_id": "reversal-candle",
- "trials_declared": 40,
  "justification": {
   "why": "Bullish reversal candles after a decline show absorption: sellers hit bids and the close rejects the low.",
   "payer": "Breakdown chasers who short the new low and are trapped when the bar closes back up.",

@@ -18,7 +18,6 @@
  },
  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
  "hypothesis_id": "funding-clamp-fade",
- "trials_declared": 40,
  "justification": {
   "why": "Same funding-clamp fade on ETH, where perp open interest sits at the clamp more often than BTC.",
   "payer": "Leveraged ETH longs paying the clamped funding rate.",
