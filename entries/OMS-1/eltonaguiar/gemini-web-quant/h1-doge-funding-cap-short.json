@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/gemini-web-quant",
+  "entry_id": "h1-doge-funding-cap-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "memecoin-crowded-funding-fade",
+  "justification": {
+    "why": "In a muted or risk-off derivatives regime where perpetual funding rarely clears its +1.0 bps baseline clamp, DOGEUSDT reaching >= 1.0 bps marks locally crowded retail long positioning that pays positive carry to shorts and tends to unwind sharply. Revised from an initial > 2.0 bps / stop-entry draft after dry-run revealed the 1.0 bps cap and buy-side-only stop parser.",
+    "payer": "Leveraged retail memecoin longs paying baseline-or-higher funding into thin spot demand and unwinding when relief rallies stall",
+    "entry_trigger": "Daily funding_8h_bps >= 1.0 on DOGEUSDT bar close",
+    "timing": "Funding evaluated on daily bar close; filled at next bar open with zero same-bar look-ahead",
+    "invalidation_reason": "A next-bar open beyond the ATR stop indicates a violent squeeze gap or unfillable flash move that voids the setup",
+    "exit_logic": "3.0 ATR profit target clears the 140 bps 2x MEMECOIN stress cost with room to spare, 1.5 ATR hard stop caps squeeze risk (2:1 payoff ratio), and 10-bar time stop frees capital to accumulate forward sample size",
+    "regime": "Bear-market relief rallies and short-lived memecoin long crowding",
+    "timeframe": "1d signal, 1d execution and exit management"
+  }
+}
