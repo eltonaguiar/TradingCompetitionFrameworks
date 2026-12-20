@@ -27,8 +27,15 @@ BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCI
                     "CDLDRAGONFLYDOJI", "CDLTRISTAR"}
 
 
-def validate_entry(entry):
-    """Return a list of human-readable error strings (empty = valid)."""
+def validate_entry(entry, universe=None):
+    """Return a list of human-readable error strings (empty = valid).
+
+    When ``universe`` is supplied, ``symbol`` must be a member of it. Without
+    this check a typo such as ``BTC-USD`` (the universe holds ``BTCUSDT``)
+    passes validation, replays zero trades, and still counts toward the
+    submitter's N -- raising their DSR bar for no evidence. Silent and
+    adverse-only, so it is checked here rather than left to the caller.
+    """
     errors = []
     for f in REQUIRED_FIELDS:
         if entry.get(f) in (None, "", [], {}):
@@ -38,6 +45,12 @@ def validate_entry(entry):
         errors.append("asset_class %r not in %s" % (entry.get("asset_class"), sorted(ASSET_CLASSES)))
     if entry.get("side") not in ("LONG", "SHORT"):
         errors.append("side must be LONG or SHORT")
+
+    if universe is not None:
+        sym = entry.get("symbol")
+        if sym not in set(universe):
+            errors.append("symbol %r not in the season universe %s"
+                          % (sym, sorted(universe)))
 
     sig = entry.get("signal")
     if isinstance(sig, dict):
@@ -103,6 +116,18 @@ def validate_entry(entry):
         errors.append("justification must be an object with why/payer/...")
 
     return errors
+
+
+def rule_hash(entry):
+    """Hash over the RULE only -- excludes agent_id and entry_id.
+
+    ``entry_hash`` includes ``agent_id``, so a byte-identical copy filed under a
+    second id hashes differently and is invisible to any duplicate check. This
+    variant answers "is this the same rule?", which is what dedupe needs.
+    """
+    keys = ("asset_class", "symbol", "side", "signal", "entry_rule", "exit_rule")
+    payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
 
 
 def entry_hash(entry):
