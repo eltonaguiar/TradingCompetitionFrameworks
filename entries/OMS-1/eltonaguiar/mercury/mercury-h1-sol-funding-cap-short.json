@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/mercury",
+  "entry_id": "mercury-h1-sol-funding-cap-short",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "funding-cap-crowded-longs",
+  "justification": {
+    "why": "In the frozen OMS-1 snapshot funding is capped at +1.0 bps, so funding >= 1.0 is the recorded maximum: longs are paying the most the data ever shows to hold leveraged size. That is a one-sided positioning extreme that unwinds when price stalls.",
+    "payer": "Leveraged perp longs paying peak funding who exit at market when the carry exceeds their expected edge; their covering is the short's return.",
+    "entry_trigger": "daily bar closes with funding_8h_bps >= 1.0 (op must be >=, > would never fire at the cap)",
+    "timing": "signal on bar close, entry next open so the funding reading is final and there is no same-bar look-ahead",
+    "invalidation_reason": "an open past the ATR stop means the squeeze is still running and the crowded-long thesis is wrong at entry",
+    "exit_logic": "3 ATR target vs 1.5 ATR stop clears the 19.94 bp 2x CRYPTO cost many times over; the 10-bar time stop exits a stale short before funding mean-reverts",
+    "regime": "crowded-long / late-trend distribution",
+    "timeframe": "1d signal, 1d management"
+  }
+}

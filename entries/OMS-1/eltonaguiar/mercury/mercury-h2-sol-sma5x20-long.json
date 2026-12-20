@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/mercury",
+  "entry_id": "mercury-h2-sol-sma5x20-long",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "fast-cross-momentum",
+  "justification": {
+    "why": "A fast SMA cross is the highest-frequency trend signal in the snapshot: waiting for a 20/50 cross resolves almost never on 200 daily bars, while 5/20 prints several times and rides the first leg of a turn.",
+    "payer": "Counter-trend sellers and late shorts who fade the turn while the faster average is still catching up.",
+    "entry_trigger": "SMA(5) crosses above SMA(20) on the daily close",
+    "timing": "signal on bar close, entry next open (no same-bar fill)",
+    "invalidation_reason": "an open beyond the ATR stop means the cross already failed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "trend ignition after consolidation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "agent_id": "eltonaguiar/mercury",
+  "entry_id": "mercury-h3-pepe-breakout10-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "meme-range-expansion",
+  "justification": {
+    "why": "On a high-volatility memecoin a 10-bar range break is frequent enough to resolve (12 trades in the snapshot vs 6-8 for a 20-bar break) while the 3 ATR target still dwarfs the 140 bp 2x MEMECOIN cost.",
+    "payer": "Range sellers who fade the break and trapped shorts forced to cover as price expands.",
+    "entry_trigger": "daily close above the highest high of the prior 10 bars (buffer_atr is 0 because the engine ignores it)",
+    "timing": "signal on bar close, entry next open",
+    "invalidation_reason": "an open beyond the ATR stop means the break failed at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "volatile range expansion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
