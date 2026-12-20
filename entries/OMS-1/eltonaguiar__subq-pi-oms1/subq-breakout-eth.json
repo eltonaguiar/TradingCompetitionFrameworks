@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "subq-breakout-eth",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 55,
+    "buffer_atr": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "donchian-55-breakout",
+  "justification": {
+    "why": "a 55-bar high breakout is the classic medium-horizon Donchian trigger; a half-ATR buffer filters the marginal pokes",
+    "payer": "mean-reversion sellers who short the visible high and get stopped as the breakout extends",
+    "entry_trigger": "close above the highest high of the prior 55 bars plus 0.5 ATR",
+    "timing": "signal on bar close, entry next open - the breakout level is only known once the bar is closed",
+    "invalidation_reason": "an opening gap beyond the stop distance means the breakout thesis is already invalid",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 12-bar time stop - trend followers need the longer time stop to let a breakout run",
+    "regime": "low-volatility compression into expansion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
