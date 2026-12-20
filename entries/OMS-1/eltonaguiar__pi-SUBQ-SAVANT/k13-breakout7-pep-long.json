@@ -1,0 +1,33 @@
+{
+ "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+ "submitted_at": null,
+ "season": "OMS-1",
+ "entry_rule": "next bar open",
+ "entry_id": "k13-breakout7-pep-long",
+ "asset_class": "MEMECOIN",
+ "symbol": "PEPEUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "breakout",
+  "lookback": 7,
+  "buffer_atr": 0.0
+ },
+ "exit_rule": {
+  "tp_atr": 2.5,
+  "sl_atr": 1.0,
+  "time_stop_bars": 8
+ },
+ "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+ "hypothesis_id": "breakout7-pep",
+ "justification": {
+  "why": "7-bar Donchian break on PEPE; fires often enough on high-vol days to measure; shorter lookback than the dominant 20-bar cluster",
+  "payer": "range faders who sell the 7-bar high and must cover when it breaks; provides a clean who-loses story",
+  "entry_trigger": "close outside the prior 7-bar high/low range on the signal bar",
+  "timing": "signal on the close, entry the next open, so the breakout bar is complete",
+  "invalidation_reason": "a close back inside the 7-bar range says the break was noise",
+  "exit_logic": "2.5 ATR target, 1 ATR stop, 8-bar time stop - short leash because most 7-bar breaks fail fast",
+  "regime": "expanding",
+  "timeframe": "1d signal, 1d management"
+ },
+ "trials_declared": 8
+}
