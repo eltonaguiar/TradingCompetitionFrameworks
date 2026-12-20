@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h3-sol-carry-deep-neg-funding",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": "<", "value": -0.5},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens below the signal close by more than 1.5 ATR",
+  "hypothesis_id": "sol-deep-negative-funding-long",
+  "justification": {
+    "why": "Funding below -0.5 bps on SOLUSDT means perp shorts pay longs to stay short; that is a crowded short positioning extreme, and the carry payer is forced to cover on any bounce.",
+    "payer": "crowded perp shorts paying negative funding to hold a short that is already stretched; when price ticks up they lose on both funding and mark-to-market and are forced to buy back",
+    "entry_trigger": "funding_8h_bps < -0.5 on the signal bar close for SOLUSDT (a deep negative print, not the routine small-negative level)",
+    "timing": "signal is read on the daily close of the funding snapshot; entry is the next bar open, so the funding extreme is observed before we act and no same-bar look-ahead is possible",
+    "invalidation_reason": "a gap down at the next open beyond the 1.5 ATR stop means the short side is still winning, so the squeeze thesis is already wrong at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: targets the squeeze bounce while cutting the trade if the crowded short side takes another leg down",
+    "regime": "high-volatility or range, when funding extremes actually mean positioning stress; not a calm low-vol uptrend",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
