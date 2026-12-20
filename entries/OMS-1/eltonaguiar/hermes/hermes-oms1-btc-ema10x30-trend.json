@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/hermes",
+  "entry_id": "hermes-oms1-btc-ema10x30-trend",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 30,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "hypothesis_id": "ema-cross-trend",
+  "justification": {
+    "why": "A 10/30 EMA golden cross on daily BTC marks a shift from short-term selling pressure to trend continuation, and the edge is riding the multi-bar leg that follows.",
+    "payer": "Late momentum chasers and mean-reversion sellers fading a fresh trend leg; they provide the continuation fuel and then get stopped when the trend persists.",
+    "entry_trigger": "EMA(10) crosses above EMA(30) on the close of the signal bar.",
+    "timing": "Signal is evaluated on the bar close and entry is the next bar open, so the cross is already confirmed and there is no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 1.5 ATR stop on the entry bar the setup was already dead at entry, so the pick is void rather than filled.",
+    "exit_logic": "3 ATR target lets a real trend leg run, 1.5 ATR stop caps a failed breakout at half the target distance, and a 20-bar time stop releases capital when the trend stalls.",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
