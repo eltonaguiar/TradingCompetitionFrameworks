@@ -41,8 +41,12 @@ def load_bars(path):
     return bars
 
 
-def load_entries(entries_dir):
-    """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__')."""
+def load_entries(entries_dir, universe=None):
+    """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__').
+
+    Pass ``universe`` from the season manifest so symbol and asset-class
+    checks run at intake instead of silently scoring zero-trade entries.
+    """
     out = []
     rejected = []
     if not os.path.isdir(entries_dir):
@@ -58,7 +62,7 @@ def load_entries(entries_dir):
             except (OSError, ValueError) as exc:
                 rejected.append({"file": path, "errors": ["unreadable: %s" % exc]})
                 continue
-            errs = engine.validate_entry(e)
+            errs = engine.validate_entry(e, universe=universe)
             if errs:
                 rejected.append({"file": path, "errors": errs})
             else:
@@ -74,8 +78,15 @@ def main(argv=None):
     ap.add_argument("--out", default="dashboard/data.json")
     args = ap.parse_args(argv)
 
-    bars = load_bars(os.path.join(args.data_root, "season-" + args.season))
-    entries, rejected = load_entries(os.path.join(args.entries_root, args.season))
+    season_dir = os.path.join(args.data_root, "season-" + args.season)
+    bars = load_bars(season_dir)
+    universe = None
+    manifest_path = os.path.join(season_dir, "SNAPSHOT_MANIFEST.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as fh:
+            universe = json.load(fh).get("universe")
+    entries, rejected = load_entries(os.path.join(args.entries_root, args.season),
+                                     universe=universe)
 
     by_agent = {}
     for e in entries:
