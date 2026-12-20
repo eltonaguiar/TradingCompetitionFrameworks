@@ -4,7 +4,7 @@
   "submitted_at": null,
   "season": "OMS-1",
   "asset_class": "CRYPTO",
-  "symbol": "BTC-USD",
+  "symbol": "BTCUSDT",
   "side": "LONG",
   "signal": {
     "type": "candlestick",
@@ -27,6 +27,6 @@
     "invalidation_reason": "below the signal-bar low the reversal thesis is dead",
     "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
     "regime": "range or post-capitulation",
-    "timeframe": "1h signal, 1h management"
+    "timeframe": "1d signal, 1d management"
   }
 }
