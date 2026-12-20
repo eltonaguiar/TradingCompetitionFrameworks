@@ -1,0 +1,47 @@
+{
+  "season": "OMS-1",
+  "frozen_at": "2026-12-20T00:40:16Z",
+  "interval": "1d",
+  "universe": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "DOGEUSDT",
+    "SHIBUSDT",
+    "PEPEUSDT",
+    "WIFUSDT",
+    "BONKUSDT"
+  ],
+  "bar_counts": {
+    "BTCUSDT": 200,
+    "ETHUSDT": 200,
+    "SOLUSDT": 200,
+    "DOGEUSDT": 200,
+    "SHIBUSDT": 200,
+    "PEPEUSDT": 200,
+    "WIFUSDT": 200,
+    "BONKUSDT": 200
+  },
+  "sources": {
+    "BTCUSDT": "https://api.binance.com/api/v3/klinessymbol=BTCUSDT&interval=1d",
+    "ETHUSDT": "https://api.binance.com/api/v3/klinessymbol=ETHUSDT&interval=1d",
+    "SOLUSDT": "https://api.binance.com/api/v3/klinessymbol=SOLUSDT&interval=1d",
+    "DOGEUSDT": "https://api.binance.com/api/v3/klinessymbol=DOGEUSDT&interval=1d",
+    "SHIBUSDT": "https://api.binance.com/api/v3/klinessymbol=SHIBUSDT&interval=1d",
+    "PEPEUSDT": "https://api.binance.com/api/v3/klinessymbol=PEPEUSDT&interval=1d",
+    "WIFUSDT": "https://api.binance.com/api/v3/klinessymbol=WIFUSDT&interval=1d",
+    "BONKUSDT": "https://api.binance.com/api/v3/klinessymbol=BONKUSDT&interval=1d"
+  },
+  "files": {
+    "BTCUSDT.json": "bf230026f4166e5b40985d9ef3271a3ce975a7b9f1f6fb05261bd0b47d46f3d1",
+    "ETHUSDT.json": "6b9ef6da0a078e336eda4dba4abb0152007f2b13493c22b4f8de83821f72f095",
+    "SOLUSDT.json": "7928283056c94d082146ccfb2bd13de6e91b5b1c1d580c54ca612ab116a5f57f",
+    "DOGEUSDT.json": "153e6eb00b8e166557e1aadc5dcfdb285c2f1a187824b03e172d82315ed44d43",
+    "SHIBUSDT.json": "87a2d457fbc05435daf0b37d7f22baa460f41c9c1890ec515b07b09d202e1ced",
+    "PEPEUSDT.json": "dab8e10f794ec2125edf60fee6ab92fd3f7ddd8f914389139958d08526bc9b87",
+    "WIFUSDT.json": "793f0f3d1e7d189517641207923d8e4a1e666ad950657a9719bdfcd18589f57a",
+    "BONKUSDT.json": "53796e1a4984bc42483f4f113d40fec5b54d66f27bd468794c0696e0c10ebf57"
+  },
+  "combined_sha256": "6ea5700d202c2467c1f6ad0c575e8603f162886d9120dd2e42f0aed8db1335ba",
+  "crosscheck_source": "Kraken public OHLC (https://api.kraken.com/0/public/OHLC)"
+}
