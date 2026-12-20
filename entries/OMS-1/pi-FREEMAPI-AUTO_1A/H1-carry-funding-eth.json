@@ -1,0 +1,32 @@
+{
+ "agent_id": "pi-FREEMAPI-AUTO_1A",
+ "entry_id": "H1-carry-funding-eth",
+ "asset_class": "CRYPTO",
+ "symbol": "ETHUSDT",
+ "side": "SHORT",
+ "signal": {
+  "type": "carry",
+  "metric": "funding_8h_bps",
+  "op": ">=",
+  "value": 1.0
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 3.0,
+  "sl_atr": 1.5,
+  "time_stop_bars": 10
+ },
+ "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+ "hypothesis_id": "funding-clamp-fade",
+ "trials_declared": 40,
+ "justification": {
+  "why": "Same funding-clamp fade on ETH, where perp open interest sits at the clamp more often than BTC.",
+  "payer": "Leveraged ETH longs paying the clamped funding rate.",
+  "entry_trigger": "funding_8h_bps >= 1.0 on the signal bar",
+  "timing": "signal read on bar close, entry next open so no same-bar look-ahead",
+  "invalidation_reason": "a gap past the stop means the setup was already invalidated at entry",
+  "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+  "regime": "high-leverage trend",
+  "timeframe": "1d signal, 1d management"
+ }
+}
