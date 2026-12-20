@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h5-shib-short-rsi14-75",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
+  "hypothesis_id": "shib-rsi14-overbought-fade",
+  "justification": {
+    "why": "An RSI(14) above 75 on a retail-driven memecoin marks a crowd that has already bought. Memecoin rallies overshoot because attention arrives faster than liquidity, so the next few bars often retrace toward the prior range.",
+    "payer": "retail attention buyers who chase SHIB after a multi-day green run and sell at the first red candle, plus late shorts covering into the initial spike",
+    "entry_trigger": "RSI(14) > 75 on the signal bar close for SHIBUSDT",
+    "timing": "signal is read at the daily close and entry is the next bar open, so the overbought bar is fully formed before acting",
+    "invalidation_reason": "a next-open gap above the 1.5 ATR stop means the rally is extending rather than fading, so the entry condition is void",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 5-bar time stop: memecoin snap-backs are fast and noisy, so take profit early and cap the hold",
+    "regime": "high-volatility memecoin rally / overbought range",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

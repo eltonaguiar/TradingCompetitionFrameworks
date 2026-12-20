@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h4-btc-short-rsi2-90",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 90,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
+  "hypothesis_id": "btc-rsi2-overbought-fade",
+  "justification": {
+    "why": "A 2-period RSI above 90 on BTCUSDT is a one- or two-bar vertical spike. In a market where most daily moves mean-revert, paying up after two large up closes has poor short-horizon odds.",
+    "payer": "short-horizon breakout buyers and momentum chasers who enter after the second large green candle and sell into the first stall",
+    "entry_trigger": "RSI(2) > 90 on the signal bar close for BTCUSDT",
+    "timing": "signal is evaluated at the bar close and the trade enters at the next bar open, so the spike bar is complete and there is no same-bar look-ahead",
+    "invalidation_reason": "if the next bar gaps above the 1.5 ATR stop, the spike is still accelerating and the fade thesis is already wrong before entry",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 5-bar time stop: a short-horizon snap-back capture with risk capped before a trend can resume",
+    "regime": "short-term overbought spike inside a range or choppy market",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
