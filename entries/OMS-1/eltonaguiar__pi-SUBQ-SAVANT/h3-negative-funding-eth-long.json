@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h3-negative-funding-eth-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": "<", "value": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens below the signal bar low",
+  "hypothesis_id": "negative-funding-long",
+  "justification": {
+    "why": "negative funding means shorts pay longs to hold: being long is paid to wait, and the crowd is positioned the wrong way",
+    "payer": "shorts who crowded into a falling market and now pay funding every 8 hours to stay short",
+    "entry_trigger": "funding_8h_bps < 0 on the signal bar",
+    "timing": "funding is a settled number on the bar, entry is the next open",
+    "invalidation_reason": "a new low under the signal bar means the crowd is right and the carry is being paid for a losing side",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: the carry pays while the position is held, the ATR exits bound the risk",
+    "regime": "capitulation or squeeze",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)"
+  }
+}

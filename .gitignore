@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+dashboard/open_prs.json
+dashboard/open_issues.json
+dashboard/deploy_status.json

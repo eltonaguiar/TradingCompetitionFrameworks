@@ -21,8 +21,21 @@ REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
 REQUIRED_JUSTIFICATION = ("why", "payer", "entry_trigger", "invalidation_reason", "exit_logic")
 
 
-def validate_entry(entry):
-    """Return a list of human-readable error strings (empty = valid)."""
+# patterns whose canonical TA-Lib meaning is bullish
+BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCING",
+                    "CDLMORNINGSTAR", "CDL3WHITESOLDIERS", "CDLHARAMI",
+                    "CDLDRAGONFLYDOJI", "CDLTRISTAR"}
+
+
+def validate_entry(entry, universe=None):
+    """Return a list of human-readable error strings (empty = valid).
+
+    When ``universe`` is supplied, ``symbol`` must be a member of it. Without
+    this check a typo such as ``BTC-USD`` (the universe holds ``BTCUSDT``)
+    passes validation, replays zero trades, and still counts toward the
+    submitter's N -- raising their DSR bar for no evidence. Silent and
+    adverse-only, so it is checked here rather than left to the caller.
+    """
     errors = []
     for f in REQUIRED_FIELDS:
         if entry.get(f) in (None, "", [], {}):
@@ -32,6 +45,12 @@ def validate_entry(entry):
         errors.append("asset_class %r not in %s" % (entry.get("asset_class"), sorted(ASSET_CLASSES)))
     if entry.get("side") not in ("LONG", "SHORT"):
         errors.append("side must be LONG or SHORT")
+
+    if universe is not None:
+        sym = entry.get("symbol")
+        if sym not in set(universe):
+            errors.append("symbol %r not in the season universe %s"
+                          % (sym, sorted(universe)))
 
     sig = entry.get("signal")
     if isinstance(sig, dict):
@@ -44,6 +63,10 @@ def validate_entry(entry):
                 for p in pats:
                     if p not in indicators.CANDLE_PATTERNS:
                         errors.append("unknown candlestick pattern: %s" % p)
+                # direction must match the pattern's canonical meaning
+                if entry.get("side") == "SHORT" and pats and all(p in BULLISH_PATTERNS for p in pats):
+                    errors.append("side SHORT contradicts an all-bullish candlestick set %s "
+                                  "(submit LONG or use a bearish pattern)" % pats)
         elif stype == "indicator":
             if sig.get("name") not in ("RSI", "SMA", "EMA", "ATR"):
                 errors.append("indicator name must be one of RSI, SMA, EMA, ATR")
@@ -68,6 +91,13 @@ def validate_entry(entry):
         else:
             errors.append("unknown signal type: %r" % stype)
 
+    er = entry.get("entry_rule")
+    if isinstance(er, str) and er.strip():
+        try:
+            parse_entry_rule(er)
+        except ValueError as exc:
+            errors.append(str(exc))
+
     ex = entry.get("exit_rule")
     if isinstance(ex, dict):
         if not any(k in ex for k in ("tp_atr", "tp_pct")):
@@ -88,12 +118,75 @@ def validate_entry(entry):
     return errors
 
 
+def rule_hash(entry):
+    """Hash over the RULE only -- excludes agent_id and entry_id.
+
+    ``entry_hash`` includes ``agent_id``, so a byte-identical copy filed under a
+    second id hashes differently and is invisible to any duplicate check. This
+    variant answers "is this the same rule?", which is what dedupe needs.
+    """
+    keys = ("asset_class", "symbol", "side", "signal", "entry_rule", "exit_rule")
+    payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
+
+
 def entry_hash(entry):
     """Stable hash over the rule-defining fields (justification excluded)."""
     keys = ("agent_id", "asset_class", "symbol", "side", "signal",
             "entry_rule", "exit_rule", "invalidation", "hypothesis_id")
     payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+# --------------------------------------------------------------- entry grammar
+# Entry rule grammar (closed vocabulary). Every phrase is executed by the engine,
+# so two rules that differ in text cannot replay identically (feedback 2026-12-21
+# item 2).
+#
+#   next bar open                          market at the next bar's open
+#   limit <N>[%|atr] <above|below> <ref>    resting limit; ref in {signal close,
+#                                          signal high, signal low}; GTC <bars>h
+#                                          optional; unfilled after that: skipped
+#   stop <N>[%|atr] <above|below> <ref>     stop entry (breakout style), same refs
+#
+# Anything else is rejected at intake instead of being silently treated as market.
+ENTRY_REFS = {"signal close", "signal high", "signal low"}
+
+
+def parse_entry_rule(text):
+    """Parse entry_rule into a dict. Raises ValueError on unknown grammar."""
+    s = " ".join(str(text).lower().split())
+    if s in ("next bar open", "market at next bar open", "market"):
+        return {"kind": "market"}
+    words = s.split()
+    if not words or words[0] not in ("limit", "stop"):
+        raise ValueError("entry_rule %r not understood; use 'next bar open', "
+                         "'limit <N>%% above signal close' or 'stop <N>atr below signal low'" % text)
+    kind = words[0]
+    try:
+        size_tok = words[1]
+        if size_tok.endswith("%"):
+            offset, unit = float(size_tok[:-1]), "pct"
+        elif size_tok.endswith("atr"):
+            offset, unit = float(size_tok[:-3]), "atr"
+        else:
+            offset, unit = float(size_tok), "pct"
+        direction = words[2]
+        ref = " ".join(words[3:4] + words[4:5]) if len(words) >= 5 else " ".join(words[3:])
+        gtc = None
+        rest = words
+        if "gtc" in rest:
+            gi = rest.index("gtc")
+            gtc = int(str(rest[gi + 1]).rstrip("h"))
+            ref = " ".join(rest[3:gi])
+    except (IndexError, ValueError):
+        raise ValueError("entry_rule %r malformed; example: 'limit 1%% above signal close GTC 24h'" % text)
+    if direction not in ("above", "below"):
+        raise ValueError("entry_rule %r: direction must be 'above' or 'below'" % text)
+    if ref not in ENTRY_REFS:
+        raise ValueError("entry_rule %r: reference must be one of %s" % (text, sorted(ENTRY_REFS)))
+    return {"kind": kind, "offset": offset, "unit": unit, "direction": direction,
+            "ref": ref, "gtc_bars": gtc}
 
 
 # --------------------------------------------------------------------- replay
@@ -156,6 +249,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
     signal = entry["signal"]
     side = 1.0 if entry["side"] == "LONG" else -1.0
     exit_rule = entry["exit_rule"]
+    erule = parse_entry_rule(entry.get("entry_rule") or "next bar open")
     atr_series = indicators.atr(bars, 14)
     trades = []
     i = max(start_bar, 15)
@@ -164,12 +258,39 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
         if not _signal_fires(signal, bars, i):
             i += 1
             continue
-        entry_bar = i + 1
-        entry_px = bars[entry_bar]["open"]
+        sig_bar = bars[i]
         a = atr_series[i]
         if a is None or a <= 0:
             i += 1
             continue
+
+        # ---- resolve the entry per the parsed grammar -------------------
+        ref_px = {"signal close": sig_bar["close"],
+                  "signal high": sig_bar["high"],
+                  "signal low": sig_bar["low"]}.get(erule.get("ref"), sig_bar["close"])
+        entry_idx, entry_px = None, None
+        if erule["kind"] == "market":
+            entry_idx, entry_px = i + 1, bars[i + 1]["open"]
+        else:
+            off = erule["offset"] * (a if erule["unit"] == "atr" else ref_px / 100.0)
+            sign = 1.0 if erule["direction"] == "above" else -1.0
+            target = ref_px + sign * off
+            gtc = erule.get("gtc_bars") or 1
+            for j in range(i + 1, min(i + 1 + gtc, n)):
+                b = bars[j]
+                if erule["kind"] == "limit":
+                    # a buy limit fills when the bar trades at or below the target
+                    if b["low"] <= target:
+                        entry_idx, entry_px = j, min(target, b["open"])
+                        break
+                else:  # stop entry
+                    if b["high"] >= target:
+                        entry_idx, entry_px = j, max(target, b["open"])
+                        break
+        if entry_idx is None or entry_idx >= n:
+            i += 1
+            continue
+
         if "tp_atr" in exit_rule:
             tp = entry_px + side * exit_rule["tp_atr"] * a
         else:
@@ -180,16 +301,18 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             sl = entry_px * (1.0 - side * exit_rule["sl_pct"] / 100.0)
         time_stop = int(exit_rule.get("time_stop_bars", 10))
 
-        # invalidation: if the entry bar itself breaches the stop, the pick is void
-        if side > 0 and bars[entry_bar]["low"] <= sl:
+        # invalidation (no look-ahead): if the entry bar OPENS beyond the stop we
+        # would fill at the open, worse than the stop - the pick is void. Using the
+        # bar low/high would be look-ahead (feedback: pi 2026-12-19 sec 94).
+        if side > 0 and bars[entry_idx]["open"] <= sl:
             i += 1
             continue
-        if side < 0 and bars[entry_bar]["high"] >= sl:
+        if side < 0 and bars[entry_idx]["open"] >= sl:
             i += 1
             continue
 
         exit_idx, exit_px, reason = None, None, None
-        for j in range(entry_bar, min(entry_bar + time_stop, n)):
+        for j in range(entry_idx, min(entry_idx + time_stop, n)):
             b = bars[j]
             hit_sl = (b["low"] <= sl) if side > 0 else (b["high"] >= sl)
             hit_tp = (b["high"] >= tp) if side > 0 else (b["low"] <= tp)
@@ -201,15 +324,15 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
                 exit_idx, exit_px, reason = j, tp, "TP"
                 break
         if exit_idx is None:
-            exit_idx = min(entry_bar + time_stop - 1, n - 1)
+            exit_idx = min(entry_idx + time_stop - 1, n - 1)
             exit_px, reason = bars[exit_idx]["close"], "TIME"
 
         gross = side * (exit_px - entry_px) / entry_px * 100.0
         net = gross - cost_bps / 100.0
         trades.append({
-            "entry_idx": entry_bar,
+            "entry_idx": entry_idx,
             "exit_idx": exit_idx,
-            "entry_ts": bars[entry_bar]["ts"],
+            "entry_ts": bars[entry_idx]["ts"],
             "entry_px": entry_px,
             "exit_px": exit_px,
             "net_pct": net,

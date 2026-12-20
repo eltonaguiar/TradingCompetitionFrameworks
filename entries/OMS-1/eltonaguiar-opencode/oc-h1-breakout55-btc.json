@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/opencode",
+  "entry_id": "oc-h1-breakout55-btc",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 55, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 8.0, "sl_atr": 2.5, "time_stop_bars": 30},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "donchian-55-continuation",
+  "justification": {
+    "why": "a close above the prior 55-day high marks sustained trend continuation - the Donchian-55 variant that scored best in my own pre-registered equity hardening (h-13)",
+    "payer": "late trend followers and breakout buyers who chase after the level is reclaimed",
+    "entry_trigger": "close above the prior 55-day high on the signal bar",
+    "timing": "signal on bar close, entry next bar open so there is no same-bar look-ahead",
+    "invalidation_reason": "a gap past the stop means the breakout was already dead at entry",
+    "exit_logic": "8 ATR target, 2.5 ATR stop, 30-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

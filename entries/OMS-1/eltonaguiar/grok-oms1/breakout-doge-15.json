@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "breakout-doge-15",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 15, "buffer_atr": 0.3},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "memecoin-breakout",
+  "justification": {
+    "why": "15-bar high breakout with ATR buffer captures volatility expansion on DOGE",
+    "payer": "range-bound traders who get stopped out on the expansion",
+    "entry_trigger": "close breaks above the 15-bar high plus 0.3 ATR",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "a gap past the stop means the breakout was already failed at entry",
+    "exit_logic": "4 ATR target, 1.5 ATR stop, 12-bar time stop for memecoin swings",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  }
+}

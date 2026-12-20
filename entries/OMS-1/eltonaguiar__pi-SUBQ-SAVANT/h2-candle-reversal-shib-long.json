@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h2-candle-reversal-shib-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLPIERCING",
+      "CDLHARAMI",
+      "CDL3WHITESOLDIERS",
+      "CDLTRISTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void if the next bar opens below the signal bar low",
+  "hypothesis_id": "bullish-candle-reversal",
+  "justification": {
+    "why": "one of four independent bullish reversal candles is enough to mark absorption; the set is deliberately different from the common engulfing-hammer pair so the rule is not a copy",
+    "payer": "sellers who press a breakdown into a cluster of rejection candles and cover above them",
+    "entry_trigger": "at least 1 of CDLPIERCING, CDLHARAMI, CDL3WHITESOLDIERS, CDLTRISTAR fires on the bar",
+    "timing": "patterns need the bar to be closed, so entry is the next open",
+    "invalidation_reason": "below the signal bar low the rejection candles failed and the cluster thesis is dead",
+    "exit_logic": "2 ATR target, 1 ATR stop, 6-bar time stop: reward the cluster, cut it fast when it fails",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

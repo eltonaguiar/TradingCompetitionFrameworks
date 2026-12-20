@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "t3-btc-engulf",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLENGULFING"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "candle-engulf-btc",
+  "justification": {
+    "why": "bullish engulfing on BTC is the cleanest reversal signal (18 occurrences)",
+    "payer": "sellers whose prior bar is fully reversed by the next one",
+    "entry_trigger": "CDLENGULFING fires on the signal bar",
+    "timing": "signal on bar close, entry next open (no same-bar look-ahead)",
+    "invalidation_reason": "a gap past the stop distance means the setup was dead at entry",
+    "exit_logic": "3.0 ATR target / 1.5 ATR stop / 10-bar time stop",
+    "regime": "post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,9 +1,12 @@
 """Season scoring: replay a set of entries per agent and build the leaderboard row.
 
 Implements TCF-1 section 7 (Scoring) and section 8 (Leaderboard columns).
-Pure functions over in-memory data.
+Pure functions over in-memory data. No I/O beyond reading the entries and bars
+handed to it.
 """
 from __future__ import annotations
+
+from collections import defaultdict
 
 from . import engine, stats
 
@@ -20,11 +23,19 @@ DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured 
 
 
 def cost_for(asset_class):
-    return CLASS_COST_BP.get(asset_class, 12.07)
+    """Measured round-trip cost in bps, or None when the class has no cost of record.
+
+    Never falls back to another class's cost: a silent fallback scores a class at
+    a cost nobody measured (feedback 2026-12-21 item 6).
+    """
+    return CLASS_COST_BP.get(asset_class)
 
 
 def replay_agent(entries, bars_by_symbol, start_bar_of):
-    """Replay all entries of one agent. Returns trade dicts with cost applied."""
+    """Replay all entries of one agent. Returns trade dicts with cost applied.
+
+    Raises ValueError for a class with no cost of record rather than guessing one.
+    """
     trades = []
     for e in entries:
         bars = bars_by_symbol.get(e["symbol"])
@@ -32,6 +43,9 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
             continue
         start = start_bar_of(e)
         c = cost_for(e["asset_class"])
+        if c is None:
+            raise ValueError("no cost of record for asset class %r - refusing to "
+                             "score at an unmeasured cost" % e["asset_class"])
         for t in engine.replay(e, bars, start_bar=start, cost_bps=c):
             t["symbol"] = e["symbol"]
             t["asset_class"] = e["asset_class"]
@@ -48,7 +62,14 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
     n = len(nets)
-    N = n_trials if n_trials is not None else len(entries)
+    # Honour a declared trial count when it exceeds the entry count. N is the
+    # number of hypotheses the submitter evaluated to arrive at these entries;
+    # taking len(entries) alone lets an agent run 40 variants, submit the best 5,
+    # and be scored as if it only ever tried 5. A declaration can only raise the
+    # bar, never lower it, so there is no incentive to inflate it.
+    declared = [e.get("trials_declared") for e in entries
+                if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
+    N = n_trials if n_trials is not None else max([len(entries)] + declared)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
 
     row = {
@@ -71,6 +92,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     gross_loss = -sum(losses)
     row["WR"] = round(len(wins) / n, 4)
     row["PF_1x"] = round(gross_win / gross_loss, 4) if gross_loss > 0 else None
+    # 2x stress: charge the extra cost on top of 1x
     extra = [cost_for(t["asset_class"]) for t in trades]
     nets2 = [x - c / 100.0 for x, c in zip(nets, extra)]
     wins2 = [x for x in nets2 if x > 0]
@@ -85,13 +107,30 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     tr = stats.t_one_sample(nets)
     row["t_raw"] = round(tr, 4) if tr is not None else None
     tc = stats.t_clustered(nets, stamps)
-    row["t_clustered"] = round(tc, 4) if tc is not None else None
-    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD)
-    row["DSR"] = None if d is None else round(float(d), 6)
-    h1, h2 = stats.split_half(nets)
+    row["t_clustered"] = round(tc["t"], 4) if tc["t"] is not None else None
+    row["n_clusters"] = tc["G"]
+    row["cluster_design_effect"] = None if tc["design_effect"] is None else round(tc["design_effect"], 3)
+    row["wild_bootstrap_recommended"] = tc["wild_bootstrap_recommended"]
+    # T for DSR must be independent observations: use the entry-month cluster
+    # count when we have it, never the raw trade count (measured exploit: a
+    # zero-information rule scores DSR 1.0 at 490 entries with T = trades).
+    t_indep = tc["G"] if tc["G"] >= 2 else None
+    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
+    row["DSR"] = _fmt(d["dsr"])
+    row["PSR"] = _fmt(d["psr"])
+    row["sr0"] = _fmt(d["sr0"])
+    row["t_used"] = d["t_used"]
+    row["t_source"] = d["t_source"]
+    row["PBO"] = None  # PBO needs a strategy x period matrix; added in season scoring
+    h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
+
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _fmt(x):
+    return None if x is None else round(float(x), 6)
 
 
 def _verdict(row, n):
@@ -102,10 +141,9 @@ def _verdict(row, n):
         return "KILLED"
     if row.get("t_clustered") is None or n < 100:
         return "UNDER-POWERED"
-    if ((row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0
-            and (row.get("DSR") or 0) >= DSR_BAR
-            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
-            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0):
+    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR \
+            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR \
+            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
         return "PROVEN_T2"
     return "NOT_PROVEN"
 

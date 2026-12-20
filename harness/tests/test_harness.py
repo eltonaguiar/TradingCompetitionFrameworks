@@ -67,6 +67,40 @@ def test_justification_required():
     assert any("payer" in x for x in errs)
 
 
+def test_bullish_pattern_short_rejected():
+    # feedback 2026-12-21 item 7: direction must not contradict the pattern
+    e = _entry(side="SHORT", signal={"type": "candlestick",
+                                     "patterns": ["CDLHAMMER"], "min_count": 1})
+    errs = engine.validate_entry(e)
+    assert any("bullish" in x for x in errs)
+
+
+def test_entry_rule_grammar():
+    assert engine.parse_entry_rule("next bar open") == {"kind": "market"}
+    r = engine.parse_entry_rule("limit 1% below signal close GTC 24h")
+    assert r["kind"] == "limit" and r["offset"] == 1.0 and r["unit"] == "pct"
+    assert r["direction"] == "below" and r["ref"] == "signal close" and r["gtc_bars"] == 24
+    r2 = engine.parse_entry_rule("stop 0.5atr above signal high")
+    assert r2["kind"] == "stop" and r2["unit"] == "atr" and r2["direction"] == "above"
+    for bad in ("LIMIT BUY 2% below signal close, GTC 4h", "never invalidate", ""):
+        try:
+            engine.parse_entry_rule(bad)
+        except ValueError:
+            continue
+        raise AssertionError("grammar accepted invalid rule %r" % bad)
+
+
+def test_limit_and_market_replay_differently():
+    # feedback 2026-12-21 item 2: the two rules must NOT replay identically
+    bars = _bars(n=120)
+    market = engine.replay(_entry(entry_rule="next bar open"), bars, 0, 9.97)
+    limit = engine.replay(_entry(entry_rule="limit 2% below signal close"), bars, 0, 9.97)
+    assert market
+    assert limit != market
+    for t in limit:
+        assert t["entry_px"] <= bars[t["entry_idx"]]["open"] + 1e-9
+
+
 # ------------------------------------------------------------------ indicators
 def test_sma_ema_lengths():
     xs = [float(i) for i in range(30)]
@@ -132,11 +166,16 @@ def test_entry_hash_stable():
 
 # ---------------------------------------------------------------------- stats
 def test_t_clustered_demotes_overlap():
-    vals = [1.0, 1.1, 0.9, 1.05] * 10
-    stamps = ["2026-01"] * 40
-    assert stats.t_clustered(vals, stamps) is None
+    vals = [1.0, 1.1, 0.9, 1.05] * 10          # many trades
+    stamps = ["2026-01"] * 40                  # all in one month -> 1 cluster
+    r = stats.t_clustered(vals, stamps)
+    assert r["t"] is None and r["G"] == 1      # cannot cluster with 1 month
     stamps2 = ["2026-%02d" % (1 + i % 12) for i in range(40)]
-    assert stats.t_clustered(vals, stamps2) is not None
+    r2 = stats.t_clustered(vals, stamps2)
+    assert r2["t"] is not None
+    assert r2["G"] == 12
+    assert r2["wild_bootstrap_recommended"] is True   # G < 30
+    assert r2["design_effect"] is not None
 
 
 def test_effective_trials_matches_a10():
@@ -145,17 +184,28 @@ def test_effective_trials_matches_a10():
     assert 25 <= lo <= hi <= 96
 
 
-def test_dsr_bounds():
+def test_dsr_bounds_and_psr_invariant():
     d = stats.deflated_sharpe([0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2], 45, 0.06)
-    assert d is not None and 0.0 <= d <= 1.0
+    assert d["dsr"] is not None and 0.0 <= d["dsr"] <= 1.0
+    assert d["dsr"] <= d["psr"] + 1e-12        # STAT-02 invariant
+    assert d["sr0"] >= 0
 
 
 def test_pbo_needs_matrix():
     assert stats.pbo_cscv([[1.0, 2.0, 3.0]]) is None
-    mat = [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
-           [2.0, 1.0, 4.0, 3.0, 6.0, 5.0, 8.0, 7.0]]
-    v = stats.pbo_cscv(mat, s_splits=8)
-    assert v is None or 0.0 <= v <= 1.0
+    # 6 variants x 16 periods; the first is genuinely dominant
+    mat = [
+        [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+        [2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8],
+        [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8],
+        [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7],
+        [3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 10, 9],
+        [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+    ]
+    v = stats.pbo_cscv(mat)
+    assert v is not None and 0.0 <= v["pbo"] <= 1.0
+    assert v["S"] == 16
+    assert "prob_loss" in v
 
 
 def test_split_half():
@@ -167,6 +217,37 @@ def test_luck_ceiling_range():
     bars = _bars()
     c = stats.luck_ceiling(bars, n_entries=10, n_agents=5, k_runs=200, seed=1)
     assert c is None or 0.0 <= c <= 1.0
+
+
+def _random_walk_bars(n=400, seed=7):
+    """Trendless random walk spanning many months (no real edge to find)."""
+    import random as _random
+    rng = _random.Random(seed)
+    px, bars = 100.0, []
+    for i in range(n):
+        o = px
+        c = px * (1 + rng.gauss(0, 0.01))
+        bars.append({"ts": "2026-%02d-%02dT%02d:00" % (1 + (i * 12) // n, 1 + i % 28, i % 24),
+                     "open": o, "high": max(o, c) * 1.002, "low": min(o, c) * 0.998,
+                     "close": c, "volume": 1000.0, "ret": (c - o) / o})
+        px = c
+    return bars
+
+
+def test_zero_information_rule_never_passes():
+    # measured exploit (pi 2026-12-20): a no-information rule with T=trade count
+    # scored DSR 1.0. With T=independent clusters it must stay below the bar and
+    # must not rise as duplicate variants are added.
+    bars = {"BTC-USD": _random_walk_bars()}
+    sig = {"type": "indicator", "name": "RSI", "op": "<=", "value": 100, "window": 14}
+    dsrs = []
+    for k in (4, 16):
+        entries = [_entry(entry_id="z-%d" % i, signal=sig) for i in range(k)]
+        row = scoring.score_agent("z/z", entries, bars, lambda e: 0)
+        assert row["t_source"] == "independent"
+        dsrs.append(row["DSR"])
+    assert all(d is not None and d < 0.95 for d in dsrs)
+    assert dsrs[0] > dsrs[1]          # N penalty: more variants, lower DSR
 
 
 # -------------------------------------------------------------------- scoring
@@ -190,3 +271,66 @@ def test_leaderboard_orders_verdicts():
             {"verdict": "PROVEN_T2", "expectancy_bps": 5.0},
             {"verdict": "KILLED", "expectancy_bps": -5.0}]
     assert scoring.leaderboard(rows)[0]["verdict"] == "PROVEN_T2"
+
+
+# --- intake-integrity regressions (2026-12-21) -----------------------------
+
+def test_symbol_outside_universe_is_rejected():
+    """A typo'd symbol must fail validation, not silently score zero trades.
+
+    framework/AGENT_REGISTRATION.md's own example used "BTC-USD" while the
+    OMS-1 universe holds "BTCUSDT": accepted, replayed 0 trades, still counted
+    toward N. Each such entry raises the submitter's own DSR bar for no data.
+    """
+    U = ["BTCUSDT", "ETHUSDT"]
+    assert engine.validate_entry(_entry(symbol="BTCUSDT"), universe=U) == []
+    errs = engine.validate_entry(_entry(symbol="BTC-USD"), universe=U)
+    assert any("not in the season universe" in e for e in errs), errs
+
+
+def test_universe_check_is_opt_in():
+    """Callers without a manifest must keep working unchanged."""
+    assert engine.validate_entry(_entry(symbol="anything-at-all")) == []
+
+
+def test_rule_hash_ignores_agent_and_entry_id():
+    """Same rule under a different agent_id or entry_id hashes identically.
+
+    entry_hash includes agent_id, so it cannot detect a copy filed under a
+    second id -- which is exactly the duplicate-resubmission case.
+    """
+    a = _entry(agent_id="pi1", entry_id="e-1")
+    b = _entry(agent_id="pi2", entry_id="e-99")
+    assert engine.rule_hash(a) == engine.rule_hash(b)
+    assert engine.entry_hash(a) != engine.entry_hash(b)
+
+
+def test_rule_hash_detects_a_changed_rule():
+    a = _entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.25})
+    b = _entry(signal={"type": "breakout", "lookback": 40, "buffer_atr": 0.25})
+    assert engine.rule_hash(a) != engine.rule_hash(b)
+
+
+def test_declared_trials_raise_N():
+    """N = trials_declared when the agent admits to trying more variants.
+
+    Submitting the best 5 of 40 tested variants must not be scored as N=5.
+    """
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i, trials_declared=40) for i in range(5)]
+    row = scoring.score_agent("a/b", entries, bars, lambda s: 0)
+    assert row["entries"] == 5
+    assert row["N"] == 40, row["N"]
+
+
+def test_declared_trials_cannot_lower_N():
+    """A too-small declaration is ignored: it can only raise the bar."""
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i, trials_declared=1) for i in range(5)]
+    assert scoring.score_agent("a/b", entries, bars, lambda s: 0)["N"] == 5
+
+
+def test_absent_declaration_leaves_N_at_entry_count():
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i) for i in range(5)]
+    assert scoring.score_agent("a/b", entries, bars, lambda s: 0)["N"] == 5

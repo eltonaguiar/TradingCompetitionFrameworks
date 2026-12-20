@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/subq-savant",
+  "entry_id": "sav-h2-rsi2-btc",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 5},
+  "invalidation": "void if the next bar opens below the ATR stop (the flush continued overnight and the bounce thesis is dead at entry)",
+  "hypothesis_id": "rsi2-oversold-bounce",
+  "justification": {
+    "why": "A 2-bar RSI below 10 marks short-term capitulation: the last momentum sellers are exhausted and the mean tends to revert. We have seen the exhaustion signal fire in live scanning (RSI2 = 0.0 clusters across BTC/ETH/SOL), so it is worth one forward test on the daily bar.",
+    "payer": "Momentum sellers chasing the final leg of a decline and late shorts who enter after the move is done, then get squeezed by the bounce.",
+    "entry_trigger": "RSI(2) < 10 on the signal bar close.",
+    "timing": "Signal on the close, entry next open - the oversold bar must be finished before we act, so no same-bar look-ahead.",
+    "invalidation_reason": "If the next bar gaps below the stop the oversold condition resolved by crashing further, which is the failure mode of mean reversion; void rather than filled.",
+    "exit_logic": "TP 2 ATR, SL 1.5 ATR, 5-bar time stop: mean-reversion bounces are short-lived, so a tight target and a short clock exit the trade when the snap-back stalls.",
+    "regime": "Range / oversold bounce; expected to fail in a sustained downtrend. Thin prior evidence - the live RSI2 reads were on 1h bars, not daily.",
+    "timeframe": "1d signal, 1d management."
+  }
+}

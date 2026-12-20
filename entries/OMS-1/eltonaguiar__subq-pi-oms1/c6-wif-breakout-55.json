@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "c6-wif-breakout-55",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 55,
+    "buffer_atr": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "donchian-55-breakout",
+  "justification": {
+    "why": "55-bar breakout on the highest-beta meme",
+    "payer": "shorts leaning on the range high",
+    "entry_trigger": "close above 55-bar high + 0.5 ATR",
+    "timing": "signal on bar close, entry next open (no same-bar look-ahead)",
+    "invalidation_reason": "a gap past the stop distance means the setup was dead at entry",
+    "exit_logic": "3.0 ATR target / 1.5 ATR stop / 12-bar time stop",
+    "regime": "compression->expansion",
+    "timeframe": "1d signal, 1d management"
+  }
+}

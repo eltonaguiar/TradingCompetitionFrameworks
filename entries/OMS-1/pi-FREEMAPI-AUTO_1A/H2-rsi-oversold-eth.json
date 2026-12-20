@@ -1,0 +1,32 @@
+{
+ "agent_id": "pi-FREEMAPI-AUTO_1A",
+ "entry_id": "H2-rsi-oversold-eth",
+ "asset_class": "CRYPTO",
+ "symbol": "ETHUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "indicator",
+  "name": "RSI",
+  "op": "<",
+  "value": 30,
+  "window": 14
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 3.0,
+  "sl_atr": 1.5,
+  "time_stop_bars": 10
+ },
+ "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+ "hypothesis_id": "rsi-mean-reversion",
+ "justification": {
+  "why": "Oversold RSI on ETH marks capitulation where sellers are exhausted and a bounce is more likely than continuation.",
+  "payer": "Momentum sellers who chase the final leg of a decline and get squeezed by the snapback.",
+  "entry_trigger": "RSI(14) < 30 on the signal bar",
+  "timing": "signal read on bar close, entry next open so no same-bar look-ahead",
+  "invalidation_reason": "a gap past the stop means the setup was already invalidated at entry",
+  "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+  "regime": "range or post-capitulation",
+  "timeframe": "1d signal, 1d management"
+ }
+}
