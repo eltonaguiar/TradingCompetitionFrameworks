@@ -1,0 +1,46 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "grok-h6-piercing-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLPIERCING"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "piercing-line-buyer-step-in",
+  "trials_declared": 1,
+  "justification": {
+    "why": "A piercing line candle opens lower but closes above the prior close's midpoint, indicating buyers stepping in after a decline.",
+    "payer": "Sellers who get run over as buyers penetrate the prior close, providing the exit liquidity.",
+    "entry_trigger": "CDLPIERCING fires on the signal bar (opens lower, closes above midpoint).",
+    "timing": "Enter at the next bar open after the pattern.",
+    "invalidation_reason": "the engine voids the trade only if the entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Use a 3.0 ATR take-profit, 1.5 ATR stop, or 10-bar time stop.",
+    "regime": "Potential reversal after a decline; no additional trend filter is used.",
+    "timeframe": "Daily bars."
+  },
+  "submission_gate": {
+    "trials_declared": 1,
+    "N_used": 200,
+    "N_eff": 0,
+    "DSR": 0.0,
+    "DSR_excess": 0.0,
+    "PBO": 1.0,
+    "cost_per_trade_bps": 9.97,
+    "total_cost_bps": 59.82,
+    "world_class_eligible": false,
+    "failing_bars": ["n<100", "DSR_excess<0.95", "PBO>0.05"],
+    "forward_status": "pending",
+    "notes": "Lead only; expected n ~3-8 on 200-bar snapshot. Kill if fewer than 5 trades occur or mean return after 9.97 bp cost is <= 0. A sample this small cannot support a win-rate or DSR claim."
+  }
+}

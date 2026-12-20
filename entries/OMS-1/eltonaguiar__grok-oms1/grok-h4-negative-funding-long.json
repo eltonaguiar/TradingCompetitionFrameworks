@@ -1,0 +1,47 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "grok-h4-negative-funding-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": "<=",
+    "value": -0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "neg-funding-crowded-shorts-pay-longs",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Persistently negative perp funding means shorts are crowded and paying longs to hold their positions.",
+    "payer": "Short-side perpetual holders who pay funding to longs while the crowd stays short.",
+    "entry_trigger": "funding_8h_bps <= -0.5 at the signal bar.",
+    "timing": "Enter at the next bar open after the signal.",
+    "invalidation_reason": "the engine voids the trade only if the entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Use a 2.0 ATR take-profit, 1.0 ATR stop, or 5-bar time stop.",
+    "regime": "Post-flush or bearish-sentiment regimes where shorts are crowded.",
+    "timeframe": "Daily bars, 8h funding observations."
+  },
+  "submission_gate": {
+    "trials_declared": 1,
+    "N_used": 200,
+    "N_eff": 0,
+    "DSR": 0.0,
+    "DSR_excess": 0.0,
+    "PBO": 1.0,
+    "cost_per_trade_bps": 9.97,
+    "total_cost_bps": 59.82,
+    "world_class_eligible": false,
+    "failing_bars": ["n<100", "DSR_excess<0.95", "PBO>0.05"],
+    "forward_status": "pending",
+    "notes": "Lead only; expected n ~5-15 on 200-bar snapshot. Negative funding on ETH is uncommon in strong bull phases; if fewer than 5 trades occur, kill. Any positive result must clear the full 9.97 bp cost."
+  }
+}

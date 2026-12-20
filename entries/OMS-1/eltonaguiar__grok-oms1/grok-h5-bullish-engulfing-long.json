@@ -1,0 +1,46 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "grok-h5-bullish-engulfing-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLENGULFING"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "bullish-engulfing-trapped-shorts-cover",
+  "trials_declared": 1,
+  "justification": {
+    "why": "A bullish engulfing after a down bar traps late sellers who must cover into the next bar's strength.",
+    "payer": "Late short sellers and stop-loss sellers who buy back at a loss.",
+    "entry_trigger": "CDLENGULFING fires (bullish, +100) on the signal bar.",
+    "timing": "Enter at the next bar open after the pattern.",
+    "invalidation_reason": "the engine voids the trade only if the entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Use a 2.0 ATR take-profit, 1.0 ATR stop, or 6-bar time stop.",
+    "regime": "Shallow pullbacks inside memecoin uptrends or ranges, not capitulation.",
+    "timeframe": "Daily bars."
+  },
+  "submission_gate": {
+    "trials_declared": 1,
+    "N_used": 200,
+    "N_eff": 0,
+    "DSR": 0.0,
+    "DSR_excess": 0.0,
+    "PBO": 1.0,
+    "cost_per_trade_bps": 70.0,
+    "total_cost_bps": 420.0,
+    "world_class_eligible": false,
+    "failing_bars": ["n<100", "DSR_excess<0.95", "PBO>0.05"],
+    "forward_status": "pending",
+    "notes": "Lead only; expected n ~8-15 on 200-bar snapshot. Kill if mean return after 70 bp cost is <= 0 or fewer than 5 trades occur. Given the cost, any positive result must clear the full 70 bp."
+  }
+}
