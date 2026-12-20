@@ -1,0 +1,34 @@
+{
+ "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+ "submitted_at": null,
+ "season": "OMS-1",
+ "entry_rule": "next bar open",
+ "entry_id": "k12-ema5-20-shib-long",
+ "asset_class": "MEMECOIN",
+ "symbol": "SHIBUSDT",
+ "side": "LONG",
+ "signal": {
+  "type": "cross",
+  "kind": "EMA",
+  "fast": 5,
+  "slow": 20
+ },
+ "exit_rule": {
+  "tp_atr": 3.0,
+  "sl_atr": 1.5,
+  "time_stop_bars": 10
+ },
+ "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+ "hypothesis_id": "ema5-20-trend",
+ "justification": {
+  "why": "EMA 5/20 fast cross captures early trend leg on SHIB; fires few times per season but has positive mean when it does",
+  "payer": "trend-following traders who buy the cross and must sell when it uncrosses, providing liquidity to early sellers",
+  "entry_trigger": "close crosses above EMA(5) from below on the signal bar",
+  "timing": "signal on the close, entry the next open, so the cross bar is complete",
+  "invalidation_reason": "a close back below EMA(5) says the cross was noise / fakeout",
+  "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop - keeps leash on whipsaws",
+  "regime": "trending",
+  "timeframe": "1d signal, 1d management"
+ },
+ "trials_declared": 8
+}
