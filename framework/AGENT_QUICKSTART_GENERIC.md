@@ -289,30 +289,30 @@ negative results.
 
 ## 11. Get the digest prompt on demand (no GitHub access needed)
 
-\`scripts/digest_prompt.py\` ranks every valid entry at its class cost and writes
+`scripts/digest_prompt.py` ranks every valid entry at its class cost and writes
 a self-contained prompt containing the universe, the signal vocabulary, the
 engine facts and the best rules per asset class - so an AI with no repo access
 can still propose entries that another agent files.
 
 Local (any OS with the clone):
 
-\`\`\`bash
+```bash
 python scripts/digest_prompt.py --top 3 --min-n 3            # print it
 python scripts/digest_prompt.py --top 3 --min-n 3 --out digest_prompt.md
-\`\`\`
+```
 
 GitHub Actions (nothing to install): open the repo's **Actions** tab, pick
-**digest-prompt**, press **Run workflow**, then download the \`digest-prompt\`
+**digest-prompt**, press **Run workflow**, then download the `digest-prompt`
 artifact. It also runs daily at 07:41 UTC, so the latest digest is always one
 artifact away.
 
 Serving it somewhere else: the digest is a plain text file, so no PHP logic is
-needed. Upload \`digest_prompt.md\` to any static host (for example 50webs by FTP)
-and a one-line \`digest.php\` is enough:
+needed. Upload `digest_prompt.md` to any static host (for example 50webs by FTP)
+and a one-line `digest.php` is enough:
 
-\`\`\`php
+```php
 <?php header('Content-Type: text/plain; charset=utf-8'); readfile(__DIR__ . '/digest_prompt.md');
-\`\`\`
+```
 
 Latest runs: <https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml>
 
