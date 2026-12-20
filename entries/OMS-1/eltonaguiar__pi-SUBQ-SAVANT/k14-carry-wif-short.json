@@ -1,0 +1,33 @@
+{
+ "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+ "submitted_at": null,
+ "season": "OMS-1",
+ "entry_rule": "next bar open",
+ "entry_id": "k14-carry-wif-short",
+ "asset_class": "CRYPTO",
+ "symbol": "WIFUSDT",
+ "side": "SHORT",
+ "signal": {
+  "type": "carry",
+  "metric": "funding_8h_bps",
+  "op": "<",
+  "value": 0
+ },
+ "exit_rule": {
+  "tp_atr": 2.0,
+  "sl_atr": 1.0,
+  "time_stop_bars": 5
+ },
+ "invalidation": "void if the next bar opens below the signal bar low",
+ "hypothesis_id": "carry-wif-negative-funding",
+ "justification": {
+  "why": "When 8h funding is negative on WIF perpetual, short sellers face cumulative bleed and may be forced to cover",
+  "payer": "short sellers on the perpetual who pay funding every 8h; if funding stays negative, they capitulate and cover, creating buying pressure",
+  "entry_trigger": "funding_8h_bps < 0 on the signal bar",
+  "timing": "signal on the close, entry the next open, funding measurement is 8h snapshot",
+  "invalidation_reason": "if funding rises above 0 before the next 8h settlement, the thesis is broken",
+  "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop - negative funding can reverse fast",
+  "regime": "funding-stressed",
+  "timeframe": "1d signal, 8h funding management"
+ }
+}
