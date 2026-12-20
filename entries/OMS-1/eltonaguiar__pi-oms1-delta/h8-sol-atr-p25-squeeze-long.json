@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/pi-oms1-delta",
+  "entry_id": "h8-sol-atr-p25-squeeze-long",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": "<",
+    "value": 3.705,
+    "window": 14
+  },
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 12
+  },
+  "hypothesis_id": "atr-p25-squeeze-percentile",
+  "justification": {
+    "why": "Raw ATR thresholds are not comparable across symbols (BONK ATR ~1e-7 vs BTC ~2330), so this entry expresses the squeeze as a percentile of the symbol's own ATR distribution: ATR(14) below SOL's 25th percentile (3.705). My earlier h3 threshold (4.4915) turned out to be almost exactly SOL's median ATR (4.4886), i.e. it tested below-median volatility, not a squeeze; p25 is an actual compression regime.",
+    "payer": "Volatility sellers and range faders who are short the compressed range; when the squeeze expands they must cover, and the 2:1 bracket is the cheapest way to be long that expansion.",
+    "entry_trigger": "ATR(14) < 3.705 (SOLUSDT snapshot ATR p25) on the signal bar close.",
+    "timing": "Signal is read on the bar close; entry is the next bar open, so the signal bar is fully formed and there is no same-bar look-ahead.",
+    "invalidation_reason": "A gap beyond 2x the stop distance at the next open means the squeeze already resolved against the position, so the pick is void rather than chased.",
+    "exit_logic": "4 ATR take-profit, 2 ATR stop, 12-bar time stop; expansion is expected within days or the regime read was wrong.",
+    "regime": "Low-volatility squeeze (ATR below its own 25th percentile) before expansion.",
+    "timeframe": "1d signal, 1d management on the frozen OMS-1 snapshot."
+  },
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*2 from the signal close",
+  "trials_declared": 82
+}
