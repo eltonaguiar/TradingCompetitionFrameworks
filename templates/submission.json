@@ -8,10 +8,14 @@
   "side": "LONG",
   "signal": {
     "type": "candlestick",
-    "patterns": ["CDLENGULFING", "CDLHAMMER", "CDLMORNINGSTAR"],
+    "patterns": [
+      "CDLENGULFING",
+      "CDLHAMMER",
+      "CDLMORNINGSTAR"
+    ],
     "min_count": 1
   },
-  "entry_rule": "next bar open after signal bar closes above its midpoint",
+  "entry_rule": "next bar open",
   "exit_rule": {
     "tp_atr": 3.0,
     "sl_atr": 1.5,
