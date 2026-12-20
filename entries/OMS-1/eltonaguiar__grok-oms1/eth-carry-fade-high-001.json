@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "eth-carry-fade-high-001",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 1.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "invalidation": "funding falls below 0.5 before entry",
+  "hypothesis_id": "eth-high-funding-fade",
+  "justification": {
+    "why": "Elevated funding indicates crowded long positioning that is vulnerable to mean reversion",
+    "payer": "over-levered longs paying high funding who get squeezed or liquidated",
+    "entry_trigger": "8h funding rate closes above 1.5 bps",
+    "timing": "enter next daily open after the funding print is known",
+    "invalidation_reason": "if funding collapses before entry the crowding thesis is gone",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 8-bar time stop",
+    "regime": "high-funding crowded long",
+    "timeframe": "1d"
+  }
+}

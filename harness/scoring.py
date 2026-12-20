@@ -129,7 +129,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row["sr0"] = _fmt(d["sr0"])
     row["t_used"] = d["t_used"]
     row["t_source"] = d["t_source"]
-    row["PBO"] = None  # PBO needs a strategy x period matrix; added in season scoring
+    row["PBO"] = _pbo(entries, trades, bars_by_symbol)
     h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
 
@@ -139,6 +139,31 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
 def _fmt(x):
     return None if x is None else round(float(x), 6)
+
+
+def _pbo(entries, trades, bars_by_symbol):
+    """PBO via CSCV over a strategy x period matrix, or None when unavailable.
+
+    Rows are the agent's entries, columns are bar indices of the shared snapshot
+    timeline, and a cell is that entry's net return resolved on that bar. PBO
+    asks whether the in-sample best variant is below median out-of-sample, so
+    it needs several variants and several periods (stats.pbo_cscv enforces
+    >= 5 variants and >= 8 periods and returns None below that).
+    """
+    if len(entries) < 5 or not trades:
+        return None
+    ids = [e["entry_id"] for e in entries]
+    pos = {eid: k for k, eid in enumerate(ids)}
+    spans = [len(bars_by_symbol[e["symbol"]]) for e in entries if e.get("symbol") in bars_by_symbol]
+    if not spans:
+        return None
+    matrix = [[0.0] * max(spans) for _ in ids]
+    for t in trades:
+        k, j = pos.get(t["entry_id"]), t["exit_idx"]
+        if k is not None and j is not None and j < len(matrix[k]):
+            matrix[k][j] += t["net_pct"]
+    res = stats.pbo_cscv(matrix)
+    return None if res is None else _fmt(res["pbo"])
 
 
 def _verdict(row, n):

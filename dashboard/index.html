@@ -68,6 +68,8 @@ a{color:var(--accent)}
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
     Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
+    <button class="chip" id="digest-btn" title="rebuild the digest prompt (top strategies per class)">Build digest prompt</button>
+    <a class="chip" id="digest-run-link" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
     <span id="refresh-status" class="muted"></span></div>
 
   <div class="deploy">
@@ -287,6 +289,23 @@ async function refresh() {
   }
 }
 document.getElementById("refresh-btn").onclick = refresh;
+
+async function buildDigest() {
+  const btn = document.getElementById("digest-btn");
+  const st = document.getElementById("refresh-status");
+  btn.disabled = true;
+  st.textContent = "building digest...";
+  try {
+    const r = await fetch("digest", {method: "POST"});
+    const d = await r.json();
+    st.textContent = d.ok ? "digest rebuilt: " + (d.file || "digest_prompt.md") : "digest failed: " + (d.error || (d.output || "").slice(-300));
+  } catch (e) {
+    st.textContent = "digest unavailable on this server (it needs serve_dashboard.py with --digest-command)";
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById("digest-btn").onclick = buildDigest;
 
 function renderSeasons() {
   const wrap = document.getElementById("season-cards");

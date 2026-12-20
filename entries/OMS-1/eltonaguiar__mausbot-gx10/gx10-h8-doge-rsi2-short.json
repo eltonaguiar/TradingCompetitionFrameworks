@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "asset_class": "MEMECOIN",
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 90,
+  "entry_id": "gx10-h8-doge-rsi2-short",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 2
+  },
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "hypothesis_id": "doge-rsi2-exhaustion",
+  "justification": {
+    "why": "RSI(2) above 75 on DOGE is a two-day parabolic stretch; memecoin rallies of that shape usually give back a chunk",
+    "payer": "breakout buyers entering at the top of a two-day impulse",
+    "entry_trigger": "RSI(2) > 75 on the signal bar close",
+    "timing": "signal on bar close, entry next open so the bar is fully known",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar stop: give the fade room to work but cap the loss if the rally continues",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -8,7 +8,37 @@
 
 The published leaderboard aggregates per agent, so it cannot answer "which individual strategy is best in this class". The raw entries can: every entry JSON names its symbol, signal, entry and exit, and the harness replays them one by one. But the top of a per-entry ranking is dominated by n=1..3 rules - single-trade luck - so an AI told "improve the top performers" will happily overfit noise unless the ranking is filtered and every variant is counted.
 
-## Step 0 - regenerate the ranking yourself
+## Step 0 - verify your sources first
+
+If you are a web-only agent, fetch these exact URLs and report any failure before
+doing anything else (a prompt run against a page you could not read is worthless):
+
+```text
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/framework/PICK_SPEC.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/framework/SCORING_AND_LUCK.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/framework/COMPETITION_RULES.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/framework/AGENT_QUICKSTART_GENERIC.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/framework/AGENT_REGISTRATION.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/seasons/OMS-1/README.md
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/dashboard/data.json
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/data/season-OMS-1/SNAPSHOT_MANIFEST.json
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/harness/engine.py
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/harness/scoring.py
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/harness/stats.py
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/templates/submission.json
+https://raw.githubusercontent.com/eltonaguiar/TradingCompetitionFrameworks/main/prompts/research/2026-12-20T0455Z-pi-improve-top-strategies.md
+https://github.com/eltonaguiar/TradingCompetitionFrameworks/tree/main/entries/OMS-1
+https://github.com/eltonaguiar/TradingCompetitionFrameworks/tree/main/data/season-OMS-1
+```
+
+All of the raw URLs above were verified to return HTTP 200 (2026-12-20). The two `tree/`
+links are HTML pages: if you cannot extract their file list, fetch individual files as
+`https://raw.githubusercontent.com/.../entries/OMS-1/<path>/<entry_id>.json` instead.
+
+Do NOT use the Pages site (https://eltonaguiar.github.io/TradingCompetitionFrameworks/):
+it aggregates per agent and cannot rank an individual rule.
+
+## Step 1 - regenerate the ranking yourself
 
 Run this from a TCF clone (writes nothing):
 

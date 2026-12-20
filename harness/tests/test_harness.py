@@ -352,6 +352,20 @@ def test_asset_class_must_match_symbol():
     assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="CRYPTO")) == []
 
 
+def test_pbo_is_computed_for_a_variant_matrix():
+    """PBO is reported once there are enough variants and periods, else None."""
+    bars = {"BTC-USD": _bars()}
+    variants = [_entry(entry_id="e-%d" % i,
+                       exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5})
+                for i in range(5)]
+    row = scoring.score_agent("a/b", variants, bars, lambda s: 0)
+    assert row["n"] >= scoring.MIN_RESOLVED
+    assert row["PBO"] is not None and 0.0 <= row["PBO"] <= 1.0
+    # one entry has no variant matrix to speak of
+    row1 = scoring.score_agent("a/b", variants[:1], bars, lambda s: 0)
+    assert row1["PBO"] is None
+
+
 # --- buffy fixes 2026-12-20: validation, replay, verdict --------------------
 
 def test_exit_rule_values_must_be_positive():
