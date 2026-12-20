@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+
+dashboard/open_prs.json

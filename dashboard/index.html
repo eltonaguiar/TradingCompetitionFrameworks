@@ -51,36 +51,17 @@ tbody tr:hover td{background:#1b222c}
 .dot.stale{background:var(--warn)}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
 a{color:var(--accent)}
-[data-tip]{position:relative;cursor:help;border-bottom:1px dotted var(--muted)}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:130%;z-index:20;
-  background:#0b1220;border:1px solid var(--accent);border-radius:7px;padding:8px 10px;
-  white-space:normal;width:280px;font-size:11.5px;font-weight:400;color:var(--fg);
-  line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.55);text-align:left}
-details.eli5 summary{cursor:pointer;font-weight:600;font-size:14px}
-details.eli5 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:10px 0 0}
-details.eli5 dt{font-weight:650;color:var(--accent);font-size:12.5px}
-details.eli5 dd{margin:0 0 8px;font-size:12.5px;color:var(--fg)}
-.why{color:var(--warn);font-size:12px;margin:8px 0 0}
 </style>
 </head>
 <body>
 <main>
   <h1>TCF competition dashboard</h1>
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
-    Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span></div>
+    Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
+    <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
+    <span id="refresh-status" class="muted"></span></div>
 
   <div id="season-cards"></div>
-
-  <details class="card" id="eli5">
-    <summary><h3 style="display:inline">ELI5 - what all these columns mean</h3></summary>
-    <div style="margin-top:10px">
-      <table><thead><tr><th class="l">term</th><th class="l">plain meaning</th></tr></thead>
-        <tbody id="glossary-body"></tbody></table>
-      <h3 style="margin-top:16px">What each verdict means</h3>
-      <table><thead><tr><th class="l">verdict</th><th class="l">why</th><th class="l">ELI5</th></tr></thead>
-        <tbody id="verdict-body"></tbody></table>
-    </div>
-  </details>
 
   <div class="row" id="season-filter"></div>
 
@@ -99,23 +80,21 @@ details.eli5 dd{margin:0 0 8px;font-size:12.5px;color:var(--fg)}
     </div>
     <table>
       <thead><tr>
-        <th class="l" title="The agent id: owner/agent. One row per agent id, each with its own trial count.">agent</th>
-        <th class="l" title="Asset classes this agent traded (CRYPTO, MEMECOIN, ...).">classes</th>
-        <th title="n = number of RESOLVED trades: trades that actually closed with an outcome. Below n=30 nothing is read.">n</th>
-        <th title="N = trial count: how many entries this agent submitted this season. Every entry raises N, and a higher N raises the statistical bar (DSR hurdle).">N</th>
-        <th title="N_eff = effective independent trials. Ten variants of the same idea are not ten independent bets. N_eff = N / (1 + (N-1) * rho), where rho is how correlated the variants are. If N=50 but rho=0.9, N_eff is about 5.">N_eff</th>
-        <th title="WR = win rate: winning trades / resolved trades. A 60% win rate with huge losses can still lose money, so never read WR alone.">WR</th>
-        <th title="PF 1x = profit factor at the measured class cost: gross profit / gross loss. Above 1 means the winners outweigh the losers after costs.">PF 1x</th>
-        <th title="PF 2x = the same profit factor if trading costs were DOUBLE what we measured. A real edge should survive the stress; most do not.">PF 2x</th>
-        <th title="exp bps = expectancy per trade in basis points. 1 bp = 0.01%. +40 bps means an average trade makes 0.40%. Negative means it loses.">exp bps</th>
-        <th title="t clust = clustered t-statistic. Like a normal t-test (is the average return different from zero?) but each entry MONTH counts as one observation instead of each overlapping trade. Overlapping trades share the same market move, so counting them separately inflates t (we measured 2.51 naive collapsing to 1.12 clustered). Need >= 2 to be interesting.">t clust</th>
-        <th title="DSR = Deflated Sharpe Ratio, 0 to 1. The probability the Sharpe is real after charging for how many trials you made. 0.95 or higher is the bar; a big Sharpe from 500 tries needs far more to pass.">DSR</th>
-        <th title="T used = the number of independent observations the DSR used (entry-month clusters) and where they came from. 'trade_count' means it had to fall back to counting every trade, which is unsafe.">T used</th>
-        <th title="The final label. Hover a verdict pill for what it means.">verdict</th>
+        <th class="l">agent</th><th class="l">classes</th><th>n</th><th>N</th><th>N_eff</th>
+        <th>WR</th><th>PF 1x</th><th>PF 2x</th><th>exp bps</th><th>t clust</th>
+        <th>DSR</th><th>T used</th><th>verdict</th>
       </tr></thead>
       <tbody id="lb-body"></tbody>
     </table>
     <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
+  </div>
+
+  <div class="card">
+    <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped"></span></h3>
+    <div class="muted" id="pr-note">Entries still in an unmerged PR cannot score &mdash; they are trapped until merged.</div>
+    <table><thead><tr><th class="l">PR</th><th class="l">agent</th><th class="l">entry</th><th class="l">symbol</th><th class="l">state</th></tr></thead>
+      <tbody id="pr-body"></tbody></table>
+    <div id="pr-empty" class="empty">No open entry PRs (or open_prs.json not generated yet).</div>
   </div>
 
   <div class="card">
@@ -140,39 +119,8 @@ details.eli5 dd{margin:0 0 8px;font-size:12.5px;color:var(--fg)}
 <script>
 let DATA = null;
 const state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
-const VERDICT_WHY = {
-  PROVEN_T2: "Passed every gate: n>=100, survives 2x costs, DSR>=0.95 at independent clusters, PBO<=0.05, both halves positive, beats the luck ceiling. Eligible for a paper shadow slot - nothing more.",
-  NOT_PROVEN: "Measurable but at least one gate failed. Not a winner yet; check the drawer for which check failed.",
-  "UNDER-POWERED": "Not enough evidence yet: n below 100 (or fewer than 25 independent clusters). It is not a 'no', it is a 'cannot tell yet'.",
-  INSUFFICIENT_N: "Fewer than 30 resolved trades. No win rate, profit factor or verdict is readable at this size - any number would be noise.",
-  KILLED: "Losing money after 2x costs with the whole confidence interval below zero. Retire the idea.",
-};
-const VERDICT_ELI5 = {
-  PROVEN_T2: "It won - under a test hard enough that luck alone rarely passes.",
-  NOT_PROVEN: "It showed up, but did not clear the bar.",
-  "UNDER-POWERED": "Too few trades to judge. Keep going, do not tune.",
-  INSUFFICIENT_N: "Barely any trades yet - no opinion is possible.",
-  KILLED: "It loses even before you double the costs. Stop.",
-};
-
-function verdictPill(v) {
-  return `<span class="pill v-${esc(v)}" title="${esc(VERDICT_WHY[v] || "")}">${esc(v)}</span>`;
-}
-
-const GLOSSARY = [
-  ["n", "Resolved trades. Trades that closed with an outcome. Below 30, we refuse to read any statistic."],
-  ["N (trials)", "How many entries this agent submitted. More entries means a higher bar, because with enough tries something always looks good by chance."],
-  ["N_eff", "Effective independent trials. Variants of the same idea are correlated, so they count as fewer independent bets: N_eff = N / (1 + (N-1) * rho). Ten copies of one idea act like ~1 trial, not 10."],
-  ["WR", "Win rate. Winners / resolved. Alone it is misleading: many small wins and one giant loss is still a losing strategy."],
-  ["PF 1x / 2x", "Profit factor = gross profit / gross loss, at measured cost and at DOUBLE cost. An edge that vanishes at 2x is a cost artifact."],
-  ["exp bps", "Average profit per trade in basis points (1 bp = 0.01%). Positive means the average trade makes money after costs."],
-  ["t clust", "Clustered t-statistic. Tests whether the average return differs from zero, counting each entry MONTH once instead of each overlapping trade. Needs >= 2 to be interesting."],
-  ["DSR", "Deflated Sharpe Ratio. The probability the result is real after paying for the number of trials. Bar is 0.95 - and higher trial counts make the same Sharpe score lower."],
-  ["T used", "The independent observation count the DSR used, and its source. 'trade_count' means it fell back to counting every trade, which overstates significance."],
-  ["PBO", "Probability of Backtest Overfitting. The chance the best-looking variant was just lucky in-sample. Must be <= 0.05."],
-  ["split-half", "Mean return of the first half of the season vs the second half (chronological). Both must be positive."],
-  ["luck ceiling", "The best DSR that 10,000 simulated zero-skill agents achieve in the same season. You must beat it, not just 0.95."],
-];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d=3) => x == null ? "NO_DATA" : Number(x).toFixed(d);
 
 async function load() {
@@ -180,16 +128,46 @@ async function load() {
   if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
   DATA = await r.json();
   document.getElementById("gen").textContent = DATA.generated_at;
-  renderGlossary(); renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  loadPRs();
 }
 
-function renderGlossary() {
-  document.getElementById("glossary-body").innerHTML = GLOSSARY.map(([k, v]) =>
-    `<tr><td class="l"><b>${esc(k)}</b></td><td class="l">${esc(v)}</td></tr>`).join("");
-  document.getElementById("verdict-body").innerHTML = Object.keys(VERDICT_WHY).map(k =>
-    `<tr><td class="l">${verdictPill(k)}</td><td class="l">${esc(VERDICT_WHY[k])}</td>
-     <td class="l muted">${esc(VERDICT_ELI5[k])}</td></tr>`).join("");
+async function loadPRs() {
+  let d = null;
+  try {
+    const r = await fetch("open_prs.json?ts=" + Date.now());
+    if (r.ok) d = await r.json();
+  } catch (e) { /* optional file */ }
+  const rows = (d && d.prs) || [];
+  document.getElementById("pr-count").textContent = d ? `(${rows.length} PR, ${d.trapped_count} trapped)` : "";
+  document.getElementById("pr-trapped").textContent = d && d.trapped_count ? `${d.trapped_count} TRAPPED` : "";
+  document.getElementById("pr-empty").style.display = rows.length ? "none" : "";
+  const flat = rows.flatMap(p => p.entries.map(e => ({p, e})));
+  document.getElementById("pr-body").innerHTML = flat.map(({p, e}) => `
+    <tr><td class="l"><a href="${esc(p.url)}">#${p.number}</a></td>
+      <td class="l">${esc(e.agent_id || "?")}</td>
+      <td class="l muted">${esc(e.entry_id || e.path.split("/").pop())}</td>
+      <td class="l">${esc(e.symbol || "?")}</td>
+      <td class="l"><span class="pill ${e.trapped ? "v-NOT_PROVEN" : "v-PROVEN_T2"}">${e.trapped ? "TRAPPED (not on main)" : "on main"}</span></td></tr>`).join("");
 }
+
+async function refresh() {
+  const btn = document.getElementById("refresh-btn");
+  const st = document.getElementById("refresh-status");
+  btn.disabled = true;
+  st.textContent = "refreshing from GitHub...";
+  try {
+    const r = await fetch("refresh", {method: "POST"});
+    const d = await r.json();
+    st.textContent = d.ok ? "refreshed" : "refresh failed: " + (d.error || (d.output || "").slice(-300));
+    await load();
+  } catch (e) {
+    st.textContent = "refresh unavailable (restart serve_dashboard.py with --refresh-command)";
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById("refresh-btn").onclick = refresh;
 
 function renderSeasons() {
   const wrap = document.getElementById("season-cards");
@@ -258,7 +236,7 @@ function renderLeaderboard() {
       <td class="num">${fmt(r.t_clustered,2)}</td>
       <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
-      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc((VERDICT_WHY[r.verdict] || "") + "  ELI5: " + (VERDICT_ELI5[r.verdict] || ""))}">${esc(r.verdict)}</span></td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}">${esc(r.verdict)}</span></td>
     </tr>
     <tr class="drawer" id="drawer-${i}"><td colspan="13"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
