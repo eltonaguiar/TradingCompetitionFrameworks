@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/pi-oms1-delta",
+  "entry_id": "h4-doge-carry-funding-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "hypothesis_id": "funding-crowded-long-fade",
+  "justification": {
+    "why": "Positive perp funding means longs pay shorts; above +0.5bp per 8h on DOGE the long side is crowded and leveraged, and the first pullback forces exits.",
+    "payer": "Leveraged meme longs who pay funding and get stopped out on the first red bar; their exits are the short's cover.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar.",
+    "timing": "Signal is read on the bar close; entry is the next bar open, so the signal bar is fully formed and there is no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps beyond 1.5x the stop distance at the next open, the crowded-long thesis is already resolved and the pick is void.",
+    "exit_logic": "2 ATR target, 2 ATR stop, 10-bar time stop; funding fades are short-lived, so symmetric risk with a time cap.",
+    "regime": "Crowded-long funding regime.",
+    "timeframe": "1d signal, 1d management on the frozen OMS-1 snapshot."
+  },
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 44
+}
