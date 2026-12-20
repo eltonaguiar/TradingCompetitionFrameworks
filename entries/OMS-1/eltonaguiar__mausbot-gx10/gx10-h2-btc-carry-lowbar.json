@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h2-btc-carry-lowbar",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "funding-peak-fade-btc",
+  "trials_declared": 90,
+  "justification": {
+    "why": "even mildly positive funding on BTC marks a long-heavy book; fading the position at a low threshold captures the drift back to neutral",
+    "payer": "longs who keep paying funding while price stops making progress",
+    "entry_trigger": "carry funding_8h_bps > 0.2 on the signal bar close",
+    "timing": "next open entry keeps the signal bar closed and the funding print known",
+    "invalidation_reason": "a gap through the stop means the squeeze still has fuel",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop to exit before the funding regime flips",
+    "regime": "range or late trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
