@@ -364,3 +364,130 @@ def test_pbo_is_computed_for_a_variant_matrix():
     # one entry has no variant matrix to speak of
     row1 = scoring.score_agent("a/b", variants[:1], bars, lambda s: 0)
     assert row1["PBO"] is None
+
+
+# --- buffy fixes 2026-12-20: validation, replay, verdict --------------------
+
+def test_exit_rule_values_must_be_positive():
+    for bad in ({"tp_atr": -3, "sl_atr": 1.5},
+                {"tp_atr": 3, "sl_atr": -1.5},
+                {"tp_atr": 3, "sl_atr": 1.5, "time_stop_bars": 0},
+                {"tp_atr": 3, "sl_atr": 1.5, "time_stop_bars": -5},
+                {"tp_atr": "3", "sl_atr": 1.5},
+                {"tp_atr": 3, "sl_atr": 1.5, "time_stop_bars": 5.5}):
+        errs = engine.validate_entry(_entry(exit_rule=bad))
+        assert errs, bad
+
+
+def test_zero_time_stop_cannot_exit_before_entry():
+    e = _entry(exit_rule={"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 0})
+    assert any("time_stop_bars" in x for x in engine.validate_entry(e))
+    # replay guard: even if validation is bypassed, no trade closes before entry
+    trades = engine.replay(e, _bars(), 0, 0.0)
+    assert all(t["exit_idx"] >= t["entry_idx"] for t in trades)
+
+
+def test_signal_must_be_an_object():
+    assert any("signal" in x for x in engine.validate_entry(_entry(signal="RSI<30")))
+
+
+def test_signal_parameters_validated():
+    win0 = {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "window": 0}
+    assert any("window" in x for x in engine.validate_entry(_entry(signal=win0)))
+    metric = {"type": "carry", "metric": "open_interest", "op": ">", "value": 1}
+    assert any("metric" in x for x in engine.validate_entry(_entry(signal=metric)))
+    zero = {"type": "candlestick", "patterns": ["CDLHAMMER"], "min_count": 0}
+    assert any("min_count" in x for x in engine.validate_entry(_entry(signal=zero)))
+
+
+def test_uncosted_asset_class_rejected_at_intake():
+    errs = engine.validate_entry(_entry(asset_class="OPTIONS"))
+    assert any("cost of record" in x for x in errs)
+
+
+def _wave_bars(n=160):
+    import math
+    bars = []
+    for i in range(n):
+        c = 100 + 10 * math.sin(i / 8.0)
+        o = 100 + 10 * math.sin((i - 1) / 8.0)
+        bars.append({"ts": "2026-01-01T%02d:00" % (i % 24), "open": o,
+                     "high": max(o, c) + 0.2, "low": min(o, c) - 0.2,
+                     "close": c, "volume": 1000.0, "ret": 0.0})
+    return bars
+
+
+def test_short_cross_fires_on_death_cross_only():
+    bars = _wave_bars()
+    sig = {"type": "cross", "fast": 5, "slow": 10, "kind": "SMA"}
+    short = engine.replay(_entry(side="SHORT", signal=sig), bars, 0, 0.0)
+    long = engine.replay(_entry(side="LONG", signal=sig), bars, 0, 0.0)
+    assert short and long
+    closes = [b["close"] for b in bars]
+    fast = indicators.sma(closes, 5)
+    slow = indicators.sma(closes, 10)
+    for t in short:
+        k = t["entry_idx"] - 1
+        assert fast[k - 1] >= slow[k - 1] and fast[k] < slow[k]
+    for t in long:
+        k = t["entry_idx"] - 1
+        assert fast[k - 1] <= slow[k - 1] and fast[k] > slow[k]
+
+
+def test_short_limit_and_stop_fills_are_sell_side():
+    bars = _bars(n=120)  # steady uptrend
+    limit = engine.replay(_entry(side="SHORT",
+                                 entry_rule="limit 0.3% above signal close"), bars, 0, 0.0)
+    assert limit
+    for t in limit:
+        sig_close = bars[t["entry_idx"] - 1]["close"]
+        target = sig_close * 1.003
+        # a sell limit fills only if the bar trades up through the target,
+        # and never fills below the limit price
+        assert bars[t["entry_idx"]]["high"] >= target - 1e-9
+        assert t["entry_px"] >= target - 1e-9
+    stop = engine.replay(_entry(side="SHORT",
+                                entry_rule="stop 0.25atr below signal low"), bars, 0, 0.0)
+    assert stop == []  # price never falls to the sell-stop trigger in an uptrend
+
+
+def test_breakout_honours_buffer_and_side():
+    bars = _bars(n=120)
+    sig = {"type": "breakout", "lookback": 10, "buffer_atr": 0.0}
+    assert engine.replay(_entry(signal=sig), bars, 0, 0.0)
+    assert engine.replay(_entry(side="SHORT", signal=sig), bars, 0, 0.0) == []
+    buffered = {"type": "breakout", "lookback": 10, "buffer_atr": 50.0}
+    assert engine.replay(_entry(signal=buffered), bars, 0, 0.0) == []
+
+
+def test_gap_through_stop_exits_at_open():
+    bars = []
+    for i in range(16):
+        bars.append({"ts": "2026-01-01T00:00", "open": 100.0, "high": 101.0,
+                     "low": 99.0, "close": 100.5, "volume": 1.0, "ret": 0.0})
+    bars.append({"ts": "2026-01-02T00:00", "open": 100.5, "high": 100.6,
+                 "low": 100.4, "close": 100.5, "volume": 1.0, "ret": 0.0})
+    bars.append({"ts": "2026-01-03T00:00", "open": 90.0, "high": 91.0,
+                 "low": 89.0, "close": 90.0, "volume": 1.0, "ret": 0.0})
+    trades = engine.replay(_entry(), bars, 0, 0.0)
+    assert trades
+    assert trades[0]["exit_idx"] == 17 and trades[0]["exit_reason"] == "SL"
+    assert trades[0]["exit_px"] == 90.0  # the gap open, not the 97-ish stop
+
+
+def test_killed_verdict_uses_2x_cost_stress():
+    row = {"expectancy_bps": 5.0, "CI95": [-20.0, 30.0],
+           "expectancy_bps_2x": -65.0, "CI95_2x": [-90.0, -40.0]}
+    assert scoring._verdict(row, 30) == "KILLED"
+    row2 = {"expectancy_bps": 50.0, "CI95": [20.0, 80.0],
+            "expectancy_bps_2x": 10.0, "CI95_2x": [-10.0, 30.0]}
+    assert scoring._verdict(row2, 30) != "KILLED"
+
+
+def test_score_row_reports_2x_expectancy_and_ci():
+    bars = {"BTC-USD": _bars(n=400)}
+    entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
+    row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
+    assert row["expectancy_bps_2x"] is not None
+    assert row["CI95_2x"] is not None
+    assert row["expectancy_bps_2x"] < row["expectancy_bps"]

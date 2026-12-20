@@ -144,7 +144,8 @@ def main(argv=None):
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(bars, fh, indent=1)
         files.append((sym + ".json", sha256_file(path)))
-        sources[sym] = "%ssymbol=%s&interval=%s" % (BINANCE, sym, args.interval)
+        sources[sym] = "%s?symbol=%s&interval=%s&limit=%d" % (
+            BINANCE, sym, args.interval, args.limit)
         bar_counts[sym] = len(bars)
         print("%-10s %4d bars  %s..%s" % (sym, len(bars), bars[0]["ts"], bars[-1]["ts"]))
 
