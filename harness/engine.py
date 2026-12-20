@@ -15,6 +15,14 @@ from . import indicators
 ASSET_CLASSES = {"CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "FUTURES",
                  "COMMODITY", "BOND", "PENNY_STOCK", "MUTUAL_FUND", "OPTIONS"}
 
+# Class of record for the OMS-1 universe (seasons/OMS-1/README.md): majors pay the
+# CRYPTO cost, meme tokens pay the MEMECOIN cost. Extended, never guessed, per season.
+SYMBOL_CLASS = {
+    "BTCUSDT": "CRYPTO", "ETHUSDT": "CRYPTO", "SOLUSDT": "CRYPTO",
+    "DOGEUSDT": "MEMECOIN", "SHIBUSDT": "MEMECOIN", "PEPEUSDT": "MEMECOIN",
+    "WIFUSDT": "MEMECOIN", "BONKUSDT": "MEMECOIN",
+}
+
 REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
                    "signal", "entry_rule", "exit_rule", "invalidation", "justification")
 
@@ -51,6 +59,14 @@ def validate_entry(entry, universe=None):
         if sym not in set(universe):
             errors.append("symbol %r not in the season universe %s"
                           % (sym, sorted(universe)))
+        # asset_class selects the cost of record (seasons/OMS-1/README.md:
+        # memecoins 70 bp, majors 9.97 bp), so a mismatch silently misprices the
+        # entry -- in either direction. Same rationale as the universe check.
+        expected = SYMBOL_CLASS.get(sym)
+        if expected and entry.get("asset_class") != expected:
+            errors.append("asset_class %r contradicts symbol %r (expected %r; see "
+                          "seasons/OMS-1/README.md for the cost of record)"
+                          % (entry.get("asset_class"), sym, expected))
 
     sig = entry.get("signal")
     if isinstance(sig, dict):
