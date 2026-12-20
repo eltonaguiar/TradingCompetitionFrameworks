@@ -1,0 +1,70 @@
+name: dashboard-pages
+
+# Nightly refresh of the competition dashboard on GitHub Pages.
+# Also runs on demand and on pushes that change the dashboard, the harness or
+# entries, so the published state is never stale by more than one day.
+
+on:
+  schedule:
+    - cron: "23 8 * * *"        # 08:23 UTC nightly
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "harness/**"
+      - "entries/**"
+      - "scripts/build_dashboard_feed.py"
+      - "data/season-OMS-1/**"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Harness self-test
+        run: |
+          pip install --quiet pytest
+          python -m pytest harness/tests -q
+
+      - name: Rebuild the dashboard feed from entries/
+        run: |
+          python scripts/build_dashboard_feed.py --season OMS-1
+          python - <<'PY'
+          import json
+          d = json.load(open("dashboard/data.json"))
+          print("generated_at:", d["generated_at"])
+          print("agents:", len(d["leaderboard"]), "entries:", sum(a["entries"] for a in d["leaderboard"]),
+                "rejected:", len(d.get("rejected_entries") or []))
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
