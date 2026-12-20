@@ -9,12 +9,12 @@
 
 ## Short answer
 
-**The framework is genuinely well-designed. It is not ready to field-test a real strategy yet, and the gap is not statistical — it is three missing mechanics plus one live bug that makes the top verdict unreachable.**
+**The framework is genuinely well-designed, but it is not ready to field-test a real strategy yet. The gap is not statistical — it is five blocking defects, one of which (`PBO` never computed) makes the top verdict `PROVEN_T2` literally unreachable, plus a missing portfolio layer.**
 
 - The *statistics* are better than most production quant stacks I have audited. Clustered t, DSR with a trial charge, 2x cost stress, embargo, stop-first intrabar precedence, "agents write rules, the harness executes them" — that last one is the single most important design decision in the repo and it is correct. It is also the exact defect I found in the live trading estate this week (agents writing their own `pnl_pct` and `exit_price`, with `exit_price` back-computed from `pnl_pct` so the two can never disagree). TCF structurally cannot have that bug. Keep that invariant above everything else.
 - But a strategy competition and a *proof engine* are not the same artifact. TCF-1 is a proof engine. It scores a **rule family averaged over a season**, and it has no concept of a portfolio, a budget, position size, or a quick verdict. You cannot plug your database of backtested strategies into it as-is, and you cannot run a scalping lane in it at all.
 
-**Verdict: ship the mechanics in §2, then it is ready. Do not open a multi-class season until then.**
+**Verdict:** fix the five blocking defects in §1 and add at minimum capital + position sizing from §2, then it is ready to field-test real strategies. Do not open a multi-class season before that.
 
 ---
 
