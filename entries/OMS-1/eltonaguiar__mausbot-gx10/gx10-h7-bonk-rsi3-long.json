@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "asset_class": "MEMECOIN",
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 90,
+  "entry_id": "gx10-h7-bonk-rsi3-long",
+  "symbol": "BONKUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 20,
+    "window": 3
+  },
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 3
+  },
+  "hypothesis_id": "bonk-rsi3-capitulation",
+  "justification": {
+    "why": "BONK is the highest-beta name in the universe; an RSI(3) below 20 print is a fast flush that tends to bounce",
+    "payer": "retail sellers dumping into a three-day slide at the worst moment",
+    "entry_trigger": "RSI(3) < 20 on the signal bar close",
+    "timing": "signal on bar close, entry next open so the bar is fully known",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "1 ATR target, 2 ATR stop, 3-bar stop: take the bounce quickly, cut if the flush continues",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  }
+}
