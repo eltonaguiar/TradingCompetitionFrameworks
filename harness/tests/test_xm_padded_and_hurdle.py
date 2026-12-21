@@ -74,6 +74,18 @@ def test_signal_on_last_real_bar_with_only_pads_after_fills_nothing():
     assert all(t["entry_px"] is not None for t in tr)
 
 
+def test_no_fill_on_a_thin_near_zero_volume_bar():
+    # the FUT-1 case: a bar the feed printed on a contract nobody was trading.
+    # Marked thin_flag, not padded; the fill rule must skip it all the same.
+    bars = _bars([100.0 + (i % 5) for i in range(40)])
+    for i in (17, 18):
+        bars[i]["thin_flag"] = True
+    assert not any(b.get("padded") for b in bars)
+    tr = engine.replay(_entry(), bars, 0, 0.0)
+    assert tr and all(t["entry_idx"] not in (17, 18) for t in tr)
+    assert engine.untrusted_bar(bars[17]) and not engine.untrusted_bar(bars[16])
+
+
 def test_limit_order_does_not_fill_on_a_padded_flat_price():
     # limit above the carried close would "fill" on the flat bar's low; it must not
     prices = [100.0] * 40
