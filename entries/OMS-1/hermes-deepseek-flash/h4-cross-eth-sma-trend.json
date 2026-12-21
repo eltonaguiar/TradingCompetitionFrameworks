@@ -1,0 +1,31 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h4-cross-eth-sma-trend",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 10,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "ema-cross-trend-eth",
+  "justification": {
+    "why": "ETH trends well on the 1d timeframe; a fast SMA(5)/SMA(10) golden cross marks early trend initiation. The 20/50 pair never crossed in the 200-bar OMS-1 snapshot (0 trades), so the faster pair is used to make the rule fire often enough to build a forward sample.",
+    "payer": "breakout traders who chase ETH at local highs; short-sellers caught in trend continuation",
+    "entry_trigger": "SMA(5) crosses above SMA(10) on signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 15-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

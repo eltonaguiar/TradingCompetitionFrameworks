@@ -1,0 +1,33 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h12-doge-ema-ignition-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 3,
+    "slow": 10,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens past sl_atr from the signal close",
+  "hypothesis_id": "doge-short-term-momentum-ignition",
+  "justification": {
+    "why": "Every verified DOGE rule is SHORT (carry, RSI overbought). This is the first DOGE LONG trend rule: a fast EMA(3)/EMA(10) cross detects short-term momentum ignition before the move extends.",
+    "payer": "Shorts covering as a new short-term DOGE uptrend ignites provide the fuel for the move, paying the longs who entered early",
+    "entry_trigger": "EMA(3) crosses above EMA(10) on signal bar close",
+    "timing": "signal on bar close, entry next open so the cross bar is fully closed",
+    "invalidation_reason": "next bar opens past sl_atr from signal close",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  },
+  "expected_trades_200bars": 5,
+  "kill_criterion": "n < 3 or mean < -0.5% after 70bp cost"
+}

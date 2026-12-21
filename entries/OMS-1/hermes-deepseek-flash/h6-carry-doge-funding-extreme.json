@@ -1,0 +1,32 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h6-carry-doge-funding-extreme",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5,
+    "window": "8h"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "funding-extreme-meme-fade",
+  "justification": {
+    "why": "DOGE funding peaks mean over-leveraged longs are paying to hold; extreme positive funding on meme coins is a mania signal that historically mean-reverts when the carry becomes costly. PEPE, the first choice, has no funding bars in the OMS-1 snapshot (0 trades), so the same idea is run on DOGE, a MEMECOIN with a full funding series. Threshold 50 bps never occurs (8h funding max is 1.0 in the snapshot); 0.5 fires 8 times.",
+    "payer": "over-leveraged DOGE longs paying elevated funding; FOMO buyers at local tops",
+    "entry_trigger": "funding_8h_bps > 0.5 on signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "4 ATR target, 2.0 ATR stop, 6-bar time stop",
+    "regime": "high-volatility-mania",
+    "timeframe": "1d signal, 1d management"
+  }
+}
