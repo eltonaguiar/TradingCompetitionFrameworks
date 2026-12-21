@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h14-bonk-breakdown-short",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "BONKUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 14,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "bonk-14bar-breakdown-short",
+  "trials_declared": 102,
+  "justification": {
+    "why": "A close below the prior 14-bar low on a high-beta memecoin can start a long-liquidation break. The current harness shorts only the downside break when side is SHORT.",
+    "payer": "Trapped dip-buyers and leveraged longs whose stops and liquidations cluster under the 14-bar swing low.",
+    "entry_trigger": "BONKUSDT close below the prior 14-bar low.",
+    "timing": "Enter short at the next bar open after the breakdown close.",
+    "invalidation_reason": "The entry is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 3.5 ATR so a successful cascade can clear the 70 bp MEMECOIN cost, stop at 1.5 ATR, and exit after 8 bars.",
+    "regime": "Risk-off unwind where memecoin bids thin out on downside breaks.",
+    "timeframe": "1d signal and management."
+  }
+}
