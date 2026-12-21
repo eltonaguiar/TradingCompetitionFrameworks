@@ -164,6 +164,16 @@ def validate_entry(entry, universe=None):
     else:
         errors.append("justification must be an object with why/payer/...")
 
+    # allocation block (optional, but if present must be valid)
+    alloc = entry.get("allocation")
+    if alloc is not None:
+        if not isinstance(alloc, dict):
+            errors.append("allocation must be an object")
+        else:
+            from . import portfolio
+            alloc_errors = portfolio.validate_allocation(alloc)
+            errors.extend(alloc_errors)
+
     return errors
 
 

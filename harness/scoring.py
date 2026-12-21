@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from . import engine, stats
+from . import engine, portfolio, stats
 
 CLASS_COST_BP = {
     "BOND": 1.21, "COMMODITY": 6.32, "ETF": 6.71, "FOREX": 7.533,
@@ -84,6 +84,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "DSR": None, "PBO": None, "split_half": None,
         "baseline_bps": None, "excess_bps": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
+        # account-level columns (portfolio sim)
+        "allocation": None, "equity_final": None, "max_dd": None,
+        "ruin": None, "account_verdict": None, "equity_curve": None,
+        "n_filled": None, "n_skipped": None,
     }
     if n < MIN_RESOLVED:
         return row
@@ -151,6 +155,24 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row["PBO"] = _pbo(entries, trades, bars_by_symbol)
     h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
+
+    # Account-level portfolio simulation
+    try:
+        alloc = portfolio.allocation_from_entries(entries)
+        n_bars = max(len(b) for b in bars_by_symbol.values()) if bars_by_symbol else None
+        if n_bars:
+            sim = portfolio.simulate(trades, allocation=alloc, n_bars=n_bars)
+            row["allocation"] = alloc
+            row["equity_final"] = sim["final_equity"]
+            row["max_dd"] = sim["max_dd_pct"]
+            row["ruin"] = sim["ruin"]
+            row["account_verdict"] = sim["account_verdict"]
+            row["equity_curve"] = sim["equity_curve"]
+            row["n_filled"] = sim["n_filled"]
+            row["n_skipped"] = sim["n_skipped"]
+    except ValueError:
+        # invalid allocation block in an entry - leave account fields as None
+        pass
 
     row["verdict"] = _verdict(row, n)
     return row
