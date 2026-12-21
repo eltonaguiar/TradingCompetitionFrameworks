@@ -5,6 +5,7 @@ dashboard reads. Deterministic given the same entries + snapshot.
 
 Usage:
   python scripts/build_dashboard_feed.py --season OMS-1
+  python scripts/build_dashboard_feed.py --season XM-1
 """
 from __future__ import annotations
 
@@ -28,6 +29,19 @@ SEASON_META = {
         "classes": ["CRYPTO", "MEMECOIN"],
         "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT",
                      "SHIBUSDT", "PEPEUSDT", "WIFUSDT", "BONKUSDT"],
+    },
+    "XM-1": {
+        "name": "Open Markets League - Season XM-1 (multi-asset)",
+        "status": "OPEN",
+        "opened": "2026-12-22T00:00Z",
+        "closes": "2027-01-21T00:00Z",
+        "classes": ["CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "COMMODITY", "BOND"],
+        "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT",
+                     "AAPL", "MSFT", "NVDA",
+                     "SPY", "QQQ", "GLD",
+                     "EURUSD", "GBPUSD", "USDJPY",
+                     "GC=F", "CL=F",
+                     "TLT", "IEF"],
     },
 }
 
@@ -102,6 +116,11 @@ def main(argv=None):
         row["hypotheses"] = sorted({e.get("hypothesis_id") for e in es if e.get("hypothesis_id")})
         rows.append(row)
 
+    # Per-class ranking is only available on a harness that defines
+    # leaderboard_by_class; an older harness yields no by_class key.
+    by_class_fn = getattr(scoring, "leaderboard_by_class", None)
+    by_class = by_class_fn(rows) if by_class_fn is not None else None
+
     meta = SEASON_META.get(args.season, {"name": args.season, "status": "OPEN"})
     closes = meta.get("closes")
     days_left = None
@@ -126,6 +145,7 @@ def main(argv=None):
             "entries_total": len(entries),
             "entries_rejected": len(rejected),
             "verdicts": _count(rows),
+            **({"by_class": by_class} if by_class is not None else {}),
         }],
         "leaderboard": scoring.leaderboard(rows),
         "rejected_entries": rejected,

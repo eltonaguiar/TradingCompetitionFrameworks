@@ -1,0 +1,41 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-doge-breakout20-long",
+  "season": "XM-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "meme-breakout-continuation-long",
+  "trials_declared": 15,
+  "justification": {
+    "why": "A DOGE close above its 20-day high shows buyers who have absorbed every seller in the range; the breakout tends to continue for a few days.",
+    "payer": "Range sellers who sold the 20-day high and have to buy back when the close leaves the range.",
+    "entry_trigger": "The signal bar close is above the highest high of the previous 20 bars.",
+    "timing": "The break is read on the closed bar; entry is the next bar open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend condition is executed; the rule fires on every close above the 20-day high.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "3 trades, mean -175.38 bp at 1x cost, 95% CI [-871.8, 521.1]; 0 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "36 trades, mean +3.03% at 1x cost, 95% CI [-0.91%, +6.97%] - did NOT clear the bar",
+      "reading": "This entry is filed as a live test of a rule whose out-of-sample mean was positive but not distinguishable from zero. The cost of record for this class is 70 bp per trade."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1). The out-of-sample figure was measured on a separate five-year history."
+  }
+}

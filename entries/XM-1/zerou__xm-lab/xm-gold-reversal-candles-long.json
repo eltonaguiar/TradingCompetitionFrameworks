@@ -1,0 +1,46 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-gold-reversal-candles-long",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "GC=F",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER",
+      "CDLENGULFING",
+      "CDLHARAMI"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "gold-reversal-candle-long",
+  "trials_declared": 15,
+  "justification": {
+    "why": "A hammer, a bull engulfing line or an inside bar after a gold decline marks sellers who have exhausted themselves; the next bars are bought back.",
+    "payer": "Sellers who exhausted their selling into a low and pay the reversal buyer when the reversal bar forms.",
+    "entry_trigger": "CDLHAMMER, CDLENGULFING or CDLHARAMI fires on the signal bar (min_count 1).",
+    "timing": "The pattern is read on the closed bar; entry is the next bar open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend condition is executed; the rule fires on the reversal pattern in any trend.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "17 trades, mean -65.3 bp at 1x cost, 95% CI [-152.9, 22.3]; 0 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "106 trades, mean +70.1 bp at 1x cost, 95% CI [+24.4, +115.8] - cleared the bar, but the same rule lost on the 200 in-sample bars while gold nearly tripled over the longer window",
+      "reading": "The sign of this rule's result flipped between windows. It is filed as a live test, not as a rule with a demonstrated edge."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar. The out-of-sample figures were measured on a separate history in which non-crypto markets kept only their own trading days, so the two are not on the same bars.",
+    "data_limit": "GC=F is a continuous contract series that is not adjusted when one contract rolls into the next, so a roll day can carry an overnight jump that is not a price move. On this snapshot the largest gold overnight move between real sessions is 2.9 percent and none of this entry's trades was entered or exited on such a day; that may not hold on later data."
+  }
+}

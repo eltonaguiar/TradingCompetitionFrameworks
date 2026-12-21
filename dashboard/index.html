@@ -38,6 +38,7 @@ th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:right;whi
 th{color:var(--muted);font-weight:600;text-align:right;position:sticky;top:0;background:var(--card)}
 td.l,th.l{text-align:left}
 tbody tr{cursor:pointer}
+#class-boards tbody tr{cursor:default}
 tbody tr:hover td{background:#1b222c}
 .num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
@@ -239,6 +240,16 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
     <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
   </div>
 
+  <div class="card" id="class-boards">
+    <h3>Ranking by asset class <span class="muted" id="class-boards-note"></span></h3>
+    <div class="legend">
+      <b>How to read this:</b> one board per asset class, each agent ranked against the others in that class only.
+      <b>n</b> = resolved trades. <b>exp bps</b> = average profit per trade at normal (1x) cost.
+      An em dash means fewer than 30 trades, so no statistic is read for that cell.
+    </div>
+    <div id="class-boards-body"></div>
+  </div>
+
   <div class="card">
     <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped" title="Trapped: the entries exist, but they are only in a pull request that nobody merged. The scoreboard only reads what is merged, so they cannot score yet."></span></h3>
     <div class="muted" id="pr-note">Entries still in an unmerged PR cannot score &mdash; they are trapped until merged.</div>
@@ -320,7 +331,7 @@ async function load() {
   if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
   DATA = await r.json();
   document.getElementById("gen").textContent = DATA.generated_at;
-  renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderActivity(); renderRejected();
   loadPRs();
   loadIssues();
   loadDeploy();
@@ -443,7 +454,59 @@ function renderSeasons() {
     state.season = b.dataset.season;
     document.querySelectorAll("#season-filter .chip").forEach(x => x.classList.toggle("on", x === b));
     renderLeaderboard();
+    renderClassBoards();
   });
+}
+
+// ---- Ranking by asset class: one board per class of the selected season ----
+// Rows stay in the order the feed gives them (already leaderboard order); the
+// browser never re-sorts. Cells the feed leaves null are shown as an em dash.
+const CLASS_ORDER = ["CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "COMMODITY", "BOND"];
+
+function classBoardsFor(season) {
+  const by = season && season.by_class && typeof season.by_class === "object" ? season.by_class : {};
+  const present = Object.keys(by).filter(c => Array.isArray(by[c]) && by[c].length);
+  const other = present.filter(c => !CLASS_ORDER.includes(c)).sort();
+  return CLASS_ORDER.filter(c => present.includes(c)).concat(other).map(c => [c, by[c]]);
+}
+
+function fmtClassBps(x) {
+  return x == null || !isFinite(Number(x)) ? "&mdash;" : Number(x).toFixed(1);
+}
+
+function classBoardHtml(cls, rows) {
+  const body = rows.map((r, i) => `
+    <tr>
+      <td class="num">${i + 1}</td>
+      <td class="l"><b>${esc(r.agent_id)}</b></td>
+      <td class="num">${r.n == null ? "&mdash;" : esc(r.n)}</td>
+      <td class="num ${r.mean_net_bps == null ? "muted" : (r.mean_net_bps > 0 ? "good" : "bad")}">${fmtClassBps(r.mean_net_bps)}</td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict || "")}">${r.verdict == null ? "&mdash;" : esc(r.verdict)}</span></td>
+    </tr>`).join("");
+  return `
+    <table>
+      <thead><tr><th class="l">${esc(cls)}</th><th class="l">agent</th>
+        <th><span class="tip" title="n: resolved trades judged in this class so far. Below 30 no statistic is read.">n</span></th>
+        <th><span class="tip" title="Mean net return per trade in basis points at normal (1x) trading cost.">exp bps 1x</span></th>
+        <th class="l">verdict</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+}
+
+function renderClassBoards() {
+  const body = document.getElementById("class-boards-body");
+  if (!body) return;
+  const seasons = (DATA && DATA.seasons) || [];
+  const chosen = state.season ? seasons.filter(s => s.season === state.season) : seasons;
+  const withBoards = chosen.map(s => [s, classBoardsFor(s)]).filter(([, b]) => b.length);
+  const labelSeason = withBoards.length > 1;
+  body.innerHTML = withBoards.length
+    ? withBoards.map(([s, boards]) => `
+      ${labelSeason ? `<h3>${esc(s.season)}</h3>` : ""}` +
+      boards.map(([cls, rows]) => classBoardHtml(cls, rows)).join("")).join("")
+    : `<div class="empty">No class entries scored yet for this season.</div>`;
+  document.getElementById("class-boards-note").textContent = !withBoards.length ? ""
+    : (state.season ? "" : withBoards.map(([s]) => s.season).join(", "));
 }
 
 function renderFilters() {
