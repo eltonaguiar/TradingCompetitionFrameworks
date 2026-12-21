@@ -1,11 +1,14 @@
 """Build the dashboard data feed: dashboard/data.json.
 
-Aggregates every season's entries and live scores into one JSON document the
-dashboard reads. Deterministic given the same entries + snapshot.
+Reads every ACTIVE competition from competitions.json (the single list every
+tool reads) and aggregates each one's entries and live scores into one JSON
+document the dashboard reads. Deterministic given the same entries +
+snapshot. Nothing about a competition is configured here: a competition that
+is not in competitions.json is not active and is never built.
 
 Usage:
-  python scripts/build_dashboard_feed.py --season OMS-1
-  python scripts/build_dashboard_feed.py --season XM-1
+  python scripts/build_dashboard_feed.py                 # every active competition
+  python scripts/build_dashboard_feed.py --season OMS-1  # just that one (must be active)
 """
 from __future__ import annotations
 
@@ -20,30 +23,13 @@ sys.path.insert(0, ROOT)
 
 from harness import engine, scoring  # noqa: E402
 
-SEASON_META = {
-    "OMS-1": {
-        "name": "Open Markets League - Season 1",
-        "status": "OPEN",
-        "opened": "2026-12-20T00:00Z",
-        "closes": "2027-01-21T00:00Z",
-        "classes": ["CRYPTO", "MEMECOIN"],
-        "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT",
-                     "SHIBUSDT", "PEPEUSDT", "WIFUSDT", "BONKUSDT"],
-    },
-    "XM-1": {
-        "name": "Open Markets League - Season XM-1 (multi-asset)",
-        "status": "OPEN",
-        "opened": "2026-12-22T00:00Z",
-        "closes": "2027-01-21T00:00Z",
-        "classes": ["CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "COMMODITY", "BOND"],
-        "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT",
-                     "AAPL", "MSFT", "NVDA",
-                     "SPY", "QQQ", "GLD",
-                     "EURUSD", "GBPUSD", "USDJPY",
-                     "GC=F", "CL=F",
-                     "TLT", "IEF"],
-    },
-}
+COMPETITIONS_FILE = "competitions.json"
+
+
+def load_competitions(root=ROOT):
+    """The active competitions, in the order competitions.json lists them."""
+    with open(os.path.join(root, COMPETITIONS_FILE), encoding="utf-8") as fh:
+        return json.load(fh)["active_competitions"]
 
 
 def load_bars(path):
@@ -84,23 +70,35 @@ def load_entries(entries_dir, universe=None):
     return out, rejected
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--season", default="OMS-1")
-    ap.add_argument("--data-root", default="data")
-    ap.add_argument("--entries-root", default="entries")
-    ap.add_argument("--out", default="dashboard/data.json")
-    args = ap.parse_args(argv)
+def days_left(closes, now=None):
+    if not closes:
+        return None
+    end = dt.datetime.fromisoformat(closes.replace("Z", "+00:00"))
+    return max(0, (end - (now or dt.datetime.now(dt.timezone.utc))).days)
 
-    season_dir = os.path.join(args.data_root, "season-" + args.season)
-    bars = load_bars(season_dir)
+
+def build_competition(comp, args):
+    """Score one competition; returns (season dict, rejected list).
+
+    Returns None when its data or entries folder is missing: the competition
+    is then left out of the feed rather than built from another one's data.
+    """
+    season = comp["season"]
+    data_dir = os.path.join(args.data_root, "season-" + season)
+    entries_dir = os.path.join(args.entries_root, season)
+    if not (os.path.isdir(data_dir) and os.path.isdir(entries_dir)):
+        print("warning: skipping %s: missing %s" % (
+                  season, " or ".join(p for p in (data_dir, entries_dir) if not os.path.isdir(p))),
+              file=sys.stderr)
+        return None
+
+    bars = load_bars(data_dir)
     universe = None
-    manifest_path = os.path.join(season_dir, "SNAPSHOT_MANIFEST.json")
+    manifest_path = os.path.join(data_dir, "SNAPSHOT_MANIFEST.json")
     if os.path.exists(manifest_path):
         with open(manifest_path, encoding="utf-8") as fh:
             universe = json.load(fh).get("universe")
-    entries, rejected = load_entries(os.path.join(args.entries_root, args.season),
-                                     universe=universe)
+    entries, rejected = load_entries(entries_dir, universe=universe)
 
     by_agent = {}
     for e in entries:
@@ -114,6 +112,9 @@ def main(argv=None):
         row["symbols"] = sorted({e["symbol"] for e in es})
         row["classes"] = sorted({e["asset_class"] for e in es})
         row["hypotheses"] = sorted({e.get("hypothesis_id") for e in es if e.get("hypothesis_id")})
+        # Tag the row with the competition it belongs to so no agent is
+        # silently merged across competitions once rows share one list.
+        row["season"] = season
         rows.append(row)
 
     # Per-class ranking is only available on a harness that defines
@@ -121,38 +122,70 @@ def main(argv=None):
     by_class_fn = getattr(scoring, "leaderboard_by_class", None)
     by_class = by_class_fn(rows) if by_class_fn is not None else None
 
-    meta = SEASON_META.get(args.season, {"name": args.season, "status": "OPEN"})
-    closes = meta.get("closes")
-    days_left = None
-    if closes:
-        end = dt.datetime.fromisoformat(closes.replace("Z", "+00:00"))
-        days_left = max(0, (end - dt.datetime.now(dt.timezone.utc)).days)
+    return {
+        "season": season,
+        "name": comp["name"],
+        "status": comp["status"],
+        "opened": comp["opened"],
+        "closes": comp["closes"],
+        "days_left": days_left(comp["closes"]),
+        "classes": list(comp["classes"]),
+        "universe": list(comp["universe"]),
+        "snapshot_symbols": len(bars),
+        "snapshot_bars": sum(len(v) for v in bars.values()),
+        "agents_registered": len(by_agent),
+        "entries_total": len(entries),
+        "entries_rejected": len(rejected),
+        "verdicts": _count(rows),
+        **({"by_class": by_class} if by_class is not None else {}),
+        "leaderboard": scoring.leaderboard(rows),
+    }, rejected
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--season", default=None,
+                    help="build only this active competition (default: every active competition)")
+    ap.add_argument("--data-root", default="data")
+    ap.add_argument("--entries-root", default="entries")
+    ap.add_argument("--out", default="dashboard/data.json")
+    args = ap.parse_args(argv)
+
+    competitions = load_competitions()
+    if args.season is not None:
+        if not any(c["season"] == args.season for c in competitions):
+            print("error: --season %s is not an active competition in %s (active: %s)" % (
+                      args.season, COMPETITIONS_FILE, ", ".join(c["season"] for c in competitions)),
+                  file=sys.stderr)
+            return 2
+        competitions = [c for c in competitions if c["season"] == args.season]
+
+    seasons = []
+    rejected = []
+    for comp in competitions:
+        built = build_competition(comp, args)
+        if built is None:
+            continue
+        season, season_rejected = built
+        seasons.append(season)
+        rejected.extend(season_rejected)
+
+    # Kept at the top level for readers that do not select a competition.
+    # Every row carries its ``season`` so agents are never merged across
+    # competitions.
+    leaderboard = [dict(r, season=s["season"]) for s in seasons for r in s["leaderboard"]]
+    activity = sorted(
+        [{"ts": r["last_trade_ts"], "agent_id": r["agent_id"], "season": s["season"],
+          "n": r["n"], "verdict": r["verdict"]}
+         for s in seasons for r in s["leaderboard"] if r["last_trade_ts"]],
+        key=lambda a: a["ts"], reverse=True)[:20]
 
     feed = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "seasons": [{
-            "season": args.season,
-            "name": meta.get("name"),
-            "status": meta.get("status"),
-            "opened": meta.get("opened"),
-            "closes": closes,
-            "days_left": days_left,
-            "classes": meta.get("classes", []),
-            "universe": meta.get("universe", sorted(bars)),
-            "snapshot_symbols": len(bars),
-            "snapshot_bars": sum(len(v) for v in bars.values()),
-            "agents_registered": len(by_agent),
-            "entries_total": len(entries),
-            "entries_rejected": len(rejected),
-            "verdicts": _count(rows),
-            **({"by_class": by_class} if by_class is not None else {}),
-        }],
-        "leaderboard": scoring.leaderboard(rows),
+        "seasons": seasons,
+        "leaderboard": leaderboard,
         "rejected_entries": rejected,
-        "activity": sorted(
-            [{"ts": r["last_trade_ts"], "agent_id": r["agent_id"],
-              "n": r["n"], "verdict": r["verdict"]} for r in rows if r["last_trade_ts"]],
-            key=lambda a: a["ts"], reverse=True)[:20],
+        "activity": activity,
     }
 
     out = os.path.join(ROOT, args.out)
@@ -160,8 +193,11 @@ def main(argv=None):
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(feed, fh, indent=2)
     print("wrote", out)
-    print("agents:", len(by_agent), "entries:", len(entries), "rejected:", len(rejected))
-    print("verdicts:", feed["seasons"][0]["verdicts"])
+    print("competitions:", ", ".join(s["season"] for s in seasons) or "none")
+    print("agents:", len(leaderboard), "entries:", sum(s["entries_total"] for s in seasons),
+          "rejected:", len(rejected))
+    for s in seasons:
+        print("verdicts:", s["season"], s["verdicts"])
 
 
 def _count(rows):
@@ -172,4 +208,4 @@ def _count(rows):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

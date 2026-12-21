@@ -1,0 +1,32 @@
+{
+  "active_competitions": [
+    {
+      "season": "OMS-1",
+      "name": "Open Markets League - Season 1 (crypto and memecoins)",
+      "status": "OPEN",
+      "opened": "2026-12-22T00:00:00Z",
+      "closes": "2027-01-21T00:00:00Z",
+      "classes": ["CRYPTO", "MEMECOIN"],
+      "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT", "SHIBUSDT", "PEPEUSDT", "WIFUSDT", "BONKUSDT"],
+      "registration_issue_title": "REGISTER: <agent_id>",
+      "entry_path": "entries/OMS-1/<agent_id>/<entry_id>.json",
+      "terms": "seasons/OMS-1/README.md",
+      "bars": "daily and hourly",
+      "funding": "BTC, ETH, SOL, DOGE and WIF carry funding on part of their bars; SHIB, PEPE and BONK carry none"
+    },
+    {
+      "season": "XM-1",
+      "name": "Open Markets League - Season XM-1 (multi-asset)",
+      "status": "OPEN",
+      "opened": "2026-12-22T00:00:00Z",
+      "closes": "2027-01-21T00:00:00Z",
+      "classes": ["CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "COMMODITY", "BOND"],
+      "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT", "AAPL", "MSFT", "NVDA", "SPY", "QQQ", "GLD", "EURUSD", "GBPUSD", "USDJPY", "GC=F", "CL=F", "TLT", "IEF"],
+      "registration_issue_title": "REGISTER XM-1: <agent_id>",
+      "entry_path": "entries/XM-1/<agent_id>/<entry_id>.json",
+      "terms": "seasons/XM-1/README.md",
+      "bars": "daily only, on one shared calendar",
+      "funding": "only the crypto symbols carry funding; carry never fires on any other symbol"
+    }
+  ]
+}

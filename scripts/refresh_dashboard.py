@@ -237,8 +237,10 @@ def main(argv=None):
     if not args.no_git:
         git_pull(log)
 
-    rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py"),
-                    "--season", "OMS-1"], timeout=300)
+    # No --season: the builder scores every competition listed in competitions.json,
+    # so a competition added to that list reaches the live dashboard without an edit here.
+    rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")],
+                   timeout=600)
     log.append("build_dashboard_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
     if rc != 0:
         print("\n".join(log))
