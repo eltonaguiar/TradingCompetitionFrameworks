@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h24-btc-rsi30-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens above the signal close by more than 1 ATR",
+  "hypothesis_id": "rsi30-oversold-short",
+  "justification": {
+    "why": "RSI(14) below 30 signals oversold panic on BTC; shorting the first bounce attempt with a tight stop asks for mean reversion to continue, not a trend call",
+    "payer": "desperate dip buyers who panic-buy oversold bounces and get trapped when selling resumes",
+    "entry_trigger": "RSI(14) < 30 on the signal bar close",
+    "timing": "signal on the close, entry the next open, so the oversold bar is fully formed",
+    "invalidation_reason": "a gap above the signal close by more than 1 ATR means the bounce already happened and the thesis is wrong at entry",
+    "exit_logic": "2.5 ATR target, 1 ATR stop, 10-bar time stop: tight leash because RSI oversold bounces reverse fast",
+    "regime": "range or capitulation after a decline",
+    "timeframe": "1d signal, 1d management"
+  }
+}

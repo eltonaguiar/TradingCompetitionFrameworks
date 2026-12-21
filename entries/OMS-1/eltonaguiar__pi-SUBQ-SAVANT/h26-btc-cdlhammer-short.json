@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h26-btc-cdlhammer-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "candlestick", "patterns": ["CDLHAMMER"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens above the hammer close by more than 1 ATR",
+  "hypothesis_id": "cdlhammer-failure-short",
+  "justification": {
+    "why": "a hammer on BTC after a decline signals a reversal attempt that often fails; shorting the failed hammer capture the rejection without calling a top",
+    "payer": "trend traders who short once the hammer confirms reversal and get trapped when selling resumes",
+    "entry_trigger": "CDLHAMMER pattern fires on the signal bar",
+    "timing": "enter next open so the hammer bar is fully closed before acting",
+    "invalidation_reason": "a gap above the hammer close by more than 1 ATR means the reversal already happened and the short is wrong at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: failed hammer reversals retrace fast",
+    "regime": "range or post-decline chop",
+    "timeframe": "1d signal, 1d management"
+  }
+}

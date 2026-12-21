@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h25-sol-breakout15-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 15, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens above the signal close by more than 1 ATR",
+  "hypothesis_id": "breakout15-failure-short",
+  "justification": {
+    "why": "a 15-day breakout on SOL that stalls at its high is a classic bull trap; shorting the failure with a 3 ATR target captures the retracement without needing a trend call",
+    "payer": "trend followers who buy breakouts above the 15-day high and must cover when momentum stalls",
+    "entry_trigger": "price breaks above the prior 15-bar high but the signal bar closes below that break level",
+    "timing": "signal on the close, entry the next open, so the failed breakout bar is complete",
+    "invalidation_reason": "a gap above the signal close by more than 1 ATR means the breakout is still carrying momentum and the short thesis is wrong at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: failed breakouts retrace fast but need room to breathe",
+    "regime": "range-bound or topping process",
+    "timeframe": "1d signal, 1d management"
+  }
+}
