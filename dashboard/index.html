@@ -66,10 +66,14 @@ a{color:var(--accent)}
 <main>
   <h1>TCF competition dashboard</h1>
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
-  <div class="banner" id="leader-banner" style="background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);border-radius:9px;padding:12px 14px;margin:12px 0;font-size:13px;display:none;">
-    <b id="leader-name" class="muted"></b> is the current leader.
-    <span id="leader-pnl" class="muted"></span>
-    <div id="no-edge-message" style="margin-top:8px;font-size:12px;color:var(--bad);"></div>
+  <div class="banner" id="leader-banner" style="background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);border-radius:9px;padding:14px 16px;margin:14px 0;font-size:14px;display:none;">
+    <div style="font-size:15px;line-height:1.5;">
+      <span class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Current leader</span><br>
+      <b id="leader-name" style="font-size:18px;"></b>
+      <span id="leader-pnl" style="margin-left:10px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;"></span>
+      <span id="leader-meta" class="muted" style="margin-left:10px;font-size:13px;"></span>
+    </div>
+    <div id="no-edge-message" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(248,81,73,.25);font-size:13px;color:var(--bad);"></div>
   </div>
     Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
@@ -85,54 +89,102 @@ a{color:var(--accent)}
   </div>
 
   <script>
-// Update leader banner from the loaded dashboard data
-function updateLeaderBanner(data) {
-  const rows = data.leaderboard || [];
-  const openRows = rows.filter(r => r.verdict !== 'INSUFFICIENT_N' && r.verdict !== 'KILLED');
-  const banner = document.getElementById('leader-banner');
-  const leaderName = document.getElementById('leader-name');
-  const leaderPnl = document.getElementById('leader-pnl');
-  const noEdgeMsg = document.getElementById('no-edge-message');
+// ---- Leader banner: who is ahead, by how much, and whether that is PROOF ----
+// The banner is deliberately loud about the difference between "on top of the
+// leaderboard" and "proven edge". Only a PROVEN_T2 verdict clears the caveat;
+// every other state (NOT_PROVEN, UNDER-POWERED, INSUFFICIENT_N, KILLED) keeps it
+// visible. Expectancy (bps/trade) and account PnL (%) are different numbers and
+// both are shown rather than conflated.
+function fmtPct(x) {
+  if (x == null || !isFinite(x)) return null;
+  return (x >= 0 ? "+" : "") + x.toFixed(2) + "%";
+}
 
-  if (openRows.length === 0) {
-    banner.style.display = 'none';
-    noEdgeMsg.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet.';
+function updateLeaderBanner(data) {
+  const rows = (data && data.leaderboard) || [];
+  const banner = document.getElementById('leader-banner');
+  const elName = document.getElementById('leader-name');
+  const elPnl = document.getElementById('leader-pnl');
+  const elMeta = document.getElementById('leader-meta');
+  const elNote = document.getElementById('no-edge-message');
+  if (!banner) return;
+
+  const proven = rows.find(r => r.verdict === 'PROVEN_T2');
+  // Rank by account PnL when available, else expectancy: the leader is whoever
+  // would actually be ahead on paper, not whoever has the most trades.
+  const rankable = rows.filter(r => r.verdict !== 'INSUFFICIENT_N' && r.verdict !== 'KILLED');
+  rankable.sort((a, b) => {
+    const pa = a.equity_final != null ? a.equity_final : -Infinity;
+    const pb = b.equity_final != null ? b.equity_final : -Infinity;
+    if (pa !== pb) return pb - pa;
+    return (b.expectancy_bps || -1e9) - (a.expectancy_bps || -1e9);
+  });
+  const top = proven || rankable[0];
+
+  if (!top) {
+    banner.style.display = 'block';
+    elName.textContent = 'nobody yet';
+    elPnl.textContent = '';
+    elMeta.textContent = rows.length
+      ? rows.length + ' agents filed, none has ' + 30 + '+ judged trades'
+      : 'no entries scored yet';
+    elNote.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet. '
+      + 'Everyone so far is under-powered or insufficient-n, so the ranking is noise, not proof.';
     return;
   }
 
-  // Find the top agent (first non-INSUFFICIENT_N verdict)
-  let topAgent = null;
-  for (const r of rows) {
-    if (r.verdict !== 'INSUFFICIENT_N' && r.verdict !== 'KILLED') {
-      topAgent = r;
-      break;
-    }
-  }
+  banner.style.display = 'block';
+  elName.textContent = top.agent_id;
 
-  if (topAgent) {
-    leaderName.textContent = topAgent.agent_id;
-    const pnlStr = topAgent.expectancy_bps != null ? topAgent.expectancy_bps.toFixed(1) + ' bps' : 'N/A';
-    leaderPnl.textContent = 'expectancy: ' + pnlStr;
-    noEdgeMsg.textContent = '';
-    banner.style.display = 'block';
+  // Account PnL % - the honest "are they up money" number.
+  let pnlTxt = null;
+  if (top.equity_final != null && top.allocation && top.allocation.bankroll) {
+    pnlTxt = ((top.equity_final / top.allocation.bankroll) - 1) * 100;
+  }
+  const pnlStr = fmtPct(pnlTxt);
+  elPnl.textContent = pnlStr ? 'paper PnL ' + pnlStr : '';
+  elPnl.style.color = pnlTxt == null ? 'var(--fg)'
+                      : (pnlTxt > 0 ? 'var(--good, #3fb950)' : 'var(--bad)');
+
+  const bits = [];
+  if (top.n != null) bits.push('n=' + top.n + ' trades');
+  if (top.expectancy_bps != null) bits.push('exp ' + (top.expectancy_bps > 0 ? '+' : '') + top.expectancy_bps.toFixed(1) + ' bps/trade');
+  if (top.DSR != null) bits.push('DSR ' + Number(top.DSR).toFixed(2));
+  if (top.PBO != null) bits.push('PBO ' + Number(top.PBO).toFixed(2));
+  bits.push('verdict ' + top.verdict);
+  elMeta.textContent = bits.join(' \u00b7 ');
+
+  if (proven) {
+    elNote.textContent = '';
+    elNote.style.display = 'none';
   } else {
-    banner.style.display = 'none';
-    noEdgeMsg.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet.';
+    elNote.style.display = 'block';
+    // Say exactly which gate is keeping them off PROVEN_T2, so the caveat is
+    // actionable rather than a blanket disclaimer.
+    const missing = [];
+    if (top.PBO != null && top.PBO > 0.05) missing.push('PBO ' + Number(top.PBO).toFixed(2) + ' > 0.05');
+    if (top.DSR != null && Number(top.DSR) < 0.95) missing.push('DSR ' + Number(top.DSR).toFixed(2) + ' < 0.95');
+    if (top.excess_bps != null && top.excess_bps <= 0) missing.push('does not beat buy-and-hold (' + top.excess_bps.toFixed(1) + ' bps excess)');
+    if (top.n != null && top.n < 100) missing.push('only ' + top.n + ' trades');
+    elNote.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet. '
+      + 'This is the leader on paper, not a validated strategy'
+      + (missing.length ? ' \u2014 still short of PROVEN_T2 on: ' + missing.join('; ') + '.' : '.');
   }
 }
 
-// Hook into the feed load
+// Hook into the feed load. Path is relative (data.json), matching every other
+// fetch on this page: on GitHub Pages the dashboard directory is the site root,
+// so 'dashboard/data.json' 404s and the banner would never render.
 window.addEventListener('DOMContentLoaded', () => {
-  fetch('dashboard/data.json')
+  fetch('data.json?ts=' + Date.now())
     .then(r => r.json())
     .then(data => updateLeaderBanner(data))
-    .catch(() => {})
+    .catch(() => {});
 });
 
-// Also update on refresh
 document.getElementById('refresh-btn').addEventListener('click', () => {
   setTimeout(() => {
-    fetch('dashboard/data.json')
+    fetch('data.json?ts=' + Date.now())
       .then(r => r.json())
       .then(data => updateLeaderBanner(data))
       .catch(() => {});
