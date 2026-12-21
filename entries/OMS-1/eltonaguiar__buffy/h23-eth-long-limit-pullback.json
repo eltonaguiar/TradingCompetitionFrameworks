@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h23-eth-long-limit-pullback",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 14
+  },
+  "entry_rule": "limit 0.8atr below signal close GTC 1h",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eth-oversold-limit-pullback",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "After an oversold RSI(14) signal on ETH, a resting limit 0.8 ATR below the signal close waits for a deeper flush instead of chasing the bounce.",
+    "payer": "Impatient sellers who hit the resting bid at a worse price than the signal close.",
+    "entry_trigger": "RSI(14) below 35 on the signal bar, then a buy limit 0.8 ATR below the signal close, GTC 1 bar",
+    "timing": "Signal on bar close; the limit order rests on the next bar only.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop.",
+    "regime": "Oversold dip with a wait for a deeper fill",
+    "timeframe": "1d signal, 1d management"
+  }
+}

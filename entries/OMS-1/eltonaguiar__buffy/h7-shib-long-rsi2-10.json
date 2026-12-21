@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h7-shib-long-rsi2-10",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 10,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 0.75,
+    "time_stop_bars": 4
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "shib-rsi2-capitulation",
+  "trials_declared": 26,
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "justification": {
+    "why": "Two-day RSI below 10 marks a short-term flush on SHIB where sellers are exhausted and fast mean reversion follows.",
+    "payer": "Short-term sellers and late flushers who sell into a thin book near the low.",
+    "entry_trigger": "RSI(2) below 10 on the closed signal bar",
+    "timing": "Signal is read on the bar close; entry is the next bar open, so no same-bar look-ahead.",
+    "invalidation_reason": "The pick is void if the entry bar opens past the 0.75 ATR stop measured from the entry price.",
+    "exit_logic": "1.5 ATR target, 0.75 ATR stop, 4-bar time stop to capture a quick snapback.",
+    "regime": "Short-term oversold flush in a choppy market",
+    "timeframe": "1d signal, 1d management"
+  }
+}
