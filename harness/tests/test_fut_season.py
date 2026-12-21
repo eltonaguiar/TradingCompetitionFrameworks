@@ -221,3 +221,53 @@ def test_all_eight_symbols_agree_on_ts_at_every_index():
     assert all(len(b) == 200 for b in series)
     assert all(len({b[i]["ts"] for b in series}) == 1 for i in range(200))
     assert _load_script().calendar_disagreements(bars_by) == []
+
+# ------------------------------------------------------------------ thin_flag
+def test_every_fut_bar_file_carries_thin_flag_as_a_bool():
+    for symbol in FUT_UNIVERSE:
+        bars = json.loads(open(os.path.join(DATA_DIR, symbol + ".json"), encoding="utf-8").read())
+        assert all(isinstance(b.get("thin_flag"), bool) for b in bars), symbol
+
+
+def test_thin_flag_marks_only_bars_under_a_tenth_of_the_median_volume():
+    """The committed ZW_FUT file holds near-zero-volume bars; every flagged bar is
+    under a tenth of the window median and no unflagged bar is."""
+    bars = json.loads(open(os.path.join(DATA_DIR, "ZW_FUT.json"), encoding="utf-8").read())
+    med = statistics.median([b["volume"] for b in bars])
+    for b in bars:
+        assert b["thin_flag"] == (b["volume"] < 0.1 * med), (b["ts"], b["volume"])
+
+
+def test_crude_big_moves_split_between_real_and_dead_bars():
+    """CL_FUT's largest moves are not all real. Measured on the committed file, the
+    top six by size are 2.24x, 2.99x, 0.43x, 0.00x, 2.49x and 2.05x the median
+    volume. The zero-volume bar (2026-04-02, +11.4%) is a dead market and thin_flag
+    must mark it; a dead bar is never counted as a real move."""
+    bars = json.load(open(os.path.join(DATA_DIR, "CL_FUT.json"), encoding="utf-8"))
+    med = statistics.median([b["volume"] for b in bars])
+    biggest = sorted(range(1, 200), key=lambda i: abs(bars[i]["close"] / bars[i - 1]["close"] - 1), reverse=True)[:6]
+    dead = [i for i in biggest if bars[i]["volume"] == 0]
+    assert dead, "expected at least one zero-volume bar among CL_FUT's biggest moves"
+    assert all(bars[i]["thin_flag"] for i in dead)
+    # a dead bar is never a real market: every bar with zero volume is flagged
+    assert all(b["thin_flag"] for b in bars if b["volume"] == 0)
+
+
+def test_a_zero_volume_median_marks_nothing():
+    script = _load_script()
+    bars = [{"ts": "2025-01-%02dT00:00:00Z" % (i + 1), "volume": 0.0} for i in range(5)]
+    script.mark_thin(bars)
+    assert [b["thin_flag"] for b in bars] == [False] * 5
+
+
+def test_warning_counts_thin_bars_alongside_roll_bars():
+    """The intake warning names both counts, so an author sees the dead-market bars."""
+    bars = json.loads(open(os.path.join(DATA_DIR, "ZW_FUT.json"), encoding="utf-8").read())
+    assert any(b["thin_flag"] for b in bars)
+    e = {"asset_class": "FUTURES", "symbol": "ZW_FUT", "side": "LONG",
+         "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+         "entry_rule": "next bar open", "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
+         "agent_id": "t/a", "entry_id": "e-thin", "invalidation": "x",
+         "justification": {f: "x" for f in engine.REQUIRED_JUSTIFICATION}}
+    warns = [x for x in engine.validate_entry(e, FUT_UNIVERSE, bars=bars) if engine.is_warning(x)]
+    assert len(warns) == 1 and "thin_flag bar(s)" in warns[0]

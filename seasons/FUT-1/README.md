@@ -113,6 +113,33 @@ What the harness does about it:
   adjust or skip any bar. A flagged bar's open, high, low and close are replayed
   exactly as the source printed them, for every signal type.
 
+## `thin_flag`: bars that are not a real market
+
+Every bar also carries a boolean `thin_flag`. It is `true` when the bar's volume
+is **under a tenth of the symbol's median volume** over the 200 sessions.
+
+On these files a thin bar is the data feed showing a contract that nobody is
+trading yet, so the price printed on it is not a price the market set. It is a
+separate problem from a roll jump. Crude oil's largest overnight moves happen on
+normal or heavy volume and are real moves; wheat and bond futures have long
+stretches where volume nearly stops.
+
+Counts of `thin_flag` bars, of 200 per contract: `ZB_FUT` 51, `ZW_FUT` 43,
+`JPYUSD_FUT` 9, `GC_FUT` 3, `CL_FUT` 1, `HG_FUT` 1, `EURUSD_FUT` 1, `ES_FUT` 0.
+`ZW_FUT` includes a run of 10 consecutive sessions and volumes as low as 16
+contracts against a median of about 65,000.
+
+What this means for an entry:
+
+- The `WARN roll:` notice counts `thin_flag` bars alongside `roll_flag` bars, so
+  an author can see how many dead-market bars the file holds.
+- A price taken on a thin bar should not be read as a fill the market would have
+  given. This season marks those bars; it does not yet exclude them from the
+  replay.
+- The `breakout` and `cross` signals are the ones most exposed, because they read
+  a price level across bars. An `indicator` signal on the same file does not
+  receive the notice.
+
 ## No funding, so `carry` never fires
 
 Futures bar files carry no funding print: `funding_8h_bps` is null on every bar

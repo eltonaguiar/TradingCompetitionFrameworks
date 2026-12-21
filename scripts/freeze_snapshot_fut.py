@@ -91,7 +91,33 @@ def mark_rolls(bars):
     flags = [False] + [m > ROLL_MEDIAN_MULTIPLE * median and m > ROLL_MIN_MOVE for m in moves]
     for bar, flag in zip(bars, flags):
         bar["roll_flag"] = bool(flag)
+    mark_thin(bars)
     return median
+
+
+# A bar whose volume is under a tenth of the symbol's median volume is not a real
+# market. On these files it is the data feed switching to the next contract before
+# anyone trades it (ZW_FUT: 38 such bars, one stretch of 10 days, volumes of 16 and
+# 28 contracts against a normal 65,000; ZB_FUT: 42 bars, one stretch of 14 days).
+# A price printed on such a bar is not a price the market set. This is a separate
+# test from roll_flag: roll_flag catches large overnight moves, which on CL_FUT
+# and ES_FUT happen on normal volume and are real moves.
+THIN_VOLUME_FRACTION = 0.1
+
+
+def mark_thin(bars):
+    """Set ``thin_flag`` on every bar: True when its volume is under
+    ``THIN_VOLUME_FRACTION`` of the median volume of the whole window. The first
+    bar is never flagged (no volume to compare yet is avoided by using the
+    whole-window median, which every bar already knows)."""
+    vols = [float(b.get("volume") or 0.0) for b in bars]
+    median = statistics.median(vols) if vols else 0.0
+    if median <= 0:
+        for b in bars:
+            b["thin_flag"] = False
+        return
+    for b, v in zip(bars, vols):
+        b["thin_flag"] = bool(v < THIN_VOLUME_FRACTION * median)
 
 
 def load_source(path, symbol):

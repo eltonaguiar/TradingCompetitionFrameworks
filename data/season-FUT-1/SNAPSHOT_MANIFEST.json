@@ -19,19 +19,19 @@
     "ZB_FUT": 200,
     "ZW_FUT": 200
   },
-  "combined_sha256": "d95509fa5010988c75aa7ec9fe4a2820c9cc92c7b7a2c0ae6db409aecad344f6",
+  "combined_sha256": "3e00e772ae9faf05c242dbd06b396a1fdae006ac199d1d98690f40a1e91bd955",
   "failed": [],
   "files": {
-    "CL_FUT.json": "c643e84112f30d04da4e81d9302ed9487e0986374b3eb56987c4b3ab429e87a9",
-    "ES_FUT.json": "6ba4c4dd4986936c69d0c3407634dec8686534ef313fb02a19cefdc34e2e153f",
-    "EURUSD_FUT.json": "56fa2c8d208a4e9c506f621564a198d7f9224dc6b80c2f618162366c017ca8a9",
-    "GC_FUT.json": "f6205da257e545e0e845138e2714cf21dc53ec087f7e286f1fae33cc4251a92e",
-    "HG_FUT.json": "78cd33ec54933ee9129cc89ce2b44082eb8c3e3b30e98a8232bbecf815673265",
-    "JPYUSD_FUT.json": "bc30a88e88a4ada52c5fde5ea8150be6491dd759f54ec7f81c905bb9b9d5c6d7",
-    "ZB_FUT.json": "de5474295e0805958961a3cdfccb5e7fd22904db2fc3c997c80e65cd1f05c70d",
-    "ZW_FUT.json": "f5ae71bbf53b01c720e393538073ea3154fb0281f9d3d16d69a40f1f8604873f"
+    "CL_FUT.json": "a836d46fcde83a0e5cce387388e667f34ead1c92045486e145a0794bbb47e2a3",
+    "ES_FUT.json": "4915e4100525f27357e82d47f7d74f8a96fa4688c273b013a9e799844ff897df",
+    "EURUSD_FUT.json": "d543e06f53b0f3867a405f5ef26c7a25ebdc9dca7ca6d8997eff13fb9671c395",
+    "GC_FUT.json": "9205ca588d1824f3315a244b7f3909da937bffa15ed81e9194019291e6d979cd",
+    "HG_FUT.json": "60e1631e346e534c80466da9f2751d4c35b97d8595b42a3f81a91fe393000604",
+    "JPYUSD_FUT.json": "d22e26314da84bf146bc84493036fbf047f067295ade617443c24c83372a0414",
+    "ZB_FUT.json": "83fe91bc498c1dae99847c0034bd763920aa629329966d9289a7aa3fcd130aa1",
+    "ZW_FUT.json": "7fdfea0850b7e82f3e54d77ab5935e67038ce5baec8a925cf29a4b928aa08230"
   },
-  "frozen_at": "2026-12-21T20:42:43Z",
+  "frozen_at": "2026-12-21T21:00:17Z",
   "groups": {
     "CL_FUT": "energy",
     "ES_FUT": "equity_index",

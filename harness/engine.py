@@ -51,13 +51,32 @@ def is_warning(item):
     return item.startswith(WARN_PREFIX)
 
 
-def roll_flagged(bars):
-    """True when ``bars`` (one symbol's frozen bar file) holds any roll_flag bar.
+def untrusted_bar(bar):
+    """True for a bar whose prices a rule must not rely on.
 
-    A file written before the field existed (every season before FUT-1) carries
-    no roll_flag bar and returns False.
+    Three kinds, each set by the freezer that wrote the file:
+
+    - ``padded``: the shared calendar carried the previous close forward over a
+      non-trading day. Nothing traded at that price (XM-1).
+    - ``thin_flag``: volume under a tenth of the symbol's median. The feed had
+      switched to a contract nobody was trading, so the price is not one the
+      market set (FUT-1).
+    - ``roll_flag``: a large overnight move on an unadjusted continuous contract.
+      It can be a contract roll or a real move, so it is a warning only and does
+      NOT by itself stop a fill.
     """
-    return any(b.get("roll_flag") for b in bars)
+    return bool(bar.get("padded") or bar.get("thin_flag"))
+
+
+def roll_flagged(bars):
+    """True when ``bars`` (one symbol's frozen bar file) holds any bar a rule must
+    not read a price across: a ``roll_flag`` bar (large overnight move) or a
+    ``thin_flag`` bar (near-zero volume).
+
+    A file written before the fields existed (every season before FUT-1) carries
+    neither and returns False.
+    """
+    return any(b.get("roll_flag") or b.get("thin_flag") for b in bars)
 
 
 def class_of(symbol, asset_class=None):
@@ -281,11 +300,13 @@ def validate_entry(entry, universe=None, bars=None):
     if bars is not None and not errors and isinstance(sig, dict) \
             and sig.get("type") in ROLL_SENSITIVE_SIGNALS and roll_flagged(bars):
         errors.append("%s %s %s reads a price across bars on %s, whose bar file holds "
-                      "%d roll_flag bar(s) (fake overnight jumps of an unadjusted "
-                      "continuous contract); state in `why` that the rule accepts "
-                      "that risk" % (WARN_PREFIX, entry.get("side"), sig["type"],
-                                     entry.get("symbol"),
-                                     sum(1 for b in bars if b.get("roll_flag"))))
+                      "%d roll_flag bar(s) (large overnight jumps of an unadjusted "
+                      "continuous contract) and %d thin_flag bar(s) (volume under a "
+                      "tenth of the median: not a real market); state in `why` that "
+                      "the rule accepts that risk" % (
+                          WARN_PREFIX, entry.get("side"), sig["type"], entry.get("symbol"),
+                          sum(1 for b in bars if b.get("roll_flag")),
+                          sum(1 for b in bars if b.get("thin_flag"))))
     return errors
 
 
