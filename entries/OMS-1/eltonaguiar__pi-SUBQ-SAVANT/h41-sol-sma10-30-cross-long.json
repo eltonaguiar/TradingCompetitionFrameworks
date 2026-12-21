@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h41-sol-sma10-30-cross-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "kind": "SMA", "fast": 10, "slow": 30},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sol-sma10-30-cross-long",
+  "justification": {
+    "why": "A 10/30 SMA cross on SOL confirms a momentum shift after a base; breakout traders and CTA-lite accounts use exactly this pair, so the cross creates a self-fulfilling bid",
+    "payer": "Short-term traders still positioned for the prior downtrend who cover as the medium-term average turns up",
+    "entry_trigger": "SMA(10) crosses above SMA(30) on the signal bar",
+    "timing": "Enter at the next bar open after the cross bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 12 bars",
+    "regime": "Trend following; SOL had no cross coverage before this entry (SMA pair also differs from the EMA pairs already used)",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

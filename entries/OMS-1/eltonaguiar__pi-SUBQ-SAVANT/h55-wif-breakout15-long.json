@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h55-wif-breakout15-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 15, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "wif-breakout15-long",
+  "justification": {
+    "why": "WIF breaking above its 15-bar mean high resets risk after a range; trend-followers enter on the breakout and their stops cluster just below, feeding upside as they cover",
+    "payer": "Traders shorting the breakout who were fading the move and get run over when support fails",
+    "entry_trigger": "close > highest high of prior 15 bars on the signal bar",
+    "timing": "Enter at the next bar open after the breakout bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars",
+    "regime": "Range breakout; WIF had no breakout coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

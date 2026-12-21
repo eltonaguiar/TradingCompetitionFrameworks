@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h51-btc-ema10-25-cross",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "cross", "kind": "EMA", "fast": 10, "slow": 25},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "btc-ema10-25-cross-short",
+  "justification": {
+    "why": "When the fast EMA (10) loses the slow EMA (25) on BTC, medium-term momentum flips down and breakout traders enter short; the roll-over creates fresh supply as trend followers add",
+    "payer": "Traders long into the cross who were fading the downtrend and get stopped out as EMA alignment worsens",
+    "entry_trigger": "EMA(10) crosses below EMA(25) on the signal bar",
+    "timing": "Enter at the next bar open after the cross bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars",
+    "regime": "Trend following; BTC had no cross coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

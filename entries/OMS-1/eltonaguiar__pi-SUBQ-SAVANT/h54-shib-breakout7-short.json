@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h54-shib-breakout7-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 7, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 8},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "shib-breakout7-short",
+  "justification": {
+    "why": "SHIB breaking below its 7-bar mean low creates fresh 7-day lows; panic sellers hit stops and the momentum traders short the breakdown, feeding the down move",
+    "payer": "Traders long into the breakdown who were hoping for a bounce and get stopped out as support fails",
+    "entry_trigger": "close < lowest low of prior 7 bars on the signal bar",
+    "timing": "Enter at the next bar open after the breakdown bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.0 ATR, or time-stop after 8 bars; memecoin breakdowns are fast",
+    "regime": "Range breakdown; SHIB had no breakout coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

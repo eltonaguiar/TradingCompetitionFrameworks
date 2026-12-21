@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h37-eth-ema20-50-cross-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "kind": "EMA", "fast": 20, "slow": 50},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 20},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eth-ema20-50-cross-long",
+  "justification": {
+    "why": "The 20/50 EMA cross is the slow institutional trend signal; when it flips up on ETH, systematic trend-followers add exposure for weeks, not days, creating persistent demand",
+    "payer": "Discretionary traders fading the trend who keep shorting into a confirmed uptrend and are squeezed by systematic flows",
+    "entry_trigger": "EMA(20) crosses above EMA(50) on the signal bar",
+    "timing": "Enter at the next bar open after the cross bar closes; the cross is only defined on a closed bar",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 4.0 ATR, stop at 2.0 ATR, or time-stop after 20 bars; a slow trend needs room, so the widest time stop in the book",
+    "regime": "Trend following; complements the existing EMA(5,20) fast cross (k9) with a slower, higher-conviction version",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
