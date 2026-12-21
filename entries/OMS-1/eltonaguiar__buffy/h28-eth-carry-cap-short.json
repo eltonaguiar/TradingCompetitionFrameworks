@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h28-eth-carry-cap-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "A gap open beyond the 2 ATR stop means the crowded-long thesis already failed before entry, so the pick is void.",
+  "hypothesis_id": "funding-cap-short-majors",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "Positive 8h funding above +0.5 bps on ETHUSDT means longs pay shorts to hold leveraged exposure; that is crowded-long positioning and the payer is the late long. Same funding-cap mechanism as the SOL and DOGE entries, applied to ETH with a lower threshold because ETH funding is usually smaller.",
+    "payer": "late leveraged ETH longs paying positive funding who are forced to sell when the move stalls.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar close for ETHUSDT.",
+    "timing": "Signal on the daily close, entry next bar open so the funding print is known and no same-bar look-ahead occurs.",
+    "invalidation_reason": "A gap open beyond the 2 ATR stop means the crowded-long thesis already failed before entry, so the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop to capture the unwind and limit time in a continuing uptrend.",
+    "regime": "range or post-rally with positive funding.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

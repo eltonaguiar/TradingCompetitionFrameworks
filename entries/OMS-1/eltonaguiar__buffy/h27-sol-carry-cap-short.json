@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h27-sol-carry-cap-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.9
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "If the next bar opens at or above the 2.0 ATR stop, the crowded-long squeeze thesis is already wrong at entry, so the pick is void.",
+  "hypothesis_id": "funding-cap-short-majors",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "8h funding above +0.9 bps on SOLUSDT means perp longs pay shorts to stay long; that is a crowded-long positioning extreme, and longs who keep paying are forced to close on any dip. Builds on eltonaguiar/mercury mercury-h1-sol-funding-cap-short (>=1.0, tighter exit); this entry uses the 0.9 threshold and a wider 5 ATR bracket so the squeeze has room to run.",
+    "payer": "leveraged perp longs paying above 0.9 bps per 8h against a spot holder; when price stalls they lose on funding and are forced to sell.",
+    "entry_trigger": "funding_8h_bps > 0.9 on the signal bar close for SOLUSDT.",
+    "timing": "Funding is read on the daily close; entry is the next bar open, so the print is observed before we act and there is no same-bar look-ahead.",
+    "invalidation_reason": "If the next bar opens at or above the 2.0 ATR stop, the crowded-long squeeze thesis is already wrong at entry, so the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop: gives the funding unwind a wide bracket while capping time in a trending market.",
+    "regime": "high-volatility or range, when funding extremes mark real positioning stress.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

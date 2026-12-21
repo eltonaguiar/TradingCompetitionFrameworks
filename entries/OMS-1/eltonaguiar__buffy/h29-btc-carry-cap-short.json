@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h29-btc-carry-cap-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "If the entry bar opens at or above the 2 ATR stop, the setup is already invalid and the pick is void.",
+  "hypothesis_id": "funding-cap-short-majors",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "When BTCUSDT 8h funding is above +0.5 bps, perp longs are paying shorts to stay long, which marks crowded leverage. The late long is the payer; a stall forces de-leveraging. Same mechanism as the other funding-cap entries in this batch, on BTC.",
+    "payer": "over-leveraged BTC longs paying funding above 0.5 bps who must close on a stall.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar close for BTCUSDT.",
+    "timing": "Funding read on the daily close, entry at the next bar open; no same-bar look-ahead.",
+    "invalidation_reason": "If the entry bar opens at or above the 2 ATR stop, the setup is already invalid and the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop; wide target to let the de-leveraging move develop.",
+    "regime": "range or post-rally with positive funding.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h32-sol-breakdown20-tighter-tp",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 12
+  },
+  "invalidation": "If the entry bar opens at or above the 2 ATR stop, the setup is already dead at entry, so the pick is void.",
+  "hypothesis_id": "sol-range-breakdown-2",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "A close below the prior 20-bar low minus 0.25 ATR marks range failure on SOLUSDT; late range buyers are the payer. Exit-only variant of my own eltonaguiar/buffy h25-sol-short-breakdown20-025: same signal, but a 3 ATR target instead of 4 ATR, to bank the move sooner when the breakdown stalls.",
+    "payer": "range buyers who bought the prior 20-day low and are forced out when it breaks.",
+    "entry_trigger": "Close below the prior 20-bar low minus 0.25 ATR on the signal bar close.",
+    "timing": "Signal on the daily close, entry next bar open; no same-bar look-ahead.",
+    "invalidation_reason": "If the entry bar opens at or above the 2 ATR stop, the setup is already dead at entry, so the pick is void.",
+    "exit_logic": "3 ATR target, 2 ATR stop, 12-bar time stop: faster profit-taking on the breakdown than h25.",
+    "regime": "trend or range breakdown.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

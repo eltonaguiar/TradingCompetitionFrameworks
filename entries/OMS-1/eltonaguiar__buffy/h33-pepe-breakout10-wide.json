@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h33-pepe-breakout10-wide",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "A gap open at or below the 2 ATR stop means the breakout failed before entry, so the pick is void.",
+  "hypothesis_id": "pepe-range-expansion-wide",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "A close above the prior 10-day high on PEPEUSDT marks a meme range expansion where short sellers and breakout faders must cover. Builds on eltonaguiar/mercury mercury-h3-pepe-breakout10-long (same signal, 3 ATR / 1.5 ATR / 10-bar exit); this entry uses a wider 5 ATR / 2 ATR / 20-bar bracket to let meme trends run. Memecoin cost of record 70 bp applies.",
+    "payer": "faders and short sellers who sold the prior 10-day high and must cover as PEPE extends.",
+    "entry_trigger": "Close above the prior 10-bar high on the signal bar close for PEPEUSDT.",
+    "timing": "Signal on the daily close, entry next bar open to keep the breakout bar fully closed.",
+    "invalidation_reason": "A gap open at or below the 2 ATR stop means the breakout failed before entry, so the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop: wide bracket for meme momentum, time stop caps chop.",
+    "regime": "high-volatility risk-on meme regime.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}
