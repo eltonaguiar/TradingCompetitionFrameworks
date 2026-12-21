@@ -175,9 +175,14 @@ def cdl_dragonfly_doji(b):
 
 
 def cdl_shooting_star(b):
-    """Bullish shooting star - a bearish reversal pattern (used for SHORT entries)."""
+    """Bearish shooting star - a bearish reversal pattern (used for SHORT entries).
+
+    The mirror of the hammer: a long UPPER shadow with a small lower one.
+    This used to test the lower shadow, which made it identical to
+    cdl_hammer - so the "bearish" pattern fired on bullish bars.
+    """
     body = _body(b)
-    return (body > 0 and _lower_shadow(b) >= 2.0 * body and _upper_shadow(b) <= body
+    return (body > 0 and _upper_shadow(b) >= 2.0 * body and _lower_shadow(b) <= body
             and _range(b) > 0)
 
 
