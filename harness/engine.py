@@ -29,7 +29,35 @@ SYMBOL_CLASS = {
     "EURUSD": "FOREX", "GBPUSD": "FOREX", "USDJPY": "FOREX",
     "GC=F": "COMMODITY", "CL=F": "COMMODITY",
     "TLT": "BOND", "IEF": "BOND",
+    # FUT-1: continuous front-month contracts, stored without the Yahoo '=F' suffix
+    "ES_FUT": "FUTURES", "CL_FUT": "FUTURES", "GC_FUT": "FUTURES",
+    "HG_FUT": "FUTURES", "ZW_FUT": "FUTURES", "ZB_FUT": "FUTURES",
+    "EURUSD_FUT": "FUTURES", "JPYUSD_FUT": "FUTURES",
 }
+
+# Signal types that read a price level across bars. On an unadjusted continuous
+# contract a roll day prints a fake overnight jump, and these are the signals
+# that can fire on one (see seasons/FUT-1/README.md).
+ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
+
+# Prefix of the roll notice validate_entry appends. It is not an error: an entry
+# that carries it is still valid, and callers that must tell the two apart
+# filter on this prefix.
+WARN_PREFIX = "WARN roll:"
+
+
+def is_warning(item):
+    """True for a roll notice, False for an error string."""
+    return item.startswith(WARN_PREFIX)
+
+
+def roll_flagged(bars):
+    """True when ``bars`` (one symbol's frozen bar file) holds any roll_flag bar.
+
+    A file written before the field existed (every season before FUT-1) carries
+    no roll_flag bar and returns False.
+    """
+    return any(b.get("roll_flag") for b in bars)
 
 
 def class_of(symbol, asset_class=None):
@@ -55,11 +83,12 @@ def _contradiction(asset_class, symbol, expected):
             "the season README for the cost of record)"
             % (asset_class, symbol, expected))
 
-# Classes with a measured round-trip cost of record (COMPETITION_RULES.md s6).
-# FUTURES, MUTUAL_FUND and OPTIONS have no cost of record yet; scoring refuses
-# them, so intake rejects them instead of crashing at score time.
+# Classes with a measured round-trip cost of record (COMPETITION_RULES.md s6),
+# i.e. every class in scoring.CLASS_COST_BP. MUTUAL_FUND and OPTIONS have no
+# cost of record yet; scoring refuses them, so intake rejects them instead of
+# crashing at score time.
 COST_CLASSES = {"BOND", "COMMODITY", "ETF", "FOREX", "CRYPTO", "EQUITY",
-                "PENNY_STOCK", "MEMECOIN"}
+                "PENNY_STOCK", "MEMECOIN", "FUTURES"}
 
 REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
                    "signal", "entry_rule", "exit_rule", "invalidation", "justification")
@@ -90,8 +119,14 @@ BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCI
 BEARISH_PATTERNS = {"CDLSHOOTINGSTAR", "CDLEVENINGSTAR"}  # shooting star added for h29
 
 
-def validate_entry(entry, universe=None):
+def validate_entry(entry, universe=None, bars=None):
     """Return a list of human-readable error strings (empty = valid).
+
+    When ``bars`` (the symbol's frozen bar file) is supplied and the entry's
+    signal is one of ROLL_SENSITIVE_SIGNALS on a file that holds any roll_flag
+    bar, a notice prefixed WARN_PREFIX is appended. It is a warning, not an
+    error: the entry still validates, and a caller that counts invalid entries
+    must drop ``is_warning`` items first. The engine's replay is unchanged.
 
     When ``universe`` is supplied, ``symbol`` must be a member of it. Without
     this check a typo such as ``BTC-USD`` (the universe holds ``BTCUSDT``)
@@ -243,6 +278,14 @@ def validate_entry(entry, universe=None):
             alloc_errors = portfolio.validate_allocation(alloc)
             errors.extend(alloc_errors)
 
+    if bars is not None and not errors and isinstance(sig, dict) \
+            and sig.get("type") in ROLL_SENSITIVE_SIGNALS and roll_flagged(bars):
+        errors.append("%s %s %s reads a price across bars on %s, whose bar file holds "
+                      "%d roll_flag bar(s) (fake overnight jumps of an unadjusted "
+                      "continuous contract); state in `why` that the rule accepts "
+                      "that risk" % (WARN_PREFIX, entry.get("side"), sig["type"],
+                                     entry.get("symbol"),
+                                     sum(1 for b in bars if b.get("roll_flag"))))
     return errors
 
 

@@ -66,8 +66,9 @@ def load_bars(competition):
 def collect(competition, top, min_n):
     """Replay every valid entry of the competition; return the best ``top`` rules per class.
 
-    Rules are ranked by mean net return over their trades, and only rules with at
-    least ``min_n`` trades count.
+    Rules are ranked by mean net return over their trades, and only rules with
+    at least ``min_n`` trades count. A roll warning (a breakout or cross on a bar
+    file with a roll_flag bar) is not an error, so a warned entry is replayed.
     """
     from harness import engine, scoring
     bars, universe = load_bars(competition)
@@ -81,7 +82,9 @@ def collect(competition, top, min_n):
             continue
         if not isinstance(e, dict) or e.get("symbol") not in bars:
             continue
-        if engine.validate_entry(e, universe=universe):
+        symbol_bars = bars.get(e["symbol"])
+        findings = engine.validate_entry(e, universe=universe, bars=symbol_bars)
+        if any(not engine.is_warning(x) for x in findings):
             continue
         cost = scoring.cost_for(e.get("asset_class"))
         tr = engine.replay(e, bars[e["symbol"]], 0, cost)

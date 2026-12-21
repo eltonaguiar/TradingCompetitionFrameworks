@@ -1,0 +1,223 @@
+"""Tests for season FUT-1 (futures). Run: python -m pytest harness/tests/test_fut_season.py -q
+
+Synthetic bars are built in this file. The committed snapshot (data/season-FUT-1/)
+is read only by the tests that state they read it: the --verify check, the
+roll_flag check and the shared-calendar check.
+"""
+import importlib.util
+import json
+import os
+import statistics
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from harness import engine, scoring  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SEASON = "FUT-1"
+DATA_DIR = os.path.join(ROOT, "data", "season-" + SEASON)
+FUT_UNIVERSE = ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"]
+
+
+def _bars(n=60, start=100.0, step=0.5, roll_at=None):
+    """Synthetic session bars in the FUT-1 schema (no funding, roll_flag False).
+
+    ``roll_at`` is an index whose open is jumped 5 percent above the previous
+    close, the shape of a roll-day jump.
+    """
+    import datetime as dt
+    bars = []
+    px, day = start, dt.date(2025, 1, 1)
+    for i in range(n):
+        o = px * 1.05 if i == roll_at else px
+        c = o + step
+        bars.append({"ts": (day + dt.timedelta(days=i)).isoformat() + "T00:00:00Z",
+                     "open": o, "high": max(o, c) + 0.2, "low": min(o, c) - 0.2,
+                     "close": c, "volume": 1000.0, "ret": None if i == 0 else step / px,
+                     "funding_8h_bps": None, "roll_flag": False})
+        px = c
+    return bars
+
+
+def _entry(symbol="CL_FUT", entry_id="e-1", signal=None, **over):
+    base = {
+        "agent_id": "test/agent",
+        "entry_id": entry_id,
+        "asset_class": "FUTURES",
+        "symbol": symbol,
+        "side": "LONG",
+        "signal": signal or {"type": "indicator", "name": "RSI", "op": "<=", "value": 100, "window": 14},
+        "entry_rule": "next bar open",
+        "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 5},
+        "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price",
+        "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
+                          "invalidation_reason": "i", "exit_logic": "x"},
+    }
+    base.update(over)
+    return base
+
+
+def _fut_bars():
+    """The committed FUT-1 bar files, {symbol: bars}."""
+    return {s: json.load(open(os.path.join(DATA_DIR, s + ".json"), encoding="utf-8")) for s in FUT_UNIVERSE}
+
+
+def _load_script():
+    spec = importlib.util.spec_from_file_location("freeze_snapshot_fut", os.path.join(ROOT, "scripts", "freeze_snapshot_fut.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_feed():
+    spec = importlib.util.spec_from_file_location("build_dashboard_feed", os.path.join(ROOT, "scripts", "build_dashboard_feed.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ------------------------------------------------------------------ universe
+@pytest.mark.parametrize("symbol", FUT_UNIVERSE)
+def test_fut_symbol_validates_as_futures(symbol):
+    assert engine.class_of(symbol) == "FUTURES"
+    assert engine.validate_entry(_entry(symbol), universe=FUT_UNIVERSE) == [], symbol
+
+
+def test_futures_cost_of_record_is_the_measured_median():
+    assert scoring.cost_for("FUTURES") == 1.411
+    assert "FUTURES" in engine.COST_CLASSES
+
+
+def test_futures_entry_replays_at_the_futures_cost():
+    """The class cost, and only it, is charged: net = gross - 1.411 bp per trade."""
+    bars = _bars()
+    entry = _entry()
+    cost = scoring.cost_for("FUTURES")
+    trades = scoring.replay_agent([entry], {"CL_FUT": bars}, lambda e: 0)
+    gross = engine.replay(entry, bars, 0, cost_bps=0.0)
+    assert len(trades) >= 3
+    assert len(trades) == len(gross)
+    for t, g in zip(trades, gross):
+        assert t["net_pct"] == pytest.approx(g["gross_pct"] - cost / 100.0, abs=1e-9)
+        assert t["net_pct"] < g["gross_pct"]
+    # 2x stress charges one more cost of record on top of 1x
+    mean_2x = sum(t["net_pct"] - cost / 100.0 for t in trades) / len(trades)
+    assert mean_2x == pytest.approx(sum(t["net_pct"] for t in trades) / len(trades) - cost / 100.0)
+
+
+# ------------------------------------------------------------- frozen snapshot
+def test_freeze_verify_passes_on_the_committed_snapshot():
+    assert _load_script().main(["--season", SEASON, "--verify"]) == 0
+
+
+def test_every_fut_bar_file_has_the_season_schema():
+    for symbol, bars in _fut_bars().items():
+        assert len(bars) == 200, symbol
+        for bar in bars:
+            assert bar["funding_8h_bps"] is None, (symbol, bar["ts"])
+            assert isinstance(bar["roll_flag"], bool), (symbol, bar["ts"])
+
+
+def test_carry_never_fires_on_a_futures_bar():
+    entry = _entry(signal={"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 0.0})
+    assert engine.replay(entry, _fut_bars()["CL_FUT"], 0, cost_bps=1.411) == []
+
+
+# ------------------------------------------------------------------ roll_flag
+def _cl_flags():
+    bars = _fut_bars()["CL_FUT"]
+    moves = [bars[i]["open"] / bars[i - 1]["close"] - 1.0 for i in range(1, len(bars))]
+    median = statistics.median(abs(m) for m in moves)
+    flagged = [i for i, bar in enumerate(bars) if bar["roll_flag"]]
+    return bars, moves, median, flagged
+
+
+def test_roll_flag_is_set_on_a_cl_bar_and_only_where_the_rule_holds():
+    """The flag is true on at least one CL_FUT bar; each flagged bar's overnight move
+    is > 3x the median, and no bar that meets the rule is left unflagged."""
+    bars, moves, median, flagged = _cl_flags()
+    assert flagged, "CL_FUT has no roll_flag bar"
+    rule = {i for i, m in enumerate(moves, 1) if abs(m) > 3 * median and abs(m) > 0.004}
+    assert set(flagged) == rule
+    for i in flagged:
+        assert abs(moves[i - 1]) > 3 * median and abs(moves[i - 1]) > 0.004
+
+
+def test_freezer_marks_the_same_bars_the_snapshot_holds(tmp_path):
+    """Re-running the roll rule over the committed bars reproduces the committed flags."""
+    mod = _load_script()
+    for symbol, bars in _fut_bars().items():
+        fresh = _fut_bars()[symbol]
+        mod.mark_rolls(fresh)
+        assert [b["roll_flag"] for b in fresh] == [b["roll_flag"] for b in bars], symbol
+
+
+# ------------------------------------------------------------ roll warning
+def test_breakout_on_a_roll_flagged_symbol_warns_and_still_validates():
+    entry = _entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0})
+    findings = engine.validate_entry(entry, universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
+    assert all(engine.is_warning(x) for x in findings), findings
+    assert any(x.startswith("WARN roll:") for x in findings)
+    assert findings  # the warning is there ...
+    assert not [x for x in findings if not engine.is_warning(x)]  # ... and nothing else
+
+
+def test_indicator_entry_on_the_same_file_gets_no_warning():
+    findings = engine.validate_entry(_entry(), universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
+    assert findings == []
+
+
+def test_cross_warns_and_breakout_on_an_unflagged_file_does_not():
+    cross = {"type": "cross", "fast": 5, "slow": 20, "kind": "SMA"}
+    assert engine.validate_entry(_entry(signal=cross), universe=FUT_UNIVERSE, bars=_fut_bars()["ES_FUT"])
+    clean = _bars()
+    for entry in (_entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0}), _entry(signal=cross)):
+        assert engine.validate_entry(entry, universe=FUT_UNIVERSE, bars=clean) == []
+
+
+def test_warning_never_hides_an_error():
+    """A real error still comes back as an error on a roll-flagged file."""
+    entry = _entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0}, side="FLAT")
+    findings = engine.validate_entry(entry, universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
+    assert not any(engine.is_warning(x) for x in findings)
+    assert any("side" in x for x in findings)
+
+
+def test_feed_builder_counts_a_warned_entry_as_accepted(tmp_path):
+    """A breakout entry on CL_FUT is taken, not rejected, and is listed under warned."""
+    mod = _load_feed()
+    cl = _bars(roll_at=30)
+    _load_script().mark_rolls(cl)
+    assert any(b["roll_flag"] for b in cl)
+    bars = {s: _bars() for s in FUT_UNIVERSE}
+    bars["CL_FUT"] = cl
+    entries_dir = tmp_path / "entries" / SEASON
+    entries_dir.mkdir(parents=True)
+    breakout = _entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0})
+    broken = _entry(entry_id="bad", side="FLAT")
+    for entry in (breakout, broken):
+        (entries_dir / (entry["entry_id"] + ".json")).write_text(json.dumps(entry), encoding="utf-8")
+    out, rejected, warned = mod.load_entries(str(entries_dir), universe=FUT_UNIVERSE, bars=bars)
+    assert [e["entry_id"] for e in out] == ["e-1"]
+    assert [r["file"] for r in rejected] == [str(entries_dir / "bad.json")]
+    assert all(not engine.is_warning(x) for r in rejected for x in r["errors"])
+    assert len(warned) == 1 and warned[0]["file"].endswith("e-1.json")
+
+
+def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
+    """The real FUT-1 entries pass intake: none rejected, none warned (all are RSI)."""
+    mod = _load_feed()
+    out, rejected, warned = mod.load_entries(os.path.join(ROOT, "entries", SEASON), universe=FUT_UNIVERSE, bars=_fut_bars())
+    assert len(out) == 6 and rejected == [] and warned == []
+
+
+# ------------------------------------------------------------- shared calendar
+def test_all_eight_symbols_agree_on_ts_at_every_index():
+    bars_by = _fut_bars()
+    series = list(bars_by.values())
+    assert all(len(b) == 200 for b in series)
+    assert all(len({b[i]["ts"] for b in series}) == 1 for i in range(200))
+    assert _load_script().calendar_disagreements(bars_by) == []

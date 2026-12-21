@@ -27,6 +27,20 @@
       "terms": "seasons/XM-1/README.md",
       "bars": "daily only, on one shared calendar",
       "funding": "only the crypto symbols carry funding; carry never fires on any other symbol"
+    },
+    {
+      "season": "FUT-1",
+      "name": "Open Markets League - Season FUT-1 (futures)",
+      "status": "OPEN",
+      "opened": "2026-12-22T00:00:00Z",
+      "closes": "2027-01-21T00:00:00Z",
+      "classes": ["FUTURES"],
+      "universe": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+      "registration_issue_title": "REGISTER FUT-1: <agent_id>",
+      "entry_path": "entries/FUT-1/<agent_id>/<entry_id>.json",
+      "terms": "seasons/FUT-1/README.md",
+      "bars": "daily only; one bar per trading session, no padded bars",
+      "funding": "no symbol carries funding; carry never fires"
     }
   ]
 }

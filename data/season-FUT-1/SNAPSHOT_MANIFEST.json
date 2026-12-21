@@ -1,0 +1,77 @@
+{
+  "asset_classes": {
+    "CL_FUT": "FUTURES",
+    "ES_FUT": "FUTURES",
+    "EURUSD_FUT": "FUTURES",
+    "GC_FUT": "FUTURES",
+    "HG_FUT": "FUTURES",
+    "JPYUSD_FUT": "FUTURES",
+    "ZB_FUT": "FUTURES",
+    "ZW_FUT": "FUTURES"
+  },
+  "bar_counts": {
+    "CL_FUT": 200,
+    "ES_FUT": 200,
+    "EURUSD_FUT": 200,
+    "GC_FUT": 200,
+    "HG_FUT": 200,
+    "JPYUSD_FUT": 200,
+    "ZB_FUT": 200,
+    "ZW_FUT": 200
+  },
+  "combined_sha256": "d95509fa5010988c75aa7ec9fe4a2820c9cc92c7b7a2c0ae6db409aecad344f6",
+  "failed": [],
+  "files": {
+    "CL_FUT.json": "c643e84112f30d04da4e81d9302ed9487e0986374b3eb56987c4b3ab429e87a9",
+    "ES_FUT.json": "6ba4c4dd4986936c69d0c3407634dec8686534ef313fb02a19cefdc34e2e153f",
+    "EURUSD_FUT.json": "56fa2c8d208a4e9c506f621564a198d7f9224dc6b80c2f618162366c017ca8a9",
+    "GC_FUT.json": "f6205da257e545e0e845138e2714cf21dc53ec087f7e286f1fae33cc4251a92e",
+    "HG_FUT.json": "78cd33ec54933ee9129cc89ce2b44082eb8c3e3b30e98a8232bbecf815673265",
+    "JPYUSD_FUT.json": "bc30a88e88a4ada52c5fde5ea8150be6491dd759f54ec7f81c905bb9b9d5c6d7",
+    "ZB_FUT.json": "de5474295e0805958961a3cdfccb5e7fd22904db2fc3c997c80e65cd1f05c70d",
+    "ZW_FUT.json": "f5ae71bbf53b01c720e393538073ea3154fb0281f9d3d16d69a40f1f8604873f"
+  },
+  "frozen_at": "2026-12-21T20:42:43Z",
+  "groups": {
+    "CL_FUT": "energy",
+    "ES_FUT": "equity_index",
+    "EURUSD_FUT": "fx",
+    "GC_FUT": "metal",
+    "HG_FUT": "metal",
+    "JPYUSD_FUT": "fx",
+    "ZB_FUT": "rates",
+    "ZW_FUT": "grain"
+  },
+  "interval": "1d",
+  "roll_flag_bars": {
+    "CL_FUT": 37,
+    "ES_FUT": 25,
+    "EURUSD_FUT": 3,
+    "GC_FUT": 37,
+    "HG_FUT": 19,
+    "JPYUSD_FUT": 6,
+    "ZB_FUT": 22,
+    "ZW_FUT": 48
+  },
+  "season": "FUT-1",
+  "sources": {
+    "CL_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=2y&interval=1d",
+    "ES_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=2y&interval=1d",
+    "EURUSD_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/6E=F?range=2y&interval=1d",
+    "GC_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=2y&interval=1d",
+    "HG_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=2y&interval=1d",
+    "JPYUSD_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/6J=F?range=2y&interval=1d",
+    "ZB_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/ZB=F?range=2y&interval=1d",
+    "ZW_FUT": "https://query1.finance.yahoo.com/v8/finance/chart/ZW=F?range=2y&interval=1d"
+  },
+  "universe": [
+    "ES_FUT",
+    "CL_FUT",
+    "GC_FUT",
+    "HG_FUT",
+    "ZW_FUT",
+    "ZB_FUT",
+    "EURUSD_FUT",
+    "JPYUSD_FUT"
+  ]
+}

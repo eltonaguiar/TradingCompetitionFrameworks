@@ -13,6 +13,12 @@ from . import engine, portfolio, stats
 CLASS_COST_BP = {
     "BOND": 1.21, "COMMODITY": 6.32, "ETF": 6.71, "FOREX": 7.533,
     "CRYPTO": 9.97, "EQUITY": 12.07, "PENNY_STOCK": 21.3, "MEMECOIN": 70.0,
+    # FUTURES 1.411 bp round trip (2x stress 2.823): the MEDIAN of 8 contracts' published-rate
+    # estimates (exchange+clearing+NFA fees + commission + spread, / notional). Spreads measured on
+    # 4 of 8 contracts (ES, CL, GC, ZB); a proxy for 6E (EURUSD_FUT), an analogue for ZW, and
+    # 2-tick assumptions for HG and 6J (JPYUSD_FUT). A published-rate + partially-measured
+    # estimate, not a fill study. Per-contract range 0.071 (ZW) to 3.358 (ZB) bp.
+    "FUTURES": 1.411,
 }
 
 MIN_RESOLVED = 30

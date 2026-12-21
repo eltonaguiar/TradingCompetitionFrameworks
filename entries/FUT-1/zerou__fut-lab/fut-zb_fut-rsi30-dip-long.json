@@ -1,0 +1,43 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "fut-zb_fut-rsi30-dip-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZB_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut-rsi30-dip-long",
+  "trials_declared": 12,
+  "justification": {
+    "why": "RSI(14) below 30 on the 30-year Treasury bond marks a short-term oversold dip. The prior pre-registered screen on these contracts (breakout 20, LONG and SHORT, 16 cells) found no edge, and no entry in this season is claimed to have one. This entry is the conventional form of a mean-reversion dip-buy, filed once per contract as a live test, not as a rule with a demonstrated edge.",
+    "payer": "Duration sellers who exit the long bond on an oversold print and buy back when the level holds.",
+    "entry_trigger": "RSI(14) < 30 on the signal bar close.",
+    "timing": "The RSI reading is taken on the closed bar; entry is the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-session time stop (the exit of the pre-registered screen).",
+    "regime": "No trend condition is executed; the rule fires on every RSI(14) < 30 bar, in any regime.",
+    "timeframe": "1d signal, 1d management on daily session bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "6 trades, mean -50.81 bp at 1x cost and -52.22 bp at the 2x stress (2.823 bp).",
+      "reading": "No edge is claimed. The rule and its parameters (RSI 14, threshold 30, tp 2 / sl 1 / 10 bars) are the conventional form fixed before any result was read; both LONG and SHORT versions were replayed on six contracts (12 trials), which is declared on every entry.",
+      "roll_note": "An RSI rule reads closes only, so it does not fire on a contract-roll overnight jump; this entry is not a breakout or cross and carries no roll warning."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-FUT-1), one bar per trading session. They are a snapshot replay, not forward performance."
+  }
+}
