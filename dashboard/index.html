@@ -451,6 +451,15 @@ async function buildDigest() {
 }
 document.getElementById("digest-btn").onclick = buildDigest;
 
+function costLine(s) {
+  const c = s.costs_bp;
+  if (!c || typeof c !== "object" || Array.isArray(c)) return "";
+  const parts = Object.entries(c).filter(([, v]) => typeof v === "number" && Number.isFinite(v))
+    .map(([k, v]) => `${esc(k)} ${Number.isInteger(v) ? v.toFixed(1) : v}`);
+  const m = typeof s.stress_cost_multiple === "number" ? s.stress_cost_multiple : 2;
+  return parts.length ? `<div class="muted" data-cost-line="1">Cost of record (bp, round trip; ${esc(String(m))}x stress in scoring): ${parts.join(" &middot; ")}</div>` : "";
+}
+
 function renderSeasons() {
   const wrap = document.getElementById("season-cards");
   const seasons = DATA.seasons || [];
@@ -466,6 +475,7 @@ function renderSeasons() {
         <div class="kpi"><span>roll-warned</span><b>${s.entries_warned || 0}</b></div>
         <div class="kpi"><span>snapshot</span><b>${s.snapshot_symbols} sym</b></div>
       </div>
+      ${costLine(s)}
       <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
       <div class="muted">verdicts: ${Object.entries(s.verdicts).map(([k,v]) => `${esc(k)} ${v}`).join(" &middot; ") || "none yet"}</div>
     </div>`).join("");

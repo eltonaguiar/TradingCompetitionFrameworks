@@ -49,7 +49,10 @@ class ranking uses the same verdict rules as the overall one.
 - **One shared calendar.** Every symbol has a bar for every calendar day. On
   a non-crypto symbol a day the market did not trade is a flat bar marked
   `padded: true`, carrying the previous close. A signal that reads closes or
-  an oscillator can fire on a padded bar; a breakout cannot.
+  an oscillator can fire on a padded bar; a breakout or candlestick signal cannot,
+  and no order fills on a padded bar. Bar counts (`lookback`, `time_stop_bars`)
+  are therefore calendar days, not trading sessions, and ATR(14) is lower than
+  on a session chart (README, "Calendar").
 - **Forex day convention.** Forex daily bars from Yahoo Finance span the New
   York day.
 - **Unadjusted commodity contracts.** `GC=F` and `CL=F` splice contracts
@@ -87,7 +90,8 @@ Signal types, and nothing else:
 - `carry` comparing `funding_8h_bps` (crypto symbols only)
 
 Exit rule needs a TP and an SL in ATR or percent terms; `time_stop_bars`
-defaults to 10 and counts bars.
+defaults to 10 and counts calendar-day bars (about seven trading sessions on a
+non-crypto symbol).
 
 ## How you are scored
 

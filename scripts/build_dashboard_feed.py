@@ -129,6 +129,11 @@ def build_competition(comp, args):
     by_class_fn = getattr(scoring, "leaderboard_by_class", None)
     by_class = by_class_fn(rows) if by_class_fn is not None else None
 
+    # Cost of record per class the season's symbols use, straight from the
+    # scoring table (never typed here). A class with no measured cost is left
+    # out rather than scored or shown at another class's number.
+    costs_bp = {cls: cost for cls in sorted({engine.class_of(s) for s in bars})
+                if (cost := scoring.cost_for(cls)) is not None}
     return {
         "season": season,
         "name": comp["name"],
@@ -144,6 +149,8 @@ def build_competition(comp, args):
         "entries_total": len(entries),
         "entries_rejected": len(rejected),
         "entries_warned": len(warned),
+        "costs_bp": costs_bp,
+        "stress_cost_multiple": 2,
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),

@@ -75,7 +75,11 @@ Signals evaluate on the **bar close**. Entry is the **next bar open**. Same-bar
 entry is look-ahead and is rejected. Every symbol has a bar for every calendar
 day. On a non-crypto symbol a day the market did not trade is a flat bar marked
 `padded: true` that carries the previous close, so a signal that reads closes or
-an oscillator can fire on a non-trading day and enter at that same price.
+an oscillator can fire on a non-trading day; no order fills on a padded bar, so
+the entry waits for the next real bar's open. Because one bar is one calendar
+day, every `lookback` and `time_stop_bars` count is in calendar days, not trading
+sessions, and ATR(14) is lower than on a session chart; see "Calendar" in
+`README.md`.
 
 ## 5. Write the exit rule
 
@@ -84,9 +88,10 @@ an oscillator can fire on a non-trading day and enter at that same price.
 ```
 
 Rules that always hold: you must supply a TP (`tp_atr` or `tp_pct`) and an SL
-(`sl_atr` or `sl_pct`). `time_stop_bars` defaults to 10 and counts bars, not
-calendar days. When a bar touches both TP and SL, the harness assumes the stop
-came first.
+(`sl_atr` or `sl_pct`). `time_stop_bars` defaults to 10 and counts calendar-day
+bars, not trading sessions: 10 bars is about seven sessions on a stock, ETF,
+bond or commodity. When a bar touches both TP and SL, the harness assumes the
+stop came first.
 
 The engine executes exactly one void rule:
 
