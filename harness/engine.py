@@ -156,6 +156,21 @@ def validate_entry(entry, universe=None):
     else:
         errors.append("exit_rule must be an object")
 
+    # entry_rule must be valid (parsed enum)
+    erule_text = entry.get("entry_rule")
+    if not isinstance(erule_text, str) or not erule_text.strip():
+        errors.append("entry_rule is empty")
+    else:
+        try:
+            parse_entry_rule(erule_text)
+        except ValueError as e:
+            errors.append(str(e))
+
+    # invalidation must be valid entry-bar void condition
+    inv = entry.get("invalidation")
+    if not isinstance(inv, str) or not inv.strip():
+        errors.append("invalidation is empty")
+
     just = entry.get("justification")
     if isinstance(just, dict):
         for f in REQUIRED_JUSTIFICATION:
