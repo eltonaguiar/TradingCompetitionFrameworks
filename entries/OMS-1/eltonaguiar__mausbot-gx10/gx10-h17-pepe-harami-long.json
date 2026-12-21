@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h17-pepe-harami-long",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHARAMI"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "pepe-harami-reversal-long",
+  "trials_declared": 344,
+  "justification": {
+    "why": "A daily harami on PEPEUSDT marks a pause after a down bar, which can be the first sign that meme selling has stalled. PEPE already has hammer, inverted-hammer, and morning-star longs on main; harami is a different closed-vocabulary pattern and is not filed for this symbol.",
+    "payer": "Late shorts who keep pressing after the prior down bar and cover when the next session fails to extend the decline.",
+    "entry_trigger": "PEPEUSDT prints CDLHARAMI on the daily signal bar.",
+    "timing": "Enter long at the next bar open after the harami bar has closed.",
+    "invalidation_reason": "The entry is void if the entry bar opens past the 1.2 ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.2 ATR, and exit after 8 bars if the bounce does not extend.",
+    "regime": "Daily meme reversal after a directional bar, not a breakout chase.",
+    "timeframe": "1d signal and management on the OMS-1 snapshot."
+  }
+}
