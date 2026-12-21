@@ -59,6 +59,7 @@ tbody tr:hover td{background:#1b222c}
 .legend{color:var(--muted);font-size:12px;line-height:1.7;margin:6px 0 2px}
 .legend b{color:var(--fg);font-weight:600}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
+.hidden{display:none}
 a{color:var(--accent)}
 </style>
 </head>
@@ -82,6 +83,17 @@ a{color:var(--accent)}
   <div class="banner" id="trapped-banner"></div>
 
   <div id="season-cards"></div>
+
+  <div class="card" id="season-status-card">
+    <h3>Season status <span class="muted" id="season-status-pill"></span></h3>
+    <div class="muted" id="season-status-note"></div>
+    <div class="row">
+      <div class="kpi"><span>leader</span><b id="season-leader">—</b></div>
+      <div class="kpi"><span>best verdict</span><b id="season-best-verdict">—</b></div>
+      <div class="kpi"><span>days to conclusive</span><b id="season-days-est">—</b></div>
+    </div>
+    <div class="muted"><b>Buy-and-hold baseline</b> (snapshot first close → last close, no costs): <span id="season-bh"></span></div>
+  </div>
 
   <div class="row" id="season-filter"></div>
 
@@ -323,6 +335,41 @@ function renderSeasons() {
       <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
       <div class="muted">verdicts: ${Object.entries(s.verdicts).map(([k,v]) => `${esc(k)} ${v}`).join(" &middot; ") || "none yet"}</div>
     </div>`).join("");
+
+  // Season status: winner / inconclusive / days estimate + buy-and-hold baseline.
+  const ss = DATA.seasons.map(s => s.season_status).find(Boolean);
+  const card = document.getElementById("season-status-card");
+  const pill = document.getElementById("season-status-pill");
+  const note = document.getElementById("season-status-note");
+  const leader = document.getElementById("season-leader");
+  const bestVerdict = document.getElementById("season-best-verdict");
+  const daysEst = document.getElementById("season-days-est");
+  const bh = document.getElementById("season-bh");
+
+  const pClass = ss.conclusive ? "v-PROVEN_T2" : (ss.status === "inconclusive" ? "v-NOT_PROVEN" : "v-INSUFFICIENT_N");
+  card.classList.toggle("hidden", !ss);
+  if (ss) {
+    pill.className = "pill " + pClass;
+    pill.textContent = ss.status.toUpperCase() + (ss.conclusive ? " · CONCLUSIVE" : "");
+    pill.title = ss.note;
+    note.textContent = ss.note;
+    leader.textContent = ss.leader ? `${esc(ss.leader.agent_id)} (${ss.leader.n} trades, exp ${ss.leader.expectancy_bps ?? "?"} bps, DSR ${ss.leader.DSR == null ? "?" : ss.leader.DSR.toFixed(3)})` : "—";
+    bestVerdict.textContent = ss.best_verdict || "—";
+    daysEst.textContent = ss.days_estimate == null ? "—" : ss.days_estimate + " days";
+    const bhMap = DATA.seasons.map(s => s.buy_and_hold).find(Boolean) || {};
+    const bhList = Object.entries(bhMap)
+      .map(([sym, v]) => `${esc(sym)}: ${v == null ? "?" : v + "%"}`)
+      .join("  ·  ");
+    bh.textContent = bhList || "—";
+  } else {
+    pill.textContent = "—";
+    note.textContent = "No season status available.";
+    leader.textContent = "—";
+    bestVerdict.textContent = "—";
+    daysEst.textContent = "—";
+    bh.textContent = "—";
+  }
+
   document.getElementById("season-filter").innerHTML =
     `<button class="chip on" data-season="">all seasons</button>` +
     DATA.seasons.map(s => `<button class="chip" data-season="${esc(s.season)}">${esc(s.season)} (${esc(s.status)})</button>`).join("");

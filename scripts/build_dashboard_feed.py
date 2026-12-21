@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -18,6 +19,92 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from harness import engine, scoring  # noqa: E402
+
+# season considered conclusively resolved once this many trades are in
+CONCLUSIVE_TRADES = 100
+
+
+def buy_and_hold(bars):
+    """Buy-and-hold return (pct) across the whole snapshot: first close -> last close."""
+    if not bars or len(bars) < 2:
+        return None
+    first = bars[0]["close"]
+    last = bars[-1]["close"]
+    if not first or first <= 0:
+        return None
+    return round((last - first) / first * 100.0, 3)
+
+
+def season_status(rows, days_left, closes):
+    """Decide whether the season has a clear winner or is still inconclusive.
+
+    Returns a dict with: leader (top row), best verdict, whether conclusive,
+    a plain-language status, and an estimate of days until MIN_RESOLVED could
+    plausibly be reached (linear extrapolation from current pace).
+    """
+    out = {
+        "leader": None,
+        "best_verdict": None,
+        "conclusive": False,
+        "status": "inconclusive",
+        "note": "",
+        "days_estimate": None,
+    }
+    if not rows:
+        out["status"] = "no_entries"
+        out["note"] = "No entries have been scored yet."
+        return out
+
+    leader = rows[0]
+    out["leader"] = {
+        "agent_id": leader["agent_id"],
+        "verdict": leader["verdict"],
+        "expectancy_bps": leader.get("expectancy_bps"),
+        "n": leader.get("n"),
+        "DSR": leader.get("DSR"),
+    }
+    out["best_verdict"] = leader["verdict"]
+
+    # Count total resolved trades across all agents
+    total_n = sum(r.get("n") or 0 for r in rows)
+
+    # A season is conclusive when its top agent has PROVEN_T2 and enough trades
+    out["conclusive"] = leader["verdict"] == "PROVEN_T2" and (leader.get("n") or 0) >= MIN_RESOLVED_TRADES if False else (
+        leader["verdict"] == "PROVEN_T2" and (leader.get("n") or 0) >= CONCLUSIVE_TRADES
+    )
+
+    if out["conclusive"]:
+        out["status"] = "conclusive"
+        out["note"] = "Season is conclusive: %s has PROVEN_T2 with %d resolved trades." % (
+            leader["agent_id"], leader.get("n") or 0)
+    elif leader["verdict"] in ("UNDER-POWERED", "NOT_PROVEN"):
+        out["status"] = "inconclusive"
+        out["note"] = "Leader (%s) is %s - not enough evidence yet to call a winner." % (
+            leader["agent_id"], leader["verdict"])
+    elif leader["verdict"] == "INSUFFICIENT_N":
+        out["status"] = "inconclusive"
+        out["note"] = "No agent has %d+ resolved trades yet; nothing can be judged." % MIN_RESOLVED_TRADES
+    elif leader["verdict"] == "KILLED":
+        out["status"] = "inconclusive"
+        out["note"] = "Top agent is KILLED; no credible winner yet."
+
+    # Days estimate: linear extrapolation to MIN_RESOLVED trades for the leader
+    # at their current pace (trades per calendar day using snapshot span as proxy).
+    # A season needs one agent with MIN_RESOLVED+ trades before anything can be judged.
+    if days_left is not None and closes:
+        leader_n = leader.get("n") or 0
+        snapshot_days = 180  # OMS-1 snapshot spans ~180 daily bars
+        pace = leader_n / snapshot_days if snapshot_days else 0
+        remaining = max(0, MIN_RESOLVED_TRADES - leader_n)
+        if pace > 0:
+            out["days_estimate"] = math.ceil(remaining / pace)
+        else:
+            out["days_estimate"] = None
+
+    return out
+
+
+MIN_RESOLVED_TRADES = scoring.MIN_RESOLVED
 
 SEASON_META = {
     "OMS-1": {
@@ -109,6 +196,11 @@ def main(argv=None):
         end = dt.datetime.fromisoformat(closes.replace("Z", "+00:00"))
         days_left = max(0, (end - dt.datetime.now(dt.timezone.utc)).days)
 
+    # Buy-and-hold baselines per symbol: first close -> last close over the snapshot.
+    bh = {sym: buy_and_hold(bars[sym]) for sym in sorted(bars)}
+
+    season = season_status(rows, days_left, closes)
+
     feed = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seasons": [{
@@ -126,6 +218,8 @@ def main(argv=None):
             "entries_total": len(entries),
             "entries_rejected": len(rejected),
             "verdicts": _count(rows),
+            "buy_and_hold": bh,
+            "season_status": season,
         }],
         "leaderboard": scoring.leaderboard(rows),
         "rejected_entries": rejected,
