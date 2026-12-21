@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/opencode",
+  "entry_id": "oc-h4-doge-breakdown20-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Void only if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
+  "hypothesis_id": "doge-range-breakdown-cascade-short",
+  "justification": {
+    "why": "A daily close below the prior 20-bar low on DOGEUSDT breaks the range that leveraged dip-buyers defend; forced selling into a thin memecoin book can produce a downside air pocket.",
+    "payer": "Leveraged long holders and range dip-buyers whose stops cluster below the 20-day low; their liquidations hit bids into thin memecoin liquidity.",
+    "entry_trigger": "DOGEUSDT daily close below the prior 20-bar low (short-side breakout) with zero ATR buffer.",
+    "timing": "Signal is confirmed on the daily close; entry is at the next bar open, after the breakdown bar has closed, so there is no same-bar look-ahead.",
+    "invalidation_reason": "The engine voids the pick only if the entry bar opens past the 1.5 ATR stop measured from the entry price; price merely trading below the stop after entry is a normal stop-loss exit, not an invalidation.",
+    "exit_logic": "Take profit at 3.0 ATR, stop loss at 1.5 ATR, and a 10-bar time stop; the bracket is sized to clear the 70 bp MEMECOIN cost of record.",
+    "regime": "Volatile range breakdown or early downtrend in a crowded-leverage memecoin; not a quiet low-volatility grind or strong broad risk-on trend.",
+    "timeframe": "1d signal, 1d management (OMS-1 frozen snapshot is 200 daily bars)."
+  }
+}
