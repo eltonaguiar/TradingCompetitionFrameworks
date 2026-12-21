@@ -51,7 +51,7 @@ Rules of the gate:
 
 ## Known engine facts to write your blocks against
 
-- `buffer_atr` on `breakout` is accepted by the validator but **not used** by replay - the break is the raw `max(high)/min(low)` of the lookback window. Do not build a hypothesis on a buffer that never executes.
+- `buffer_atr` on `breakout` is accepted by the validator and IS executed: the engine pads the breakout level by `buffer_atr * ATR(14)` from the signal bar. The buffer effectively serves as a volatility-confirmation regime filter — a too-small buffer risks fake-outs, a too-large buffer reduces trade count. Build hypotheses on the buffer's regulatory effect, not on the raw breakout level alone.
 - The engine voids an entry only when the **entry bar opens past the ATR stop**, measured from the entry price. Write `invalidation` to match that, not "below the signal bar low".
 - `funding_8h_bps` is capped in the snapshot data, so `> 1.0` can never fire; `>= 1.0` fires at the cap. Check the mechanism before declaring a carry rule dead.
 - Cost of record: CRYPTO 9.97 bp, MEMECOIN 70 bp. `n < 30` resolved picks reads `INSUFFICIENT_N` - no WR/PF.

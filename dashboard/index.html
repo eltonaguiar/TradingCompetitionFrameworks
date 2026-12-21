@@ -66,6 +66,11 @@ a{color:var(--accent)}
 <main>
   <h1>TCF competition dashboard</h1>
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
+  <div class="banner" id="leader-banner" style="background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);border-radius:9px;padding:12px 14px;margin:12px 0;font-size:13px;display:none;">
+    <b id="leader-name" class="muted"></b> is the current leader.
+    <span id="leader-pnl" class="muted"></span>
+    <div id="no-edge-message" style="margin-top:8px;font-size:12px;color:var(--bad);"></div>
+  </div>
     Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
     <button class="chip" id="digest-btn" title="rebuild the digest prompt (top strategies per class)">Build digest prompt</button>
@@ -78,6 +83,62 @@ a{color:var(--accent)}
     &middot; next automatic update <code id="next-deploy">?</code>
     <span class="tip" title="The published copy refreshes itself every night on a schedule (08:23 UTC = 3:23 AM Eastern). Times are shown in Eastern (EST/EDT).">(Eastern time, nightly)</span>
   </div>
+
+  <script>
+// Update leader banner from the loaded dashboard data
+function updateLeaderBanner(data) {
+  const rows = data.leaderboard || [];
+  const openRows = rows.filter(r => r.verdict !== 'INSUFFICIENT_N' && r.verdict !== 'KILLED');
+  const banner = document.getElementById('leader-banner');
+  const leaderName = document.getElementById('leader-name');
+  const leaderPnl = document.getElementById('leader-pnl');
+  const noEdgeMsg = document.getElementById('no-edge-message');
+
+  if (openRows.length === 0) {
+    banner.style.display = 'none';
+    noEdgeMsg.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet.';
+    return;
+  }
+
+  // Find the top agent (first non-INSUFFICIENT_N verdict)
+  let topAgent = null;
+  for (const r of rows) {
+    if (r.verdict !== 'INSUFFICIENT_N' && r.verdict !== 'KILLED') {
+      topAgent = r;
+      break;
+    }
+  }
+
+  if (topAgent) {
+    leaderName.textContent = topAgent.agent_id;
+    const pnlStr = topAgent.expectancy_bps != null ? topAgent.expectancy_bps.toFixed(1) + ' bps' : 'N/A';
+    leaderPnl.textContent = 'expectancy: ' + pnlStr;
+    noEdgeMsg.textContent = '';
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+    noEdgeMsg.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet.';
+  }
+}
+
+// Hook into the feed load
+window.addEventListener('DOMContentLoaded', () => {
+  fetch('dashboard/data.json')
+    .then(r => r.json())
+    .then(data => updateLeaderBanner(data))
+    .catch(() => {})
+});
+
+// Also update on refresh
+document.getElementById('refresh-btn').addEventListener('click', () => {
+  setTimeout(() => {
+    fetch('dashboard/data.json')
+      .then(r => r.json())
+      .then(data => updateLeaderBanner(data))
+      .catch(() => {});
+  }, 500);
+});
+</script>
 
   <div class="banner" id="trapped-banner"></div>
 

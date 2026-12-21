@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h38-eth-breakout30-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 30, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eth-breakout30-short",
+  "justification": {
+    "why": "A fresh 30-bar low on ETH means the entire month of buyers is underwater at once; their stop cluster sits just below and their capitulation feeds the breakdown",
+    "payer": "Month-long ETH holders whose stop losses trigger in a cascade once the 30-bar support fails",
+    "entry_trigger": "close < lowest low of the prior 30 bars on the signal bar",
+    "timing": "Enter at the next bar open after the breakdown bar closes; a wick-only break is not a breakout",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price; an immediate reclaim of the level kills the breakdown",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 12 bars; breakdowns either run fast or fail fast",
+    "regime": "Range breakdown / capitulation; ETH had no breakout coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

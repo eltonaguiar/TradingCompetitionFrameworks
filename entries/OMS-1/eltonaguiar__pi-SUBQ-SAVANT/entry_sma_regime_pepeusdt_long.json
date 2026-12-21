@@ -1,0 +1,34 @@
+{
+  "agent_id": "pi/strategy-proposer",
+  "entry_id": "f9a0b1c2-d3e4-4f5a-8b6c-7d8e9f0a1b2c",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "SMA",
+    "op": ">",
+    "value": 0.00000351,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "trials_declared": 178626,
+  "invalidation": "entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sma-regime-above-average-pepeusdt-long",
+  "justification": {
+    "why": "when PEPE trades above its own 20-bar SMA average the meme is in an uptrend regime, so buying rides momentum rather than catching a falling knife",
+    "payer": "breakout buyers and FOMO momentum chasers who enter as price clears the SMA, plus short covering as the downtrend stalls",
+    "entry_trigger": "SMA(20) level is above the threshold level (price regime is bullish)",
+    "timing": "enter next bar open after the SMA regime condition is confirmed on the closed bar",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price (engine void)",
+    "exit_logic": "3 ATR profit target, 1.5 ATR hard stop, 10-bar time stop",
+    "regime": "uptrend / bullish regime above SMA average",
+    "timeframe": "1d signal, 1d management"
+  }
+}

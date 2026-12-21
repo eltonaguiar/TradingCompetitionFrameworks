@@ -312,7 +312,18 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
     """Replay one entry's rule over bars[start_bar:].
 
     Returns a list of closed trades: dicts with entry_idx, exit_idx,
-    entry_px, exit_px, net_pct, exit_reason.
+    entry_px, exit_px, net_pct, exit_reason, plus two reference returns:
+
+      gross_pct - the STRATEGY's own return before cost, i.e. its actual
+                  fill prices (entry_px -> exit_px). Not a benchmark: it
+                  embeds the strategy's entry and exit, so net_pct is
+                  simply gross_pct minus cost.
+      bh_pct    - a direction-matched PASSIVE hold over the identical
+                  window, marked at the market: entry bar OPEN to exit bar
+                  CLOSE, gross of cost. This is the buy-and-hold baseline.
+                  It differs from gross_pct because the strategy may fill
+                  away from the open (limit/stop) and may leave early at a
+                  TP/SL level rather than the window's closing price.
     """
     signal = entry["signal"]
     side = 1.0 if entry["side"] == "LONG" else -1.0
@@ -412,6 +423,12 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
 
         gross = side * (exit_px - entry_px) / entry_px * 100.0
         net = gross - cost_bps / 100.0
+        # Passive buy-and-hold over the identical window, marked at the market
+        # (entry bar open -> exit bar close), gross of cost. Costs are applied
+        # by the caller so strategy and baseline are compared net vs net.
+        bh_open = bars[entry_idx]["open"]
+        bh = (side * (bars[exit_idx]["close"] - bh_open) / bh_open * 100.0
+              if bh_open > 0 else None)
         trades.append({
             "entry_idx": entry_idx,
             "exit_idx": exit_idx,
@@ -420,6 +437,8 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             "exit_px": exit_px,
             "net_pct": net,
             "exit_reason": reason,
+            "gross_pct": gross,
+            "bh_pct": bh,
         })
         i = exit_idx + 1
     return trades

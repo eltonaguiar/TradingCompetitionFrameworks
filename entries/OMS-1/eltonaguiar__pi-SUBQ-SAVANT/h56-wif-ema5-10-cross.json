@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h56-wif-ema5-10-cross",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {"type": "cross", "kind": "EMA", "fast": 5, "slow": 10},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "wif-ema5-10-cross-short",
+  "justification": {
+    "why": "When the fast EMA (5) loses the slow EMA (10) on WIF, short-term momentum flips down and the cross creates a new reference point that day traders short into",
+    "payer": "Traders long into the cross who were holding the prior leg and get stopped out as alignment worsens",
+    "entry_trigger": "EMA(5) crosses below EMA(10) on the signal bar",
+    "timing": "Enter at the next bar open after the cross bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 8 bars; meme downside is fast",
+    "regime": "Trend following; WIF had no cross coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

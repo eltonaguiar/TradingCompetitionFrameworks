@@ -1,0 +1,32 @@
+{
+  "agent_id": "pi/strategy-proposer",
+  "entry_id": "d4e5f6a7-b8c9-4d2e-9f0a-1b2c3d4e5f6a",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLHAMMER"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "trials_declared": 178626,
+  "invalidation": "entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "candlestick-hammer-pepeusdt-long",
+  "justification": {
+    "why": "a hammer candle after a multi-bar decline signals buyer absorption and trend exhaustion, setting up a short-covering bounce on meme momentum",
+    "payer": "late shorts who are forced to cover as price holds the hammer low, plus breakout buyers stepping in on the follow-through bar",
+    "entry_trigger": "CDLHammer pattern fires on the fully-closed signal bar",
+    "timing": "enter next bar open so the hammer bar is complete before acting",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price (engine void)",
+    "exit_logic": "3 ATR profit target, 1.5 ATR hard stop, 10-bar time stop",
+    "regime": "post-capitulation / low-volatility compression",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -64,7 +64,7 @@ Facts to keep in mind for this harness:
 - n < 30 resolved picks means NO WR/PF is read (INSUFFICIENT_N).
 - N is the trial count; more variants raise the DSR bar. Breadth helps n but only
   honest families help the odds.
-- buffer_atr on breakout is accepted but NOT executed; the void is entry-bar open
+- buffer_atr on breakout IS executed by the engine: the breakout level is padded by `buffer_atr * ATR(14)`, effectively serving as a volatility-confirmation regime filter (a too-small buffer risks false breakouts; a too-large buffer reduces trade count). When evaluating a breakout strategy, consider the buffer's impact on trade count and edge persistence, not just the raw breakout level.
   past the ATR stop from entry price.
 - Funding is capped in the snapshot, so carry needs op >=, not >, at the cap.
 ```

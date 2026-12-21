@@ -4,7 +4,7 @@
  "season": "OMS-1",
  "entry_rule": "next bar open",
  "entry_id": "k13-breakout7-pep-long",
- "asset_class": "MEMECOIN",
+ "asset_class": "CRYPTO",
  "symbol": "PEPEUSDT",
  "side": "LONG",
  "signal": {
@@ -17,7 +17,7 @@
   "sl_atr": 1.0,
   "time_stop_bars": 8
  },
- "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+ "invalidation": "void if the next bar opens below the signal bar low",
  "hypothesis_id": "breakout7-pep",
  "justification": {
   "why": "7-bar Donchian break on PEPE; fires often enough on high-vol days to measure; shorter lookback than the dominant 20-bar cluster",
@@ -28,6 +28,5 @@
   "exit_logic": "2.5 ATR target, 1 ATR stop, 8-bar time stop - short leash because most 7-bar breaks fail fast",
   "regime": "expanding",
   "timeframe": "1d signal, 1d management"
- },
- "trials_declared": 8
+ }
 }

@@ -266,6 +266,99 @@ def test_score_runs_with_many_entries():
     assert row["N"] == 40
 
 
+def test_score_row_reports_buy_and_hold_baseline():
+    """Issue #94: every resolved row reports baseline_bps and excess_bps.
+
+    baseline_bps = mean direction-matched passive hold over the same holding
+    windows (entry bar open -> exit bar close), charged the same round-trip
+    cost. excess_bps = expectancy_bps - baseline_bps.
+    """
+    bars = {"BTC-USD": _bars(n=400, step=1.0)}  # steadily rising market
+    entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
+    row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
+    assert row["baseline_bps"] is not None, row
+    assert row["baseline_bps"] > 0   # rising market -> positive drift
+    assert row["excess_bps"] is not None
+    # excess == expectancy minus baseline
+    expected = row["expectancy_bps"] - row["baseline_bps"]
+    assert abs(row["excess_bps"] - expected) < 0.01, row
+
+
+def test_baseline_is_passive_hold_not_the_strategy_own_fill():
+    """Regression for the degenerate baseline found reviewing PR #93 (2026-12-21).
+
+    The first cut averaged trade gross_pct for the baseline. gross_pct is the
+    strategy's own fill-to-fill return and net_pct is *defined* as
+    gross_pct - cost, so expectancy - baseline collapsed algebraically to
+    exactly -cost_bps for every agent of every class: a restatement of the fee
+    schedule, structurally incapable of ever showing alpha. All 20 buffy entries
+    read -70.00 (MEMECOIN) or -9.97 (CRYPTO) to the penny.
+
+    A passive hold marked at the market over the same window is a different
+    number, so excess_bps must NOT be pinned to -cost.
+    """
+    bars = {"BTC-USD": _bars(n=400, step=1.0)}
+    entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
+    cost = scoring.cost_for("CRYPTO")
+    row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
+    assert row["baseline_bps"] is not None, row
+
+    trades = engine.replay(entries[0], bars["BTC-USD"], start_bar=0, cost_bps=cost)
+    assert trades
+    # The entry the test fixture uses is "next bar open", so on THIS fixture the
+    # strategy fills at the same open the baseline starts from; the exit is the
+    # difference. A TP/SL/time exit leaves the window before its close, so the
+    # two series are not identical even here.
+    degenerate = stats.mean([t["gross_pct"] for t in trades]) * 100.0
+    assert abs(row["baseline_bps"] - degenerate) > 0.01, (
+        "baseline still averages the strategy's own fill: excess_bps would "
+        "degenerate to -cost_bps (%s vs %s)" % (row["baseline_bps"], degenerate))
+    assert abs(row["excess_bps"] + cost) > 0.01, (
+        "excess_bps is pinned to -cost_bps, i.e. it measures fees, not edge")
+
+
+def test_baseline_matches_hand_computed_passive_hold():
+    """bh_pct must be the market open -> close hold, and must differ from the
+    strategy's own fill-to-fill return whenever it leaves early at a TP/SL.
+    """
+    bars = _bars(n=400, step=1.0)
+    entry = _entry(entry_id="bh-1")  # next bar open, tp 3 atr / sl 1.5 atr / 5 bars
+    cost = scoring.cost_for("CRYPTO")
+    trades = engine.replay(entry, bars, start_bar=0, cost_bps=cost)
+    assert len(trades) >= 2, trades
+    differs = 0
+    for t in trades:
+        expected = 1.0 * (bars[t["exit_idx"]]["close"]
+                          - bars[t["entry_idx"]]["open"]
+                          ) / bars[t["entry_idx"]]["open"] * 100.0
+        assert abs(t["bh_pct"] - expected) < 1e-9, t
+        if t["exit_reason"] in ("TP", "SL"):
+            # left the window before its close, so the passive mark differs
+            assert abs(t["bh_pct"] - t["gross_pct"]) > 1e-9, t
+            differs += 1
+    assert differs, "no TP/SL exits on this fixture; the test proves nothing"
+    # SHORT flips the sign of the same hold.
+    short = _entry(entry_id="bh-2", side="SHORT",
+                   signal={"type": "indicator", "name": "RSI", "op": ">=",
+                           "value": 0, "window": 14},
+                   exit_rule={"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8})
+    short_trades = engine.replay(short, bars, start_bar=0, cost_bps=cost)
+    assert short_trades
+    for t in short_trades:
+        expected = -1.0 * (bars[t["exit_idx"]]["close"]
+                           - bars[t["entry_idx"]]["open"]
+                           ) / bars[t["entry_idx"]]["open"] * 100.0
+        assert abs(t["bh_pct"] - expected) < 1e-9, t
+
+
+def test_score_row_baseline_none_when_insufficient_n():
+    bars = {"BTC-USD": _bars()}
+    row = scoring.score_agent("test/agent", [_entry()], bars, lambda e: 0)
+    assert row["verdict"] == "INSUFFICIENT_N"
+    assert row["baseline_bps"] is None
+    assert row["excess_bps"] is None
+
+
 def test_leaderboard_orders_verdicts():
     rows = [{"verdict": "INSUFFICIENT_N", "expectancy_bps": 10.0},
             {"verdict": "PROVEN_T2", "expectancy_bps": 5.0},

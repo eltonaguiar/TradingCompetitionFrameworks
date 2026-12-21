@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h52-btc-carry-negative",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": "<", "value": 0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "btc-carry-negative",
+  "justification": {
+    "why": "BTC funding turns negative when perp longs crowd in during drawdowns; shorts then pay the funding while holding the most crowded side, which fuels a squeeze if price recovers",
+    "payer": "Perp long holders who pay the 8h funding and are forced to cover when price moves favorably",
+    "entry_trigger": "funding_8h_bps < 0 on the signal bar",
+    "timing": "Enter at the next bar open after the funding print; funding is settled so no look-ahead",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars; funding pays while held, ATR bounds the risk",
+    "regime": "Negative-funding squeeze; BTC had no carry coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)"
+  }
+}

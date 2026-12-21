@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h34-eth-carry-positive-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 1.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 8},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eth-positive-funding-short",
+  "justification": {
+    "why": "When funding is positive and high (>1.0 bps), longs pay shorts, indicating crowded long positioning; a short entry bets on the long squeeze that unwinds the crowded positioning",
+    "payer": "Long holders who are paying the funding rate and are vulnerable to a squeeze that forces them to sell",
+    "entry_trigger": "funding_8h_bps > 1.0 on the signal bar",
+    "timing": "Enter at the next bar open after the funding print; funding is settled so no look-ahead",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price; a strong continuation above the stop kills the thesis",
+    "exit_logic": "Take profit at 2.0 ATR, stop at 1.0 ATR, or time-stop after 8 bars; tight leash because the squeeze thesis is fast to invalidate",
+    "regime": "Positive-funding squeeze / unwinding crowded longs",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)"
+  }
+}

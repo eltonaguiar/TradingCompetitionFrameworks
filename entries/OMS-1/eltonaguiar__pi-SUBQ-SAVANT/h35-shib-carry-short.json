@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h35-shib-carry-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 0.5},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 8},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "shib-positive-funding-short",
+  "justification": {
+    "why": "SHIB funding often spikes positive during meme-coin rallies; when funding > 0.5 bps, longs are paying the market and crowded positioning invites a mean-reversion squeeze",
+    "payer": "Long holders who bought the SHIB rally and are now paying the funding rate; a squeeze forces them to sell",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar",
+    "timing": "Enter at the next bar open after the funding print; funding is settled so no look-ahead",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price; a strong continuation above the stop kills the thesis",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.0 ATR, or time-stop after 8 bars; tight leash because the squeeze thesis is fast to invalidate",
+    "regime": "Positive-funding squeeze / unwinding crowded SHIB longs",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h50-eth-rsi-indicator",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "window": 14, "op": "<", "value": 35},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eth-rsi35-long",
+  "justification": {
+    "why": "ETH at RSI(14)<35 is oversold relative to its recent history; mean-reversion bounces in ETH tend to retrace at least one prior leg, and disciplined buyers step in at oversold levels",
+    "payer": "Panic sellers who exited ETH into the washout and chase the bounce higher",
+    "entry_trigger": "RSI(14) < 35 on the signal bar close",
+    "timing": "Enter at the next bar open after the RSI condition is met",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars",
+    "regime": "Oversold bounce; ETH had no indicator coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

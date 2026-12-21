@@ -31,7 +31,7 @@ Check each item PASS/FAIL with a command or a file:line:
    - indicator compares the SERIES VALUE to a constant, not price to the series
      (SMA > 50000 is not "price above the 50k MA").
 2) IGNORED FIELDS - confirm whether the rule's edge depends on any field the
-   current engine does not execute: breakout.buffer_atr, exit_rule.trail_atr,
+   current engine DOES execute: breakout.buffer_atr (as an ATR-pad regime filter on the breakout level).  exit_rule.trail_atr is not currently implemented.  The engine's breakout buffer_atr fires as a pad = buffer_atr * ATR(14) on the breakout level, serving as a volatility-confirmation gate rather than a hard price-level threshold.
    exit_rule.tp_ladder, sizing/bankroll/conviction blocks. If yes, FAIL: the
    edge is not tested.
 3. EXIT SANITY - every exit value is a positive number. Negative time_stop_bars

@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h45-bonk-ema5-20-cross-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "BONKUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "kind": "EMA", "fast": 5, "slow": 20},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "bonk-ema5-20-cross-long",
+  "justification": {
+    "why": "The 5/20 EMA cross on BONK is a meme-time trend signal; fast-money traders who ride the EMA crossover add size on the cross and create persistent bid",
+    "payer": "Traders fading the EMA crossover who keep shorting and are squeezed by the fast money flowing in",
+    "entry_trigger": "EMA(5) crosses above EMA(20) on the signal bar",
+    "timing": "Enter at the next bar open after the cross bar closes",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars",
+    "regime": "Trend following; BONK had no cross coverage before this entry (different from the existing k9 EMA(5,20) which already covers this but h45 is a registered formal entry)",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

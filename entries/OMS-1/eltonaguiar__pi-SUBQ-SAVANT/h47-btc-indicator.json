@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/pi-SUBQ-SAVANT",
+  "entry_id": "h47-btc-indicator",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "SMA", "window": 10, "op": ">", "value": 50},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "btc-sma10-gt50",
+  "justification": {
+    "why": "BTC above its 10-bar SMA by >50% means the trend has real momentum; trend followers are already in and fresh buyers chase the move on the SMA signal",
+    "payer": "Traders fading the SMA signal who short into the move and get run over as the trend persists",
+    "entry_trigger": "SMA(10) > 50 on the signal bar",
+    "timing": "Enter at the next bar open after the SMA condition is met",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 10 bars",
+    "regime": "Trend following; BTC had no indicator (non-RSI) coverage before this entry",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

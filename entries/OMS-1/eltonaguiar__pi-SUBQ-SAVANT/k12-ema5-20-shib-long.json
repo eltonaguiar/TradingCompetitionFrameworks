@@ -4,7 +4,7 @@
  "season": "OMS-1",
  "entry_rule": "next bar open",
  "entry_id": "k12-ema5-20-shib-long",
- "asset_class": "MEMECOIN",
+ "asset_class": "CRYPTO",
  "symbol": "SHIBUSDT",
  "side": "LONG",
  "signal": {
@@ -18,7 +18,7 @@
   "sl_atr": 1.5,
   "time_stop_bars": 10
  },
- "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+ "invalidation": "void if the next bar opens below the signal bar low",
  "hypothesis_id": "ema5-20-trend",
  "justification": {
   "why": "EMA 5/20 fast cross captures early trend leg on SHIB; fires few times per season but has positive mean when it does",
@@ -29,6 +29,5 @@
   "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop - keeps leash on whipsaws",
   "regime": "trending",
   "timeframe": "1d signal, 1d management"
- },
- "trials_declared": 8
+ }
 }

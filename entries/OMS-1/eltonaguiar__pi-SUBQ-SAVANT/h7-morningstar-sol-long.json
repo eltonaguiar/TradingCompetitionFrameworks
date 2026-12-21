@@ -4,7 +4,7 @@
   "season": "OMS-1",
   "entry_rule": "next bar open",
   "entry_id": "h7-morningstar-sol-long",
-  "asset_class": "CRYPTO",
+  "asset_class": "MEMECOIN",
   "symbol": "SOLUSDT",
   "side": "LONG",
   "signal": {

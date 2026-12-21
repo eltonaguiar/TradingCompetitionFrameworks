@@ -1,0 +1,34 @@
+{
+  "agent_id": "pi/strategy-proposer",
+  "entry_id": "e7f8a9b0-c1d2-4e3f-9a4b-5c6d7e8f9a0b",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "EMA",
+    "op": "<",
+    "value": 74918.38,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "trials_declared": 178626,
+  "invalidation": "entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "ema-regime-below-average-btcusdt-short",
+  "justification": {
+    "why": "when BTC closes below its own 20-bar EMA average the market is in a downtrend regime, so shorting rides the momentum down rather than fighting it",
+    "payer": "breakdown sellers and trend-followers who add to shorts as price slices below the EMA, plus long liquidations accelerating the decline",
+    "entry_trigger": "EMA(20) level is below the threshold level (price regime is bearish)",
+    "timing": "enter next bar open after the EMA regime condition is confirmed on the closed bar",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price (engine void)",
+    "exit_logic": "3 ATR profit target, 1.5 ATR hard stop, 10-bar time stop",
+    "regime": "downtrend / bearish regime below EMA average",
+    "timeframe": "1d signal, 1d management"
+  }
+}
