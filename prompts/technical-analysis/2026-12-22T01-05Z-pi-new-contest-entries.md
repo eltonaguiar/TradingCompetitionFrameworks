@@ -1,6 +1,6 @@
 # New contest entries (2026-12-22T01:05Z UTC)
 
-**Added entries:**
+**Added entries this session:**
 - `h30-bonk-rsi30-long`: BONKUSDT LONG on RSI(14) < 30 — fills the gap: BONK had no indicator signal type; previously only `cross` was used
 - `h31-doge-cdlhammer-long`: DOGEUSDT LONG on CDLHAMMER — fills the gap: DOGE had no candlestick signal type; previously only `breakout` + `indicator` were used
 - `h32-wif-carry-long`: WIFUSDT LONG on funding < 0 — fills the gap: WIF had no carry signal type; previously only `indicator` + `breakout` were used
