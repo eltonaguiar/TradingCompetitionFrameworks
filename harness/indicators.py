@@ -174,6 +174,13 @@ def cdl_dragonfly_doji(b):
             and _upper_shadow(b) <= _range(b) * 0.1)
 
 
+def cdl_shooting_star(b):
+    """Bullish shooting star - a bearish reversal pattern (used for SHORT entries)."""
+    body = _body(b)
+    return (body > 0 and _lower_shadow(b) >= 2.0 * body and _upper_shadow(b) <= body
+            and _range(b) > 0)
+
+
 def cdl_tristar(bars, i):
     if i < 2:
         return False
@@ -193,6 +200,7 @@ CANDLE_PATTERNS = {
     "CDLHARAMI": cdl_harami,
     "CDLDRAGONFLYDOJI": lambda bars, i: cdl_dragonfly_doji(bars[i]),
     "CDLTRISTAR": cdl_tristar,
+    "CDLSHOOTINGSTAR": lambda bars, i: cdl_shooting_star(bars[i]),
 }
 
 

@@ -75,6 +75,38 @@ def test_bullish_pattern_short_rejected():
     assert any("bullish" in x for x in errs)
 
 
+def test_unparseable_entry_rule_rejected_at_intake():
+    # Wave-1 item 1: intake must share the replayer's grammar, so a rule the
+    # engine cannot execute is refused at submission instead of failing at
+    # score time (after it has already raised the submitter's N).
+    e = _entry(entry_rule="market at signal close")
+    errs = engine.validate_entry(e)
+    assert any("entry_rule" in x for x in errs), errs
+
+
+def test_valid_entry_rule_passes_intake():
+    for rule in ("next bar open", "limit 1% below signal close GTC 24h",
+                 "stop 0.5atr above signal high"):
+        assert not engine.validate_entry(_entry(entry_rule=rule)), rule
+
+
+def test_shooting_star_is_implemented_for_short_entries():
+    # h29-sol-shootingstar-short.json validated but crashed scoring because
+    # CDLSHOOTINGSTAR was absent from CANDLE_PATTERNS.
+    assert "CDLSHOOTINGSTAR" in indicators.CANDLE_PATTERNS
+    e = _entry(side="SHORT",
+               signal={"type": "candlestick", "patterns": ["CDLSHOOTINGSTAR"],
+                       "min_count": 1})
+    assert not engine.validate_entry(e), engine.validate_entry(e)
+
+
+def test_bearish_pattern_long_rejected():
+    e = _entry(side="LONG",
+               signal={"type": "candlestick", "patterns": ["CDLSHOOTINGSTAR"],
+                       "min_count": 1})
+    assert any("bearish" in x for x in engine.validate_entry(e))
+
+
 def test_entry_rule_grammar():
     assert engine.parse_entry_rule("next bar open") == {"kind": "market"}
     r = engine.parse_entry_rule("limit 1% below signal close GTC 24h")

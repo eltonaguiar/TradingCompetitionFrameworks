@@ -40,6 +40,9 @@ BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCI
                     "CDLMORNINGSTAR", "CDL3WHITESOLDIERS", "CDLHARAMI",
                     "CDLDRAGONFLYDOJI", "CDLTRISTAR"}
 
+# bearish patterns for SHORT entries (mirror of BULLISH_PATTERNS)
+BEARISH_PATTERNS = {"CDLSHOOTINGSTAR", "CDLEVENINGSTAR"}  # shooting star added for h29
+
 
 def validate_entry(entry, universe=None):
     """Return a list of human-readable error strings (empty = valid).
@@ -95,6 +98,9 @@ def validate_entry(entry, universe=None):
                 if entry.get("side") == "SHORT" and pats and all(p in BULLISH_PATTERNS for p in pats):
                     errors.append("side SHORT contradicts an all-bullish candlestick set %s "
                                   "(submit LONG or use a bearish pattern)" % pats)
+                if entry.get("side") == "LONG" and pats and all(p in BEARISH_PATTERNS for p in pats):
+                    errors.append("side LONG contradicts an all-bearish candlestick set %s "
+                                  "(submit SHORT or use a bullish pattern)" % pats)
             mc = sig.get("min_count", 1)
             if isinstance(mc, bool) or not isinstance(mc, int) or mc < 1:
                 errors.append("candlestick min_count must be an int >= 1")
