@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h34-pepe-rsi7-capitulation",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "If the entry bar opens below the 2 ATR stop level, the flush is already extended and the pick is void.",
+  "hypothesis_id": "pepe-rsi7-reversion",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "RSI(7) below 35 on PEPEUSDT marks a short-term capitulation flush where sellers are exhausted and the last panic sellers are the payer; a bounce follows. Fast 7-period RSI catches the flush earlier than RSI(14). Memecoin cost of record 70 bp applies.",
+    "payer": "panic sellers and late short-term momentum chasers who sell the final leg of a meme flush.",
+    "entry_trigger": "RSI(7) < 35 on the signal bar close for PEPEUSDT.",
+    "timing": "Signal on the daily close, entry next bar open so the oversold print is confirmed and no same-bar look-ahead occurs.",
+    "invalidation_reason": "If the entry bar opens below the 2 ATR stop level, the flush is already extended and the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop: wide target for the mean-reversion bounce, time stop limits chop.",
+    "regime": "high-volatility post-flush.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}
