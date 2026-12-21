@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0020-research-funding-regime",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": "<", "value": -0.2},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "pepe-funding-reversion",
+  "justification": {
+    "why": "The research prompt (prompts/research/) has extensive analysis of funding regimes across meme coins. When PEPE 8h funding drops below -0.2 bps, shorts are paying longs — the crowded side is short. This carry-adapted short fades the funding edge and collects the reversion. This is distinct from existing carry rules (which are all LONG on negative funding or SHORT on positive funding on other symbols).",
+    "payer": "Crowded PEPE shorts who are paying -0.2 bps funding every 8 hours; when funding normalizes, their forced deleveraging pays the short.",
+    "entry_trigger": "funding_8h_bps < -0.2 on the current funding bar, indicating shorts are paying longs at a premium.",
+    "timing": "Carry state known at the funding stamp; entry at next open prices the reversion before funding normalizes.",
+    "invalidation_reason": "The entry bar opens past the 1.0 ATR stop measured from entry price, adverse to the short.",
+    "exit_logic": "TP at 2.0 ATR, SL at 1.0 ATR, time stop at 5 bars. Tight bracket from the exit forensics prompt prevents bleeding on a decaying edge.",
+    "regime": "Crowded-short carry regime with negative funding; distribution turning to reversion.",
+    "timeframe": "8-hour funding metric on engine-native multi-hour bars matching the 200-bar OMS-1 snapshot."
+  }
+}
