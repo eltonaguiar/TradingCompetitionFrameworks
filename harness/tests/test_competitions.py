@@ -283,6 +283,24 @@ def test_feed_describes_each_competition_as_the_list_does(feed_mod, site):
         assert s["agents_registered"] == 1 and s["entries_total"] == 1
 
 
+def test_feed_gives_each_season_the_cost_of_record_of_exactly_its_symbols_classes(feed_mod, site):
+    """costs_bp holds one entry per asset class the season's symbols map to and
+    nothing else, each equal to scoring's table - never a typed number."""
+    feed = _feed(feed_mod, site, [])
+    for s in feed["seasons"]:
+        classes = {engine.class_of(sym) for sym in s["universe"]}
+        assert set(s["costs_bp"]) == classes, (s["season"], s["costs_bp"], classes)
+        assert s["costs_bp"] == {cls: scoring.CLASS_COST_BP[cls] for cls in classes}
+        assert s["stress_cost_multiple"] == 2
+
+
+def test_feed_cost_moves_with_the_scoring_table_not_with_the_builder(feed_mod, site, monkeypatch):
+    monkeypatch.setitem(COSTS, "CRYPTO", 3.5)
+    feed = _feed(feed_mod, site, [])
+    alpha = next(s for s in feed["seasons"] if s["season"] == "ALPHA-1")
+    assert alpha["costs_bp"]["CRYPTO"] == 3.5
+
+
 def test_feed_omits_a_competition_that_is_on_disk_but_not_listed(feed_mod, site):
     feed = _feed(feed_mod, site, [])
     assert "GHOST-9" not in json.dumps(feed)

@@ -121,10 +121,11 @@ void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry
 
 ## 5. Reading a 30-day daily-bar season honestly
 
-XM-1 is daily bars only. Thirty calendar days give crypto about 30 bars and a
-stock, ETF or bond about 20, with forex, gold and crude in between on their
-own calendars. A rule resolves at most a handful of picks per entry in that
-window, so a single daily-bar entry is unlikely to reach the 30-pick read
+XM-1 is daily bars only. Thirty calendar days give crypto about 30 real bars
+and a stock, ETF or bond about 20 real sessions (the other 10 or so bars are
+padded), with forex, gold and crude in between. A rule resolves at most a
+handful of picks per entry in that window, so a single daily-bar entry is
+unlikely to reach the 30-pick read
 floor on its own and `INSUFFICIENT_N` is a common and correct verdict. Entries
 filed late are scored on the shorter remaining window, which lowers `n`. There
 is no penalty for filing early and no reward for filing late with the move
@@ -153,8 +154,11 @@ does not mean the rule works, and it does not mean anyone should trade it.
 2. **One shared calendar.** Every symbol has a bar for every calendar day. On
    a non-crypto symbol a day the market did not trade is a flat bar marked
    `padded: true`, carrying the previous close. A signal that reads closes or
-   an oscillator can fire on a padded bar; a breakout cannot. The season
-   README describes what that means for a rule's trade count.
+   an oscillator can fire on a padded bar; a breakout or candlestick signal
+   cannot, and no order fills on a padded bar. Bar counts (`lookback`,
+   `time_stop_bars`) are calendar days, not trading sessions, and ATR(14) is
+   lower than on a session chart. The season README ("Calendar") gives the
+   measured numbers.
 3. **Forex day convention.** Forex daily bars from Yahoo Finance span the New
    York day.
 4. **Unadjusted commodity contracts.** `GC=F` and `CL=F` splice contracts

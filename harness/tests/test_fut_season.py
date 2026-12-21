@@ -4,6 +4,7 @@ Synthetic bars are built in this file. The committed snapshot (data/season-FUT-1
 is read only by the tests that state they read it: the --verify check, the
 roll_flag check and the shared-calendar check.
 """
+import argparse
 import importlib.util
 import json
 import os
@@ -255,6 +256,14 @@ def test_feed_builder_counts_a_warned_entry_as_accepted(tmp_path):
     assert [r["file"] for r in rejected] == [str(entries_dir / "bad.json")]
     assert all(not engine.is_warning(x) for r in rejected for x in r["errors"])
     assert len(warned) == 1 and warned[0]["file"].endswith("e-1.json")
+
+
+def test_feed_builder_emits_the_futures_cost_of_record_for_fut1(tmp_path):
+    season, _, _ = _load_feed().build_competition(
+        {"season": SEASON, "name": "fut", "status": "OPEN", "opened": "2026-12-20T00:00Z",
+         "closes": "2027-01-19T00:00Z", "classes": ["FUTURES"], "universe": FUT_UNIVERSE},
+        argparse.Namespace(data_root=os.path.join(ROOT, "data"), entries_root=os.path.join(ROOT, "entries")))
+    assert season["costs_bp"] == {"FUTURES": 1.411}
 
 
 def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
