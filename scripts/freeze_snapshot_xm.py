@@ -90,8 +90,13 @@ def align_to_calendar(bars, calendar):
     return). No price is invented - the close a market last printed is the price
     it would quote - and every real session is kept exactly as printed.
 
-    The last bar of a calendar that runs past a market's last session is dropped
-    rather than padded, so no symbol ends on a padded bar.
+    A calendar that runs past a market's last session keeps its trailing pads, so a
+    series can END on a padded bar (a Saturday and Sunday after the last Friday
+    close). That is deliberate: every symbol must carry the same number of bars for
+    the shared clock, and crypto has a real bar on every one of those days. A padded
+    bar carries `padded: True`, the harness never fills an order on one
+    (harness/engine.replay), and it should be read as "no session, price unchanged",
+    not as a close.
     """
     by_day = {_day(b): b for b in bars}
     out = []

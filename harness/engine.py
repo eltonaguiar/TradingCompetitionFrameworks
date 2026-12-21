@@ -414,7 +414,16 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
                   "signal low": sig_bar["low"]}.get(erule.get("ref"), sig_bar["close"])
         entry_idx, entry_px = None, None
         if erule["kind"] == "market":
-            entry_idx, entry_px = i + 1, bars[i + 1]["open"]
+            # A padded bar carries the previous session's close as a flat bar (no
+            # session that day). Nothing traded at that price, so the fill waits
+            # for the next real bar's open.
+            entry_idx = i + 1
+            while entry_idx < n and bars[entry_idx].get("padded"):
+                entry_idx += 1
+            if entry_idx < n:
+                entry_px = bars[entry_idx]["open"]
+            else:
+                entry_idx = None  # only padded bars follow: no real fill exists
         else:
             off = erule["offset"] * (a if erule["unit"] == "atr" else ref_px / 100.0)
             sign = 1.0 if erule["direction"] == "above" else -1.0
@@ -422,6 +431,10 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             gtc = erule.get("gtc_bars") or 1
             for j in range(i + 1, min(i + 1 + gtc, n)):
                 b = bars[j]
+                # no order fills on a padded bar: its high/low are the carried
+                # close, not prices anything traded at
+                if b.get("padded"):
+                    continue
                 if erule["kind"] == "limit":
                     # buy limit fills when price trades at or below target;
                     # sell limit fills when price trades at or above target
