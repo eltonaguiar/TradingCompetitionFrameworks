@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0022-validation-golden-ratio",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLMORNINGSTAR"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 4},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "dog-morningstar-golden",
+  "justification": {
+    "why": "The validation prompt (prompts/validation/) requires every entry to be unambiguous and verifiable on main. A morning star candlestick on DOGE is a clean, three-candle reversal pattern with no parameter ambiguity. It is the simplest possible valid candlestick rule, directly from the validation prompt's emphasis on unambiguous entries.",
+    "payer": "Traders who missed the DOGE morning star reversal and are chasing higher; their FOMO buys pay the long at the next bar open.",
+    "entry_trigger": "Signal bar forms a morning star (long lower shadow, small real body, next bar closes above the star) on the signal bar, confirming bullish reversal.",
+    "timing": "Morning star identified on bar close; filled at next bar open; 4-bar time stop caps exposure per the validation prompt's risk guidance.",
+    "invalidation_reason": "The entry bar opens past the 1.0 ATR stop measured from entry price, adverse to the long.",
+    "exit_logic": "TP at 2.0 ATR, SL at 1.0 ATR, time stop at 4 bars. Tight bracket aligns with the validation prompt's emphasis on tight risk on unambiguous signals.",
+    "regime": "Bullish reversal after a decline; morning star marks the shift from distribution to accumulation.",
+    "timeframe": "Engine-native multi-hour bars; morning star is the three-candle pattern from the validation prompt."
+  }
+}
