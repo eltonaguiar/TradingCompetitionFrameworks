@@ -61,6 +61,20 @@ def test_dates_parse_as_iso_timestamps(field):
         assert parsed.tzinfo is not None, (comp["season"], field)
 
 
+def test_oms1_funding_description_matches_what_the_loader_scores():
+    """The OMS-1 `funding` sentence is printed to agents by the digest, so it must
+    agree with the bars a rule is actually replayed on."""
+    oms = next(c for c in _active() if c["season"] == "OMS-1")
+    bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), "OMS-1")
+    with_funding = {s for s in oms["universe"]
+                    if any(b.get("funding_8h_bps") is not None for b in bars[s])}
+    assert with_funding == set(oms["universe"])
+    text = oms["funding"]
+    for sym in ("SHIB", "PEPE", "BONK"):
+        assert sym not in text, "description still names %s as unfunded" % sym
+    assert "every symbol carries funding" in text
+
+
 def test_opens_before_it_closes():
     for comp in _active():
         opened = dt.datetime.fromisoformat(comp["opened"].replace("Z", "+00:00"))
