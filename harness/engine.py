@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 
 from . import indicators
 
@@ -127,6 +128,11 @@ def untrusted_bar(bar):
       market set (FUT-1).
     """
     return bool(bar.get("padded") or bar.get("thin_flag"))
+
+# Optional cross-symbol filter vocabulary (TCF issue #89). Closed, like the
+# signal vocabulary: an unknown kind/op is rejected at intake, never ignored.
+FILTER_KINDS = ("breadth",)
+FILTER_OPS = ("<", "<=", ">", ">=")
 
 
 # patterns whose canonical TA-Lib meaning is bullish
@@ -287,6 +293,11 @@ def validate_entry(entry, universe=None, bars=None):
     else:
         errors.append("justification must be an object with why/payer/...")
 
+    # optional cross-symbol filter block (validated only when present)
+    filt = entry.get("filter")
+    if filt is not None:
+        errors.extend(validate_filter(filt))
+
     # allocation block (optional, but if present must be valid)
     alloc = entry.get("allocation")
     if alloc is not None:
@@ -310,6 +321,36 @@ def validate_entry(entry, universe=None, bars=None):
     return errors
 
 
+def validate_filter(filt):
+    """Return a list of human-readable errors for an entry's optional filter block.
+
+    A filter is opt-in: an entry without one replays exactly as before. When
+    present it is validated in the same closed-vocabulary style as ``signal``,
+    so a typo is rejected at intake rather than silently changing nothing.
+    """
+    if not isinstance(filt, dict):
+        return ["filter must be an object"]
+    errors = []
+    kind = filt.get("kind")
+    if kind not in FILTER_KINDS:
+        return ["unknown filter kind: %r (supported: %s)"
+                % (kind, list(FILTER_KINDS))]
+    if kind == "breadth":
+        win = filt.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 1:
+            errors.append("breadth filter window must be a positive int (got %r)" % (win,))
+        op = filt.get("op")
+        if op not in FILTER_OPS:
+            errors.append("breadth filter op must be one of %s (got %r)"
+                          % (", ".join(FILTER_OPS), op))
+        val = filt.get("value")
+        if isinstance(val, bool) or not isinstance(val, (int, float)):
+            errors.append("breadth filter value must be a number in [0, 1] (got %r)" % (val,))
+        elif not (0.0 <= float(val) <= 1.0):
+            errors.append("breadth filter value must be a number in [0, 1] (got %r)" % (val,))
+    return errors
+
+
 def rule_hash(entry):
     """Hash over the RULE only -- excludes agent_id and entry_id.
 
@@ -318,6 +359,8 @@ def rule_hash(entry):
     variant answers "is this the same rule?", which is what dedupe needs.
     """
     keys = ("asset_class", "symbol", "side", "signal", "entry_rule", "exit_rule")
+    if entry.get("filter") is not None:
+        keys = keys + ("filter",)  # no filter -> hash unchanged from before #89
     payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
 
@@ -326,6 +369,8 @@ def entry_hash(entry):
     """Stable hash over the rule-defining fields (justification excluded)."""
     keys = ("agent_id", "asset_class", "symbol", "side", "signal",
             "entry_rule", "exit_rule", "invalidation", "hypothesis_id")
+    if entry.get("filter") is not None:
+        keys = keys + ("filter",)  # no filter -> hash unchanged from before #89
     payload = json.dumps({k: entry.get(k) for k in keys}, sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()
 
@@ -382,6 +427,48 @@ def parse_entry_rule(text):
 
 
 # --------------------------------------------------------------------- replay
+def breadth_series(target_bars, market, window):
+    """Share of the universe above its own SMA(window), aligned to target_bars.
+
+    ``market`` maps symbol -> bars (the season universe). Series are aligned by
+    bar timestamp, not list index, so a symbol with a shorter history or a
+    missing bar cannot shift the breadth or leak a future bar. A symbol
+    contributes at a timestamp only when it has a bar there whose SMA(window) is
+    defined; the value is None while no symbol has a defined SMA (warm-up).
+    """
+    if not isinstance(market, Mapping) or not market:
+        raise ValueError("breadth filter needs market context: a non-empty "
+                         "{symbol: bars} mapping")
+    if not any(market[s] for s in market):
+        raise ValueError("breadth filter needs market context: every symbol's "
+                         "bar list is empty")
+    above_by_symbol = {}
+    for sym in sorted(market):
+        series = market[sym]
+        if not series:
+            continue
+        closes = [b["close"] for b in series]
+        sma = indicators.sma(closes, window)
+        above_by_symbol[sym] = {b["ts"]: (b["close"] > sm)
+                                 for b, sm in zip(series, sma) if sm is not None}
+    out = []
+    for b in target_bars:
+        ts = b["ts"]
+        flags = [series[ts] for series in above_by_symbol.values() if ts in series]
+        out.append(sum(flags) / len(flags) if flags else None)
+    return out
+
+
+def _filter_passes(filt, breadth, i):
+    """Evaluate a validated filter at bar index i (False when breadth is None)."""
+    v = breadth[i]
+    if v is None:
+        return False
+    target = filt["value"]
+    return {"<": v < target, "<=": v <= target,
+            ">": v > target, ">=": v >= target}[filt["op"]]
+
+
 def _signal_fires(signal, bars, i, side=None):
     stype = signal.get("type")
     if stype == "candlestick":
@@ -451,7 +538,7 @@ def _signal_fires(signal, bars, i, side=None):
     return False
 
 
-def replay(entry, bars, start_bar=0, cost_bps=0.0):
+def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
     """Replay one entry's rule over bars[start_bar:].
 
     Returns a list of closed trades: dicts with entry_idx, exit_idx,
@@ -467,17 +554,39 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
                   It differs from gross_pct because the strategy may fill
                   away from the open (limit/stop) and may leave early at a
                   TP/SL level rather than the window's closing price.
+
+    ``market`` is the optional {symbol: bars} mapping for cross-symbol filters.
+    It is required only when the entry carries a "filter": an entry without one
+    ignores it and replays exactly as before. A filter with missing market
+    context raises ValueError rather than being silently dropped.
     """
     signal = entry["signal"]
     side = 1.0 if entry["side"] == "LONG" else -1.0
     exit_rule = entry["exit_rule"]
     erule = parse_entry_rule(entry.get("entry_rule") or "next bar open")
+    filt = entry.get("filter")
+    breadth = None
+    if filt is not None:
+        ferrs = validate_filter(filt)
+        if ferrs:
+            raise ValueError("invalid filter in entry %r: %s"
+                             % (entry.get("entry_id"), "; ".join(ferrs)))
+        if market is None:
+            raise ValueError("entry %r has a filter but engine.replay() was called "
+                             "without market context (pass market={symbol: bars})"
+                             % (entry.get("entry_id"),))
+        breadth = breadth_series(bars, market, int(filt["window"]))
     atr_series = indicators.atr(bars, 14)
     trades = []
     i = max(start_bar, 15)
     n = len(bars)
     while i < n - 1:
         if not _signal_fires(signal, bars, i, side=entry["side"]):
+            i += 1
+            continue
+        # The filter is read at the signal bar i (the same bar the signal is
+        # evaluated on), never at the entry bar i+1 - no look-ahead.
+        if filt is not None and not _filter_passes(filt, breadth, i):
             i += 1
             continue
         sig_bar = bars[i]
