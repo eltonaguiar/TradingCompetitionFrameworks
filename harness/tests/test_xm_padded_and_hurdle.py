@@ -136,3 +136,51 @@ def test_class_row_hurdle_never_falls_below_the_overall_row():
         for cls, r in rows.items():
             assert r["N"] == overall["N"], (cls, declared, r["N"], overall["N"])
             assert r["N"] >= len(work), (cls, declared)
+
+
+# ---- the time-limit exit never lands on an untrusted bar ----------------------
+
+def _time_exit_at(bars, entry_rule="next bar open", time_stop=3, start=0):
+    e = _entry(entry_rule=entry_rule)
+    e["exit_rule"] = {"tp_atr": 99.0, "sl_atr": 99.0, "time_stop_bars": time_stop}
+    return engine.replay(e, bars, start, 0.0)
+
+
+def test_time_exit_moves_off_a_padded_bar():
+    # entry 16, 3-bar limit ends on 18, 18 is padded -> the exit is 19's close
+    bars = _bars([100.0 + i for i in range(40)], padded_at={18})
+    first = _time_exit_at(bars, time_stop=3)[0]
+    assert first["entry_idx"] == 16 and first["exit_idx"] == 19 and first["exit_reason"] == "TIME"
+    assert first["exit_px"] == bars[19]["close"]
+    # a run of pads: the exit walks to the first real bar after them
+    b = _bars([100.0 + i for i in range(40)], padded_at={18, 19, 20})
+    one = _time_exit_at(b, time_stop=3)[0]
+    assert one["exit_idx"] == 21 and one["exit_px"] == b[21]["close"]
+
+
+def test_time_exit_on_real_data_is_unchanged():
+    bars = _bars([100.0 + (i % 5) for i in range(60)])
+    tr = _time_exit_at(bars, time_stop=3)
+    assert all(t["exit_idx"] - t["entry_idx"] == 2 for t in tr), "3-bar limit exits on the 3rd bar, as before"
+
+
+def test_time_exit_never_lands_on_a_padded_bar_over_a_long_run():
+    bars = _bars([100.0 + (i % 7) for i in range(120)], padded_at={i for i in range(15, 120) if i % 5 == 0})
+    tr = _time_exit_at(bars, time_stop=4)
+    assert len(tr) > 10
+    assert all(not bars[t["exit_idx"]].get("padded") for t in tr)
+
+
+def test_time_exit_skips_a_thin_bar_too():
+    bars = _bars([100.0 + (i % 5) for i in range(40)])
+    for i in (19, 20):
+        bars[i]["thin_flag"] = True
+    tr = _time_exit_at(bars, time_stop=1)
+    assert all(not bars[t["exit_idx"]].get("thin_flag") for t in tr)
+
+
+def test_time_exit_at_the_end_of_the_data_still_closes():
+    # only pads follow: the exit stops at the last bar rather than running off the end
+    bars = _bars([100.0 + i for i in range(30)], padded_at=set(range(27, 30)))
+    tr = _time_exit_at(bars, time_stop=3, start=20)
+    assert tr and all(t["exit_idx"] <= 29 and t["exit_px"] is not None for t in tr)

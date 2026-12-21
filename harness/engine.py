@@ -510,7 +510,12 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
                 exit_idx, exit_px, reason = j, tp, "TP"
                 break
         if exit_idx is None:
+            # The time limit ends the trade at a bar's close. An untrusted bar
+            # (padded non-session, or thin near-zero volume) has no close the
+            # market set, so the exit waits for the next real bar.
             exit_idx = min(entry_idx + time_stop - 1, n - 1)
+            while exit_idx + 1 < n and untrusted_bar(bars[exit_idx]):
+                exit_idx += 1
             exit_px, reason = bars[exit_idx]["close"], "TIME"
 
         gross = side * (exit_px - entry_px) / entry_px * 100.0
