@@ -18,7 +18,7 @@
     "low": 0.006327,
     "open": 0.006345,
     "ret": 0.003324362830457525,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-10T00:00:00Z",
     "volume": 216256.0
@@ -1206,7 +1206,7 @@
     "low": 0.006226,
     "open": 0.00627,
     "ret": 0.0,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-31T00:00:00Z",
     "volume": 1328.0
@@ -1218,7 +1218,7 @@
     "low": 0.006344,
     "open": 0.006361,
     "ret": 0.013807332169496811,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-08-03T00:00:00Z",
     "volume": 1578.0
@@ -2394,7 +2394,7 @@
     "low": 0.006219,
     "open": 0.00623,
     "ret": 0.004515400741815876,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-12-21T00:00:00Z",
     "volume": 81790.0

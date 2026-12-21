@@ -18,7 +18,7 @@
     "low": 76.730003,
     "open": 85.75,
     "ret": -0.1194470861912131,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-10T00:00:00Z",
     "volume": 801564.0
@@ -30,7 +30,7 @@
     "low": 81.790001,
     "open": 86.889999,
     "ret": 0.045536286837733544,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-11T00:00:00Z",
     "volume": 538020.0
@@ -42,7 +42,7 @@
     "low": 88.610001,
     "open": 89.32,
     "ret": 0.097192011461318,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-12T00:00:00Z",
     "volume": 548999.0
@@ -66,7 +66,7 @@
     "low": 92.93,
     "open": 100.93,
     "ret": -0.05278086366914051,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-16T00:00:00Z",
     "volume": 455454.0
@@ -126,7 +126,7 @@
     "low": 84.370003,
     "open": 100.510002,
     "ret": -0.10364120219690796,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-23T00:00:00Z",
     "volume": 666790.0
@@ -150,7 +150,7 @@
     "low": 86.459999,
     "open": 88.489998,
     "ret": -0.02198157058974713,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-25T00:00:00Z",
     "volume": 405170.0
@@ -186,7 +186,7 @@
     "low": 99.43,
     "open": 102.599998,
     "ret": 0.03251704167520114,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-30T00:00:00Z",
     "volume": 374075.0
@@ -198,7 +198,7 @@
     "low": 99.620003,
     "open": 105.07,
     "ret": -0.014580093737755455,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-31T00:00:00Z",
     "volume": 495395.0
@@ -258,7 +258,7 @@
     "low": 91.050003,
     "open": 108.739998,
     "ret": -0.1641433686802134,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-08T00:00:00Z",
     "volume": 599576.0
@@ -270,7 +270,7 @@
     "low": 95.25,
     "open": 96.779999,
     "ret": 0.036648647954723064,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-09T00:00:00Z",
     "volume": 427201.0
@@ -294,7 +294,7 @@
     "low": 97.029999,
     "open": 102.0,
     "ret": 0.025991529460494982,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-13T00:00:00Z",
     "volume": 344337.0
@@ -366,7 +366,7 @@
     "low": 87.760002,
     "open": 87.889999,
     "ret": 0.02812181644769769,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-21T00:00:00Z",
     "volume": 383596.0
@@ -378,7 +378,7 @@
     "low": 87.639999,
     "open": 90.0,
     "ret": 0.0090090310108226,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-22T00:00:00Z",
     "volume": 299675.0
@@ -450,7 +450,7 @@
     "low": 103.339996,
     "open": 109.07,
     "ret": -0.016934852646000823,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-30T00:00:00Z",
     "volume": 341994.0
@@ -474,7 +474,7 @@
     "low": 99.110001,
     "open": 99.730003,
     "ret": 0.04394737995002197,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-04T00:00:00Z",
     "volume": 342843.0
@@ -618,7 +618,7 @@
     "low": 96.940002,
     "open": 104.120003,
     "ret": -0.08824343754969208,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-20T00:00:00Z",
     "volume": 320034.0
@@ -654,7 +654,7 @@
     "low": 89.410004,
     "open": 93.879997,
     "ret": -0.0280538204566008,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-26T00:00:00Z",
     "volume": 358867.0
@@ -762,7 +762,7 @@
     "low": 90.389999,
     "open": 93.0,
     "ret": 0.008394101961629093,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-06-08T00:00:00Z",
     "volume": 278650.0
@@ -798,7 +798,7 @@
     "low": 85.739998,
     "open": 92.25,
     "ret": -0.025769188334657286,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-06-11T00:00:00Z",
     "volume": 317151.0
@@ -870,7 +870,7 @@
     "low": 74.449997,
     "open": 78.93,
     "ret": -0.023237572408291787,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-06-22T00:00:00Z",
     "volume": 315903.0
@@ -1002,7 +1002,7 @@
     "low": 71.75,
     "open": 72.379997,
     "ret": 0.04372508393739109,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-08T00:00:00Z",
     "volume": 445251.0
@@ -1038,7 +1038,7 @@
     "low": 72.610001,
     "open": 73.690002,
     "ret": 0.09424442827366321,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-13T00:00:00Z",
     "volume": 327411.0
@@ -1158,7 +1158,7 @@
     "low": 81.629997,
     "open": 86.120003,
     "ret": -0.07501956275936762,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-27T00:00:00Z",
     "volume": 352813.0
@@ -1218,7 +1218,7 @@
     "low": 78.43,
     "open": 80.099998,
     "ret": -0.05113974373779963,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-08-03T00:00:00Z",
     "volume": 294823.0
@@ -1554,7 +1554,7 @@
     "low": 98.480003,
     "open": 104.32,
     "ret": -0.023711943099767402,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-09-11T00:00:00Z",
     "volume": 399142.0
@@ -1566,7 +1566,7 @@
     "low": 100.529999,
     "open": 102.25,
     "ret": 0.013393262966718745,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-09-14T00:00:00Z",
     "volume": 413090.0
@@ -1650,7 +1650,7 @@
     "low": 88.709999,
     "open": 89.889999,
     "ret": -0.025689735730615726,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-09-23T00:00:00Z",
     "volume": 370714.0
@@ -1890,7 +1890,7 @@
     "low": 96.260002,
     "open": 98.190002,
     "ret": -0.045584035312073556,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-10-21T00:00:00Z",
     "volume": 332174.0

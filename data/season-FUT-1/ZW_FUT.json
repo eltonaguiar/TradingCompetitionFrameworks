@@ -54,7 +54,7 @@
     "low": 618.5,
     "open": 618.5,
     "ret": 0.04432249894470241,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-13T00:00:00Z",
     "volume": 82793.0
@@ -66,7 +66,7 @@
     "low": 594.5,
     "open": 609.25,
     "ret": -0.034357316087308,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-16T00:00:00Z",
     "volume": 82221.0
@@ -102,7 +102,7 @@
     "low": 600.5,
     "open": 608.25,
     "ret": 0.006206040546131568,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-19T00:00:00Z",
     "volume": 85885.0
@@ -138,7 +138,7 @@
     "low": 582.5,
     "open": 591.0,
     "ret": 0.0038281582305401958,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-24T00:00:00Z",
     "volume": 70071.0
@@ -258,7 +258,7 @@
     "low": 577.0,
     "open": 589.0,
     "ret": -0.02968227424749164,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-08T00:00:00Z",
     "volume": 103575.0
@@ -294,7 +294,7 @@
     "low": 576.25,
     "open": 580.0,
     "ret": 0.019702276707530646,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-04-13T00:00:00Z",
     "volume": 106883.0
@@ -570,7 +570,7 @@
     "low": 647.0,
     "open": 647.0,
     "ret": -0.02706766917293233,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-14T00:00:00Z",
     "volume": 120498.0
@@ -582,7 +582,7 @@
     "low": 631.5,
     "open": 658.25,
     "ret": -0.01738794435857805,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-15T00:00:00Z",
     "volume": 94630.0
@@ -594,7 +594,7 @@
     "low": 646.0,
     "open": 647.5,
     "ret": 0.04522217852929611,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-05-18T00:00:00Z",
     "volume": 104287.0
@@ -1062,7 +1062,7 @@
     "low": 642.75,
     "open": 644.0,
     "ret": 0.07326732673267326,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-15T00:00:00Z",
     "volume": 147052.0
@@ -1098,7 +1098,7 @@
     "low": 672.75,
     "open": 687.5,
     "ret": -0.012815818381545222,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-07-20T00:00:00Z",
     "volume": 80208.0
@@ -1218,7 +1218,7 @@
     "low": 632.0,
     "open": 635.0,
     "ret": 0.01838091513492374,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-08-03T00:00:00Z",
     "volume": 70508.0
@@ -1278,7 +1278,7 @@
     "low": 639.25,
     "open": 643.5,
     "ret": 0.0011723329425556857,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-08-10T00:00:00Z",
     "volume": 99419.0
@@ -1578,7 +1578,7 @@
     "low": 711.25,
     "open": 722.0,
     "ret": 0.03041018387553041,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-09-15T00:00:00Z",
     "volume": 70809.0
@@ -2334,7 +2334,7 @@
     "low": 528.75,
     "open": 528.75,
     "ret": -0.011220196353436185,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-12-14T00:00:00Z",
     "volume": 70592.0
@@ -2346,7 +2346,7 @@
     "low": 550.25,
     "open": 557.5,
     "ret": 0.06430260047281323,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-12-15T00:00:00Z",
     "volume": 90056.0

@@ -137,22 +137,71 @@ def _cl_flags():
 
 def test_roll_flag_is_set_on_a_cl_bar_and_only_where_the_rule_holds():
     """The flag is true on at least one CL_FUT bar; each flagged bar's overnight move
-    is > 3x the median, and no bar that meets the rule is left unflagged."""
+    is > 3x the median and > 40 bp on below-median volume, and no bar that meets
+    the rule is left unflagged."""
     bars, moves, median, flagged = _cl_flags()
     assert flagged, "CL_FUT has no roll_flag bar"
-    rule = {i for i, m in enumerate(moves, 1) if abs(m) > 3 * median and abs(m) > 0.004}
+    med_vol = statistics.median(b["volume"] for b in bars)
+    rule = {i for i, m in enumerate(moves, 1)
+            if abs(m) > 3 * median and abs(m) > 0.004 and bars[i]["volume"] < med_vol}
     assert set(flagged) == rule
     for i in flagged:
         assert abs(moves[i - 1]) > 3 * median and abs(moves[i - 1]) > 0.004
+        assert bars[i]["volume"] < med_vol
 
 
-def test_freezer_marks_the_same_bars_the_snapshot_holds(tmp_path):
+def test_cl_real_moves_are_not_flagged_and_thin_ones_are():
+    """Crude oil's four largest real moves print 2x-3x the median volume and carry
+    no roll_flag; its zero-volume bar of 2026-04-02 is a dead market (thin_flag),
+    not a roll candidate. Neither kind is a roll."""
+    bars = _fut_bars()["CL_FUT"]
+    by_day = {b["ts"][:10]: b for b in bars}
+    for day in ("2026-03-10", "2026-04-08", "2026-03-23", "2026-03-12"):
+        assert by_day[day]["roll_flag"] is False, day
+        assert by_day[day]["volume"] > statistics.median(b["volume"] for b in bars), day
+    assert by_day["2026-04-02"]["thin_flag"] is True and by_day["2026-04-02"]["roll_flag"] is False
+    assert by_day["2026-04-17"]["roll_flag"] is False  # 0.43x volume, but move only 2.8x median
+
+
+def test_freezer_marks_the_same_bars_the_snapshot_holds():
     """Re-running the roll rule over the committed bars reproduces the committed flags."""
     mod = _load_script()
     for symbol, bars in _fut_bars().items():
         fresh = _fut_bars()[symbol]
         mod.mark_rolls(fresh)
         assert [b["roll_flag"] for b in fresh] == [b["roll_flag"] for b in bars], symbol
+
+
+def test_a_heavy_volume_large_move_is_not_a_roll_candidate():
+    """A real move: the open jumps 5 percent on twice the median volume. The large-move
+    test holds, the volume test does not, so no flag."""
+    mod = _load_script()
+    bars = _bars(roll_at=30)
+    bars[30]["volume"] = 2000.0
+    mod.mark_rolls(bars)
+    assert not any(b["roll_flag"] for b in bars)
+
+
+def test_a_thin_volume_large_move_is_a_roll_candidate():
+    """A roll-day shape: the same 5 percent jump on a tenth of the median volume."""
+    mod = _load_script()
+    bars = _bars(roll_at=30)
+    bars[30]["volume"] = 100.0
+    mod.mark_rolls(bars)
+    assert [i for i, b in enumerate(bars) if b["roll_flag"]] == [30]
+
+
+def test_rebuild_changes_only_roll_flag_never_prices():
+    """Rebuilding from the committed bars leaves every field but roll_flag as it was:
+    dates, OHLC, volume, return and thin_flag are byte-for-byte the same values."""
+    mod = _load_script()
+    for symbol, bars in _fut_bars().items():
+        rebuilt = json.loads(json.dumps(bars))
+        mod.mark_rolls(rebuilt)
+        for old, new in zip(bars, rebuilt):
+            diff = [k for k in set(old) | set(new) if old.get(k) != new.get(k)]
+            assert diff <= ["roll_flag"], (symbol, old["ts"], diff)
+            assert new["roll_flag"] == old["roll_flag"], (symbol, old["ts"])
 
 
 # ------------------------------------------------------------ roll warning
@@ -190,6 +239,7 @@ def test_feed_builder_counts_a_warned_entry_as_accepted(tmp_path):
     """A breakout entry on CL_FUT is taken, not rejected, and is listed under warned."""
     mod = _load_feed()
     cl = _bars(roll_at=30)
+    cl[30]["volume"] = 100.0  # the roll-day shape: a jump on thin volume
     _load_script().mark_rolls(cl)
     assert any(b["roll_flag"] for b in cl)
     bars = {s: _bars() for s in FUT_UNIVERSE}
