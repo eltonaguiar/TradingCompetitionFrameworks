@@ -1,11 +1,14 @@
 """Season scoring: replay a set of entries per agent and build the leaderboard row.
 
 Implements TCF-1 section 7 (Scoring) and section 8 (Leaderboard columns).
-Pure functions over in-memory data.
+Pure functions over in-memory data. No I/O beyond reading the entries and bars
+handed to it.
 """
 from __future__ import annotations
 
-from . import engine, portfolio, stats
+from collections import defaultdict
+
+from . import engine, stats
 
 CLASS_COST_BP = {
     "BOND": 1.21, "COMMODITY": 6.32, "ETF": 6.71, "FOREX": 7.533,
@@ -20,11 +23,19 @@ DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured 
 
 
 def cost_for(asset_class):
-    return CLASS_COST_BP.get(asset_class, 12.07)
+    """Measured round-trip cost in bps, or None when the class has no cost of record.
+
+    Never falls back to another class's cost: a silent fallback scores a class at
+    a cost nobody measured (feedback 2026-12-21 item 6).
+    """
+    return CLASS_COST_BP.get(asset_class)
 
 
 def replay_agent(entries, bars_by_symbol, start_bar_of):
-    """Replay all entries of one agent. Returns trade dicts with cost applied."""
+    """Replay all entries of one agent. Returns trade dicts with cost applied.
+
+    Raises ValueError for a class with no cost of record rather than guessing one.
+    """
     trades = []
     for e in entries:
         bars = bars_by_symbol.get(e["symbol"])
@@ -32,6 +43,9 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
             continue
         start = start_bar_of(e)
         c = cost_for(e["asset_class"])
+        if c is None:
+            raise ValueError("no cost of record for asset class %r - refusing to "
+                             "score at an unmeasured cost" % e["asset_class"])
         for t in engine.replay(e, bars, start_bar=start, cost_bps=c):
             t["symbol"] = e["symbol"]
             t["asset_class"] = e["asset_class"]
@@ -42,22 +56,21 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
 
 
 def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
-                n_trials=None, avg_corr=0.02, allocation=None):
-    """Build one leaderboard row for an agent.
-
-    Per-trade expectancy and the account-level survival column are computed from
-    the same replayed trades. ``allocation`` overrides the block carried in the
-    entries; costs stay per-class measured because they are already baked into
-    each trade's ``net_pct`` by :func:`replay_agent`.
-    """
+                n_trials=None, avg_corr=0.02):
+    """Build one leaderboard row for an agent."""
     trades = replay_agent(entries, bars_by_symbol, start_bar_of)
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
     n = len(nets)
-    N = n_trials if n_trials is not None else len(entries)
+    # Honour a declared trial count when it exceeds the entry count. N is the
+    # number of hypotheses the submitter evaluated to arrive at these entries;
+    # taking len(entries) alone lets an agent run 40 variants, submit the best 5,
+    # and be scored as if it only ever tried 5. A declaration can only raise the
+    # bar, never lower it, so there is no incentive to inflate it.
+    declared = [e.get("trials_declared") for e in entries
+                if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
+    N = n_trials if n_trials is not None else max([len(entries)] + declared)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
-
-    acct = _account_row(trades, entries, bars_by_symbol, allocation)
 
     row = {
         "agent_id": agent_id,
@@ -66,16 +79,11 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "N": int(N),
         "N_eff_trials": round(n_eff_trials, 2),
         "WR": None, "PF_1x": None, "PF_2x": None, "expectancy_bps": None,
-        "CI95": None, "t_raw": None, "t_clustered": None,
+        "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
+        "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
+        "baseline_bps": None, "excess_bps": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
-        "equity_final": acct["equity_final"],
-        "max_dd": acct["max_dd"],
-        "ruin": acct["ruin"],
-        "account_verdict": acct["account_verdict"],
-        "equity_curve": acct["equity_curve"],
-        "allocation": acct["allocation"],
-        "positions_skipped": acct["positions_skipped"],
     }
     if n < MIN_RESOLVED:
         return row
@@ -86,12 +94,38 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     gross_loss = -sum(losses)
     row["WR"] = round(len(wins) / n, 4)
     row["PF_1x"] = round(gross_win / gross_loss, 4) if gross_loss > 0 else None
+    # 2x stress: charge the extra cost on top of 1x
     extra = [cost_for(t["asset_class"]) for t in trades]
     nets2 = [x - c / 100.0 for x, c in zip(nets, extra)]
     wins2 = [x for x in nets2 if x > 0]
     losses2 = [x for x in nets2 if x <= 0]
     row["PF_2x"] = round(sum(wins2) / -sum(losses2), 4) if losses2 and sum(losses2) < 0 else None
     row["expectancy_bps"] = round(stats.mean(nets) * 100.0, 2)
+    # Buy-and-hold baseline: a direction-matched passive hold over each trade's
+    # identical window (entry bar open -> exit bar close), charged the same
+    # round-trip cost so the comparison is net vs net. excess_bps is therefore
+    # the strategy's entry/exit TIMING edge, which is the only thing a
+    # same-window baseline can fairly isolate.
+    #
+    # This deliberately does NOT use gross_pct. gross_pct is the strategy's own
+    # fill-to-fill return, and net_pct is defined as gross_pct - cost, so
+    # averaging gross and subtracting it from expectancy collapses algebraically
+    # to exactly -cost_bps for every agent, of every class, in every season.
+    # That made excess_bps a restatement of the fee schedule, structurally
+    # incapable of showing alpha (found reviewing PR #93, 2026-12-21: all 20
+    # buffy entries read -70.00 or -9.97 to the penny).
+    bh = [t["bh_pct"] - cost_for(t["asset_class"]) / 100.0 for t in trades
+          if t.get("bh_pct") is not None and cost_for(t["asset_class"]) is not None]
+    row["baseline_bps"] = round(stats.mean(bh) * 100.0, 2) if bh else None
+    row["excess_bps"] = (round(row["expectancy_bps"] - row["baseline_bps"], 2)
+                         if row["baseline_bps"] is not None else None)
+    mean2 = stats.mean(nets2)
+    row["expectancy_bps_2x"] = round(mean2 * 100.0, 2)
+    sd2 = stats.stdev(nets2)
+    if sd2 > 0:
+        half2 = 1.96 * sd2 / (n ** 0.5)
+        row["CI95_2x"] = [round((mean2 - half2) * 100.0, 2),
+                          round((mean2 + half2) * 100.0, 2)]
     sd = stats.stdev(nets)
     if sd > 0:
         half = 1.96 * sd / (n ** 0.5)
@@ -100,45 +134,71 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     tr = stats.t_one_sample(nets)
     row["t_raw"] = round(tr, 4) if tr is not None else None
     tc = stats.t_clustered(nets, stamps)
-    row["t_clustered"] = round(tc, 4) if tc is not None else None
-    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD)
-    row["DSR"] = None if d is None else round(float(d), 6)
-    h1, h2 = stats.split_half(nets)
+    row["t_clustered"] = round(tc["t"], 4) if tc["t"] is not None else None
+    row["n_clusters"] = tc["G"]
+    row["cluster_design_effect"] = None if tc["design_effect"] is None else round(tc["design_effect"], 3)
+    row["wild_bootstrap_recommended"] = tc["wild_bootstrap_recommended"]
+    # T for DSR must be independent observations: use the entry-month cluster
+    # count when we have it, never the raw trade count (measured exploit: a
+    # zero-information rule scores DSR 1.0 at 490 entries with T = trades).
+    t_indep = tc["G"] if tc["G"] >= 2 else None
+    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
+    row["DSR"] = _fmt(d["dsr"])
+    row["PSR"] = _fmt(d["psr"])
+    row["sr0"] = _fmt(d["sr0"])
+    row["t_used"] = d["t_used"]
+    row["t_source"] = d["t_source"]
+    row["PBO"] = _pbo(entries, trades, bars_by_symbol)
+    h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
+
     row["verdict"] = _verdict(row, n)
     return row
 
 
-def _account_row(trades, entries, bars_by_symbol, allocation):
-    """Run the account simulation and flatten it to leaderboard columns."""
-    alloc = portfolio.allocation_from_entries(entries, allocation)
-    clock = portfolio.bar_clock(bars_by_symbol) if bars_by_symbol else None
-    sim = portfolio.simulate(trades, allocation=alloc,
-                             n_bars=len(clock) if clock is not None else None,
-                             bar_ts=clock)
-    return {
-        "allocation": sim["allocation"],
-        "equity_final": round(sim["final_equity"], 2),
-        "max_dd": round(sim["max_dd_pct"], 4),
-        "ruin": bool(sim["ruin"]),
-        "account_verdict": sim["account_verdict"],
-        "equity_curve": [round(x, 2) for x in sim["equity_curve"]],
-        "positions_skipped": sim["n_skipped"],
-    }
+def _fmt(x):
+    return None if x is None else round(float(x), 6)
+
+
+def _pbo(entries, trades, bars_by_symbol):
+    """PBO via CSCV over a strategy x period matrix, or None when unavailable.
+
+    Rows are the agent's entries, columns are bar indices of the shared snapshot
+    timeline, and a cell is that entry's net return resolved on that bar. PBO
+    asks whether the in-sample best variant is below median out-of-sample, so
+    it needs several variants and several periods (stats.pbo_cscv enforces
+    >= 5 variants and >= 8 periods and returns None below that).
+    """
+    if len(entries) < 5 or not trades:
+        return None
+    ids = [e["entry_id"] for e in entries]
+    pos = {eid: k for k, eid in enumerate(ids)}
+    spans = [len(bars_by_symbol[e["symbol"]]) for e in entries if e.get("symbol") in bars_by_symbol]
+    if not spans:
+        return None
+    matrix = [[0.0] * max(spans) for _ in ids]
+    for t in trades:
+        k, j = pos.get(t["entry_id"]), t["exit_idx"]
+        if k is not None and j is not None and j < len(matrix[k]):
+            matrix[k][j] += t["net_pct"]
+    res = stats.pbo_cscv(matrix)
+    return None if res is None else _fmt(res["pbo"])
 
 
 def _verdict(row, n):
     if n < MIN_RESOLVED:
         return "INSUFFICIENT_N"
     ci = row.get("CI95")
-    if row.get("expectancy_bps") is not None and row["expectancy_bps"] < 0 and ci and ci[1] < 0:
+    # KILLED is defined at the 2x cost stress (COMPETITION_RULES.md s9), not 1x.
+    exp2 = row.get("expectancy_bps_2x", row.get("expectancy_bps"))
+    ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
+    if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
     if row.get("t_clustered") is None or n < 100:
         return "UNDER-POWERED"
-    if ((row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0
-            and (row.get("DSR") or 0) >= DSR_BAR
-            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
-            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0):
+    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR \
+            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR \
+            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
         return "PROVEN_T2"
     return "NOT_PROVEN"
 

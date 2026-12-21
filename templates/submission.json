@@ -4,14 +4,18 @@
   "submitted_at": null,
   "season": "OMS-1",
   "asset_class": "CRYPTO",
-  "symbol": "BTC-USD",
+  "symbol": "BTCUSDT",
   "side": "LONG",
   "signal": {
     "type": "candlestick",
-    "patterns": ["CDLENGULFING", "CDLHAMMER", "CDLMORNINGSTAR"],
+    "patterns": [
+      "CDLENGULFING",
+      "CDLHAMMER",
+      "CDLMORNINGSTAR"
+    ],
     "min_count": 1
   },
-  "entry_rule": "next bar open after signal bar closes above its midpoint",
+  "entry_rule": "next bar open",
   "exit_rule": {
     "tp_atr": 3.0,
     "sl_atr": 1.5,
@@ -27,6 +31,6 @@
     "invalidation_reason": "below the signal-bar low the reversal thesis is dead",
     "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
     "regime": "range or post-capitulation",
-    "timeframe": "1h signal, 1h management"
+    "timeframe": "1d signal, 1d management"
   }
 }

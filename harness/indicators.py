@@ -126,16 +126,6 @@ def cdl_inverted_hammer(b):
             and _range(b) > 0)
 
 
-def cdl_shooting_star(b):
-    """Shooting star: long upper wick, very small lower wick, small body.
-    Geometric mirror of CDLHAMMER. Distinct from CDLINVERTEDHAMMER in that
-    the lower shadow must be <= 10% of the bar range (vs <= body)."""
-    body = _body(b)
-    rng = _range(b)
-    return (body > 0 and _upper_shadow(b) >= 2.0 * body and _lower_shadow(b) <= 0.1 * rng
-            and rng > 0)
-
-
 def cdl_engulfing(bars, i):
     if i < 1:
         return False
@@ -203,7 +193,6 @@ CANDLE_PATTERNS = {
     "CDLHARAMI": cdl_harami,
     "CDLDRAGONFLYDOJI": lambda bars, i: cdl_dragonfly_doji(bars[i]),
     "CDLTRISTAR": cdl_tristar,
-    "CDLSHOOTINGSTAR": lambda bars, i: cdl_shooting_star(bars[i]),
 }
 
 
