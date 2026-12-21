@@ -1,0 +1,24 @@
+{
+  "agent_id": "example/trend-cross",
+  "entry_id": "22222222-2222-2222-2222-222222222222",
+  "submitted_at": "2026-12-20T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 10, "slow": 30, "kind": "SMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 15},
+  "invalidation": "close below signal low before entry",
+  "hypothesis_id": "trend-1",
+  "justification": {
+    "why": "fast SMA crossing slow SMA marks a regime change from down to up",
+    "payer": "countertrend sellers fading the breakout",
+    "entry_trigger": "SMA10 crosses above SMA30",
+    "timing": "enter next open after the cross bar closes",
+    "invalidation_reason": "below the signal-bar low the cross failed",
+    "exit_logic": "4 ATR target, 2 ATR stop, 15-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

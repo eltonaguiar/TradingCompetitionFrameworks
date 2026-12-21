@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h10-eth-negfund-long",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": "<",
+    "value": 0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "negative-funding-long",
+  "trials_declared": 102,
+  "justification": {
+    "why": "Negative 8-hour funding means shorts pay longs. This is the opposite side of the crowded-long funding fades already filed, and it is an exit variant of the existing ETH negative-funding long eltonaguiar/pi-SUBQ-SAVANT h3-negative-funding-eth-long: same symbol, side, and funding < 0 trigger, with a tighter 2 ATR / 1 ATR / 5-bar exit.",
+    "payer": "Overleveraged shorts paying negative funding who are forced to buy back as the crowded short book covers.",
+    "entry_trigger": "funding_8h_bps < 0 on the signal bar.",
+    "timing": "Signal on the daily bar close, entry at the next bar open, so the funding print is known before entry.",
+    "invalidation_reason": "The entry is void if the entry bar opens past the 1.0 ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.0 ATR, stop at 1.0 ATR, and exit after 5 bars if the squeeze does not arrive.",
+    "regime": "Crowded-short / negative-funding regime.",
+    "timeframe": "1d signal and management on the OMS-1 snapshot; funding_8h_bps is the settled funding field on that bar."
+  }
+}

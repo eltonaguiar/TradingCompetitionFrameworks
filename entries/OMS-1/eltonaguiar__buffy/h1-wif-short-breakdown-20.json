@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h1-wif-short-breakdown-20",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 15},
+  "invalidation": "void if the next bar opens above the signal close by more than 2 ATR",
+  "hypothesis_id": "wif-range-breakdown-short",
+  "justification": {
+    "why": "A daily close below the prior 20-day low on the highest-volatility memecoin marks a failed range where trapped longs must sell into a thinning book; shorting the breakdown rides that forced supply.",
+    "payer": "late long buyers who bought the prior 20-day range support and now sell into the breakdown, plus momentum longs stopped out below the range low",
+    "entry_trigger": "daily close below the minimum low of the prior 20 bars on WIFUSDT",
+    "timing": "signal is read on the bar close; entry is the next bar open, so the breakdown bar is fully closed before we act and no same-bar look-ahead is possible",
+    "invalidation_reason": "a gap up at the next open beyond the 2 ATR stop means the breakdown already failed before entry, so the pick is void",
+    "exit_logic": "4 ATR target, 2 ATR stop, 15-bar time stop: wide enough for a memecoin's daily range while capping the hold so a sharp squeeze cannot run forever",
+    "regime": "high-volatility downtrend or range breakdown, not a low-vol grind",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

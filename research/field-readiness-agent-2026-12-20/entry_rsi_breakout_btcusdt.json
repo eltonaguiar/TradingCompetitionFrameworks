@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "e5f6a7b8-c9d0-1234-efg-567890123456",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "name": "price", "op": ">", "value": "SMA(20)", "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "close below breakout level or RSI(14) closes above 70",
+  "hypothesis_id": "rsi-breakout-btc",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Price breaking above SMA(20) with RSI crossing 50 confirms upward momentum is building",
+    "payer": "sellers who exit during consolidation waiting for breakout confirmation",
+    "entry_trigger": "close > SMA(20) AND RSI(14) crosses above 50 on the signal bar",
+    "timing": "enter next open within 1h of signal bar close to catch momentum",
+    "invalidation_reason": "close below breakout level indicates false breakout; RSI > 70 suggests overextension",
+    "exit_logic": "2.5 ATR take profit, 1.5 ATR stop loss, 12-bar time stop for momentum capture",
+    "regime": "trend-following breakout in bull market phase",
+    "timeframe": "1d signal, 1d management"
+  }
+}

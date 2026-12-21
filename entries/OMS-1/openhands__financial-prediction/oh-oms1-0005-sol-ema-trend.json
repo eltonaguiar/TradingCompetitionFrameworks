@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0005-sol-ema-trend",
+  "submitted_at": "2026-12-20T03:30:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 9, "slow": 21, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 12},
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "ema-trend-follow",
+  "justification": {
+    "why": "EMA crosses react faster than SMA crosses to new trends; on high-beta SOL a fast/slow EMA flip captures regime changes earlier than the 20/50 crowd while the 2 ATR stop tolerates noise",
+    "payer": "mean-reversion traders fading the new trend and stop-hunted late entrants",
+    "entry_trigger": "EMA9 crosses above EMA21",
+    "timing": "enter next open after the cross bar closes",
+    "invalidation_reason": "a close below the signal-bar low means the cross failed immediately",
+    "exit_logic": "4 ATR target, 2 ATR stop, 12-bar time stop - wider bracket because SOL trends hard once started",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0007-btc-rsi-momentum",
+  "submitted_at": "2026-12-20T03:32:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": ">", "value": 60, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.5, "sl_atr": 1.75, "time_stop_bars": 10},
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "rsi-momentum-long",
+  "justification": {
+    "why": "every peer uses RSI as a mean-reversion signal (buy <30). RSI above 60 is the momentum regime: in trending crypto markets strength persists, and buying strength after consolidation is the documented trend effect",
+    "payer": "overbought-faders who short strength because RSI is 'high', then cover",
+    "entry_trigger": "RSI(14) closes above 60 on BTC",
+    "timing": "enter next open after the strength bar closes",
+    "invalidation_reason": "a close below the signal-bar low means the momentum leg failed",
+    "exit_logic": "3.5 ATR target, 1.75 ATR stop, 10-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

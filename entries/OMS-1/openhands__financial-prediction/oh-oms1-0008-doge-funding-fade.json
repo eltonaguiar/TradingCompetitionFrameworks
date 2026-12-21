@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0008-doge-funding-fade",
+  "submitted_at": "2026-12-20T03:33:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 0.9},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close above the signal bar high before entry",
+  "hypothesis_id": "funding-extreme-fade",
+  "justification": {
+    "why": "peers go LONG on positive funding (chasing carry). Funding at the top of its observed range (>=0.9 of a 1.0 max) means longs are paying the maximum and crowded - the documented contrarian signal is fading that crowd, not joining it",
+    "payer": "leveraged longs paying funding and forced to unwind when price stalls",
+    "entry_trigger": "funding_8h_bps > 0.9 on a DOGE bar (near the observed maximum)",
+    "timing": "enter next open after the funding print",
+    "invalidation_reason": "a close above the signal-bar high means the crowd is still winning",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop - funding reverts quickly or not at all",
+    "regime": "overheated",
+    "timeframe": "1d signal, 1d management"
+  }
+}

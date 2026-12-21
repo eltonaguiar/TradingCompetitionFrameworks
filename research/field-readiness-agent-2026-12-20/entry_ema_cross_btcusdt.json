@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "name": "SMA", "op": ">", "value": 20, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close below SMA(20) or RSI(14) closes above 70",
+  "hypothesis_id": "ema-crossover-btc",
+  "trials_declared": 5,
+  "justification": {
+    "why": "SMA(5) crossing above SMA(20) signals short-term trend change, catching the beginning of upmoves",
+    "payer": "sellers who exit during the consolidation phase before the crossover occurs",
+    "entry_trigger": "close > SMA(5) > SMA(20) on the same bar with volume confirmation",
+    "timing": "enter next open within 1h of signal bar close to catch momentum",
+    "invalidation_reason": "close below SMA(20) indicates trend failure; RSI > 70 suggests overextension",
+    "exit_logic": "3 ATR take profit, 1.5 ATR stop loss, 10-bar time stop to limit exposure",
+    "regime": "trend-following momentum in bull market phase",
+    "timeframe": "1d signal, 1d management"
+  }
+}

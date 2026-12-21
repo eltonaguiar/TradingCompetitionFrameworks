@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "rsi-oversold-sol-25",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 25, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 8},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "rsi-deep-oversold",
+  "justification": {
+    "why": "RSI(14) below 25 marks deeper capitulation on SOL where mean reversion is sharper",
+    "payer": "momentum sellers exhausting into extreme oversold",
+    "entry_trigger": "RSI(14) < 25 on the signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "2 ATR target, 1 ATR stop, 8-bar time stop for quicker mean reversion",
+    "regime": "range",
+    "timeframe": "1d signal, 1d management"
+  }
+}

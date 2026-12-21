@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h31-btc-breakdown55-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 55,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "If the entry bar opens below the 1.5 ATR stop level, the breakdown is already extended and the pick is void.",
+  "hypothesis_id": "long-horizon-breakdown",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "A close below the prior 55-bar low marks a breakdown of the 2-month range, where trend sellers press and dip buyers who bought the range get trapped. Sibling of eltonaguiar/opencode oc-h1-breakout55-btc (same lookback, LONG); this entry is the opposite side, breakdown continuation.",
+    "payer": "dip buyers who accumulated inside the 55-day range and must sell as the lower edge gives way.",
+    "entry_trigger": "Bar close below the prior 55-bar low with no ATR buffer on BTCUSDT.",
+    "timing": "Signal on the daily close, entry next bar open; the range is fully known before we act.",
+    "invalidation_reason": "If the entry bar opens below the 1.5 ATR stop level, the breakdown is already extended and the pick is void.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: trend continuation with a defined bracket.",
+    "regime": "trend, downside break of range.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

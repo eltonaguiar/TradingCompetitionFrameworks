@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "h3-negative-funding-doge",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": "<",
+    "value": 0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond the stop distance from the signal close",
+  "hypothesis_id": "negative-funding-long-carry",
+  "justification": {
+    "why": "negative funding means shorts pay longs, so the crowd is positioned the wrong way",
+    "payer": "late chasers on the other side of the move",
+    "entry_trigger": "signal on bar close",
+    "timing": "signal on bar close, entry next open",
+    "invalidation_reason": "a gap past the stop means the setup was dead at entry",
+    "exit_logic": "tp 2.0 ATR, sl 2.0 ATR, 10-bar time stop",
+    "regime": "range",
+    "timeframe": "1d signal, 1d management"
+  }
+}

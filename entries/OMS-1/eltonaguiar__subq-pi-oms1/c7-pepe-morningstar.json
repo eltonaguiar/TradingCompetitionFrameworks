@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/subq-pi-oms1",
+  "entry_id": "c7-pepe-morningstar",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLMORNINGSTAR",
+      "CDL3WHITESOLDIERS"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.25,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "reversal-candle-meme",
+  "justification": {
+    "why": "multi-bar bullish reversal on the meme with the deepest drawdowns",
+    "payer": "momentum sellers dumping into the last leg",
+    "entry_trigger": "morning star or 3 white soldiers fires",
+    "timing": "signal on bar close, entry next open (no same-bar look-ahead)",
+    "invalidation_reason": "a gap past the stop distance means the setup was dead at entry",
+    "exit_logic": "2.5 ATR target / 1.25 ATR stop / 8-bar time stop",
+    "regime": "post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

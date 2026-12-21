@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/mimo-oms1",
+  "entry_id": "mimo-h1-pepe-breakout20-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "meme-range-expansion",
+  "trials_declared": 64,
+  "justification": {
+    "why": "A 20-bar range break on a high-ATR memecoin marks expansion after compression, and the 3 ATR target dwarfs the 140 bp stressed round trip.",
+    "payer": "Range sellers fading the break and trapped shorts forced to cover as price expands.",
+    "entry_trigger": "daily close above the prior 20-bar high",
+    "timing": "signal on bar close, entry next open (no same-bar fill)",
+    "invalidation_reason": "an open past the ATR stop means the setup was already dead at entry",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "varies - the snapshot covers a downtrend then a rebound",
+    "timeframe": "1d signal, 1d management"
+  }
+}

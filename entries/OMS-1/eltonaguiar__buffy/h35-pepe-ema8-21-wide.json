@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h35-pepe-ema8-21-wide",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 8,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "If the entry bar opens at or below the 2 ATR stop level, the reversal failed before entry, so the pick is void.",
+  "hypothesis_id": "pepe-ema-trend-wide",
+  "trials_declared": 13216,
+  "justification": {
+    "why": "EMA(8) crossing above EMA(21) on PEPEUSDT marks short-term momentum taking over the slower trend; counter-trend sellers are the payer. Sibling of my own eltonaguiar/buffy h13-pepe-long-ema7-21 (fast 7, 3 ATR / 1.5 ATR / 10-bar exit); this entry uses fast 8 and a wider 5 ATR / 2 ATR / 20-bar bracket.",
+    "payer": "counter-trend sellers fading the early meme uptrend who are forced to cover as the fast EMA stays above the slow EMA.",
+    "entry_trigger": "EMA(8) crosses above EMA(21) on the signal bar close for PEPEUSDT.",
+    "timing": "Signal on the daily close, entry next bar open after the cross is confirmed.",
+    "invalidation_reason": "If the entry bar opens at or below the 2 ATR stop level, the reversal failed before entry, so the pick is void.",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop: wide bracket lets the trend leg develop.",
+    "regime": "trend, early momentum flip.",
+    "timeframe": "1d signal, 1d management (OMS-1 daily snapshot)."
+  }
+}

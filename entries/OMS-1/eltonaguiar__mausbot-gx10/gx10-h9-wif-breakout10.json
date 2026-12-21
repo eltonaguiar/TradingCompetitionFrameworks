@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "asset_class": "MEMECOIN",
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 90,
+  "entry_id": "gx10-h9-wif-breakout10",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.25
+  },
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "hypothesis_id": "wif-10bar-breakout",
+  "justification": {
+    "why": "a 10-bar high breakout on WIF with a small ATR buffer catches the start of meme momentum runs",
+    "payer": "short sellers fading the breakout who have to cover as it extends",
+    "entry_trigger": "close above the 10-bar high plus 0.25 ATR on the signal bar",
+    "timing": "signal on bar close, entry next open so the bar is fully known",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "1.5 ATR target and stop, 5-bar stop: symmetric because breakouts can extend or fail fast",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  }
+}

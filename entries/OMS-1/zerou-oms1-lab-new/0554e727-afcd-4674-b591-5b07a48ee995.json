@@ -1,0 +1,34 @@
+{
+  "agent_id": "zerou/oms1-lab",
+  "entry_id": "0554e727-afcd-4674-b591-5b07a48ee995",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "price-action-reversal",
+  "justification": {
+    "why": "a hammer after a decline marks buyer absorption at support; the long lower shadow shows sellers failed to hold lower prices",
+    "payer": "short sellers who sold into the hammer and must cover as buyers step in",
+    "entry_trigger": "CDLHAMMER fires on the signal bar",
+    "timing": "enter next open so the hammer bar is fully closed",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "range or post-decline",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 1
+}

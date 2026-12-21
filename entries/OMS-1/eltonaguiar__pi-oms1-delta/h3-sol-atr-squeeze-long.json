@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/pi-oms1-delta",
+  "entry_id": "h3-sol-atr-squeeze-long",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": "<",
+    "value": 4.4915,
+    "window": 14
+  },
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "hypothesis_id": "atr-squeeze-expansion",
+  "justification": {
+    "why": "ATR(14) below the SOL snapshot median marks a volatility squeeze; compressed ranges resolve into expansion, and a 2:1 reward:risk bracket is the cheapest way to be long that expansion.",
+    "payer": "Volatility sellers and breakout faders who are short the range; when the squeeze expands they are forced to cover into the move.",
+    "entry_trigger": "ATR(14) < 4.4915 (SOLUSDT snapshot median) on the signal bar close.",
+    "timing": "Signal is read on the bar close; entry is the next bar open, so the signal bar is fully formed and there is no same-bar look-ahead.",
+    "invalidation_reason": "A gap beyond 1.5x the stop distance at the next open means the squeeze already resolved against the position, so the pick is void rather than chased.",
+    "exit_logic": "3 ATR take-profit, 1.5 ATR stop, 10-bar time stop; expansion is expected within days or the regime read was wrong.",
+    "regime": "Low-volatility squeeze before expansion.",
+    "timeframe": "1d signal, 1d management on the frozen OMS-1 snapshot."
+  },
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 44
+}

@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/oms1-lab",
+  "entry_id": "d8cf7cd3-05fb-48e8-8eb5-7d7df597361d",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 20,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "close back inside the signal range before entry",
+  "hypothesis_id": "cross-10-20",
+  "justification": {
+    "why": "SMA(10) crossing above SMA(20) indicates short-term momentum overtaking the slower trend, a classic trend-following entry",
+    "payer": "counter-trend scalpers and mean-reversion sellers caught in the trend leg",
+    "entry_trigger": "SMA(10) crosses above SMA(20) on bar close",
+    "timing": "enter next open after the cross is confirmed on a closed bar",
+    "invalidation_reason": "SMA(10) crosses back below SMA(20) before the target is reached",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop; let winners run, cut losers fast",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

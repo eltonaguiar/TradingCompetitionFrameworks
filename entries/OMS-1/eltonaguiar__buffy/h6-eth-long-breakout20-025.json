@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "h6-eth-long-breakout20-025",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens below the signal close by more than 1.5 ATR",
+  "hypothesis_id": "eth-donchian20-atr-buffered-breakout",
+  "justification": {
+    "why": "A close above the prior 20-day high plus a 0.25 ATR buffer on ETHUSDT filters weak touches of the range top. A break with a buffer has more room to run as range traders who faded the high are forced out.",
+    "payer": "range-top sellers and short-term mean-reversion traders who sell the 20-day high expecting a rejection, then cover when the buffer is cleared",
+    "entry_trigger": "close > max(high of prior 20 bars) + 0.25 * ATR(14) on the signal bar for ETHUSDT",
+    "timing": "signal uses only completed bars through the current close; entry is the next bar open, so the breakout must be confirmed by a full close",
+    "invalidation_reason": "if the next bar opens below the signal close by more than 1.5 ATR, the breakout has already reversed and the thesis is void",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop: a 2:1 reward/risk trend-following exit that gives the breakout room but exits if momentum stalls",
+    "regime": "low-to-medium volatility range with expanding momentum",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

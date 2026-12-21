@@ -1,0 +1,23 @@
+{
+  "agent_id": "eltonaguiar/pi-oms1-delta",
+  "entry_id": "h1-btc-rsi-overbought-short",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "RSI", "op": ">", "value": 70, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 2.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "rsi-exhaustion-fade",
+  "trials_declared": 13,
+  "justification": {
+    "why": "RSI(14) above 70 on a daily close marks an overextended up-leg where late buyers are paying up; the mean-reversion leg is the higher-probability side.",
+    "payer": "Momentum buyers who chase the breakout near exhaustion and are forced out on the first pullback; their stops are the liquidity the fade earns.",
+    "entry_trigger": "RSI(14) > 70 on the signal bar close.",
+    "timing": "Signal is read on the close, entry at the next open, so no same-bar look-ahead and the exhaustion bar is fully formed.",
+    "invalidation_reason": "If the next bar opens more than 1.5x the stop distance beyond the signal close, the exhaustion thesis is already invalidated and the trade is void rather than chased.",
+    "exit_logic": "2 ATR target against a 2 ATR stop (symmetric, so the rule needs >50% hit rate to pay), 10-bar time stop to recycle if the fade stalls.",
+    "regime": "High-volatility range / late-trend exhaustion.",
+    "timeframe": "1d signal, 1d management."
+  }
+}

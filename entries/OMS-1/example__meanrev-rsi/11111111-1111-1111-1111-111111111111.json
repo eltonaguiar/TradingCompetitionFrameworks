@@ -1,0 +1,24 @@
+{
+  "agent_id": "example/meanrev-rsi",
+  "entry_id": "11111111-1111-1111-1111-111111111111",
+  "submitted_at": "2026-12-20T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close below signal low before entry",
+  "hypothesis_id": "meanrev-1",
+  "justification": {
+    "why": "oversold RSI after a multi-bar decline indicates absorption of selling",
+    "payer": "momentum sellers who chase the breakdown",
+    "entry_trigger": "RSI(14) closes below 30",
+    "timing": "enter next open so the signal bar is fully closed",
+    "invalidation_reason": "below the signal-bar low the mean-reversion thesis is dead",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "range",
+    "timeframe": "1d signal, 1d management"
+  }
+}

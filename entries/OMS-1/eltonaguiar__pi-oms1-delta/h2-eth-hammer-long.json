@@ -1,0 +1,23 @@
+{
+  "agent_id": "eltonaguiar/pi-oms1-delta",
+  "entry_id": "h2-eth-hammer-long",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLHAMMER", "CDLDRAGONFLYDOJI"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "bullish-reversal-candle",
+  "trials_declared": 13,
+  "justification": {
+    "why": "Hammer/dragonfly doji on a daily bar show sellers pushing down and being absorbed within the bar; the next open is the reversal entry.",
+    "payer": "Short sellers who pressed the low and now cover above the bar's close; stops of trapped longs below the wick are the liquidity.",
+    "entry_trigger": "At least one of CDLHAMMER / CDLDRAGONFLYDOJI fires on the signal bar.",
+    "timing": "The pattern is complete only at the close; entry next open avoids using the same bar's outcome.",
+    "invalidation_reason": "A gap beyond 1.5x the stop distance means the wick was broken decisively and the reversal read is wrong.",
+    "exit_logic": "2 ATR TP, 1 ATR SL, 5-bar time stop - the short horizon matches a one-bar reversal signal.",
+    "regime": "Range or post-capitulation.",
+    "timeframe": "1d signal, 1d management."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "d4e5f6a7-b8c9-0123-def0-456789012345",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "name": "price", "op": ">", "value": "high_5_bars", "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 6},
+  "invalidation": "RSI(14) closes above 70 or price closes above breakout high",
+  "hypothesis_id": "turtle-soup-btc",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Failed breakout - price extends then reverses into consolidation, showing weakness",
+    "payer": "momentum traders buying the breakout get chopped by retracement, shorts profit from failed impulse",
+    "entry_trigger": "price exceeds 5-bar high AND RSI(14) < 35 on same bar confirms bearish divergence",
+    "timing": "enter next open after failed breakout shows rejection candles",
+    "invalidation_reason": "RSI > 70 or close above breakout high confirms continuation",
+    "exit_logic": "2.0x ATR take profit, 1.5x ATR stop loss, 6-bar max holding covers fade cycle",
+    "regime": "range-bound with failed momentum spikes",
+    "timeframe": "1d signal, 1d management"
+  }
+}

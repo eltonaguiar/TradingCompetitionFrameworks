@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "name": "funding_8h_bps", "op": "<", "value": -5, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_funding": 0, "sl_pct": 0.5, "time_stop_bars": 4},
+  "invalidation": "funding rate turns positive or RSI(14) closes above 70",
+  "hypothesis_id": "funding-negative-btc",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Negative funding rate signals more longs than shorts, potential for funding reversal and price bounce",
+    "payer": "longs paying shorts get liquidated into the reversal by algos exploiting the rate shift",
+    "entry_trigger": "funding_8h_bps < -5 bps AND RSI(14) < 30 on the same bar",
+    "timing": "enter next open within 1h of funding reset to capture convergence",
+    "invalidation_reason": "funding flips positive or RSI > 70 indicates momentum continuation",
+    "exit_logic": "take profit when funding reaches 0 (convergence) or 0.5% loss, max 4 bars",
+    "regime": "funding-reversal momentum",
+    "timeframe": "1d signal, 1d management"
+  }
+}

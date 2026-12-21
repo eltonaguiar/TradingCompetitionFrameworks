@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/gemini-web-quant",
+  "entry_id": "h3-btc-ema-cross-long",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 8,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
+  "hypothesis_id": "btc-ema-regime-turn-long",
+  "justification": {
+    "why": "An 8/21 EMA bullish cross on BTCUSDT stays completely flat during sustained liquidation downtrends and only enters once multi-week momentum turns positive, avoiding both falling-knife mean-reversion and the engine's ignored buffer_atr breakout field",
+    "payer": "Under-positioned discretionary bears and slow trend-followers forced to buy after an established downtrend inflects upward",
+    "entry_trigger": "8-day EMA crossing above 21-day EMA on BTCUSDT daily close",
+    "timing": "Cross evaluated on daily bar close, executed at next bar open with zero same-bar look-ahead",
+    "invalidation_reason": "A next-bar open beyond the ATR stop means the move already exhausted or reversed before fill",
+    "exit_logic": "4.0 ATR target harvests sustained right-tail trend legs well past 2x CRYPTO costs, 1.5 ATR stop cuts bear-market bull traps fast, and 15-bar time stop releases capital if momentum stalls",
+    "regime": "Trend inflection from drawdown or consolidation into directional expansion",
+    "timeframe": "1d signal, 1d execution and exit management"
+  }
+}

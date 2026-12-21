@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "asset_class": "CRYPTO",
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 90,
+  "entry_id": "gx10-h4-eth-harami-long",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHARAMI"
+    ],
+    "min_count": 1
+  },
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 3
+  },
+  "hypothesis_id": "harami-absorption",
+  "justification": {
+    "why": "a harami after a down leg is a two-bar absorption signal: the second bar is contained inside the first, so sellers who pressed the low got no follow-through",
+    "payer": "trapped sellers who short the breakdown and cover when the containment bar holds",
+    "entry_trigger": "CDLHARAMI fires on the signal bar close",
+    "timing": "signal on bar close, entry next open so the bar is fully known",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "tight 1 ATR target with a 2 ATR stop because the signal either snaps back immediately or it is wrong",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

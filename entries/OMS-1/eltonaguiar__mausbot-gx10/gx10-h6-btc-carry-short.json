@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "asset_class": "CRYPTO",
+  "entry_rule": "next bar open",
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "trials_declared": 90,
+  "entry_id": "gx10-h6-btc-carry-short",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 3
+  },
+  "hypothesis_id": "funding-crowd-btc",
+  "justification": {
+    "why": "funding above 0.5bp/8h on BTC means longs are paying a premium to hold, a crowding signal that usually mean-reverts within days",
+    "payer": "late longs who chase into positive funding and get squeezed out when the carry stops being paid",
+    "entry_trigger": "carry funding_8h_bps > 0.5 on the signal bar close",
+    "timing": "signal on bar close, entry next open so the bar is fully known",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry",
+    "exit_logic": "tight 1 ATR target, 2 ATR stop, 3-bar stop: fade the crowd but bail fast if the squeeze has fuel",
+    "regime": "late trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h15-doge-breakdown-short",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 50,
+    "buffer_atr": 0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "doge-50bar-breakdown-short",
+  "trials_declared": 102,
+  "justification": {
+    "why": "A close below a 50-bar low is a slower support break than the short-lookback upside breakouts already common in this season. The current harness shorts only that downside break when side is SHORT.",
+    "payer": "Long holders and late buyers whose stops sit under the longer consolidation floor and who sell into the break.",
+    "entry_trigger": "DOGEUSDT close below the prior 50-bar low.",
+    "timing": "Enter short at the next bar open after the breakdown close.",
+    "invalidation_reason": "The entry is void if the entry bar opens past the 2.0 ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 4.0 ATR, stop at 2.0 ATR, and exit after 15 bars.",
+    "regime": "Macro breakdown after a long range.",
+    "timeframe": "1d signal and management."
+  }
+}

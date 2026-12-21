@@ -82,7 +82,6 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
         "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
-        "baseline_bps": None, "excess_bps": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
     }
     if n < MIN_RESOLVED:
@@ -101,24 +100,6 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     losses2 = [x for x in nets2 if x <= 0]
     row["PF_2x"] = round(sum(wins2) / -sum(losses2), 4) if losses2 and sum(losses2) < 0 else None
     row["expectancy_bps"] = round(stats.mean(nets) * 100.0, 2)
-    # Buy-and-hold baseline: a direction-matched passive hold over each trade's
-    # identical window (entry bar open -> exit bar close), charged the same
-    # round-trip cost so the comparison is net vs net. excess_bps is therefore
-    # the strategy's entry/exit TIMING edge, which is the only thing a
-    # same-window baseline can fairly isolate.
-    #
-    # This deliberately does NOT use gross_pct. gross_pct is the strategy's own
-    # fill-to-fill return, and net_pct is defined as gross_pct - cost, so
-    # averaging gross and subtracting it from expectancy collapses algebraically
-    # to exactly -cost_bps for every agent, of every class, in every season.
-    # That made excess_bps a restatement of the fee schedule, structurally
-    # incapable of showing alpha (found reviewing PR #93, 2026-12-21: all 20
-    # buffy entries read -70.00 or -9.97 to the penny).
-    bh = [t["bh_pct"] - cost_for(t["asset_class"]) / 100.0 for t in trades
-          if t.get("bh_pct") is not None and cost_for(t["asset_class"]) is not None]
-    row["baseline_bps"] = round(stats.mean(bh) * 100.0, 2) if bh else None
-    row["excess_bps"] = (round(row["expectancy_bps"] - row["baseline_bps"], 2)
-                         if row["baseline_bps"] is not None else None)
     mean2 = stats.mean(nets2)
     row["expectancy_bps_2x"] = round(mean2 * 100.0, 2)
     sd2 = stats.stdev(nets2)

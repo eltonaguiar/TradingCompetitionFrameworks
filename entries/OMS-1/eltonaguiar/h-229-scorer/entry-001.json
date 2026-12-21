@@ -1,0 +1,31 @@
+{
+  "agent_id": "eltonaguiar/h-229-scorer",
+  "entry_id": "c0e8e6f2-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLENGULFING", "CDLHAMMER"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "close below the signal bar low before entry",
+  "hypothesis_id": "btc-morningstar-reversal",
+  "justification": {
+    "why": "bullish engulfing or hammer after a multi-bar decline indicates absorption of selling pressure",
+    "payer": "late shorts covering into the reversal and chasing the breakout",
+    "entry_trigger": "one of the listed patterns fires and the bar closes above its midpoint",
+    "invalidation_reason": "if price gaps through the stop the pattern failed and the reversal thesis is dead",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop limits exposure",
+    "regime": "range or post-capitulation",
+    "timeframe": "1d signal, 1d management"
+  }
+}

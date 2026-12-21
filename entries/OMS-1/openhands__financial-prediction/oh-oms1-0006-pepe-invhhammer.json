@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0006-pepe-invhhammer",
+  "submitted_at": "2026-12-20T03:31:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLINVERTEDHAMMER"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8},
+  "invalidation": "close below the pattern bar low before entry",
+  "hypothesis_id": "candle-inverted-hammer-meme",
+  "justification": {
+    "why": "the inverted hammer is a failed-breakdown bar: sellers pushed price down, buyers rejected it and closed near the top. Nobody in the season uses it, and on retail-dominated PEPE the rejection often precedes a squeeze",
+    "payer": "breakdown sellers who are trapped when the low is bought back",
+    "entry_trigger": "CDLINVERTEDHAMMER fires on PEPE",
+    "timing": "enter next open so the rejection bar is complete",
+    "invalidation_reason": "below the pattern-bar low the rejection failed and the breakdown resumed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 8-bar time stop for fast meme moves",
+    "regime": "high-volatility",
+    "timeframe": "1d signal, 1d management"
+  }
+}

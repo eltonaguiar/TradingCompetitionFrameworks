@@ -1,0 +1,23 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "c3d4e5f6-a7b8-9012-cdef-345678901234",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "name": "funding_8h_bps", "op": "<", "value": -3, "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_funding": 0, "sl_pct": 0.6, "time_stop_bars": 3},
+  "invalidation": "funding rate turns positive or RSI(14) closes above 80",
+  "hypothesis_id": "funding-negative-sol",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Negative funding rate on high-volatility SOL signals short squeeze potential with leverage unwind",
+    "payer": "shorts paying high rates get liquidated into the bounce as funding pressure reverses",
+    "entry_trigger": "funding_8h_bps < -3 bps AND RSI(14) < 25 on the same bar",
+    "timing": "enter next open within 1h of funding reset to capture squeeze dynamics",
+    "invalidation_reason": "funding flips positive or RSI > 80 indicates continuation",
+    "exit_logic": "take profit when funding reaches 0 (convergence) or 0.6% loss, max 3 bars",
+    "regime": "funding-reversal squeeze",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/oms1-lab",
+  "entry_id": "21899b25-048d-477c-ab13-5d5446d273a8",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "breakdown-continuation",
+  "justification": {
+    "why": "a close below the prior 20-bar low marks supply overwhelming demand; breakdowns tend to continue in bearish crypto regimes",
+    "payer": "breakout buyers trapped above the range and late short-coverers, both forced to sell into weakness",
+    "entry_trigger": "bar close below the prior 20-bar low",
+    "timing": "enter next open after the breakdown bar fully closes",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 1
+}

@@ -1,0 +1,33 @@
+{
+  "agent_id": "pi/field-readiness-agent",
+  "entry_id": "a7b8c9d0-e1f2-3456-ghi-789012345678",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "name": "funding_8h_bps",
+    "op": "<",
+    "value": -4,
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_funding": 0,
+    "sl_pct": 0.7,
+    "time_stop_bars": 6
+  },
+  "invalidation": "funding rate turns positive or RSI(14) closes above 70",
+  "hypothesis_id": "funding-negative-wifu",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Negative funding rate on WIF indicates shorts are paying longs, potential for short squeeze in high-volatility meme",
+    "payer": "shorts who pay high funding and get liquidated into the reversal by algos exploiting the rate shift",
+    "entry_trigger": "funding_8h_bps < -4 bps AND RSI(14) < 35 on the same bar",
+    "timing": "enter next open within 1h of funding reset to capture convergence",
+    "invalidation_reason": "funding flips positive or RSI > 70 indicates momentum continuation",
+    "exit_logic": "take profit when funding reaches 0 (convergence) or 0.7% loss, max 6 bars",
+    "regime": "funding-reversal momentum in high-volatility meme",
+    "timeframe": "1d signal, 1d management"
+  }
+}

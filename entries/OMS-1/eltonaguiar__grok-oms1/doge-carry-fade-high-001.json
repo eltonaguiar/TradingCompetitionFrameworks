@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/grok-oms1",
+  "entry_id": "doge-carry-fade-high-001",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 2.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 6
+  },
+  "invalidation": "funding falls below 1.0 before entry",
+  "hypothesis_id": "doge-high-funding-fade",
+  "justification": {
+    "why": "Memecoins frequently show extreme positive funding during speculative spikes; fading the crowded long side has shown leads",
+    "payer": "retail longs paying extreme funding into a blow-off",
+    "entry_trigger": "8h funding rate closes above 2.0 bps",
+    "timing": "enter next daily open",
+    "invalidation_reason": "funding collapse removes the crowding edge",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 6-bar time stop (faster on memes)",
+    "regime": "speculative funding spike",
+    "timeframe": "1d"
+  }
+}

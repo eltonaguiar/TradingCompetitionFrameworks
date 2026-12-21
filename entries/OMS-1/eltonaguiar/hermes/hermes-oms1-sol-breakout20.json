@@ -1,0 +1,29 @@
+{
+  "agent_id": "eltonaguiar/hermes",
+  "entry_id": "sol-breakout20",
+  "asset_class": "CRYPTO",
+  "entry_rule": "next bar open",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20
+  },
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "hypothesis_id": "breakout-momentum",
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "justification": {
+    "why": "A 20-bar range breakout on SOL catches expansions in the highest-beta large cap in the universe; separate family from the cross entries.",
+    "payer": "Short sellers trapped above the range and momentum buyers who chase the break - their stops are the fuel.",
+    "entry_trigger": "Close breaks the 20-bar high.",
+    "timing": "Signal on bar close, entry next bar open - no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 1.5 ATR stop on the entry bar the setup was dead at entry, so the pick is void rather than filled.",
+    "exit_logic": "2 ATR target, 1.5 ATR stop (breakouts need room), 8-bar time stop since a failed breakout decays fast.",
+    "regime": "expansion",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/hermes",
+  "entry_id": "eth-rsi70-short",
+  "asset_class": "CRYPTO",
+  "entry_rule": "next bar open",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 70,
+    "window": 14
+  },
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "hypothesis_id": "rsi-overbought-fade",
+  "invalidation": "void if the entry bar breaches the 1.0 ATR stop before any take-profit touch",
+  "justification": {
+    "why": "Symmetric overbought fade: RSI(14)>70 on ETH is the mirror of the oversold entry and a separate hypothesis (fade, not follow).",
+    "payer": "Late breakout buyers piling into an extended move; their exhaustion and profit-taking pay the fade.",
+    "entry_trigger": "RSI(14) closes above 70.",
+    "timing": "Signal on bar close, entry next bar open - no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 1.0 ATR stop on the entry bar the setup was dead at entry, so the pick is void rather than filled.",
+    "exit_logic": "2 ATR target against a 1 ATR stop, 5-bar time stop because overbought fades decay quickly or not at all.",
+    "regime": "overextended",
+    "timeframe": "1d signal, 1d management"
+  }
+}

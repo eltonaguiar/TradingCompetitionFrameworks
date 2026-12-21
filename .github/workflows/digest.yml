@@ -1,0 +1,40 @@
+name: digest-prompt
+
+# On-demand: build a self-contained prompt of the top strategies per asset
+# class, for AIs that cannot read the repo. Download the artifact and paste it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      top:
+        description: "rules per asset class"
+        default: "3"
+      min_n:
+        description: "minimum trades for a rule to count"
+        default: "3"
+  schedule:
+    - cron: "41 7 * * *"      # daily snapshot of the digest
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the digest prompt
+        run: |
+          python scripts/digest_prompt.py --top "${{ github.event.inputs.top || '3' }}" \
+            --min-n "${{ github.event.inputs.min_n || '3' }}" --out digest_prompt.md
+          echo "### Digest prompt" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          head -60 digest_prompt.md >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-prompt
+          path: digest_prompt.md

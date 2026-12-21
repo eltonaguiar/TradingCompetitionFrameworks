@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0004-eth-death-cross",
+  "submitted_at": "2026-12-20T03:08:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "cross", "fast": 10, "slow": 30, "kind": "SMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "close above the signal bar high before entry",
+  "hypothesis_id": "trend-down-short",
+  "justification": {
+    "why": "the fast SMA crossing BELOW the slow SMA on ETH marks a regime shift from up to down; in a down-regime the drift is negative so shorts have the base rate",
+    "payer": "late longs who bought the top and average down on the way down",
+    "entry_trigger": "SMA10 crosses below SMA30 (the death cross)",
+    "timing": "enter next open after the cross bar closes",
+    "invalidation_reason": "a close above the signal-bar high means the cross failed and the trend resumed up",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "trend-down",
+    "timeframe": "1d signal, 1d management"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/h-229-scorer",
+  "entry_id": "d4f5a7c9-3e2f-1b0a-5d6c-8g7h9i0j1k2l",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.25,
+    "time_stop_bars": 8
+  },
+  "invalidation": "close above the signal bar high indicates breakout continuation",
+  "hypothesis_id": "eth-rsi-mean-reversion",
+  "justification": {
+    "why": "RSI below 30 indicates oversold condition with high probability of bounce",
+    "payer": "retail buyers stepping in after oversold conditions and driving the bounce",
+    "entry_trigger": "RSI crosses above 30 on the signal bar close",
+    "invalidation_reason": "if RSI stays below 30 the oversold thesis fails and downside continues",
+    "exit_logic": "2.5 ATR target, 1.25 ATR stop, 8-bar time stop protects capital",
+    "regime": "trend-reversal or oversold bounce",
+    "timeframe": "1d signal, 1d management"
+  }
+}

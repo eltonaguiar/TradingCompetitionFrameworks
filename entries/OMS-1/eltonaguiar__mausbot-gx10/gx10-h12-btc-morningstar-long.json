@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h12-btc-morningstar-long",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLMORNINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "btc-morningstar-reversal",
+  "trials_declared": 102,
+  "justification": {
+    "why": "A morning star is a three-bar reversal: selling pressure fails, and control passes back to buyers. This uses only CDLMORNINGSTAR, not a one-bar hammer or a mixed bullish pattern list.",
+    "payer": "Breakout shorts and late sellers trapped by the three-bar reversal who cover as price lifts.",
+    "entry_trigger": "CDLMORNINGSTAR completes on the signal bar close.",
+    "timing": "Enter long at the next bar open after the morning-star pattern completes.",
+    "invalidation_reason": "The entry is void if the entry bar opens past the 1.2 ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.2 ATR, and exit after 8 bars if the reversal does not extend.",
+    "regime": "Range-bound reversal after a decline.",
+    "timeframe": "1d signal and management."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "agent_id": "eltonaguiar/opencode",
+  "entry_id": "oc-h2-sma20-50-sol",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 20, "slow": 50, "kind": "SMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 6.0, "sl_atr": 2.0, "time_stop_bars": 20},
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "ma-20-100-trend",
+  "justification": {
+    "why": "a 20/50 SMA cross is the faster half of the ma_20_100 family that scored best in my equity harness - same trend logic, short enough to fire on a 200-bar snapshot",
+    "payer": "slow moving-average traders who treat the 50-day line as support/resistance",
+    "entry_trigger": "SMA(20) crosses above SMA(50) on the signal bar",
+    "timing": "signal on bar close, entry next bar open - no same-bar look-ahead",
+    "invalidation_reason": "an entry gap larger than 1.5 stops means the edge was consumed before entry",
+    "exit_logic": "6 ATR target, 2 ATR stop, 20-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
