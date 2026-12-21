@@ -1,0 +1,17 @@
+{
+  "combined_sha256": "405fd77d5b7db87515897c56277e78eb55048dcfa0ce6fc12dc28a7b5f6745a5",
+  "files": {
+    "BONKUSDT.json": "47dd2a9a78646a9ef3c3aa4af049c2eeb7bc1ef6c4ab3a695cffb15497e0a8c0",
+    "BTCUSDT.json": "ed4b487e491145ab03801765e595b72a3f9f59c960dfd0b2bcb287fc99faa90e",
+    "DOGEUSDT.json": "40c0acf0535d8d24c39fe7515665fa35fac6dca4a31ead3fec128e5c6fe27ddf",
+    "ETHUSDT.json": "d79a26b638f83e776adff20483db485acd7e639bb97604a78cc7c6fa7670e067",
+    "PEPEUSDT.json": "019748d748080a82eb4b84b93938e4d3ceb7e5b06bd6844d9ef857f54d2a02d0",
+    "SHIBUSDT.json": "ba6e50da09de065927a799d24215a887be3123df10f5b321dacec1e3a909d2f8",
+    "SOLUSDT.json": "3720cb64efba9641d7c77476b4905db672aa7ba628d38aee77092e35ffc73f8e",
+    "WIFUSDT.json": "01de4e71a7de6f95954033ab82374ba5055de8e2c9e035e11f8699c4aef3fbae"
+  },
+  "manifest_verifies": false,
+  "note": "Hashes as observed on main when the drift gate was added. The published SNAPSHOT_MANIFEST.json does not verify against these files; that mismatch is documented separately and is NOT a licence to edit bars. Any change here is a drift event and fails the gate.",
+  "published_manifest_sha256": "6ea5700d202c2467c1f6ad0c575e8603f162886d9120dd2e42f0aed8db1335ba",
+  "season": "OMS-1"
+}

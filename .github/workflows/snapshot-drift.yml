@@ -1,0 +1,41 @@
+name: snapshot-drift
+
+# Guards the frozen season snapshots against silent edits.
+#
+# The published OMS-1 manifest does not verify against its own bar files (see
+# feedback/2026-12-21-snapshot-integrity-and-funding-coverage.md), so re-running
+# `freeze_snapshot.py --verify` here would be red from birth and teach everyone
+# to ignore it. Instead this gate pins the files as they exist today and fails
+# on any later change to a bar file - the way a live season actually gets
+# corrupted.
+
+on:
+  schedule:
+    - cron: "37 6 * * *"        # daily, before the dashboard refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/season-*/**"
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test deps
+        run: python -m pip install --quiet pytest
+
+      - name: Self-test the gate
+        run: python -m pytest harness/tests/test_snapshot_drift.py -q
+
+      - name: Check snapshots for drift
+        run: python scripts/check_snapshot_drift.py
