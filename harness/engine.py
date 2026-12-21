@@ -66,6 +66,20 @@ REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
 
 REQUIRED_JUSTIFICATION = ("why", "payer", "entry_trigger", "invalidation_reason", "exit_logic")
 
+def untrusted_bar(bar):
+    """True for a bar whose prices an order must not fill at.
+
+    Each kind is set by the freezer that wrote the file, so a file from a season
+    that sets none of them never matches:
+
+    - ``padded``: the shared calendar carried the previous close forward over a
+      non-trading day. Nothing traded at that price (XM-1).
+    - ``thin_flag``: volume under a tenth of the symbol's median. The feed had
+      switched to a contract nobody was trading, so the price is not one the
+      market set (FUT-1).
+    """
+    return bool(bar.get("padded") or bar.get("thin_flag"))
+
 
 # patterns whose canonical TA-Lib meaning is bullish
 BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCING",
@@ -414,7 +428,16 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
                   "signal low": sig_bar["low"]}.get(erule.get("ref"), sig_bar["close"])
         entry_idx, entry_px = None, None
         if erule["kind"] == "market":
-            entry_idx, entry_px = i + 1, bars[i + 1]["open"]
+            # Never fill on an untrusted bar (a padded non-session bar, or a thin
+            # near-zero-volume bar): nothing traded at that price, so the fill
+            # waits for the next real bar's open.
+            entry_idx = i + 1
+            while entry_idx < n and untrusted_bar(bars[entry_idx]):
+                entry_idx += 1
+            if entry_idx < n:
+                entry_px = bars[entry_idx]["open"]
+            else:
+                entry_idx = None  # only padded bars follow: no real fill exists
         else:
             off = erule["offset"] * (a if erule["unit"] == "atr" else ref_px / 100.0)
             sign = 1.0 if erule["direction"] == "above" else -1.0
@@ -422,6 +445,10 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             gtc = erule.get("gtc_bars") or 1
             for j in range(i + 1, min(i + 1 + gtc, n)):
                 b = bars[j]
+                # no order fills on an untrusted bar: its high/low are not
+                # prices anything traded at
+                if untrusted_bar(b):
+                    continue
                 if erule["kind"] == "limit":
                     # buy limit fills when price trades at or below target;
                     # sell limit fills when price trades at or above target

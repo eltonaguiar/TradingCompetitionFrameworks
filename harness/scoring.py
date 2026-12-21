@@ -208,9 +208,10 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
     fields ``_trade_stats`` supplies (so it carries the same WR/PF/CI/DSR/PBO
     figures as an agent row) plus ``entries`` (entries of the class), ``n`` and
     ``trades`` (the class's resolved replays) and ``mean_net_bps`` (expectancy at
-    1x cost). The DSR trial count is the class's own entry count, raised to the
-    agent's declared trial count when that is higher. Below MIN_RESOLVED trades
-    only the mean is defined and the verdict is INSUFFICIENT_N.
+    1x cost). The DSR trial count is the agent's total entry count across every
+    class, raised to the agent's declared trial count when that is higher, so a
+    class row never faces a lower hurdle than the agent's overall row. Below
+    MIN_RESOLVED trades only the mean is defined and the verdict is INSUFFICIENT_N.
     """
     rows = {}
     classes = sorted({e["asset_class"] for e in entries})
@@ -224,7 +225,10 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             "mean_net_bps": round(stats.mean(nets) * 100.0, 2) if nets else None,
         }
         if len(nets) >= MIN_RESOLVED:
-            n_eff = stats.effective_trials(max(2, max(len(cls_entries), declared_floor)), avg_corr)
+            # report the trial count the row was charged, so a reader can see it is the
+            # agent's total and not this class's own entry count
+            row["N"] = int(max(len(entries), declared_floor))
+            n_eff = stats.effective_trials(max(2, row["N"]), avg_corr)
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
         row["verdict"] = _verdict(row, len(nets))
