@@ -81,22 +81,55 @@ published-rate estimate, and one at 0.071 bp (ZW) is charged more.
 
 The contracts are **unadjusted continuous series**: when the front month rolls,
 the series splices one contract into the next without adjusting the history,
-so the roll day prints an overnight jump that is not a price move. In the
-502-session source file crude oil printed such jumps of 16.4, 11.9 and 11.4
-percent; on this season's 200 sessions the largest overnight move is 9.52
-percent for `CL_FUT` and 5.44 percent for `ZW_FUT`.
+so the roll day can print an overnight jump that is not a price move. A large
+overnight move on its own does not tell a roll from a real move: on this
+season's 200 sessions the largest overnight move is 9.52 percent for `CL_FUT`
+(2026-03-10) and 5.44 percent for `ZW_FUT`, and crude oil's largest moves are
+real moves printed on heavy volume.
 
 Every bar of every file therefore carries a boolean `roll_flag`. It is `true`
-on a bar whose overnight move (`|open / previous close - 1|`) is **both**:
+on a bar whose overnight move (`|open / previous close - 1|`) is **all three**:
 
-- more than **3x the symbol's median overnight move** over the 200 sessions, and
-- larger than **40 bp**.
+- more than **3x the symbol's median overnight move** over the 200 sessions,
+- larger than **40 bp**, and
+- printed on **below the symbol's median volume** over the 200 sessions.
 
-The rule is the roll-gap probe of the prior paper study. The flag is a
-detector, not a roll calendar: most flagged bars are roll days or weekend news
-gaps, and a genuine weekend gap can be flagged too. Bar files carry it at these
-counts: `ZW_FUT` 48, `CL_FUT` 37, `GC_FUT` 37, `ES_FUT` 25, `ZB_FUT` 22,
-`HG_FUT` 19, `JPYUSD_FUT` 6, `EURUSD_FUT` 3 (of 200 bars each).
+The first two tests are the roll-gap probe of the prior paper study; they fire
+on any large move, real or not. The third is what separates a roll from a real
+move. A real move prints normal or heavy volume; the front-month contract a
+series switches to on a roll day prints thin volume before anyone trades it.
+On `CL_FUT` the four largest real moves (2026-03-10, 2026-03-23, 2026-03-12,
+2026-04-08) print 2.05x to 2.99x the median volume and are not flagged. The
+same volume cut was applied to every contract, so a candidate's volume can be
+anywhere below the median.
+
+Bar files carry the flag at these counts, of 200 bars each (before the volume
+test, the same first two tests flagged the counts in brackets):
+
+| Contract | `roll_flag` bars | (before) |
+|---|---|---|
+| `ZW_FUT` | 32 | 48 |
+| `HG_FUT` | 13 | 19 |
+| `GC_FUT` | 12 | 37 |
+| `ES_FUT` | 10 | 25 |
+| `ZB_FUT` | 10 | 22 |
+| `CL_FUT` | 9 | 37 |
+| `JPYUSD_FUT` | 2 | 6 |
+| `EURUSD_FUT` | 2 | 3 |
+
+**A flag is a candidate, not a confirmed roll.** The bar files hold no open
+interest and no roll calendar, and this season fetches neither, so no bar can
+be labelled a roll from the data alone. Two measured limits on the 90 flagged
+bars:
+
+- 33 of them are also `thin_flag` bars (volume under a tenth of the median). On
+  those the market was already dead, so the move is a price nobody traded at.
+- 19 of them fall on sessions where four or more contracts all printed a move
+  above 3x their own median. That many contracts do not roll on one day; such
+  a bar is more likely a shared news or data gap than a roll.
+
+The volume test removes real moves. It does not show that the bars it keeps
+are rolls. Which of the 90 are actual roll days is not measured.
 
 What the harness does about it:
 

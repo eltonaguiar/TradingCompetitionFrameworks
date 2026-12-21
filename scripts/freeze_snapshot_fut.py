@@ -56,11 +56,18 @@ SOURCE_ROOT = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=2y&int
 
 # A bar is a roll candidate when its overnight move (|open_t / close_{t-1} - 1|) is
 # both above 3x the symbol's median absolute overnight move and above 40 bp - the
-# rule of the prior paper study's roll-gap probe. It is a detector for the fake
-# overnight jumps an UNADJUSTED continuous contract carries on roll days; it is
-# not a roll calendar and it can also flag a genuine weekend news gap.
+# rule of the prior paper study's roll-gap probe - AND its volume is below the
+# symbol's median volume. The volume test is what separates a roll from a real
+# move: a real move prints normal or heavy volume, while the spliced front-month
+# contract of a roll day prints thin volume before anyone trades it. Measured on
+# these files, crude oil's four largest real moves print 2.05x to 2.99x the median
+# volume and its two thin large moves print 0.43x and 0.00x. The flag is a
+# detector, not a roll calendar: the open interest and the exact roll dates are
+# not in the files, so a flagged bar is a candidate, not a confirmed roll.
 ROLL_MEDIAN_MULTIPLE = 3.0
 ROLL_MIN_MOVE = 0.004
+# A candidate's volume must be below this multiple of the symbol's median volume.
+ROLL_MAX_VOLUME_MULTIPLE = 1.0
 
 INTERVAL = "1d"
 MANIFEST_NAME = "SNAPSHOT_MANIFEST.json"
@@ -82,17 +89,24 @@ def overnight_moves(bars):
 def mark_rolls(bars):
     """Set ``roll_flag`` on every bar (True on a roll candidate, False otherwise).
 
-    ``overnight_moves(bars)`` are the window's own moves (length len(bars) - 1,
-    move k belonging to bar k + 1) and the median is theirs, so a flag depends
-    only on the frozen file and recomputes identically for anyone who holds it.
+    A bar is a candidate when its overnight move passes the large-move test
+    (above ``ROLL_MEDIAN_MULTIPLE`` x the median move and ``ROLL_MIN_MOVE``) AND
+    its volume is below ``ROLL_MAX_VOLUME_MULTIPLE`` x the window's median
+    volume. The median move and the median volume are the window's own, so a
+    flag depends only on the frozen file and recomputes identically for anyone
+    who holds it. Returns (median move, median volume).
     """
     moves = overnight_moves(bars)
     median = statistics.median(moves)
-    flags = [False] + [m > ROLL_MEDIAN_MULTIPLE * median and m > ROLL_MIN_MOVE for m in moves]
+    vols = [float(b.get("volume") or 0.0) for b in bars]
+    median_volume = statistics.median(vols) if vols else 0.0
+    limit = ROLL_MAX_VOLUME_MULTIPLE * median_volume
+    flags = [False] + [m > ROLL_MEDIAN_MULTIPLE * median and m > ROLL_MIN_MOVE
+                      and vols[i] < limit for i, m in enumerate(moves, 1)]
     for bar, flag in zip(bars, flags):
         bar["roll_flag"] = bool(flag)
     mark_thin(bars)
-    return median
+    return median, median_volume
 
 
 # A bar whose volume is under a tenth of the symbol's median volume is not a real
@@ -100,8 +114,9 @@ def mark_rolls(bars):
 # anyone trades it (ZW_FUT: 38 such bars, one stretch of 10 days, volumes of 16 and
 # 28 contracts against a normal 65,000; ZB_FUT: 42 bars, one stretch of 14 days).
 # A price printed on such a bar is not a price the market set. This is a separate
-# test from roll_flag: roll_flag catches large overnight moves, which on CL_FUT
-# and ES_FUT happen on normal volume and are real moves.
+# test from roll_flag: roll_flag catches large overnight moves on below-median
+# volume. On CL_FUT and ES_FUT the large moves happen on normal or heavy
+# volume and are real moves, so most of them carry neither flag.
 THIN_VOLUME_FRACTION = 0.1
 
 
@@ -217,7 +232,7 @@ def main(argv=None):
         return 1
     if not args.src:
         ap.error("--build needs --src <directory of source bar files>")
-    snapshots, roll_bars, failed = {}, {}, []
+    snapshots, roll_bars, thin_bars, failed = {}, {}, {}, []
     for symbol in UNIVERSE:
         try:
             bars = load_source(os.path.join(args.src, symbol + ".json"), symbol)
@@ -254,8 +269,9 @@ def main(argv=None):
         files[name] = _file_hash(os.path.join(season_dir, name))
         bar_counts[symbol] = len(bars)
         roll_bars[symbol] = sum(1 for b in bars if b["roll_flag"])
-        print("%-12s %4d bars  %s..%s  roll_flag on %d" % (
-            symbol, len(bars), bars[0]["ts"], bars[-1]["ts"], roll_bars[symbol]))
+        thin_bars[symbol] = sum(1 for b in bars if b["thin_flag"])
+        print("%-12s %4d bars  %s..%s  roll_flag on %d  thin_flag on %d" % (
+            symbol, len(bars), bars[0]["ts"], bars[-1]["ts"], roll_bars[symbol], thin_bars[symbol]))
 
     manifest = {
         "season": args.season,
@@ -268,6 +284,7 @@ def main(argv=None):
         "files": files,
         "bar_counts": bar_counts,
         "roll_flag_bars": roll_bars,
+        "thin_flag_bars": thin_bars,
         "failed": failed,
         "combined_sha256": freeze_snapshot.combine_hash(files.items()),
     }
