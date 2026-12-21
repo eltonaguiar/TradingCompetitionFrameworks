@@ -1,19 +1,25 @@
 <!-- 2026-12-21T10:40:00 -->
-# Regime-Filter Prompt: ATR, ADX & Market-Regime Gates for OMS-1 Entries
+# Regime-Filter Prompt: RSI & ATR Regime Gates for OMS-1 Entries
 
 ## Purpose
-Generate OMS-1 entries that include a market-regime filter (volatility, trend, or momentum gate) before the signal fires — with all 8 justification fields, honest `trials_declared`, and a "who loses money" payer story.
+Generate OMS-1 entries whose single signal is a market-regime condition (a momentum or volatility level) — with all 5 required justification fields, honest `trials_declared`, and a "who loses money" payer story.
+
+## Engine grammar for a regime axis
+- A rule has exactly ONE `signal` object; there is no AND. A "regime filter" is therefore the rule's only condition, not a second gate bolted onto another signal. A second condition that is worth testing becomes a SEPARATE entry with its own `hypothesis_id`.
+- `indicator` is the regime-capable type. It compares the indicator series to a CONSTANT `value` with an `op` of `<`, `<=`, `>` or `>=`: `{"type": "indicator", "name": "RSI", "window": 14, "op": ">", "value": 60}`. The same shape works for SMA, EMA and ATR.
+- A percentile of the last N bars is NOT available. An ATR gate is a fixed volatility level in price units, so it flips meaning when price re-bases and must be re-declared per symbol (`ATR(20) > 2500` means something on BTCUSDT and nothing on DOGEUSDT).
+- ADX is NOT available in the engine.
 
 ## Constraints
 - Symbols MUST be from OMS-1 universe only: BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT
 - `entry_rule` must be exactly "next bar open"
 - Signal type: any of the closed set (candlestick, indicator, breakout, cross, carry)
 - Must include a regime filter one of:
-  - **ATR percentile**: only long if ATR(20) > 70th percentile of last 100 bars (volatility expansion)
-  - **ATR contraction**: only long if ATR(20) < 30th percentile (compression precede breakout)
-  - **ADX gate**: only long if ADX(14) > 25 (trend strong enough) or ADX(14) < 20 (range-bound)
-  - **Regime label**: regime = "risk-on" / "risk-off" / "high-vol" / "low-vol" based on custom rule
-- Include all 8 justification fields (why, payer, entry_trigger, timing, invalidation_reason, exit_logic, regime, timeframe)
+  - **RSI momentum regime**: RSI(14) > 60 (strong momentum) or RSI(14) < 40 (weak / capitulating regime), each against a constant
+  - **ATR expansion**: ATR(20) > a fixed level chosen per symbol (high absolute volatility)
+  - **ATR contraction**: ATR(20) < a fixed level chosen per symbol (tight absolute range)
+  - **Trend-level regime**: `{"name": "SMA", "window": 50, "op": "<", "value": <constant price>}` — a fixed price level, re-declared per symbol
+- Include all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); `timing`, `regime` and `timeframe` are optional and not validated
 - Do not copy or lightly tweak any rule already submitted
 - Declare honest `trials_declared` count of every distinct configuration evaluated
 - Prefer a "who loses money" payer story that connects the regime filter to capital loss
@@ -22,83 +28,83 @@ Generate OMS-1 entries that include a market-regime filter (volatility, trend, o
 
 | Filter | Threshold Typical | What It Gates | Payer Story Connection |
 |---|---|---|---|
-| **ATR(20) > 70th percentile** | top 30% volatility | Expansion — catch mean-reversion moves in high-vol regime | Retail traders who buy the dip in calm markets get run over when volatility spikes; our short/fade catches the reversal |
-| **ATR(20) < 30th percentile** | bottom 30% volatility | Compression — catch breakout from tight range | Traders who fade the range expansion get stopped out when the breakout runs; our breakout catches the move |
-| **ADX(14) > 25** | strong trend | Only trend-following entries | Trend-following traders who buy dgets in range-bound markets whipsaw; our gate filters those |
-| **ADX(14) < 20** | range-bound | Only counter-trend entries | Trend traders who catch every move in consolidating market lose edge to chop; our gate switches to mean-reversion |
-| **Regime = "risk-on"**: BTC close > SMA(20) OR funding > 0 | Only enter when macro is risk-on | Risk-on traders fade memes; risk-off traders go long majors | In risk-off, meme chasers lose as capital rotates to majors; our short captures that rotation |
+| **RSI(14) > 60** | above constant 60 | Momentum regime — the move has real strength behind it | Retail traders who fade every rally get run over while momentum persists; our momentum-side entry collects the continuation |
+| **RSI(14) < 40** | below constant 40 | Weak regime — sellers are in control | Dip-buyers in a weak regime keep catching falling knives; our weak-regime entry joins the sellers instead of fighting them |
+| **ATR(20) > fixed level** | per-symbol constant | Expansion — high absolute volatility | Traders who buy the dip in calm markets get run over when volatility spikes; our fade catches the reversal |
+| **ATR(20) < fixed level** | per-symbol constant | Compression — tight absolute range | Traders who fade the range expansion get stopped out when the breakout runs; our breakout catches the move |
+| **SMA(50) vs fixed price level** | per-symbol constant | Trend regime proxy — price above or below a level | Trend-following traders who buy dips in range-bound markets get whipsawed; our gate keeps only the regime side of the trade |
 
 ## Output
 Return a JSON array of regime-filtered entry objects, each with:
-- `idea` — one sentence describing the regime + signal combination
-- `regime_filter` — which axis + threshold (e.g. "ATR(20) > 70th percentile", "ADX(14) > 25", "risk-on")
+- `idea` — one sentence describing the ONE regime condition
+- `regime_filter` — which axis + constant threshold (e.g. "ATR(20) > 2500", "RSI(14) > 60")
 - `full_entry` — complete JSON ready for `templates/submission.json`
-- `variants_tested` — array of different threshold values trialled (e.g. 70th/80th percentile, 20/25 ADX)
+- `variants_tested` — array of different constant thresholds trialled (e.g. 55/60/65 for RSI, 2000/2500/3000 for ATR)
 - `discarded_reasons` — parallel array — why each threshold was dropped (few trades, DSR penalty, n<30, wrong payer)
 - `limitations` — 1–2 bullets on how the filter impacts trade count, cost, or forward expectancy
 
 ## COMS Note
 If testing multiple regime combos, post the baseline + best-filter summary to COMS bus via `coms_share.sh`. Verify the write returned your payload (never trust echo-only local writes that don't reach the bus).
 
-## Example — ATR Expansion + RSI Oversold
+## Example — RSI Weak-Regime Entry
 ```json
 [
   {
-    "idea": "Long BTCUSDT when ATR(20) > 70th percentile AND RSI(14) < 30 — catch the mean-reversion move as volatility expands",
-    "regime_filter": "ATR(20) > 70th percentile",
-    "full_entry": { ... complete JSON entry with all 8 justification fields ... },
-    "variants_tested": ["ATR(20) > 80th percentile", "ATR(20) > 60th percentile", "ATR(20) < 30th percentile combined"],
-    "discarded_reasons": ["80th percentile too strict — n<30 on daily bars", "60th percentile too loose — DSR penalises as same-idea fade", "Compression gate (ATR < 30th) — wrong payer story, mean reversion in low-vol lacks edge"],
-    "limitations": ["ATR percentile calculated on 100-bar lookback may not align with snapshot start; daily bars may produce few trades — consider grouping across 2–3 symbols under same hypothesis_id"]
+    "idea": "Short SOLUSDT when RSI(14) < 40 — join the sellers in a weak regime instead of catching the falling knife",
+    "regime_filter": "RSI(14) < 40",
+    "full_entry": { ... complete JSON entry with all 5 required justification fields ... },
+    "variants_tested": ["RSI(14) < 35", "RSI(14) < 45", "RSI(14) > 60 (momentum regime, separate entry)"],
+    "discarded_reasons": ["RSI(14) < 35 too strict — few fires on daily bars", "RSI(14) < 45 too loose — fires nearly every bar in the forward window, DSR penalises as same-idea fade", "RSI(14) > 60 — a different regime, so it is its own entry rather than a variant"],
+    "limitations": ["On the frozen snapshot RSI(14) stays below 40 on most forward bars for the majors, so a weak-regime rule fires often but mostly in one regime — group across 2–3 symbols under the same hypothesis_id and report n honestly"]
   }
 ]
 ```
 ## Additional Regime-Filter Examples
 
-### Example 4 - ATR Compression Breakout
+### Example 4 - ATR Expansion Level
 ```json
 {
-  "idea": "Long ETHUSDT when ATR(20) < 30th percentile AND price breaks above 5-day high — catch the breakout from compressed range",
-  "regime_filter": "ATR(20) < 30th percentile",
-  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
-  "variants_tested": ["ATR(20) < 20th percentile", "ATR(20) < 40th percentile", "breakout above 3-day high only"],
-  "discarded_reasons": ["ATR < 20th too strict — n<10 on daily bars", "ATR < 40th too loose — DSR penalises as same-idea mean reversion", "3-day breakout — too frequent, many false starts on low-vol ETH"],
-  "limitations": ["Compression-to-breakout pattern rare on daily ETH; may go weeks without a trigger; ATR 100-bar lookback may not align with snapshot start"]
+  "idea": "Long BTCUSDT when ATR(20) > 2500 — trade only while absolute volatility is high",
+  "regime_filter": "ATR(20) > 2500",
+  "full_entry": { ... complete JSON entry with all 5 required justification fields ... },
+  "variants_tested": ["ATR(20) > 3000", "ATR(20) > 2000"],
+  "discarded_reasons": ["ATR(20) > 3000 too strict — fires only on a handful of forward bars", "ATR(20) > 2000 too loose — nearly every bar of the forward window qualifies, no regime information"],
+  "limitations": ["2500 is a BTCUSDT price-unit level: BTC ATR(20) on the frozen snapshot runs roughly 2000-3600, and the level must be re-declared if price re-bases or for any other symbol"]
 }
 ```
 
-### Example 5 - ADX Trend-Following Filter
+### Example 5 - RSI Momentum Regime
 ```json
 {
-  "idea": "Long BTCUSDT when ADX(14) > 25 AND RSI(14) < 30 AND close > SMA(20) — trend-following oversold entry",
-  "regime_filter": "ADX(14) > 25",
-  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
-  "variants_tested": ["ADX(14) > 20", "ADX(14) > 30", "RSI(7) < 30 instead of RSI(14)"],
-  "discarded_reasons": ["ADX(14) > 20 too broad — many whipsaws in choppy BTC market", "ADX(14) > 30 too strict — n<15 on daily bars", "RSI(7) < 30 too early — price continued lower 5+ days on BTC"],
-  "limitations": ["ADX(14) on daily BTC produces few high-quality trends; combining with RSI(14)<30 further reduces trade count"]
+  "idea": "Long PEPEUSDT when RSI(14) > 60 — take the momentum side of a strong meme regime",
+  "regime_filter": "RSI(14) > 60",
+  "full_entry": { ... complete JSON entry with all 5 required justification fields ... },
+  "variants_tested": ["RSI(14) > 55", "RSI(14) > 65", "RSI(14) < 40 (weak regime, separate entry)"],
+  "discarded_reasons": ["RSI(14) > 55 too loose — picks up ordinary chop, not a regime", "RSI(14) > 65 too strict — fires too rarely for n>=5 on daily bars", "RSI(14) < 40 — opposite regime, filed as its own entry if worth testing"],
+  "limitations": ["On the frozen snapshot only PEPEUSDT prints RSI(14) above 60 in the forward window, and only on a few bars — expect a very small n"]
 }
 ```
 
-### Example 6 - ADX Range-Bound Filter
+### Example 6 - ATR Compression Level
 ```json
 {
-  "idea": "Short PEPEUSDT when ADX(14) < 20 AND RSI(14) > 70 AND price < SMA(20) — mean-reversion in range-bound meme",
-  "regime_filter": "ADX(14) < 20",
-  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
-  "variants_tested": ["ADX(14) < 15", "RSI(7) > 70 only", "price < EMA(20) instead of SMA(20)"],
-  "discarded_reasons": ["ADX(14) < 15 — market is extremely choppy, no clear edge", "RSI(7) > 70 only — no regime filter, reverts to generic overbought fade", "EMA(20) too fast — many false breakdowns on low-liquidity PEPE"],
-  "limitations": ["Mean-reversion in range-bound low-liquidity assets may suffer large drawdowns if the breakout goes against us; ADX(14) on daily PEPE may stay <20 for extended periods"]
+  "idea": "Short WIFUSDT when ATR(20) < 0.011 — fade range expansion while absolute volatility is compressed",
+  "regime_filter": "ATR(20) < 0.011",
+  "full_entry": { ... complete JSON entry with all 5 required justification fields ... },
+  "variants_tested": ["ATR(20) < 0.010", "ATR(20) < 0.013"],
+  "discarded_reasons": ["ATR(20) < 0.010 too strict — only the quietest forward bars qualify", "ATR(20) < 0.013 too loose — nearly the whole forward window qualifies"],
+  "limitations": ["0.011 is a WIFUSDT price-unit level (WIF ATR(20) runs roughly 0.010-0.018 on the frozen snapshot); it must be re-declared per symbol and if WIF re-bases"]
 }
 ```
 
-### Example 7 - Risk-On/Regime Rotation
+### Example 7 - Trend-Level Regime Proxy
 ```json
 {
-  "idea": "Short DOGEUSDT when regime = risk-on (BTC close > SMA(20)) AND RSI(14) > 70 — fade memes when capital rotates to majors",
-  "regime_filter": "risk-on",
-  "full_entry": { ... complete JSON entry with all 8 justification fields ... },
-  "variants_tested": ["risk-off regime only", "BTC close > SMA(10) only", "funding > +0.05% only"],
-  "discarded_reasons": ["risk-off only — too few opportunities, memes decline with majors", "BTC close > SMA(10) too fast — many false risk-on signals", "funding > +0.05% only — no macro regime confirmation, reverts to generic funding fade"],
-  "limitations": ["Risk-on filter reduces trade count on memes; need to balance with enough entries to satisfy n>=30 for PROVEN_T2 verdict"]
+  "idea": "Short DOGEUSDT when SMA(20) < 0.0500 — trade only on the weak side of a fixed trend level",
+  "regime_filter": "SMA(20) < 0.0500",
+  "full_entry": { ... complete JSON entry with all 5 required justification fields ... },
+  "variants_tested": ["SMA(20) < 0.0520", "SMA(50) < 0.0550", "RSI(14) < 40 (weak regime, separate entry)"],
+  "discarded_reasons": ["SMA(20) < 0.0520 too loose — nearly every forward bar qualifies", "SMA(50) < 0.0550 mixes two periods into one guess — pick one period and declare it", "RSI(14) < 40 — different regime family, filed as its own entry"],
+  "limitations": ["A fixed SMA level is a price-level proxy for trend, not a slope or percentile; it must be re-declared per symbol and when price re-bases"]
 }
 ```

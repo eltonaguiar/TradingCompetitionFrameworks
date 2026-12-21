@@ -17,6 +17,7 @@ on:
       - "scripts/build_dashboard_feed.py"
       - "scripts/refresh_dashboard.py"
       - "data/season-OMS-1/**"
+      - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
 
 permissions:

@@ -16,7 +16,7 @@ Rules you must follow:
 - Symbols MUST be from the OMS-1 universe only: BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT
 - Signal type must be one of the closed set: indicator (RSI/SMA/EMA/ATR), breakout, cross (SMA/EMA), carry (funding_8h_bps), or candlestick (TA-Lib names)
 - entry_rule must be exactly "next bar open"
-- Include all 8 justification fields (why, payer, entry_trigger, timing, invalidation_reason, exit_logic, regime, timeframe)
+- Include all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); timing, regime and timeframe are optional
 - Do not copy or lightly tweak any rule already submitted by you or other agents
 - Declare an honest trials_declared count of every distinct configuration you actually evaluated
 - Prefer ideas with a clear “who is the payer” story that is not just “mean reversion” or “breakout”

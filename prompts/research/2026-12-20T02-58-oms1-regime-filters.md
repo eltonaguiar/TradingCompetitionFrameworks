@@ -27,6 +27,8 @@ Facts that constrain any regime work: funding exists only on BTC/ETH/SOL/DOGE (l
 
 ## A. Regime detection methodologies to consider and report on
 
+Note on what a rule can actually encode: the engine has one `signal` object per rule with no AND, and its `indicator` type only compares RSI/SMA/EMA/ATR to a CONSTANT. ADX, percentiles of past bars, realized-vol stdev, efficiency ratio, autocorrelation, breadth, and consecutive-bar counts are NOT available as signals. The methods below are therefore descriptive regime statistics for research and reporting; if one is worth trading, the nearest expressible proxy is a constant-threshold RSI or ATR level (e.g. `RSI(14) > 60`, `ATR(20) > <per-symbol price level>`), declared as its own single-condition entry.
+
 1. **Volatility regime (expansion / compression).** Rolling ATR% (ATR over 10-20 bars divided by close) ranked against its own trailing 100-bar distribution. Expansion = current ATR% >= 70th percentile, compression = <= 30th. Use it as an *entry condition*, not just a stop width: momentum/breakout edges live in expansion, fade edges live in compression. Data supports this on all 8 symbols.
 2. **Realized-vol regime.** 20-bar stdev of returns vs its own percentiles (table above gives the p10/p90 per symbol). A fade on DOGE at vol20 0.045 and at 0.019 are different trades; state which regime your rule assumes.
 3. **Trend regime.** SMA20 slope sign plus close vs SMA50 (both expressible as `indicator` or `cross`). A cheaper, more robust variant: efficiency ratio = |close_t - close_t-20| / sum(|daily moves|); > 0.3 trending, < 0.15 choppy. Cross-asset confirmation: BTC 20d return sign as the market switch.
@@ -49,16 +51,16 @@ Regime discipline - apply to every idea you propose:
 - Every entry rule MUST name the regime it assumes and the regime filter that
   enforces it, as an explicit condition on the same bars (indicator/breakout/
   cross only - the closed signal vocabulary).
-- Allowed regime filters (pick at most two per idea, justify each):
-    VOL_EXP   ATR% (ATR14/close) >= its trailing-100-bar 70th percentile
-    VOL_COMP  ATR% <= trailing-100-bar 30th percentile
-    TREND_UP  SMA20 slope > 0 AND close > SMA50
-    TREND_DN  SMA20 slope < 0 AND close < SMA50
-    CHOPPY    efficiency ratio (20 bars) < 0.15
-    BREADTH   share of OMS-1 universe above SMA20 > 0.75 (risk-on) or < 0.25 (risk-off)
-    FUND_HOT  funding_8h_bps >= trailing 80th pct for 3 consecutive bars
+- Expressible regime conditions (exactly ONE per entry; a second condition becomes its own entry):
+    RSI_MOM   {"type": "indicator", "name": "RSI", "window": 14, "op": ">", "value": 60}
+    RSI_WEAK  {"type": "indicator", "name": "RSI", "window": 14, "op": "<", "value": 40}
+    VOL_EXP   {"type": "indicator", "name": "ATR", "window": 14, "op": ">", "value": <fixed per-symbol level>} (NOT a percentile; re-declare per symbol)
+    VOL_COMP  {"type": "indicator", "name": "ATR", "window": 14, "op": "<", "value": <fixed per-symbol level>}
+    TREND_LVL {"type": "indicator", "name": "SMA", "window": 20, "op": "<", "value": <fixed per-symbol price level>}
+    FUND_CAP  {"type": "carry", "metric": "funding_8h_bps", "op": ">=", "value": 1.0} (cap; > 1.0 never fires)
               (ONLY BTCUSDT ETHUSDT SOLUSDT DOGEUSDT WIFUSDT - never SHIB/PEPE/BONK)
-    FUND_DIV  funding_8h_bps > 0 while close < close[-3]  (longs trapped)
+    FUND_NEG  {"type": "carry", "metric": "funding_8h_bps", "op": "<=", "value": -0.5} (shorts paying)
+    NOT AVAILABLE: ATR-percentile, SMA slope, efficiency ratio, breadth, consecutive-bar counts, BTC/ETH cross-symbol conditions
 - Lookbacks must be <= 50 bars (200 daily bars exist per symbol).
 - If a filter needs funding on a symbol without funding data (SHIBUSDT,
   PEPEUSDT, BONKUSDT - or WIFUSDT before its 34 funding bars), the idea is

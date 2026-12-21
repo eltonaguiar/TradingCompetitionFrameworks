@@ -24,7 +24,7 @@ Requirements:
 - side LONG or SHORT (bearish patterns only with SHORT, bullish only with LONG)
 - signal.type = "candlestick" or "indicator"
 - entry_rule exactly "next bar open"
-- All 8 justification fields
+- All 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic)
 - Clear payer story (who is trapped by the pattern)
 - Honest trials_declared of every pattern set or parameter set you evaluated
 

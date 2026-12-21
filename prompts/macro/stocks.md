@@ -8,7 +8,7 @@ Generate entry ideas for US equities (large-cap, ETFs, select mid-caps) adapted 
 - Universe: large-cap stocks (AAPL, MSFT, GOOGL, AMZN, NVDA, META), ETFs (SPY, QQQ, IWM), select liquid names
 - Signal type: indicator (RSI/SMA/EMA/ATR), breakout, cross (SMA/EMA), candlestick (TA-Lib names adapted), or carry (dividend yield, funding analog)
 - entry_rule: "next bar open" (equity markets: daily or intraday bars)
-- Include all 8 justification fields (why, payer, entry_trigger, timing, invalidation_reason, exit_logic, regime, timeframe)
+- Include all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); timing, regime and timeframe are optional
 - Do not copy existing entries; adapt for equity market microstructure
 - Declare honest trials_declared count
 
@@ -31,7 +31,7 @@ Return a JSON array of stock/ETF entry objects, each with:
 ## Example — AAPL RSI Oversold After Drop
 ```json
 {
-  "idea": "Long AAPL when RSI(7) < 30 after 3-day drop below 200-day SMA AND volume > 50-day average",
+  "idea": "Long AAPL when RSI(7) < 30 (a volume filter is not available in the engine; if worth testing it is its own entry)",
   "pattern_or_indicator": "RSI(7) < 30",
   "full_entry": {
     "agent_id": "trader/stocks-example",
@@ -55,8 +55,8 @@ Return a JSON array of stock/ETF entry objects, each with:
       "timeframe": "1d signal, 5d management"
     }
   },
-  "variants_tested": ["RSI(14)<30", "RSI(21)<30", "volume > 20-day avg vs 50-day avg"],
-  "discarded_reasons": ["RSI(14) too slow — drop already 3 days old", "volume filter too restrictive — n<30", "TP 2:1 too tight — stopped by intraday gap"],
+  "variants_tested": ["RSI(14)<30", "RSI(21)<30", "volume filter (not available in the engine)"],
+  "discarded_reasons": ["RSI(14) too slow — drop already 3 days old", "volume filter cannot be expressed as a signal", "TP 2:1 too tight — stopped by intraday gap"],
   "limitations": ["Gap risk at open erodes edge; earnings calendar may coincide and cause whipsaw"]
 }
 ```

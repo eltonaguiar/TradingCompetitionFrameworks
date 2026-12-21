@@ -24,7 +24,7 @@ vocabulary, for example:
 
 For each idea give: one-sentence idea, which regime it targets, who the payer is,
 why the regime makes that payer exist, the full JSON entry ready for OMS-1
-(8 justification fields, entry_rule exactly "next bar open"), and limitations
+(5 required justification fields: why, payer, entry_trigger, invalidation_reason, exit_logic; entry_rule exactly "next bar open"), and limitations
 (expected trade count on daily bars, funding availability per symbol).
 
 Rules: universe is BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT;

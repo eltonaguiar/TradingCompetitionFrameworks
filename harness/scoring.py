@@ -2,7 +2,7 @@
 
 Implements TCF-1 section 7 (Scoring) and section 8 (Leaderboard columns).
 Pure functions over in-memory data. No I/O beyond reading the entries and bars
-handed to it.
+handed to it, and the one loader (`load_scored_bars`) that builds those bars.
 """
 from __future__ import annotations
 
@@ -20,6 +20,38 @@ N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
+
+
+def load_scored_bars(data_root, season):
+    """Frozen season bars with supplemental funding joined at read time.
+
+    This is the one place scoring decides which bars a rule is replayed on. Callers that
+    hand `bars_by_symbol` to replay_agent/score_agent must build it here, or a carry rule
+    is scored on 18.9% funding coverage while another caller scores it on 100%.
+
+    Fails closed. The supplemental series is applied only when it was checked against the
+    frozen snapshot and agreed on every value checked. It is NOT applied, and the frozen
+    bars are returned unchanged, when:
+      - it disagrees with any value the frozen snapshot already stores (the stored
+        values are the attested ones); or
+      - there was nothing to check against (`stored_agreement` reports checked == 0).
+
+    Nothing-checked is treated as failure, not agreement: a `checked == 0, mismatches == 0`
+    result means no stored value was compared, so nothing is known about whether the
+    reconstruction is trustworthy, and it would otherwise be the one case where an
+    unverified series is applied in full. A season whose snapshot stores no funding at all
+    therefore scores on the frozen bars until it has at least one attested funding value
+    to test the supplement against; it is never scored on an unreconciled backfill.
+    """
+    from . import funding
+    bars = funding.load_season_bars(data_root, season)
+    doc = funding.load_supplemental(data_root, season)
+    if doc is None:
+        return bars
+    checked, mismatches, _ = funding.stored_agreement(bars, doc)
+    if mismatches or not checked:
+        return bars
+    return funding.apply_to_bars(bars, doc)
 
 
 def cost_for(asset_class):

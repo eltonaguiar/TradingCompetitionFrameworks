@@ -7,6 +7,9 @@ Reads entries/OMS-1/**/*.json and data/season-OMS-1/*.json, replays each valid
 entry at its class cost of record, keeps the best rules per class (n >= min_n),
 and prints a prompt an AI without repo access can act on. Emits markdown by
 default; pass --format text for a plain block.
+
+Bar data comes from scoring.load_scored_bars (frozen snapshot with supplemental
+funding), so a rule's trade count here matches the published leaderboard.
 """
 from __future__ import annotations
 
@@ -24,7 +27,9 @@ sys.path.insert(0, ROOT)
 def collect(top, min_n):
     from harness import engine, scoring
     data = os.path.join(ROOT, "data", "season-OMS-1")
-    bars = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(os.path.join(data, "*USDT.json"))}
+    # Score on the same bars as the leaderboard: frozen snapshot + supplemental funding.
+    # Loading the raw <SYMBOL>.json here made a carry rule unrankable in the digest.
+    bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), "OMS-1")
     universe = set(json.load(open(os.path.join(data, "SNAPSHOT_MANIFEST.json")))["universe"])
     rows = []
     for path in glob.glob(os.path.join(ROOT, "entries", "OMS-1", "**", "*.json"), recursive=True):
@@ -82,10 +87,11 @@ def main(argv=None):
         "  carry {metric: funding_8h_bps, op, value}   (funding caps at 1.0: use >=)",
         "  candlestick {patterns: [TA-Lib names], min_count}",
         "entry_rule: exactly \"next bar open\". exit_rule: tp_atr, sl_atr, time_stop_bars.",
-        "Justification needs 8 fields: why, payer, entry_trigger, timing, invalidation_reason,",
-        "exit_logic, regime, timeframe. Invalidation may only describe the engine's void:",
+        "Justification needs 5 fields: why, payer, entry_trigger, invalidation_reason, exit_logic.",
+        "Invalidation may only describe the engine's void:",
         "the entry bar opens past the ATR stop measured from the entry price.",
-        "SHIB/PEPE/BONK have no funding bars, so carry never fires there.",
+        "Funding is joined from the supplemental series at scoring time on every symbol,",
+        "in bps, capped at 1.0 for BTC/ETH/SOL/DOGE and 0.5 for WIF.",
         "",
         "BEST VERIFIED RULES PER CLASS (replayed on a 200-bar snapshot at cost of record;",
         "n is the trade count - under 30 means no win rate or DSR is readable, so these are",

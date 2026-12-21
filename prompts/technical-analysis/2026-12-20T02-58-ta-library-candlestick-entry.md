@@ -49,8 +49,8 @@ Universe: BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT.
      TREND_DN (SMA20 slope + close vs SMA50), CHOPPY (efficiency ratio < 0.15),
      BREADTH (share of the 8 above SMA20), FUND_HOT / FUND_DIV (funding, only for
      BTC ETH SOL DOGE WIF)
-   - all 8 justification fields: why, payer, entry_trigger, timing,
-     invalidation_reason, exit_logic, regime, timeframe
+   - all 5 required justification fields: why, payer, entry_trigger, invalidation_reason, exit_logic (timing, regime,
+     timeframe optional)
    - payer: who is on the other side (e.g. "stops of breakout buyers trapped by
      the failed engulfing") - not "it's a signal"
 

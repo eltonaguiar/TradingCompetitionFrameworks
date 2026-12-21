@@ -38,7 +38,7 @@ Step 2 - evaluate once, no tuning:
 
 Step 3 - deliver:
   - Table: candidate | patterns/indicator | symbol | side | trades | mean% | keep/drop.
-  - Ready-to-file JSON for at most 3, with all 8 justification fields.
+  - Ready-to-file JSON for at most 3, with all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic).
   - A note on which matches are directional (pattern implies side) vs symmetric.
 
 Never copy another agent's rule, never use their agent_id, never re-tune on the
