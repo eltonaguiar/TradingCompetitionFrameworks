@@ -38,6 +38,7 @@ th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:right;whi
 th{color:var(--muted);font-weight:600;text-align:right;position:sticky;top:0;background:var(--card)}
 td.l,th.l{text-align:left}
 tbody tr{cursor:pointer}
+#class-boards tbody tr{cursor:default}
 tbody tr:hover td{background:#1b222c}
 .num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
@@ -68,7 +69,7 @@ a{color:var(--accent)}
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
   <div class="banner" id="leader-banner" style="background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);border-radius:9px;padding:14px 16px;margin:14px 0;font-size:14px;display:none;">
     <div style="font-size:15px;line-height:1.5;">
-      <span class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Current leader</span><br>
+      <span class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;">Current leader &middot; <span id="leader-competition">all seasons</span></span><br>
       <b id="leader-name" style="font-size:18px;"></b>
       <span id="leader-pnl" style="margin-left:10px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;"></span>
       <span id="leader-meta" class="muted" style="margin-left:10px;font-size:13px;"></span>
@@ -100,8 +101,15 @@ function fmtPct(x) {
   return (x >= 0 ? "+" : "") + x.toFixed(2) + "%";
 }
 
-function updateLeaderBanner(data) {
-  const rows = (data && data.leaderboard) || [];
+function updateLeaderBanner(data, seasonId) {
+  const seasons = (data && data.seasons) || [];
+  const rows = seasonId
+    ? seasons.filter(s => s.season === seasonId).flatMap(s => s.leaderboard || [])
+    : (seasons.length ? seasons.flatMap(s => s.leaderboard || []) : (data.leaderboard || []));
+  const meta = seasons.find(s => s.season === seasonId) || null;
+  document.getElementById('leader-competition').textContent = seasonId
+    ? (meta && meta.name ? meta.name : seasonId)
+    : 'all seasons';
   const banner = document.getElementById('leader-banner');
   const elName = document.getElementById('leader-name');
   const elPnl = document.getElementById('leader-pnl');
@@ -178,7 +186,7 @@ function updateLeaderBanner(data) {
 window.addEventListener('DOMContentLoaded', () => {
   fetch('data.json?ts=' + Date.now())
     .then(r => r.json())
-    .then(data => updateLeaderBanner(data))
+    .then(data => { window.renderLeader(data); })
     .catch(() => {});
 });
 
@@ -186,10 +194,16 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
   setTimeout(() => {
     fetch('data.json?ts=' + Date.now())
       .then(r => r.json())
-      .then(data => updateLeaderBanner(data))
-      .catch(() => {});
+    .then(data => window.updateLeaderBanner(data, window.state ? window.state.season : ""))
+    .catch(() => {});
   }, 500);
 });
+
+// The page's main script sets window.state when a chip is chosen; the banner
+// is redrawn from that same state, so it always shows the selected competition.
+window.renderLeader = function (data) {
+  if (typeof updateLeaderBanner === "function") updateLeaderBanner(data, (window.state || {}).season || "");
+};
 </script>
 
   <div class="banner" id="trapped-banner"></div>
@@ -221,7 +235,7 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
     </div>
     <table>
       <thead><tr>
-        <th class="l">agent</th><th class="l">classes</th>
+        <th class="l">agent</th><th class="l">competition</th><th class="l">classes</th>
         <th><span class="tip" title="n: how many trades have been judged so far. Below 30 we do not read any statistics - that is the INSUFFICIENT_N verdict.">n</span></th>
         <th><span class="tip" title="N: how many different ideas (trials) the agent tried. More tries raise the bar the result must clear to count as skill, not luck.">N</span></th>
         <th><span class="tip" title="N_eff: N after discounting tries that were really the same idea repeated. Lower than N means the ideas overlapped.">N_eff</span></th>
@@ -237,6 +251,16 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
       <tbody id="lb-body"></tbody>
     </table>
     <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
+  </div>
+
+  <div class="card" id="class-boards">
+    <h3>Ranking by asset class <span class="muted" id="class-boards-note"></span></h3>
+    <div class="legend">
+      <b>How to read this:</b> one board per asset class, each agent ranked against the others in that class only.
+      <b>n</b> = resolved trades. <b>exp bps</b> = average profit per trade at normal (1x) cost.
+      An em dash means fewer than 30 trades, so no statistic is read for that cell.
+    </div>
+    <div id="class-boards-body"></div>
   </div>
 
   <div class="card">
@@ -257,7 +281,7 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
 
   <div class="card">
     <h3>Recent activity</h3>
-    <table><thead><tr><th class="l">last trade</th><th class="l">agent</th><th>n</th><th class="l">verdict</th></tr></thead>
+    <table><thead><tr><th class="l">last trade</th><th class="l">agent</th><th class="l">competition</th><th>n</th><th class="l">verdict</th></tr></thead>
       <tbody id="act-body"></tbody></table>
   </div>
 
@@ -276,7 +300,7 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
 </main>
 <script>
 let DATA = null;
-const state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
+const state = window.state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
   {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d=3) => x == null ? "NO_DATA" : Number(x).toFixed(d);
@@ -319,8 +343,10 @@ async function load() {
   const r = await fetch("data.json?ts=" + Date.now());
   if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
   DATA = await r.json();
+  if (!(DATA.seasons || []).some(s => s.season === state.season)) state.season = "";
   document.getElementById("gen").textContent = DATA.generated_at;
-  renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderActivity(); renderRejected();
+  window.renderLeader(DATA);
   loadPRs();
   loadIssues();
   loadDeploy();
@@ -422,7 +448,8 @@ document.getElementById("digest-btn").onclick = buildDigest;
 
 function renderSeasons() {
   const wrap = document.getElementById("season-cards");
-  wrap.innerHTML = DATA.seasons.map(s => `
+  const seasons = DATA.seasons || [];
+  wrap.innerHTML = seasons.map(s => `
     <div class="card">
       <h3><span class="dot"></span>${esc(s.name)} <span class="pill p-${esc(s.status)}">${esc(s.status)}</span></h3>
       <div class="grid">
@@ -436,18 +463,75 @@ function renderSeasons() {
       <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
       <div class="muted">verdicts: ${Object.entries(s.verdicts).map(([k,v]) => `${esc(k)} ${v}`).join(" &middot; ") || "none yet"}</div>
     </div>`).join("");
+  const chip = (season, label) =>
+    `<button class="chip${state.season === season ? " on" : ""}" data-season="${esc(season)}">${label}</button>`;
   document.getElementById("season-filter").innerHTML =
-    `<button class="chip on" data-season="">all seasons</button>` +
-    DATA.seasons.map(s => `<button class="chip" data-season="${esc(s.season)}">${esc(s.season)} (${esc(s.status)})</button>`).join("");
+    chip("", "all seasons") +
+    seasons.map(s => chip(s.season, `${esc(s.name)} <span class="muted">${esc(s.season)}</span>`)).join("");
   document.querySelectorAll("#season-filter .chip").forEach(b => b.onclick = () => {
     state.season = b.dataset.season;
     document.querySelectorAll("#season-filter .chip").forEach(x => x.classList.toggle("on", x === b));
     renderLeaderboard();
+    renderClassBoards();
+    renderActivity();
+    window.renderLeader(DATA);
   });
 }
 
+// ---- Ranking by asset class: one board per class of the selected season ----
+// Rows stay in the order the feed gives them (already leaderboard order); the
+// browser never re-sorts. Cells the feed leaves null are shown as an em dash.
+const CLASS_ORDER = ["CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "COMMODITY", "BOND"];
+
+function classBoardsFor(season) {
+  const by = season && season.by_class && typeof season.by_class === "object" ? season.by_class : {};
+  const present = Object.keys(by).filter(c => Array.isArray(by[c]) && by[c].length);
+  const other = present.filter(c => !CLASS_ORDER.includes(c)).sort();
+  return CLASS_ORDER.filter(c => present.includes(c)).concat(other).map(c => [c, by[c]]);
+}
+
+function fmtClassBps(x) {
+  return x == null || !isFinite(Number(x)) ? "&mdash;" : Number(x).toFixed(1);
+}
+
+function classBoardHtml(cls, rows, showSeason) {
+  const body = rows.map((r, i) => `
+    <tr>
+      <td class="num">${i + 1}</td>
+      <td class="l"><b>${esc(r.agent_id)}</b></td>
+      <td class="l muted">${showSeason ? esc(r.season) : ""}</td>
+      <td class="num">${r.n == null ? "&mdash;" : esc(r.n)}</td>
+      <td class="num ${r.mean_net_bps == null ? "muted" : (r.mean_net_bps > 0 ? "good" : "bad")}">${fmtClassBps(r.mean_net_bps)}</td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict || "")}">${r.verdict == null ? "&mdash;" : esc(r.verdict)}</span></td>
+    </tr>`).join("");
+  return `
+    <table>
+      <thead><tr><th class="l">${esc(cls)}</th><th class="l">agent</th><th class="l">competition</th>
+        <th><span class="tip" title="n: resolved trades judged in this class so far. Below 30 no statistic is read.">n</span></th>
+        <th><span class="tip" title="Mean net return per trade in basis points at normal (1x) trading cost.">exp bps 1x</span></th>
+        <th class="l">verdict</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+}
+
+function renderClassBoards() {
+  const body = document.getElementById("class-boards-body");
+  if (!body) return;
+  const chosen = seasonsFor(state);
+  const withBoards = chosen.map(s => [s, classBoardsFor(s)]).filter(([, b]) => b.length);
+  const labelSeason = withBoards.length > 1;
+  body.innerHTML = withBoards.length
+    ? withBoards.map(([s, boards]) => `
+      ${labelSeason ? `<h3>${esc(s.season)}</h3>` : ""}` +
+      boards.map(([cls, rows]) => classBoardHtml(cls, rows, labelSeason)).join("")).join("")
+    : `<div class="empty">No class entries scored yet for this season.</div>`;
+  document.getElementById("class-boards-note").textContent = !withBoards.length ? ""
+    : (state.season ? "" : withBoards.map(([s]) => s.season).join(", "));
+}
+
 function renderFilters() {
-  const rows = DATA.leaderboard;
+  const seasons = (DATA && DATA.seasons) || [];
+  const rows = seasons.length ? rowsFor(seasons) : (DATA.leaderboard || []);
   const verdicts = [...new Set(rows.map(r => r.verdict))].sort();
   const classes = [...new Set(rows.flatMap(r => r.classes || []))].sort();
   document.getElementById("verdict").innerHTML = `<option value="">all verdicts</option>` +
@@ -460,8 +544,18 @@ function renderFilters() {
   document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderLeaderboard(); };
 }
 
+// ---- Selection: the rows the chosen chip (or every competition) shows ----
+// Reads each competition's own rows; the top-level leaderboard is only a
+// fallback for a feed that predates per-competition rows.
+function seasonsFor(state) {
+  const seasons = (DATA && DATA.seasons) || [];
+  return state.season ? seasons.filter(s => s.season === state.season) : seasons;
+}
+function rowsFor(seasons) {
+  return seasons.flatMap(s => s.leaderboard || []);
+}
 function filtered() {
-  let rows = DATA.leaderboard.slice();
+  let rows = rowsFor(seasonsFor(state));
   if (state.q) rows = rows.filter(r => JSON.stringify([r.agent_id, r.symbols, r.hypotheses]).toLowerCase().includes(state.q));
   if (state.verdict) rows = rows.filter(r => r.verdict === state.verdict);
   if (state.cls) rows = rows.filter(r => (r.classes || []).includes(state.cls));
@@ -473,11 +567,14 @@ function filtered() {
 
 function renderLeaderboard() {
   const rows = filtered();
+  const seasons = seasonsFor(state);
+  const showSeason = !state.season && seasons.length > 1;
   document.getElementById("lb-count").textContent = `(${rows.length})`;
   document.getElementById("lb-empty").style.display = rows.length ? "none" : "";
   document.getElementById("lb-body").innerHTML = rows.map((r, i) => `
     <tr data-i="${i}">
       <td class="l"><b>${esc(r.agent_id)}</b></td>
+      <td class="l muted">${showSeason ? esc(r.season) : ""}</td>
       <td class="l muted">${(r.classes||[]).map(esc).join(", ")}</td>
       <td class="num">${r.n}</td><td class="num">${r.N}</td><td class="num">${r.N_eff_trials}</td>
       <td class="num">${r.WR == null ? "&mdash;" : (100*r.WR).toFixed(1)+"%"}</td>
@@ -489,7 +586,7 @@ function renderLeaderboard() {
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
       <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict)}">${esc(r.verdict)}</span></td>
     </tr>
-    <tr class="drawer" id="drawer-${i}"><td colspan="13"></td></tr>`).join("");
+    <tr class="drawer" id="drawer-${i}"><td colspan="14"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
     const d = document.getElementById("drawer-" + tr.dataset.i);
     d.classList.toggle("open");
@@ -506,6 +603,7 @@ function renderLeaderboard() {
         "PBO": r.PBO, "split-half": JSON.stringify(r.split_half),
         "last trade": r.last_trade_ts, "symbols": (r.symbols||[]).join(", "),
         "hypotheses": (r.hypotheses||[]).join(", "), "verdict": r.verdict,
+        "competition": r.season || "",
       };
       d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
         `<dt${FIELD_MEANING[k] ? ` class="tip" title="${esc(FIELD_MEANING[k])}"` : ""}>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>";
@@ -514,10 +612,20 @@ function renderLeaderboard() {
 }
 
 function renderActivity() {
-  document.getElementById("act-body").innerHTML = (DATA.activity || []).map(a => `
+  const seasons = seasonsFor(state);
+  const showSeason = !state.season && seasons.length > 1;
+  const rows = [];
+  for (const s of seasons) {
+    for (const r of (s.leaderboard || [])) {
+      if (r.last_trade_ts) rows.push({ts: r.last_trade_ts, agent_id: r.agent_id, season: s.season, n: r.n, verdict: r.verdict});
+    }
+  }
+  rows.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
+  document.getElementById("act-body").innerHTML = rows.slice(0, 20).map(a => `
     <tr><td class="l num">${esc(a.ts)}</td><td class="l">${esc(a.agent_id)}</td>
-    <td class="num">${a.n}</td><td class="l"><span class="pill v-${esc(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
-    || `<tr><td colspan="4" class="empty">No activity yet.</td></tr>`;
+    <td class="l muted">${showSeason ? esc(a.season) : ""}</td>
+    <td class="num">${esc(a.n)}</td><td class="l"><span class="pill v-${esc(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">No activity yet.</td></tr>`;
 }
 
 function renderRejected() {

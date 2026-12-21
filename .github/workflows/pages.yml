@@ -16,7 +16,8 @@ on:
       - "entries/**"
       - "scripts/build_dashboard_feed.py"
       - "scripts/refresh_dashboard.py"
-      - "data/season-OMS-1/**"
+      - "competitions.json"
+      - "data/**"
       - ".github/workflows/pages.yml"
 
 permissions:

@@ -15,13 +15,45 @@ from . import indicators
 ASSET_CLASSES = {"CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "FUTURES",
                  "COMMODITY", "BOND", "PENNY_STOCK", "MUTUAL_FUND", "OPTIONS"}
 
-# Class of record for the OMS-1 universe (seasons/OMS-1/README.md): majors pay the
-# CRYPTO cost, meme tokens pay the MEMECOIN cost. Extended, never guessed, per season.
+# Class of record for the OMS-1 universe (seasons/OMS-1/README.md) and the XM-1
+# multi-asset universe (seasons/XM-1/README.md): majors pay the CRYPTO cost, meme
+# tokens the MEMECOIN cost, and each non-crypto symbol the measured cost of its
+# own class. Extended, never guessed, per season.
 SYMBOL_CLASS = {
     "BTCUSDT": "CRYPTO", "ETHUSDT": "CRYPTO", "SOLUSDT": "CRYPTO",
     "DOGEUSDT": "MEMECOIN", "SHIBUSDT": "MEMECOIN", "PEPEUSDT": "MEMECOIN",
     "WIFUSDT": "MEMECOIN", "BONKUSDT": "MEMECOIN",
+    # XM-1: tickers are stored without the Yahoo Finance suffix (=X, =F)
+    "AAPL": "EQUITY", "MSFT": "EQUITY", "NVDA": "EQUITY",
+    "SPY": "ETF", "QQQ": "ETF", "GLD": "ETF",
+    "EURUSD": "FOREX", "GBPUSD": "FOREX", "USDJPY": "FOREX",
+    "GC=F": "COMMODITY", "CL=F": "COMMODITY",
+    "TLT": "BOND", "IEF": "BOND",
 }
+
+
+def class_of(symbol, asset_class=None):
+    """Class of record for ``symbol``; KeyError when the symbol has none.
+
+    Every symbol is mapped by hand per season; an unmapped symbol has no measured
+    cost to score at, so it is never guessed from its name. When ``asset_class``
+    is supplied it must agree with the class of record, else ValueError carries
+    the same contradiction text ``validate_entry`` reports.
+    """
+    try:
+        expected = SYMBOL_CLASS[symbol]
+    except KeyError:
+        raise KeyError("no class of record for symbol %r (not in SYMBOL_CLASS)"
+                       % (symbol,)) from None
+    if asset_class is not None and asset_class != expected:
+        raise ValueError(_contradiction(asset_class, symbol, expected))
+    return expected
+
+
+def _contradiction(asset_class, symbol, expected):
+    return ("asset_class %r contradicts symbol %r (expected %r; see "
+            "the season README for the cost of record)"
+            % (asset_class, symbol, expected))
 
 # Classes with a measured round-trip cost of record (COMPETITION_RULES.md s6).
 # FUTURES, MUTUAL_FUND and OPTIONS have no cost of record yet; scoring refuses
@@ -75,11 +107,13 @@ def validate_entry(entry, universe=None):
         # asset_class selects the cost of record (seasons/OMS-1/README.md:
         # memecoins 70 bp, majors 9.97 bp), so a mismatch silently misprices the
         # entry -- in either direction. Same rationale as the universe check.
-        expected = SYMBOL_CLASS.get(sym)
+        try:
+            expected = class_of(sym)
+        except KeyError:
+            # not a mapped symbol: only the universe check above applies to it
+            expected = None
         if expected and entry.get("asset_class") != expected:
-            errors.append("asset_class %r contradicts symbol %r (expected %r; see "
-                          "seasons/OMS-1/README.md for the cost of record)"
-                          % (entry.get("asset_class"), sym, expected))
+            errors.append(_contradiction(entry.get("asset_class"), sym, expected))
 
     sig = entry.get("signal")
     if not isinstance(sig, dict):

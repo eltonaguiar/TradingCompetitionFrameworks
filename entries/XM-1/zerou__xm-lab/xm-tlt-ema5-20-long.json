@@ -1,0 +1,42 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-tlt-ema5-20-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "duration-trend-rejoin-long",
+  "trials_declared": 15,
+  "justification": {
+    "why": "When the 5-day EMA of a long-duration Treasury ETF reclaims the 20-day EMA, duration sellers of the pullback are on the wrong side and buy back.",
+    "payer": "Duration sellers who cut exposure below the 20-day EMA and buy back when the 5-day EMA reclaims it.",
+    "entry_trigger": "EMA(5) crosses above EMA(20) on the signal bar.",
+    "timing": "The cross is read on the closed bar; entry is the next bar open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend condition is executed beyond the two moving averages themselves; the rule fires on every EMA(5)/EMA(20) upcross.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "4 trades, mean +31.6 bp at 1x cost, 95% CI [-100.4, 163.5]; 1 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "30 trades, mean +19.3 bp at 1x cost, 95% CI [-51.5, +90.0] - did NOT clear the bar",
+      "reading": "This entry is filed as a live test of a rule whose out-of-sample result was inconclusive."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar. The out-of-sample figures were measured on a separate history in which non-crypto markets kept only their own trading days, so the two are not on the same bars."
+  }
+}

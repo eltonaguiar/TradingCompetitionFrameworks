@@ -1,7 +1,13 @@
 name: digest-prompt
 
-# On-demand: build a self-contained prompt of the top strategies per asset
-# class, for AIs that cannot read the repo. Download the artifact and paste it.
+# Builds the digest prompt of the top strategies per asset class, for AIs that
+# cannot read the repo. Download the artifact and paste it.
+#
+# The set of digests follows competitions.json at the repo root: one digest file
+# per active competition listed there, plus one combined file covering all of
+# them. A competition that is added to (or removed from) that list is picked up
+# by the next run with no edit to this workflow. Nothing is written to the repo
+# and nothing is committed; the digest files are uploaded as a workflow artifact.
 
 on:
   workflow_dispatch:
@@ -12,6 +18,10 @@ on:
       min_n:
         description: "minimum trades for a rule to count"
         default: "3"
+      season:
+        description: "season id, or the word all for every active competition; empty means all"
+        type: string
+        default: ""
   schedule:
     - cron: "41 7 * * *"      # daily snapshot of the digest
 
@@ -26,15 +36,56 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build the digest prompt
+      - name: Select the competitions to digest
+        id: select
+        env:
+          SEASON_INPUT: ${{ github.event.inputs.season }}
         run: |
-          python scripts/digest_prompt.py --top "${{ github.event.inputs.top || '3' }}" \
-            --min-n "${{ github.event.inputs.min_n || '3' }}" --out digest_prompt.md
-          echo "### Digest prompt" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          head -60 digest_prompt.md >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          selected="${SEASON_INPUT:-all}"
+          echo "season=$selected" >> "$GITHUB_OUTPUT"
+          python scripts/build_digests.py --validate "$selected" || {
+            echo "::error::season '$selected' is not an active competition in competitions.json; no digest was built"
+            exit 1
+          }
+      - name: Build the digests
+        env:
+          SEASON_INPUT: ${{ steps.select.outputs.season }}
+          TOP: ${{ github.event.inputs.top || '3' }}
+          MIN_N: ${{ github.event.inputs.min_n || '3' }}
+        run: |
+          if [ "$SEASON_INPUT" = "all" ]; then
+            python scripts/build_digests.py --out-dir digests --top "$TOP" --min-n "$MIN_N"
+          else
+            mkdir -p digests
+            python scripts/digest_prompt.py --season "$SEASON_INPUT" --top "$TOP" --min-n "$MIN_N" \
+              --out "digests/$SEASON_INPUT.md"
+          fi
+      - name: List the digest files in the job summary
+        run: |
+          find digests -name '*.md' -type f -print0 | sort -z | xargs -0 -r sha256sum > digests-sha256.txt
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          active = [c["season"] for c in json.load(open("competitions.json"))["active_competitions"]]
+          print("### Digest files (produced by this run; sha256 in digests-sha256.txt)")
+          print()
+          for path in sorted(glob.glob("digests/*.md")):
+              name = os.path.basename(path)
+              if name == "all.md":
+                  print("- `%s`: all %d active competitions (%s)" % (path, len(active), ", ".join(active)))
+                  continue
+              opening = [line for line in open(path, encoding="utf-8").read().splitlines()
+                         if line.startswith("You are helping design entries for TCF ")]
+              season = name[:-3]
+              if season in active and any(" TCF %s " % season in line for line in opening):
+                  print("- `%s`: competition %s" % (path, season))
+              else:
+                  print("- `%s`: WARNING - not an active competition digest" % path)
+          print("```")
+          print(open("digests-sha256.txt").read(), end="")
+          print("```")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: digest-prompt
-          path: digest_prompt.md
+          path: digests/*.md
+          if-no-files-found: error

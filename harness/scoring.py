@@ -72,6 +72,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
 
+    # per-class rows (``leaderboard_by_class`` reads them off the agent row)
+    by_class = _class_rows(agent_id, entries, trades, bars_by_symbol,
+                           max(declared) if declared else 0, avg_corr)
+
     row = {
         "agent_id": agent_id,
         "entries": len(entries),
@@ -88,10 +92,49 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "allocation": None, "equity_final": None, "max_dd": None,
         "ruin": None, "account_verdict": None, "equity_curve": None,
         "n_filled": None, "n_skipped": None,
+        "by_class": by_class,
     }
     if n < MIN_RESOLVED:
         return row
 
+    row.update(_trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials))
+
+    # Account-level portfolio simulation
+    try:
+        alloc = portfolio.allocation_from_entries(entries)
+        n_bars = max(len(b) for b in bars_by_symbol.values()) if bars_by_symbol else None
+        if n_bars:
+            sim = portfolio.simulate(trades, allocation=alloc, n_bars=n_bars)
+            row["allocation"] = alloc
+            row["equity_final"] = sim["final_equity"]
+            row["max_dd"] = sim["max_dd_pct"]
+            row["ruin"] = sim["ruin"]
+            row["account_verdict"] = sim["account_verdict"]
+            row["equity_curve"] = sim["equity_curve"]
+            row["n_filled"] = sim["n_filled"]
+            row["n_skipped"] = sim["n_skipped"]
+    except ValueError:
+        # invalid allocation block in an entry - leave account fields as None
+        pass
+
+    row["verdict"] = _verdict(row, n)
+    return row
+
+
+def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
+    """Per-trade statistics shared by the agent row and each per-class row.
+
+    ``trades`` are one agent's replays (all of them, or those of one asset
+    class), ``nets`` their net_pct list at 1x cost, ``entries`` the entries they
+    came from, and ``n_eff_trials`` the deflated-Sharpe trial count. Returns
+    the fields ``score_agent`` merges into its row; ``_class_rows`` merges the
+    same fields into a per-class row, so every per-class figure (WR, PF_1x/PF_2x,
+    expectancy, CI95, t, DSR, PBO, split_half, baseline) is computed by the same
+    code as the agent-level one.
+    """
+    n = len(nets)
+    stamps = [t["entry_ts"] for t in trades]
+    row = {}
     wins = [x for x in nets if x > 0]
     losses = [x for x in nets if x <= 0]
     gross_win = sum(wins)
@@ -155,27 +198,54 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row["PBO"] = _pbo(entries, trades, bars_by_symbol)
     h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
-
-    # Account-level portfolio simulation
-    try:
-        alloc = portfolio.allocation_from_entries(entries)
-        n_bars = max(len(b) for b in bars_by_symbol.values()) if bars_by_symbol else None
-        if n_bars:
-            sim = portfolio.simulate(trades, allocation=alloc, n_bars=n_bars)
-            row["allocation"] = alloc
-            row["equity_final"] = sim["final_equity"]
-            row["max_dd"] = sim["max_dd_pct"]
-            row["ruin"] = sim["ruin"]
-            row["account_verdict"] = sim["account_verdict"]
-            row["equity_curve"] = sim["equity_curve"]
-            row["n_filled"] = sim["n_filled"]
-            row["n_skipped"] = sim["n_skipped"]
-    except ValueError:
-        # invalid allocation block in an entry - leave account fields as None
-        pass
-
-    row["verdict"] = _verdict(row, n)
     return row
+
+
+def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_corr):
+    """Per-asset-class rows for one agent, keyed by asset class.
+
+    Each row is scored from that agent's entries of one class only, with the
+    fields ``_trade_stats`` supplies (so it carries the same WR/PF/CI/DSR/PBO
+    figures as an agent row) plus ``entries`` (entries of the class), ``n`` and
+    ``trades`` (the class's resolved replays) and ``mean_net_bps`` (expectancy at
+    1x cost). The DSR trial count is the class's own entry count, raised to the
+    agent's declared trial count when that is higher. Below MIN_RESOLVED trades
+    only the mean is defined and the verdict is INSUFFICIENT_N.
+    """
+    rows = {}
+    classes = sorted({e["asset_class"] for e in entries})
+    for cls in classes:
+        cls_entries = [e for e in entries if e["asset_class"] == cls]
+        cls_trades = [t for t in trades if t["asset_class"] == cls]
+        nets = [t["net_pct"] for t in cls_trades]
+        row = {
+            "agent_id": agent_id, "asset_class": cls,
+            "entries": len(cls_entries), "n": len(nets), "trades": cls_trades,
+            "mean_net_bps": round(stats.mean(nets) * 100.0, 2) if nets else None,
+        }
+        if len(nets) >= MIN_RESOLVED:
+            n_eff = stats.effective_trials(max(2, max(len(cls_entries), declared_floor)), avg_corr)
+            row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
+            row["mean_net_bps"] = row["expectancy_bps"]
+        row["verdict"] = _verdict(row, len(nets))
+        rows[cls] = row
+    return rows
+
+
+def leaderboard_by_class(rows):
+    """Leaderboard per asset class: {asset_class: [per-class rows in rank order]}.
+
+    ``rows`` are ``score_agent`` rows (each carries its per-class rows under
+    ``by_class``); each class list holds one row per agent that entered that
+    class, sorted the way ``leaderboard`` sorts (verdict rank, then mean net
+    return descending). Classes no agent entered are absent.
+    """
+    by_class = {}
+    for r in rows:
+        for cls, cls_row in r["by_class"].items():
+            by_class.setdefault(cls, []).append(cls_row)
+    return {cls: leaderboard(cls_rows, mean_field="mean_net_bps")
+            for cls, cls_rows in by_class.items()}
 
 
 def _fmt(x):
@@ -225,8 +295,13 @@ def _verdict(row, n):
     return "NOT_PROVEN"
 
 
-def leaderboard(rows):
+def leaderboard(rows, mean_field="expectancy_bps"):
+    """Rows in rank order: verdict rank, then mean net return (bps) descending.
+
+    Agent rows carry the mean as ``expectancy_bps``; per-class rows as
+    ``mean_net_bps`` (``leaderboard_by_class``), hence ``mean_field``.
+    """
     order = {"PROVEN_T2": 0, "NOT_PROVEN": 1, "UNDER-POWERED": 2,
              "INSUFFICIENT_N": 3, "KILLED": 4}
     return sorted(rows, key=lambda r: (order.get(r["verdict"], 9),
-                                       -(r.get("expectancy_bps") or -1e9)))
+                                       -(r.get(mean_field) or -1e9)))

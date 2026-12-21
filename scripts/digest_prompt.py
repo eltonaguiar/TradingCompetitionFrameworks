@@ -1,12 +1,15 @@
 """Build a self-contained prompt: top strategies per asset class, no GitHub needed.
 
 Usage:
-  python scripts/digest_prompt.py [--top 3] [--min-n 3] [--out digest_prompt.md]
+  python scripts/digest_prompt.py --season <id> [--top 3] [--min-n 3] [--out digest.md]
 
-Reads entries/OMS-1/**/*.json and data/season-OMS-1/*.json, replays each valid
-entry at its class cost of record, keeps the best rules per class (n >= min_n),
-and prints a prompt an AI without repo access can act on. Emits markdown by
-default; pass --format text for a plain block.
+The competition is one of the active competitions in competitions.json; any other
+season id exits with status 2. Reads entries/<season>/**/*.json and the bars of
+data/season-<season>/, replays each valid entry at its class cost of record
+(harness.scoring.CLASS_COST_BP), keeps the best rules per class (n >= min_n),
+and prints a prompt an AI without repo access can act on. Every competition fact
+in the prompt (name, universe, classes and costs, funding, bars) is read from the
+competition record, the engine and the snapshot, never typed here.
 """
 from __future__ import annotations
 
@@ -20,23 +23,68 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+INTERVAL_NAMES = {"1d": "daily", "1h": "hourly"}
 
-def collect(top, min_n):
+
+def load_competitions():
+    """Every active competition record, as listed in competitions.json."""
+    with open(os.path.join(ROOT, "competitions.json"), encoding="utf-8") as fh:
+        return json.load(fh)["active_competitions"]
+
+
+def find_competition(season, competitions=None):
+    """The record of active competition ``season``, or None when it is not active."""
+    if competitions is None:
+        competitions = load_competitions()
+    for record in competitions:
+        if record["season"] == season:
+            return record
+    return None
+
+
+def load_snapshot(competition):
+    """The frozen snapshot manifest of data/season-<season>/."""
+    path = os.path.join(ROOT, "data", "season-" + competition["season"], "SNAPSHOT_MANIFEST.json")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def load_bars(competition):
+    """(bars per symbol, universe) of the competition's snapshot at data/season-<season>/."""
+    manifest = load_snapshot(competition)
+    data = os.path.join(ROOT, "data", "season-" + competition["season"])
+    bars = {}
+    for symbol in manifest["universe"]:
+        path = os.path.join(data, symbol + ".json")
+        if not os.path.isfile(path):
+            raise FileNotFoundError("no bar file for %s in %s" % (symbol, data))
+        with open(path, encoding="utf-8") as fh:
+            bars[symbol] = json.load(fh)
+    return bars, set(manifest["universe"])
+
+
+def collect(competition, top, min_n):
+    """Replay every valid entry of the competition; return the best ``top`` rules per class.
+
+    Rules are ranked by mean net return over their trades, and only rules with at
+    least ``min_n`` trades count.
+    """
     from harness import engine, scoring
-    data = os.path.join(ROOT, "data", "season-OMS-1")
-    bars = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(os.path.join(data, "*USDT.json"))}
-    universe = set(json.load(open(os.path.join(data, "SNAPSHOT_MANIFEST.json")))["universe"])
+    bars, universe = load_bars(competition)
+    season = competition["season"]
     rows = []
-    for path in glob.glob(os.path.join(ROOT, "entries", "OMS-1", "**", "*.json"), recursive=True):
+    for path in glob.glob(os.path.join(ROOT, "entries", season, "**", "*.json"), recursive=True):
         try:
-            e = json.load(open(path))
+            with open(path, encoding="utf-8") as fh:
+                e = json.load(fh)
         except (OSError, ValueError):
             continue
         if not isinstance(e, dict) or e.get("symbol") not in bars:
             continue
         if engine.validate_entry(e, universe=universe):
             continue
-        tr = engine.replay(e, bars[e["symbol"]], 0, scoring.CLASS_COST_BP.get(e.get("asset_class"), 0))
+        cost = scoring.cost_for(e.get("asset_class"))
+        tr = engine.replay(e, bars[e["symbol"]], 0, cost)
         if len(tr) < min_n:
             continue
         nets = [t["net_pct"] for t in tr]
@@ -48,33 +96,67 @@ def collect(top, min_n):
         best.setdefault(r["class"], []).append(r)
     return {c: rs[:top] for c, rs in best.items()}, bars
 
-
-def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--top", type=int, default=3)
-    ap.add_argument("--min-n", type=int, default=3)
-    ap.add_argument("--format", choices=("markdown", "text"), default="markdown")
-    ap.add_argument("--out", default=None)
-    args = ap.parse_args(argv)
-    from harness import engine, scoring
-    best, _ = collect(args.top, args.min_n)
-    now = _dt.datetime.now(_dt.timezone.utc)
+def _stamp(now):
+    """The DIGEST GENERATED line for ``now`` (UTC datetime)."""
     try:
         from zoneinfo import ZoneInfo
         local = now.astimezone(ZoneInfo("America/New_York"))
     except Exception:  # no tzdata: December is EST = UTC-5
         local = now - _dt.timedelta(hours=5)
-    stamp = local.strftime("%Y-%m-%d %H:%M %Z")
+    return "DIGEST GENERATED: %s (%s UTC) - regenerate if older than the latest entries." % (
+        local.strftime("%Y-%m-%d %H:%M %Z"), now.strftime("%Y-%m-%dT%H:%MZ"))
+
+
+def class_line(competition):
+    """The CLASS OF RECORD line: each symbol's class from the engine, each cost from scoring."""
+    from harness import engine, scoring
+    by_class = {}
+    for symbol in competition["universe"]:
+        try:
+            cls = engine.class_of(symbol)
+        except KeyError:
+            cls = None
+        by_class.setdefault(cls, []).append(symbol)
+    parts = []
+    for cls in sorted(by_class, key=lambda c: (c is not None, c)):
+        symbols = " ".join(by_class[cls])
+        if cls is None:
+            parts.append("no class of record = %s" % symbols)
+            continue
+        cost = scoring.cost_for(cls)
+        cost_text = "no cost of record" if cost is None else "%g bp" % cost
+        parts.append("%s (%s) = %s" % (cls, cost_text, symbols))
+    return "CLASS OF RECORD (sets cost, must match the symbol): " + "; ".join(parts) + "."
+
+
+def bar_text(bars, interval):
+    """How many bars of which interval each rule was replayed on."""
+    interval_name = INTERVAL_NAMES.get(interval, interval)
+    counts = sorted({len(b) for b in bars.values()})
+    span = str(counts[0]) if len(counts) == 1 else "%d to %d" % (counts[0], counts[-1])
+    return "%s %s bars per symbol" % (span, interval_name)
+
+
+def render(competition, top, min_n, now=None):
+    """The digest text of one active competition."""
+    from harness import scoring
+    if now is None:
+        now = _dt.datetime.now(_dt.timezone.utc)
+    best, bars = collect(competition, top, min_n)
+    replayed = bar_text(bars, load_snapshot(competition)["interval"])
+    classes = sorted(set(competition["classes"]) | set(best))
     lines = [
-        "DIGEST GENERATED: %s (%s UTC) - regenerate if older than the latest entries." % (
-            stamp, now.strftime("%Y-%m-%dT%H:%MZ")),
+        _stamp(now),
         "",
-        "You are helping design entries for TCF OMS-1 (paper only). You have NO access to the",
+        "You are helping design entries for TCF %s (paper only): %s. You have NO access to the" % (
+            competition["season"], competition["name"]),
         "repository, so every rule you need is below.",
         "",
-        "UNIVERSE: BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT",
-        "CLASS OF RECORD (sets cost, must match the symbol): BTC/ETH/SOL = CRYPTO (9.97 bp);",
-        "DOGE/SHIB/PEPE/WIF/BONK = MEMECOIN (70 bp).",
+        "UNIVERSE: %s" % " ".join(competition["universe"]),
+        class_line(competition),
+        "BARS: %s. Every rule below is a snapshot replay on the frozen snapshot of %s," % (
+            competition["bars"], replayed),
+        "not forward performance.",
         "SIGNAL VOCABULARY (exactly one per entry, no AND/OR):",
         "  indicator {name: RSI|SMA|EMA|ATR, op, value, window}",
         "  breakout {lookback, buffer_atr}   (buffer_atr is IGNORED by the engine)",
@@ -85,28 +167,52 @@ def main(argv=None):
         "Justification needs 8 fields: why, payer, entry_trigger, timing, invalidation_reason,",
         "exit_logic, regime, timeframe. Invalidation may only describe the engine's void:",
         "the entry bar opens past the ATR stop measured from the entry price.",
-        "SHIB/PEPE/BONK have no funding bars, so carry never fires there.",
+        "FUNDING: %s." % competition["funding"],
         "",
-        "BEST VERIFIED RULES PER CLASS (replayed on a 200-bar snapshot at cost of record;",
-        "n is the trade count - under 30 means no win rate or DSR is readable, so these are",
-        "leads, not proof):",
+        "BEST VERIFIED RULES PER CLASS (snapshot replay at cost of record,",
+        "not forward performance; n is the trade count - under %d means no win rate or DSR is" % scoring.MIN_RESOLVED,
+        "readable, so these are leads, not proof):",
     ]
-    for cls in sorted(best):
+    for cls in classes:
         lines.append("")
+        if not best.get(cls):
+            lines.append("%s: no rule with at least %d trades qualified in this snapshot." % (cls, min_n))
+            continue
         lines.append("%s:" % cls)
         for r in best[cls]:
             lines.append("  - %s %s %s | exit %s | n=%d mean=%+.2f%% | agent %s" % (
                 r["symbol"], r["side"], json.dumps(r["signal"]), json.dumps(r["exit"]),
                 r["n"], r["mean"], r["agent"]))
+    if not best:
+        lines += ["", "No rule in %s reached %d trades in this snapshot, so no class has a lead." % (
+            competition["season"], min_n)]
+    n_bars = min(len(b) for b in bars.values())
     lines += [
         "",
         "TASK: propose 3 NEW rules that differ in MECHANISM from every rule above (a different",
         "payer story, not a parameter variant). For each give the complete entry JSON, one",
-        "sentence on the payer, the expected trade count on 200 daily bars, the honest",
-        "trials_declared, and a kill criterion. Then name the ONE rule you would pre-register",
+        "sentence on the payer, the expected trade count on the %d bars of this snapshot, the" % n_bars,
+        "honest trials_declared, and a kill criterion. Then name the ONE rule you would pre-register",
         "first and why. Do not claim any forward or backtested performance.",
     ]
-    text = "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--season", required=True, help="season id of an active competition in competitions.json")
+    ap.add_argument("--top", type=int, default=3)
+    ap.add_argument("--min-n", type=int, default=3)
+    ap.add_argument("--format", choices=("markdown", "text"), default="markdown")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args(argv)
+    competitions = load_competitions()
+    competition = find_competition(args.season, competitions)
+    if competition is None:
+        sys.stderr.write("season %r is not an active competition; active: %s\n" % (
+            args.season, ", ".join(c["season"] for c in competitions)))
+        return 2
+    text = render(competition, args.top, args.min_n)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(text)
