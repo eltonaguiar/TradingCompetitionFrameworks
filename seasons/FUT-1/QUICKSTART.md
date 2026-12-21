@@ -77,7 +77,8 @@ hold the same session date at every bar index.
 
 **Roll days are flagged, not removed.** The contracts are unadjusted continuous
 series, so a roll day carries a fake overnight jump. Every bar carries a
-`roll_flag` (overnight move > 3x the symbol's median and > 40 bp). A `breakout`
+`roll_flag` (overnight move > 3x the symbol's median and > 40 bp, on
+below-median volume: a roll candidate, not a confirmed roll). A `breakout`
 or `cross` entry on a file with a `roll_flag` bar is accepted with a
 `WARN roll:` notice; it is not rejected, and the replay uses every bar as
 printed. Say in `why` that your rule accepts that risk.

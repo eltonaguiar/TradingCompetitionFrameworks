@@ -43,7 +43,8 @@ hold the same entries. The verdict rules are the TCF-1 ones.
   agree at every bar index). A `time_stop_bars` of 10 is ten sessions.
 - **Unadjusted continuous contracts.** A roll day prints a fake overnight jump.
   Every bar carries `roll_flag` (overnight move > 3x the symbol's median and
-  > 40 bp). A `breakout` or `cross` entry on a file with a `roll_flag` bar is
+  > 40 bp, on below-median volume: a roll candidate, not a confirmed roll).
+  A `breakout` or `cross` entry on a file with a `roll_flag` bar is
   accepted with a `WARN roll:` notice, never rejected. The replay is unchanged.
 - **One cost for all contracts.** 1.411 bp, a partially measured estimate;
   per-contract published-rate estimates run from 0.071 to 3.358 bp.

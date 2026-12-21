@@ -18,7 +18,7 @@
     "low": 1.1609,
     "open": 1.16405,
     "ret": 0.004058546694874942,
-    "roll_flag": true,
+    "roll_flag": false,
     "thin_flag": false,
     "ts": "2026-03-10T00:00:00Z",
     "volume": 510973.0
