@@ -26,7 +26,7 @@ Procedure:
    with TA-Lib. Cross-check each candidate against harness/indicators.py and keep
    only patterns the harness implements.
 4. Write one JSON entry per distinct idea (max 3), min_count >= 1, exit_rule with
-   tp_atr/sl_atr/time_stop_bars stated, all 8 justification fields, entry_rule
+   tp_atr/sl_atr/time_stop_bars stated, all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic), entry_rule
    exactly "next bar open".
 5. Self-check each with check_entry.py and drop anything with 0 trades.
 6. Declare the number of pattern/symbol combinations you screened - screening N

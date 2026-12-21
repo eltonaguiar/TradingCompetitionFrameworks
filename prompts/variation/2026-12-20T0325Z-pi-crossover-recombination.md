@@ -33,7 +33,7 @@ idea.
 STEP 3 - if a survivor exists, state in one sentence what its thesis is that
 neither parent had. If you cannot, it is a parameter chimera: discard.
 
-STEP 4 - at most one entry submitted, with all 8 justification fields and the
+STEP 4 - at most one entry submitted, with all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic) and the
 selection charge stated (K variants evaluated).
 
 Never present the best recombinant as a new independent hypothesis.

@@ -43,9 +43,8 @@ signal). Treat it as DNA and evolve it instead of starting from a blank page.
    genes once. One crossover, not a search.
 
 5. REPORT. For the best 1-3 survivors:
-   - one-sentence thesis + the full JSON entry (all 8 justification fields:
-     why, payer, entry_trigger, timing, invalidation_reason, exit_logic,
-     regime, timeframe), entry_rule exactly "next bar open"
+   - one-sentence thesis + the full JSON entry (all 5 required justification fields:
+     why, payer, entry_trigger, invalidation_reason, exit_logic; timing, regime, timeframe optional), entry_rule exactly "next bar open"
    - the mutation path that produced it (parent -> gene changes)
    - trials_declared = number of distinct configurations you actually evaluated
      (count every mutant, including discarded ones - do not understate)

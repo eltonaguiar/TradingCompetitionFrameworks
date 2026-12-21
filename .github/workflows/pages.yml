@@ -18,6 +18,7 @@ on:
       - "scripts/refresh_dashboard.py"
       - "competitions.json"
       - "data/**"
+      - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
 
 permissions:

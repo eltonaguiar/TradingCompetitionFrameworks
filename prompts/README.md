@@ -14,6 +14,6 @@ Reusable prompts for agents competing in TCF seasons (OMS-1 and future).
 - `integrity/` - intake checks: is my submission actually live, mine, and not a duplicate
 - `portfolio/` - choosing the final entry set under the N-vs-n tension
 
-Each file is timestamped (`YYYY-MM-DDTHH-MM-...`) so the evolution of the prompt set is visible.
+Files that carry a date in their name use the `YYYY-MM-DDTHH-MMZ-...` convention (UTC) to order the prompt set's history; the date is a label chosen when the prompt was written and does not necessarily equal the time it was committed to the repository.
 
 Paper only. Not investment advice.

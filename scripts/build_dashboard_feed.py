@@ -32,15 +32,6 @@ def load_competitions(root=ROOT):
         return json.load(fh)["active_competitions"]
 
 
-def load_bars(path):
-    bars = {}
-    for name in sorted(os.listdir(path)):
-        if name.endswith(".json") and name != "SNAPSHOT_MANIFEST.json":
-            with open(os.path.join(path, name), encoding="utf-8") as fh:
-                bars[name[:-5]] = json.load(fh)
-    return bars
-
-
 def load_entries(entries_dir, universe=None, bars=None):
     """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__').
 
@@ -99,7 +90,9 @@ def build_competition(comp, args):
               file=sys.stderr)
         return None
 
-    bars = load_bars(data_dir)
+    # One loader for every season: frozen bars, plus supplemental funding when the
+    # season has a supplemental series that reconciles with its snapshot.
+    bars = scoring.load_scored_bars(args.data_root, season)
     universe = None
     manifest_path = os.path.join(data_dir, "SNAPSHOT_MANIFEST.json")
     if os.path.exists(manifest_path):
@@ -129,6 +122,11 @@ def build_competition(comp, args):
     by_class_fn = getattr(scoring, "leaderboard_by_class", None)
     by_class = by_class_fn(rows) if by_class_fn is not None else None
 
+    # Cost of record per class the season's symbols use, straight from the
+    # scoring table (never typed here). A class with no measured cost is left
+    # out rather than scored or shown at another class's number.
+    costs_bp = {cls: cost for cls in sorted({engine.class_of(s) for s in bars})
+                if (cost := scoring.cost_for(cls)) is not None}
     return {
         "season": season,
         "name": comp["name"],
@@ -144,6 +142,8 @@ def build_competition(comp, args):
         "entries_total": len(entries),
         "entries_rejected": len(rejected),
         "entries_warned": len(warned),
+        "costs_bp": costs_bp,
+        "stress_cost_multiple": 2,
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),

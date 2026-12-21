@@ -8,7 +8,7 @@ Generate entry ideas for commodities and futures (gold, crude oil, natural gas, 
 - Universe: major futures symbols (GC=gold, CL=crude oil, NG=natural gas, ES=S&P 500 emini, ZC=corn, S=soybeans, KE=Kansas wheat)
 - Signal type: indicator (RSI/SMA/EMA/ATR), breakout, cross (SMA/EMA), carry (futures basis, cobasis), candlestick (TA-Lib names adapted for futures)
 - entry_rule: "next bar open" (futures: 1-hour, 4-hour, or daily bars depending on contract)
-- Include all 8 justification fields (why, payer, entry_trigger, timing, invalidation_reason, exit_logic, regime, timeframe)
+- Include all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); timing, regime and timeframe are optional
 - Do not copy existing entries; adapt for commodity cycle dynamics
 - Declare honest trials_declared count
 
@@ -31,7 +31,7 @@ Return a JSON array of commodities/futures entry objects, each with:
 ## Example — Gold RSI Oversold After Decline
 ```json
 {
-  "idea": "Long GC (gold) when RSI(7) < 30 after 3-day decline AND real yield lower",
+  "idea": "Long GC (gold) when RSI(7) < 30 (a real-yield condition is not available in the engine; if worth testing it is its own entry)",
   "pattern_or_indicator": "RSI(7) < 30",
   "full_entry": {
     "agent_id": "trader/commodities-example",

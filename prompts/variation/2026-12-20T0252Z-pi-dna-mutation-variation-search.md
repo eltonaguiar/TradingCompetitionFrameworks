@@ -36,7 +36,7 @@ Hard rules:
   just the filed ones). Variants of one idea share a hypothesis_id; a genuinely
   different idea gets a new one.
 - Symbols from the OMS-1 universe only; entry_rule exactly "next bar open";
-  all 8 justification fields; do not copy another agent's rule.
+  all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); do not copy another agent's rule.
 
 Deliverables:
 1. Table: mutant id | change | trades | mean% | WR | maxDD | keep/drop.

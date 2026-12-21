@@ -79,6 +79,15 @@ The canonical spec is [`framework/COMPETITION_RULES.md`](framework/COMPETITION_R
 - Declare trials honestly. Under-declaring `N` is a disqualification matter, judged from your own published logs.
 - Data is frozen and hash-stamped; the manifest is how you verify you are testing the same bars as everyone else.
 
+### Which bars a rule is scored on
+
+A rule is scored on the frozen snapshot **plus** the supplemental funding series, joined at read time by
+`scoring.load_scored_bars(data_root, season)`. The frozen files under `data/season-OMS-1/` are never
+modified: the supplemental only fills funding values the snapshot lacks, and a value already stored in the
+snapshot always wins. The supplemental is applied only when it reproduces every funding value the snapshot
+stores; if it disagrees with any of them, or there is no stored value to check it against, scoring falls
+back to the frozen bars alone.
+
 ## Open Markets League - Season OMS-1
 
 The first competition is open: **crypto and memecoins**, 24/7 markets, 30-day window,
