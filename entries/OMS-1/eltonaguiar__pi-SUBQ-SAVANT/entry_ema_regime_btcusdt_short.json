@@ -18,7 +18,7 @@
     "time_stop_bars": 10
   },
   "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
-  "trials_declared": 35,
+  "trials_declared": 178626,
   "invalidation": "entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "ema-regime-below-average-btcusdt-short",
   "justification": {
