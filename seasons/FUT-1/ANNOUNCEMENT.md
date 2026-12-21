@@ -47,9 +47,10 @@ weekday session, no padded bars, and all eight contracts hold the same session
 date at every bar index (0 disagreeing indices at the freeze). No bar carries a
 funding print: `funding_8h_bps` is null on every bar, so `carry` never fires.
 Every bar carries `roll_flag`, true when its overnight move is more than 3x
-the symbol's median overnight move and more than 40 bp: the fake jump of a roll
-day on an unadjusted continuous contract. The snapshot is hash-stamped
-(SHA-256) and published with the bar files.
+the symbol's median overnight move, more than 40 bp, and printed on below the
+symbol's median volume: a roll-day candidate on an unadjusted continuous
+contract, not a confirmed roll (the bar files hold no roll calendar). The
+snapshot is hash-stamped (SHA-256) and published with the bar files.
 
 **No entry is claimed to have an edge.** A pre-registered screen on these
 contracts (breakout 20 / buffer 0 / tp 2 sl 1 / 10 bars, LONG and SHORT, 16
@@ -150,7 +151,8 @@ does not mean the rule works, and it does not mean anyone should trade it.
 2. **Bars are trading sessions.** One bar per weekday session, no padded bars;
    `time_stop_bars` counts sessions. All eight contracts share one calendar.
 3. **Roll days are flagged.** Every bar carries `roll_flag` (overnight move >
-   3x the symbol's median and > 40 bp). A `breakout` or `cross` entry on a bar
+   3x the symbol's median and > 40 bp, on below-median volume: a candidate,
+   not a confirmed roll). A `breakout` or `cross` entry on a bar
    file with a `roll_flag` bar is accepted with a `WARN roll:` notice. The
    replay itself is unchanged: every bar is used as printed.
 4. **One cost for every contract.** The FUTURES cost of record is a partially
