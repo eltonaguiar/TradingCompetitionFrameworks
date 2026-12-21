@@ -14,18 +14,8 @@ sys.path.insert(0, ROOT)
 
 from harness import engine, scoring  # noqa: E402
 
-DATA = os.path.join(ROOT, "data", "season-OMS-1")
-
-
-def load_bars():
-    bars = {}
-    for name in os.listdir(DATA):
-        if not name.endswith(".json") or name == "SNAPSHOT_MANIFEST.json":
-            continue
-        sym = name[:-5]
-        with open(os.path.join(DATA, name), encoding="utf-8") as fh:
-            bars[sym] = json.load(fh)
-    return bars
+DATA = os.path.join(ROOT, "data")
+SEASON = "OMS-1"
 
 
 def make_entry(agent, symbol, signal, side="LONG", asset_class="CRYPTO", eid=None):
@@ -46,7 +36,7 @@ def make_entry(agent, symbol, signal, side="LONG", asset_class="CRYPTO", eid=Non
 
 
 def main():
-    bars = load_bars()
+    bars = scoring.load_scored_bars(DATA, SEASON)
     print("symbols:", sorted(bars))
     print("bars   :", {k: len(v) for k, v in sorted(bars.items())})
 

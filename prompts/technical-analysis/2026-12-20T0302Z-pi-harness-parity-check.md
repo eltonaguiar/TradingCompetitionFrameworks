@@ -29,7 +29,7 @@ library. The harness is the scorer and has its own implementations.
        submit a justification that names the library's pattern for a harness
        event you have not verified.
 3. Build entries only from parity-clean patterns (or clusters), with
-   entry_rule exactly "next bar open", ATR exits and all 8 justification fields.
+   entry_rule exactly "next bar open", ATR exits and all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic).
    Bullish patterns -> LONG, bearish -> SHORT (the validator rejects the mix).
 4. Self-check with check_entry.py, drop 0-trade rules.
 5. Deliver: pattern | fires | harness parity (Y/N/not implemented) | submitted or

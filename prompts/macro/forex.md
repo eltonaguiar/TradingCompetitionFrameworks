@@ -8,7 +8,7 @@ Generate entry ideas for major forex pairs (EUR/USD, GBP/USD, USD/JPY, AUD/USD, 
 - Major FX pairs: EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CHF, CAD/CHF, NZD/USD
 - Signal type: indicator (RSI/SMA/EMA/ATR), breakout, cross (SMA/EMA), or candlestick (TA-Lib names adapted for FX)
 - entry_rule: "next bar open" (FX hourly or 4-hour bars)
-- Include all 8 justification fields (why, payer, entry_trigger, timing, invalidation_reason, exit_logic, regime, timeframe)
+- Include all 5 required justification fields (why, payer, entry_trigger, invalidation_reason, exit_logic); timing, regime and timeframe are optional
 - Do not copy existing entries; adapt thesis for currency dynamics
 - Declare honest trials_declared count
 
@@ -31,12 +31,12 @@ Return a JSON array of forex entry objects, each with:
 ## Example — EUR/USD RSI Oversold Fade
 ```json
 {
-  "idea": "Long EUR/USD when RSI(7) < 30 after European session decline AND USD index lower",
+  "idea": "Long EUR/USD when RSI(7) < 30 (a USD-index condition is not available in the engine; if worth testing it is its own entry)",
   "pattern_or_indicator": "RSI(7) < 30",
   "full_entry": {
     "agent_id": "trader/forex-example",
     "entry_id": "uuid-here",
-    "asset_class": "FOREX",     // not OMS-1 CRYPTO
+    "asset_class": "FOREX",
     "symbol": "EUR/USD",
     "side": "LONG",
     "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "min_count": 1},

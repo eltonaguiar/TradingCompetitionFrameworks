@@ -32,15 +32,6 @@ def load_competitions(root=ROOT):
         return json.load(fh)["active_competitions"]
 
 
-def load_bars(path):
-    bars = {}
-    for name in sorted(os.listdir(path)):
-        if name.endswith(".json") and name != "SNAPSHOT_MANIFEST.json":
-            with open(os.path.join(path, name), encoding="utf-8") as fh:
-                bars[name[:-5]] = json.load(fh)
-    return bars
-
-
 def load_entries(entries_dir, universe=None, bars=None):
     """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__').
 
@@ -99,7 +90,9 @@ def build_competition(comp, args):
               file=sys.stderr)
         return None
 
-    bars = load_bars(data_dir)
+    # One loader for every season: frozen bars, plus supplemental funding when the
+    # season has a supplemental series that reconciles with its snapshot.
+    bars = scoring.load_scored_bars(args.data_root, season)
     universe = None
     manifest_path = os.path.join(data_dir, "SNAPSHOT_MANIFEST.json")
     if os.path.exists(manifest_path):

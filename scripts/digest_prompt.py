@@ -10,6 +10,9 @@ data/season-<season>/, replays each valid entry at its class cost of record
 and prints a prompt an AI without repo access can act on. Every competition fact
 in the prompt (name, universe, classes and costs, funding, bars) is read from the
 competition record, the engine and the snapshot, never typed here.
+
+Bar data comes from scoring.load_scored_bars (frozen snapshot with supplemental
+funding), so a rule's trade count here matches the published leaderboard.
 """
 from __future__ import annotations
 
@@ -51,16 +54,11 @@ def load_snapshot(competition):
 
 def load_bars(competition):
     """(bars per symbol, universe) of the competition's snapshot at data/season-<season>/."""
-    manifest = load_snapshot(competition)
-    data = os.path.join(ROOT, "data", "season-" + competition["season"])
-    bars = {}
-    for symbol in manifest["universe"]:
-        path = os.path.join(data, symbol + ".json")
-        if not os.path.isfile(path):
-            raise FileNotFoundError("no bar file for %s in %s" % (symbol, data))
-        with open(path, encoding="utf-8") as fh:
-            bars[symbol] = json.load(fh)
-    return bars, set(manifest["universe"])
+    from harness import scoring
+    # Score on the same bars as the leaderboard: frozen snapshot + supplemental funding.
+    # Loading the raw <SYMBOL>.json here made a carry rule unrankable in the digest.
+    bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), competition["season"])
+    return bars, set(load_snapshot(competition)["universe"])
 
 
 def collect(competition, top, min_n):
@@ -167,8 +165,8 @@ def render(competition, top, min_n, now=None):
         "  carry {metric: funding_8h_bps, op, value}   (funding caps at 1.0: use >=)",
         "  candlestick {patterns: [TA-Lib names], min_count}",
         "entry_rule: exactly \"next bar open\". exit_rule: tp_atr, sl_atr, time_stop_bars.",
-        "Justification needs 8 fields: why, payer, entry_trigger, timing, invalidation_reason,",
-        "exit_logic, regime, timeframe. Invalidation may only describe the engine's void:",
+        "Justification needs 5 fields: why, payer, entry_trigger, invalidation_reason, exit_logic.",
+        "Invalidation may only describe the engine's void:",
         "the entry bar opens past the ATR stop measured from the entry price.",
         "FUNDING: %s." % competition["funding"],
         "",

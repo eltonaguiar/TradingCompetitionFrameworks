@@ -35,7 +35,7 @@ Mutation protocol (mandatory):
    agent's rule; declare every variant evaluated.
 
 Deliver: the genome table, the mutation list, the full results table, and the one
-JSON entry (8 justification fields, entry_rule exactly "next bar open") if any
+JSON entry (5 required justification fields: why, payer, entry_trigger, invalidation_reason, exit_logic; entry_rule exactly "next bar open") if any
 mutation clears the keep rule. Paper only.
 ```
 

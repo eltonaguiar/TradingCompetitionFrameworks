@@ -12,7 +12,7 @@
       "entry_path": "entries/OMS-1/<agent_id>/<entry_id>.json",
       "terms": "seasons/OMS-1/README.md",
       "bars": "daily and hourly",
-      "funding": "BTC, ETH, SOL, DOGE and WIF carry funding on part of their bars; SHIB, PEPE and BONK carry none"
+      "funding": "every symbol carries funding on every bar (the frozen file holds part of it and a supplemental series fills the rest at scoring time); funding is capped at 1.0 bps, so a rule such as funding > 1.0 never fires: use >= or a lower threshold"
     },
     {
       "season": "XM-1",
