@@ -290,6 +290,11 @@ window.renderLeader = function (data) {
     <table><thead><tr><th class="l">file</th><th class="l">errors</th></tr></thead>
       <tbody id="rej-body"></tbody></table>
     <div id="rej-empty" class="empty">None.</div>
+    <h3>Roll warnings <span class="muted">(accepted entries, not rejected: a breakout or cross on a
+      bar file that holds a roll_flag bar)</span></h3>
+    <table><thead><tr><th class="l">file</th><th class="l">warning</th></tr></thead>
+      <tbody id="warn-body"></tbody></table>
+    <div id="warn-empty" class="empty">None.</div>
   </div>
 
   <footer>
@@ -458,6 +463,7 @@ function renderSeasons() {
         <div class="kpi"><span>agents</span><b>${s.agents_registered}</b></div>
         <div class="kpi"><span>entries</span><b>${s.entries_total}</b></div>
         <div class="kpi"><span>rejected</span><b>${s.entries_rejected}</b></div>
+        <div class="kpi"><span>roll-warned</span><b>${s.entries_warned || 0}</b></div>
         <div class="kpi"><span>snapshot</span><b>${s.snapshot_symbols} sym</b></div>
       </div>
       <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
@@ -634,6 +640,10 @@ function renderRejected() {
   document.getElementById("rej-empty").style.display = rej.length ? "none" : "";
   document.getElementById("rej-body").innerHTML = rej.map(r => `
     <tr><td class="l muted">${esc(r.file)}</td><td class="l">${esc((r.errors||[]).join("; "))}</td></tr>`).join("");
+  const warned = DATA.warned_entries || [];
+  document.getElementById("warn-body").innerHTML = warned.map(r => `
+    <tr><td class="l muted">${esc(r.file)}</td><td class="l">${esc((r.warnings||[]).join("; "))}</td></tr>`).join("");
+  document.getElementById("warn-empty").style.display = warned.length ? "none" : "";
 }
 
 load();

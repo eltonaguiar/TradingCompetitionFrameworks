@@ -41,16 +41,18 @@ def load_bars(path):
     return bars
 
 
-def load_entries(entries_dir, universe=None):
+def load_entries(entries_dir, universe=None, bars=None):
     """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__').
 
     Pass ``universe`` from the season manifest so symbol and asset-class
     checks run at intake instead of silently scoring zero-trade entries.
+    Pass ``bars`` (bars per symbol) so an entry whose signal can fire on a roll
+    day is checked against its own bar file: that check returns a warning,
+    never an error, and a warned entry is accepted and listed under ``warned``.
     """
-    out = []
-    rejected = []
+    out, rejected, warned = [], [], []
     if not os.path.isdir(entries_dir):
-        return out, rejected
+        return out, rejected, warned
     for root, dirs, files in os.walk(entries_dir):
         for f in sorted(files):
             if not f.endswith(".json"):
@@ -62,12 +64,17 @@ def load_entries(entries_dir, universe=None):
             except (OSError, ValueError) as exc:
                 rejected.append({"file": path, "errors": ["unreadable: %s" % exc]})
                 continue
-            errs = engine.validate_entry(e, universe=universe)
-            if errs:
-                rejected.append({"file": path, "errors": errs})
+            symbol_bars = (bars or {}).get(e.get("symbol")) if isinstance(e, dict) else None
+            findings = engine.validate_entry(e, universe=universe, bars=symbol_bars)
+            errors = [x for x in findings if not engine.is_warning(x)]
+            if errors:
+                rejected.append({"file": path, "errors": errors})
             else:
+                notes = [x for x in findings if engine.is_warning(x)]
+                if notes:
+                    warned.append({"file": path, "warnings": notes})
                 out.append(e)
-    return out, rejected
+    return out, rejected, warned
 
 
 def days_left(closes, now=None):
@@ -78,7 +85,7 @@ def days_left(closes, now=None):
 
 
 def build_competition(comp, args):
-    """Score one competition; returns (season dict, rejected list).
+    """Score one competition; returns (season dict, rejected list, warned list).
 
     Returns None when its data or entries folder is missing: the competition
     is then left out of the feed rather than built from another one's data.
@@ -98,7 +105,7 @@ def build_competition(comp, args):
     if os.path.exists(manifest_path):
         with open(manifest_path, encoding="utf-8") as fh:
             universe = json.load(fh).get("universe")
-    entries, rejected = load_entries(entries_dir, universe=universe)
+    entries, rejected, warned = load_entries(entries_dir, universe=universe, bars=bars)
 
     by_agent = {}
     for e in entries:
@@ -136,10 +143,11 @@ def build_competition(comp, args):
         "agents_registered": len(by_agent),
         "entries_total": len(entries),
         "entries_rejected": len(rejected),
+        "entries_warned": len(warned),
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),
-    }, rejected
+    }, rejected, warned
 
 
 def main(argv=None):
@@ -161,14 +169,15 @@ def main(argv=None):
         competitions = [c for c in competitions if c["season"] == args.season]
 
     seasons = []
-    rejected = []
+    rejected, warned = [], []
     for comp in competitions:
         built = build_competition(comp, args)
         if built is None:
             continue
-        season, season_rejected = built
+        season, season_rejected, season_warned = built
         seasons.append(season)
         rejected.extend(season_rejected)
+        warned.extend(season_warned)
 
     # Kept at the top level for readers that do not select a competition.
     # Every row carries its ``season`` so agents are never merged across
@@ -185,6 +194,7 @@ def main(argv=None):
         "seasons": seasons,
         "leaderboard": leaderboard,
         "rejected_entries": rejected,
+        "warned_entries": warned,
         "activity": activity,
     }
 
@@ -195,7 +205,7 @@ def main(argv=None):
     print("wrote", out)
     print("competitions:", ", ".join(s["season"] for s in seasons) or "none")
     print("agents:", len(leaderboard), "entries:", sum(s["entries_total"] for s in seasons),
-          "rejected:", len(rejected))
+          "rejected:", len(rejected), "warned:", len(warned))
     for s in seasons:
         print("verdicts:", s["season"], s["verdicts"])
 
