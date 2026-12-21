@@ -28,6 +28,7 @@ This is what makes the competition deterministic. The market is not deterministi
 - Rolling seasons of fixed length (default 30 calendar days) for open markets; quarterly for slow classes.
 - Entries open at `T0`, close at `T0 + 30d`; scoring runs on data in `(T0, T0 + 30d]`.
 - Rules submitted mid-season are scored only on data after submission. Shorter exposure is a lower `n`, and `n` gates promotion. There is no penalty for submitting early and no benefit for submitting late with hindsight.
+- Season XM-1 adds the cash-market classes on daily bars: equity, ETF, forex, commodity and bond, alongside crypto and memecoin, with a ranking per asset class. Its terms are in `seasons/XM-1/README.md`. The `carry` signal reads the funding rate, which only crypto symbols carry, so in XM-1 `carry` never fires on a non-crypto symbol.
 
 ## 5. Entry schema (one pick)
 
