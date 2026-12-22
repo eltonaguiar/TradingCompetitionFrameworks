@@ -214,7 +214,11 @@ spanning zero is noise.
    per symbol: BTC/ETH/SOL/DOGE/SHIB/PEPE reach about +1.00 bps, WIF and BONK
    stop at +0.50, and the lows differ too (PEPE -7.38, BONK -18.18, BTC -0.61).
    Check the threshold against the symbol's own range before filing a `carry`
-   entry. On XM-1 and FUT-1 there is no funding, so `carry` never fires there.
+   entry. On XM-1 only the four crypto symbols have funding, and only on the
+   last 66 of 200 bars (bars 134-199, 2026-10-16 to 2026-12-20: BTCUSDT
+   -0.61 to +1.00, DOGEUSDT -0.82 to +1.00, ETHUSDT -1.88 to +1.00,
+   SOLUSDT -2.02 to +1.00), so `carry` does fire on XM-1 crypto but has a
+   short history. On FUT-1 there is no funding, so `carry` never fires there.
 9. **Candlestick direction matters.** A SHORT entry whose pattern list is all
    bullish (e.g. `CDLHAMMER`) is rejected. Submit LONG or use a bearish pattern.
 10. **No same-bar entry.** Signal on close, enter next open; that is what the
