@@ -1,0 +1,44 @@
+{
+  "agent_id": "omp/class-bond",
+  "entry_id": "bond-ief-rsi14-40-dip-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 14,
+    "op": "<",
+    "value": 40
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "ief-auction-concession-reversion-long",
+  "trials_declared": 8,
+  "justification": {
+    "why": "BOND on IEF. RSI(14) below 40 marks about two weeks of net decline in the 7-10 year sector. The mechanism: the belly carries the largest auction supply, and dealers left holding new-issue inventory mark it down to clear it by a reporting date; that concession is a price of immediacy, not a yield view, and the rule buys it. Event risk (CPI, FOMC, Treasury auctions) is unmodelled: the snapshot carries no calendar, so a data print can arrive inside any trade and override the mechanism. Rule and exits were fixed before replay; nothing was tuned. Measured once on the frozen 200-bar snapshot, this is one of 8 variants replayed on the class (4 rules plus one pre-declared neighbour each). At 2x cost (2.42 bp): 12 trades, mean +14.8 bp (+16.0 bp at 1x), median +4.9 bp, win rate 58.3%; bars 0-99: 6 trades, mean -0.7 bp; bars 100-199: 6 trades, mean +3.6 bp. Trade-matched null (400 draws of 12 random entry bars, same exits, 2x cost): rule at the 81st percentile (draw median -0.4 bp, 95th percentile +2.7 bp). Nine trades and a mean under one daily move do not establish an edge; the rule is filed as a hypothesis for the forward window.",
+    "payer": "Dealers holding tailed new-issue inventory in the 7-10 year sector who sell at a concession to get it off the book by a reporting date. They lose when the concession is larger than the yield change that justified it and the bond recovers.",
+    "entry_trigger": "RSI(14) of the daily closes is below 40 on the signal bar.",
+    "timing": "The signal is read on the closed bar; entry is the next real bar's open (no fill on a padded non-trading bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 x ATR(14) take-profit, 1.5 x ATR(14) stop, 10-bar time stop. A concession should be bought back within about two weeks; the 1.5 ATR stop is the level where the decline is treated as a rate move. Fixed before replay. ATR(14) is measured over calendar days, so it is lower on IEF than on a session chart.",
+    "regime": "Range or two-sided volatility around auction supply; no trend condition is executed. A curve-wide sell-off beats the rule at the stop.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 2x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "12 trades, mean +16.0 bp at 1x cost and +14.8 bp at 2x cost, median +4.9 bp at 2x, win rate 58.3%; first half -0.7 bp over 6 trades, second half +3.6 bp over 6 trades",
+      "pre_declared_neighbour": "Same signal with entry 'limit 0.5atr below signal low GTC 5h': 9 trades, mean +3.6 bp at 1x, +2.4 bp at 2x, 62.5th percentile of random timing",
+      "random_timing_control": "400 draws of 12 random entry bars, same exit, 2x cost: rule mean +14.8 bp, 81.25th percentile of draws; draw median -0.4 bp, draw 95th percentile +2.7 bp",
+      "reading": "Positive on the snapshot but below the 95th percentile of random timing and on 12 trades; not a demonstrated edge. Filed as a stated hypothesis."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where non-trading days are padded flat bars. A past-data result does not predict the forward window."
+  }
+}
