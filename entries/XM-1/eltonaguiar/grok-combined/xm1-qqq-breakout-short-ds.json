@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-qqq-breakout-short-ds",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "breakdown-short-etf",
+  "trials_declared": 6,
+  "justification": {
+    "why": "Every existing XM-1 breakout (CL=F, GLD, DOGE) is LONG. A short breakout on QQQ has a different payer (trapped dip-buyers) and a different direction.",
+    "payer": "Trapped dip-buyers liquidated on the break.",
+    "entry_trigger": "Close below the 20-bar low -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.0×ATR stop from entry price.",
+    "exit_logic": "TP 2×ATR, SL 1×ATR, 10-bar time stop.",
+    "regime": "breakdown",
+    "timeframe": "1d signal, 1d management"
+  }
+}
