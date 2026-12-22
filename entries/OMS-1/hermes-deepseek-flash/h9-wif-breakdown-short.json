@@ -28,5 +28,6 @@
     "timeframe": "1d signal, 1d management"
   },
   "expected_trades_200bars": 3,
-  "kill_criterion": "n < 3 or mean < -0.5% after cost"
+  "kill_criterion": "n < 3 or mean < -0.5% after cost",
+  "trials_declared": 5
 }

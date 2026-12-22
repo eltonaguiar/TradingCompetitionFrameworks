@@ -28,5 +28,6 @@
     "exit_logic": "4 ATR target, 2.0 ATR stop, 6-bar time stop",
     "regime": "high-volatility-mania",
     "timeframe": "1d signal, 1d management"
-  }
+  },
+  "trials_declared": 20
 }

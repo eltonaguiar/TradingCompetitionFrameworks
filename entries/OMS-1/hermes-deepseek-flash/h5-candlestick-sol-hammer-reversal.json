@@ -28,5 +28,6 @@
     "exit_logic": "2.5 ATR target, 1.0 ATR stop, 8-bar time stop",
     "regime": "range-to-trend-transition",
     "timeframe": "1d signal, 1d management"
-  }
+  },
+  "trials_declared": 1
 }

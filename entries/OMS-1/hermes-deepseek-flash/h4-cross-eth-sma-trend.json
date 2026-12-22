@@ -27,5 +27,6 @@
     "exit_logic": "3 ATR target, 1.5 ATR stop, 15-bar time stop",
     "regime": "trend",
     "timeframe": "1d signal, 1d management"
-  }
+  },
+  "trials_declared": 20
 }
