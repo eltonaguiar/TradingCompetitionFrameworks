@@ -15,7 +15,11 @@ name: calendar-refresh
 
 on:
   issues:
-    types: [opened, labeled]
+    # `labeled` only. A button click opens the issue with the label already
+    # attached, which fires `opened` and (once) `labeled`; listening to both
+    # ran the gate twice for one click and posted two identical comments.
+    # `labeled` also covers adding the label to an existing issue.
+    types: [labeled]
 
 permissions:
   contents: read

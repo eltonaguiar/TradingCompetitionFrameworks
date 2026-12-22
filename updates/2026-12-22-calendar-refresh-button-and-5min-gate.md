@@ -48,6 +48,15 @@
 - Calendar page deployed by run 51135791430 (conclusion success) is served at
   `.../calendar.html` (200) and `.../calendar.json` (200, 3.87 MB).
 
+## Follow-up: duplicate trigger (found by smoke test)
+
+A smoke-test issue (#145) fired `calendar-refresh` twice: once on `opened` and
+once on `labeled`, because the button prefills the label at creation. Both runs
+correctly returned `skip` and commented, so the issue got the same comment
+twice. The workflow now listens to `labeled` only (a click creates the issue with
+the label already attached, which still fires `labeled` exactly once; manually
+adding the label to an existing issue also fires it).
+
 ## Notes
 
 - `dashboard/calendar.json` stays git-ignored; the Pages job rebuilds it on
