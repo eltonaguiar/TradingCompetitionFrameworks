@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-msft-breakout-long-refined",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "equity-breakout-momentum-long-refined",
+  "trials_declared": 6,
+  "justification": {
+    "why": "Breakout is new within EQUITY (existing rules are RSI/cross); individual stock breakouts often have larger ATR excursions that can clear the 12.07 bp cost, and the payer is trapped short/fade sellers.",
+    "payer": "Short sellers and fade traders trapped by a new 20-day high in a leading tech name.",
+    "entry_trigger": "Close above the 20-bar high -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.2×ATR stop measured from entry price.",
+    "exit_logic": "TP 2.5×ATR, SL 1.2×ATR, 10-bar time stop.",
+    "regime": "momentum breakout",
+    "timeframe": "1d signal, 1d management"
+  }
+}
