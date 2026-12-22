@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-doge-candlestick-short-qwen",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "candlestick", "patterns": ["CDLEVENINGSTAR", "CDLSHOOTINGSTAR"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "candlestick-exhaustion-short",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing memecoin rules are all LONG. A SHORT strategy using reversal candlesticks captures profit-taking exhaustion.",
+    "payer": "Contrarian traders fading extreme bullish exhaustion patterns, paying for the high volatility risk.",
+    "entry_trigger": "One of the named bearish patterns on the signal bar.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 4.0 ATR, SL 2.0 ATR, 10-bar time stop.",
+    "regime": "exhaustion after rally",
+    "timeframe": "1d signal, 1d management"
+  }
+}
