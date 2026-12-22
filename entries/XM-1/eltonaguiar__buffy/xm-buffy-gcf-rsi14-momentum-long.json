@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "xm-buffy-gcf-rsi14-momentum-long",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "GC=F",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 60,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "gcf-gold-momentum-thrust",
+  "trials_declared": 24,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "RSI(14) above 60 on gold daily marks momentum leadership rather than an extreme. Gold trends follow macro flow (rate expectations, central-bank demand), so strength persists. Mechanism: trend and momentum funds keep adding gold while RSI stays strong. Padded non-trading days never fill. Fresh entry by Buffy: the webchat models suggested mean-reversion on gold or an invalid SMA-level rule, so this file tests the momentum side instead. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +73.9 bp at 1x cost and +67.6 bp at 2x cost, win rate 50%; first half n=2 mean +73.9 bp, second half n=0 mean +0.0 bp; exits {'TP': 1, 'SL': 1}. In-sample replay, not forward proof.",
+    "payer": "Contrarian sellers who fade gold strength and cover as the uptrend continues.",
+    "entry_trigger": "RSI(14) above 60 on the daily close.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 2 ATR stop, 15-bar time stop. Momentum thrusts in gold tend to run two to three weeks.",
+    "regime": "trend (up)",
+    "timeframe": "1d signal, 1d management on daily calendar bars"
+  },
+  "pre_registration": {
+    "snapshot_replay": "2 trade(s) on the frozen snapshot; mean net +73.9 bp at 1x cost and +67.6 bp at 2x cost, win rate 50%; first half n=2 mean +73.9 bp, second half n=0 mean +0.0 bp; exits {'TP': 1, 'SL': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "fut-buffy-zw-death-cross-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 50,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "zw-death-cross",
+  "trials_declared": 8,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "EMA(10) crossing below EMA(50) on wheat futures marks harvest supply overwhelming the medium trend; speculative longs bought the prior rally and sell after the cross. Adapted from the Qwen webchat suggestion for wheat (which used an invalid EMA-level condition) to a valid death cross. This rule accepts ZW_FUT roll-day jump risk (engine WARN: 32 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll). Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +125.4 bp at 1x cost and +123.9 bp at 2x cost, win rate 50%; first half n=1 mean -425.4 bp, second half n=1 mean +676.1 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
+    "payer": "Speculative long holders who bought the wheat rally and sell at a loss after the cross.",
+    "entry_trigger": "EMA(10) crosses below EMA(50) on the daily session close.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 15-session time stop. Wheat trend breaks after a medium cross can run about three weeks.",
+    "regime": "trend (down)",
+    "timeframe": "1d signal, 1d management on daily sessions"
+  },
+  "pre_registration": {
+    "snapshot_replay": "2 trade(s) on the frozen snapshot; mean net +125.4 bp at 1x cost and +123.9 bp at 2x cost, win rate 50%; first half n=1 mean -425.4 bp, second half n=1 mean +676.1 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

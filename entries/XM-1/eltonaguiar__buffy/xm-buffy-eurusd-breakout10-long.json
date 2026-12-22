@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "xm-buffy-eurusd-breakout10-long",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "EURUSD",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "eurusd-10d-breakout",
+  "trials_declared": 24,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A close above the prior 10-day high plus 0.25 ATR on EURUSD marks a short-term breakout where stop orders above the range are triggered. Mechanism: dealers and stale shorts buy back above the range high. Forex Sundays are padded flat bars and never fill; ATR(14) is lower on the all-calendar-day series. Idea from the DeepSeek webchat list. Snapshot replay: 1 trade(s) on the frozen snapshot; mean net -46.0 bp at 1x cost and -53.5 bp at 2x cost, win rate 0%; first half n=1 mean -46.0 bp, second half n=0 mean +0.0 bp; exits {'SL': 1}. In-sample replay, not forward proof.",
+    "payer": "Stop-loss and stale short sellers parked above the 10-day range; their covering buys lift the price after the rule enters.",
+    "entry_trigger": "Daily close above the highest high of the prior 10 bars plus 0.25 x ATR(14).",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar time stop. Short-range FX breakouts either follow through within two weeks or fail.",
+    "regime": "breakout / low-vol",
+    "timeframe": "1d signal, 1d management on daily calendar bars"
+  },
+  "pre_registration": {
+    "snapshot_replay": "1 trade(s) on the frozen snapshot; mean net -46.0 bp at 1x cost and -53.5 bp at 2x cost, win rate 0%; first half n=1 mean -46.0 bp, second half n=0 mean +0.0 bp; exits {'SL': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}
