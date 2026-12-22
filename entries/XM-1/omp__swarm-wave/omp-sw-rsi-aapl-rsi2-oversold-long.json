@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-rsi-aapl-rsi2-oversold-long",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "AAPL",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "aapl-rsi2-oversold-bounce-long",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "RSI(2) < 15 oversold bounce on AAPL, 2 ATR target / 1 ATR stop / 5-bar stop. Official replay: n=15, mean -0.28% (WR 0.33). It beats the current EQUITY best (n=14, mean -0.66%) only because its mean is less negative at a higher n; it is a lead, not a proven edge.",
+    "payer": "short-term sellers who push AAPL into a two-day oversold extreme and then exit short.",
+    "entry_trigger": "RSI(2) < 15 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "2.0 ATR take-profit, 1.0 ATR stop, 5-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

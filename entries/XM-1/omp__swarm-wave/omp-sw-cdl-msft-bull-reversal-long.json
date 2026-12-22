@@ -1,0 +1,42 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cdl-msft-bull-reversal-long",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER",
+      "CDLENGULFING",
+      "CDLPIERCING",
+      "CDLMORNINGSTAR",
+      "CDL3WHITESOLDIERS",
+      "CDLHARAMI",
+      "CDLINVERTEDHAMMER",
+      "CDLDRAGONFLYDOJI",
+      "CDLTRISTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 0.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "msft-bullish-candle-reversal-long",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "Any bullish reversal candle on MSFT, 0.5 ATR target / 1 ATR stop / 3-bar stop: n=29 (more than double the current EQUITY best's 14) and mean -0.02% beats -0.66%. Captures short-term mean reversion in a liquid mega-cap.",
+    "payer": "shorts who sell MSFT into a reversal bar and cover on the next open.",
+    "entry_trigger": "one bullish reversal candle (hammer/engulfing/piercing/morning star/3 white soldiers/harami/inverted hammer/dragonfly doji/tristar) on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "0.5 ATR take-profit, 1.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

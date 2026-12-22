@@ -1,0 +1,39 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-doge-carry-high-breadth-high-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "doge-positive-funding-breadth-high-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "DOGE positive funding short gated on 10-bar breadth above 0.5 (most of the universe above its SMA10): a broad risk-on tape plus crowded DOGE longs is the best environment for the funding fade. n=20, mean +1.15% vs the unfiltered +0.33%.",
+    "payer": "late meme longs chasing a broad rally who pay funding into the unwind.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar close AND breadth filter {'kind': 'breadth', 'window': 10, 'op': '>', 'value': 0.5}",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "1.0 ATR take-profit, 2.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 10,
+    "op": ">",
+    "value": 0.5
+  }
+}

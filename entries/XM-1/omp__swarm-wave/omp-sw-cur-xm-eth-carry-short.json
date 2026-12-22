@@ -1,0 +1,33 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-xm-eth-carry-short",
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "xm-eth-positive-funding-fade-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "XM-1 ETHUSDT carry>0.25 SHORT with a wider 1 ATR target / 1.5 ATR stop and 10-bar time stop. Only the four crypto symbols carry funding on XM-1 and only for the last 66 bars, so n is 11; this is the highest-mean CRYPTO rule found in the official replay grid (+3.55% mean, WR 0.82).",
+    "payer": "longs paying positive funding on ETH in the multi-asset season who unwind as the premium fades.",
+    "entry_trigger": "funding_8h_bps > 0.25 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "1.0 ATR take-profit, 1.5 ATR stop, 10-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

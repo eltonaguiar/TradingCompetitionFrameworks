@@ -1,0 +1,33 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-doge-carry-high-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "doge-positive-funding-fade-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "DOGE funding above 0.5 bps/8h: meme longs pay to hold; shorting after the funding peak with a 1 ATR target/2 ATR stop/3-bar stop. n=40 and mean +0.33% both beat the current MEMECOIN best (n=27, -2.48%).",
+    "payer": "retail meme longs who chase DOGE rallies and pay funding until the position unwinds.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "1.0 ATR take-profit, 2.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

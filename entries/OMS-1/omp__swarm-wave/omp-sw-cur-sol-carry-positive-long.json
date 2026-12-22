@@ -1,0 +1,33 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-sol-carry-positive-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 0.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "sol-positive-funding-momentum-long",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "SOL with funding above 0.25 bps/8h: longs are paying to stay long, but the 0.25-1.0 band is moderate crowding where momentum usually continues over the next 1-3 bars; entering LONG captures the squeeze before funding peaks. Ranking uses n first, so this 54-trade variant has both higher n and higher mean than the current CRYPTO best.",
+    "payer": "late shorts who fade a crowded long book too early and are stopped out as price squeezes higher.",
+    "entry_trigger": "funding_8h_bps > 0.25 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "0.5 ATR take-profit, 1.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}
