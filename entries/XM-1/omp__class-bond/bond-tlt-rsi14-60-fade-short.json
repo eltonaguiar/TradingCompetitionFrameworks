@@ -1,0 +1,45 @@
+{
+  "agent_id": "omp/class-bond",
+  "entry_id": "bond-tlt-rsi14-60-fade-short",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 14,
+    "op": ">",
+    "value": 60
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "tlt-short-covering-rally-fade-short",
+  "trials_declared": 8,
+  "justification": {
+    "why": "BOND on TLT, SHORT. RSI(14) above 60 marks about two weeks of net rally. The mechanism: in a supply-heavy market, duration shorts and allocators anchored on old yield levels cover into the first rally and pay the offer for immediacy, while dealers still hold inventory they want to sell; the rule joins the dealer's supply into that demand. The buyers lose when the rally was positioning rather than a rate view. Event risk (CPI, FOMC, auctions) is unmodelled: the snapshot carries no calendar, so a data print can arrive inside any trade and override the mechanism. Rule and exits were fixed before replay; nothing was tuned. Measured once on the frozen 200-bar snapshot, this is one of 8 variants replayed on the class (4 rules plus one pre-declared neighbour each). At 2x cost (2.42 bp): 8 trades, mean +16.0 bp (+17.2 bp at 1x), median +4.6 bp, win rate 50.0%; bars 0-99: 2 trades, mean +0.3 bp; bars 100-199: 6 trades, mean +2.0 bp. Trade-matched null (400 draws of 8 random entry bars, same exits, 2x cost): rule at the 62.5th percentile (draw median +0.1 bp, 95th percentile +59.7 bp). Drift check: the snapshot's last third was RISING for TLT (+46 bp from bar 133 to the end), and an unconditional short entered at bar 134 with the same exits lost -170 bp at 2x cost (stopped at bar 140), against the rule's +16.0 bp. The rule is therefore not a ride on a falling market; on eight trades it is still not a demonstrated edge and is filed as a hypothesis for the forward window.",
+    "payer": "Duration shorts and allocators anchored on old yield levels who cover into the first rally and pay the offer for immediacy while dealers still hold inventory to sell. They lose when the rally was positioning rather than a rate view and supply absorbs it.",
+    "entry_trigger": "RSI(14) of the daily closes is above 60 on the signal bar.",
+    "timing": "The signal is read on the closed bar; entry is the next real bar's open (no fill on a padded non-trading bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 x ATR(14) take-profit, 1.5 x ATR(14) stop, 10-bar time stop. A failed bounce resolves within about two weeks; the stop sits where the rally is a rate move rather than positioning. Fixed before replay. ATR(14) is measured over calendar days, so it is lower on TLT than on a session chart.",
+    "regime": "Range or two-sided volatility with heavy supply; one-sided by design (a fade of a rally). A persistent rally beats the rule at the stop.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 2x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "8 trades, mean +17.2 bp at 1x cost and +16.0 bp at 2x cost, median +4.6 bp at 2x, win rate 50.0%; first half +0.3 bp over 2 trades, second half +2.0 bp over 6 trades",
+      "pre_declared_neighbour": "RSI(14) > 65: 5 trades, mean +55.8 bp at 1x, +54.6 bp at 2x, 82nd percentile of random timing",
+      "short_drift_check": "TLT rose +46 bp from bar 133 to the end; an unconditional short from bar 134 with the same exits lost -170 bp at 2x cost (stop at bar 140) against the rule's +16.0 bp",
+      "random_timing_control": "400 draws of 8 random entry bars, same exit, 2x cost: rule mean +16.0 bp, 62.5th percentile of draws; draw median +0.1 bp, draw 95th percentile +59.7 bp",
+      "reading": "Beats the unconditional same-side drift check but sits below the 95th percentile of random timing on 8 trades. Filed as a stated hypothesis."
+  },
+  "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where non-trading days are padded flat bars. A past-data result does not predict the forward window."
+}
+}
