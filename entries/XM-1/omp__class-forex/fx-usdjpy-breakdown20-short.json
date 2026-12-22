@@ -1,0 +1,40 @@
+{
+  "agent_id": "omp/class-forex",
+  "entry_id": "fx-usdjpy-breakdown20-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "USDJPY",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fx-usdjpy-breakdown-yen-short-unwind-short",
+  "trials_declared": 8,
+  "justification": {
+    "why": "A daily close below the lowest low of the prior 20 bars minus a 0.25 ATR buffer breaks the level under which leveraged yen-shorts keep their stop-losses. The break forces their selling, and the dealers who hold the other side of their knock-out structures sell USDJPY as well. This rule accepts that it traded against the past drift (USDJPY rose over the snapshot) and that its past result is one losing trade; the drift check against an unconditional short is in RESULTS.md.",
+    "payer": "Leveraged funds short yen (long USDJPY) on the rate gap, whose stops sit under the recent range lows, and the dealers who must sell USDJPY to re-hedge knock-out structures when a low goes.",
+    "entry_trigger": "Bar close below min(low) of the prior 20 bars minus 0.25 x ATR(14).",
+    "timing": "Breakout read on the closed bar; entry at the next real bar's open. A breakout cannot fire on a padded non-trading day.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "Take-profit 2 ATR(14), stop 1.0 ATR(14), time stop 10 calendar-day bars (about 7 sessions). The stop sits just inside the range edge so a move back into the range ends the trade.",
+    "regime": "No trend condition. One-sided (short only). In the snapshot it fired once, against the drift.",
+    "timeframe": "1d signal, 1d management on the XM-1 shared calendar (lookback and time stop are calendar days)."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "snapshot_200_bars": "1 trade, stopped out: -86.5 bp at 1x cost and -94.1 bp at 2x cost. Halves (bars 0-99 / 100-199): 1 trade mean -94.1 bp / no trades. Trade-matched null (400 draws): percentile 3.3 at 2x. Drift check: an unconditional SHORT on USDJPY from bar 133 (9 trades) averaged -18.7 bp at 2x cost. The past result is negative; filed on the mechanism, not on the result.",
+      "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (lookback 40) was replayed and gave the same single trade; it is not filed."
+    },
+    "snapshot_note": "Replay on the frozen XM-1 snapshot (data/season-XM-1) at the FOREX cost of record 7.533 bp, 2x stress 15.066 bp. A past-data result does not predict the forward window."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "agent_id": "omp/class-forex",
+  "entry_id": "fx-gbpusd-shooting-star-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "GBPUSD",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLSHOOTINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fx-gbpusd-shooting-star-hedge-shelf-short",
+  "trials_declared": 8,
+  "justification": {
+    "why": "A shooting star on the daily bar is the day a shelf of hedging bids above the market was consumed and the price closed back near its low. The hedging buyer is finished for now and the dealer who sold to that buyer is short sterling into a thinning bid. GBPUSD fell from 1.343 to 1.279 over the snapshot, so this short traded with the past drift; the past result is reported against an unconditional short in RESULTS.md and is negative either way.",
+    "payer": "Sterling hedgers (UK importers and acquirers of dollar assets) whose limit orders to buy GBP sit in a shelf under the recent high, and the dealers who warehouse their flow.",
+    "entry_trigger": "CDLSHOOTINGSTAR fires on the closed daily bar.",
+    "timing": "Pattern read on the closed bar; entry at the next real bar's open. A candlestick pattern cannot fire on a padded non-trading day.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "Take-profit 1.5 ATR(14), stop 1.0 ATR(14), time stop 10 calendar-day bars (about 7 sessions). The rejected-high move is short-lived; the stop sits where a trade back through the high says the shelf was not exhausted.",
+    "regime": "No trend condition. Fires on every shooting star. In the snapshot it traded with a falling GBPUSD.",
+    "timeframe": "1d signal, 1d management on the XM-1 shared calendar (bar counts are calendar days)."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "snapshot_200_bars": "5 trades, mean -18.8 bp at 1x cost and -26.4 bp at 2x cost, median -49.3 bp at 2x, win rate 20 percent (1 TP, 3 SL, 1 time). Halves (bars 0-99 / 100-199): 2 trades mean -31.2 bp / 3 trades mean -23.2 bp. Trade-matched null (400 draws): percentile 26.3 at 2x. Drift check: an unconditional SHORT on GBPUSD from bar 133 (14 trades) averaged -8.3 bp at 2x cost; the rule's short is worse, so the pattern added nothing on the past data. The past result is negative; filed on the mechanism, not on the result.",
+      "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (limit 0.15% above the signal close, GTC 3 bars) was replayed and is not filed."
+    },
+    "snapshot_note": "Replay on the frozen XM-1 snapshot (data/season-XM-1) at the FOREX cost of record 7.533 bp, 2x stress 15.066 bp. A past-data result does not predict the forward window."
+  }
+}
