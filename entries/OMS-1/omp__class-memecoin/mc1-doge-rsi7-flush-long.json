@@ -1,0 +1,35 @@
+{
+  "agent_id": "omp/class-memecoin",
+  "entry_id": "mc1-doge-rsi7-flush-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 20,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "trials_declared": 30,
+  "invalidation": "void if the next bar opens below the stop level (entry_px - 1.5 ATR)",
+  "hypothesis_id": "mc-liquidation-flush-long",
+  "justification": {
+    "why": "Mechanism: a short sharp fall in a memecoin is dominated by forced selling. Leverage on these tokens lives on the perpetual swap, and a fast drop triggers the venue's risk engine, which liquidates longs with market sell orders that do not wait for price. RSI(7) below 20 identifies a bar in which that forced flow, not a change of opinion, set the price. When the cascade ends the flow stops and price reverts to where voluntary traders meet. Past-data result on the frozen 200-bar snapshot (pooled over the five memecoins, 2x cost): n=21, mean +2.11%, median +0.03%, and it depended on one trade (without the largest, +0.71%); the first-half mean was negative. That is a hypothesis with a known weakness, not a finding; a past-data result does not predict the forward window.",
+    "payer": "Leveraged longs being liquidated during the flush: the venue's risk engine sends their market sells into a thin book regardless of price, and we are the buyer from the last of that flow",
+    "entry_trigger": "RSI(7) closes below 20 on DOGEUSDT (the memecoin with the largest median daily traded value in this snapshot, so the largest liquidation flow)",
+    "timing": "signal is read on the daily bar close; entry is the next bar open, so the signal bar is fully closed before the order and no same-bar look-ahead is possible",
+    "invalidation_reason": "a next-bar open below the 1.5 ATR stop means the cascade is still running and the fill would be worse than the stop, so the pick is void; below the signal bar low the revert thesis is dead",
+    "exit_logic": "3 ATR target is about the size of the flush move itself, paid by its revert; 1.5 ATR stop: one more flush-sized bar against us means forced selling has not ended; 5-bar time limit: forced flow ends within days, and no revert by then means there was no forced flow to revert",
+    "regime": "post-flush in a rising market (shakeout) or in a falling one (pause in a cascade); weaker expected in a bear leg, which the tight stop and short time limit are for",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
