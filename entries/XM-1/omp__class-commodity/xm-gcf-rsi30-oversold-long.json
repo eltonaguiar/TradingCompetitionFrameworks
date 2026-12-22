@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/class-commodity",
+  "entry_id": "xm-gcf-rsi30-oversold-long",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "GC=F",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 14,
+    "op": "<",
+    "value": 30
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 7
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "gcf-forced-redemption-sellers-bought-long",
+  "trials_declared": 8,
+  "justification": {
+    "why": "When the 14-bar RSI on GC=F closes below 30 the rule buys gold at the next real bar's open. Mechanism: gold falls, bullion-ETF holders redeem, and the trust sells bullion to fund the redemptions after the fall has already happened, so its selling lands at the local low; momentum sellers join. Opposite them, central-bank reserve managers and real-money allocators run price-insensitive purchase programmes and buy more when gold is cheaper, so forced selling is absorbed and the low holds. The rule takes the long side of that exchange. RSI is an oscillator of closes, so a padded weekend or holiday bar does not change it, and the rule cannot fire on a roll jump's price level. Risk accepted: a gold fall driven by rising real yields continues regardless of who is forced to sell; the short stop and time exit cover that case.",
+    "payer": "Forced sellers: bullion-ETF trusts selling gold to meet redemptions instructed after the fall, plus momentum sellers. They sell because holders asked for cash, not because gold is worth less at that price, and they forgo the bounce that programme buying produces.",
+    "entry_trigger": "RSI(14) on GC=F closes below 30 on the signal bar; entry is the next real bar's open (never a padded bar).",
+    "timing": "The oversold reading is taken on the closed bar; entry at the next real open, after the redemption selling of the signal day has printed.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "The bounce from forced selling is fast and small: 1.5 ATR take-profit against a 1 ATR stop (payoff 1.5:1, break-even win rate about 42 percent at this cost) and a 7-calendar-bar time stop (about five trading sessions) that exits a trade that has not bounced quickly, because a late bounce in gold means the fall is real-yield driven and the thesis is wrong.",
+    "regime": "range or post-shakeout mean reversion; the weaker side is a market falling on rising real yields",
+    "timeframe": "1d signal, 1d management on daily bars of the shared XM-1 calendar (bar counts are calendar days, not sessions)"
+  }
+}
