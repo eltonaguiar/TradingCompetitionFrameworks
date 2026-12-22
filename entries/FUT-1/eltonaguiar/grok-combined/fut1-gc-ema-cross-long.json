@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-gc-ema-cross-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "GC_FUT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 10, "slow": 30, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.2, "time_stop_bars": 12},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "ema-cross-trend-long",
+  "trials_declared": 4,
+  "justification": {
+    "why": "A fast EMA crossing above a slower EMA confirms a shift to positive intermediate momentum in gold futures.",
+    "payer": "Traders who remain short or flat after the momentum crossover.",
+    "entry_trigger": "10-period EMA crosses above the 30-period EMA.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.0 ATR, stop at 1.2 ATR, or exit after 12 bars.",
+    "regime": "uptrend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
