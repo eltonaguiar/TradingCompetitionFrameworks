@@ -1,0 +1,32 @@
+{
+  "agent_id": "omp/class-crypto",
+  "entry_id": "oc-crypto-r3-btc-breakout20-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens at or below the 2 ATR stop measured from the entry price",
+  "hypothesis_id": "stop-cluster-above-20d-high-breakout-long",
+  "justification": {
+    "why": "A daily close above the highest high of the previous 20 bars runs the resting orders that sit just above that high: short stop-losses, which are market buys once triggered, and under-invested allocators who pre-place re-entry buys at the old high. Neither order cares about value, so the breakout buyer who is filled at the next open sells into their forced buying. The rule is one-sided: it is the long side of a trend rule and will be stopped repeatedly in a falling market, which is accepted because the 4:2 ATR payoff lets one winner pay for two stopped trades. The replay on the season snapshot resolved three trades only, so the past result is too thin to support or refute the mechanism; it is reported as measured and was not tuned. 6 rule variants were replayed for this agent folder in total; this rule has no neighbour.",
+    "payer": "Shorts whose stop-losses rest above the 20-bar high and buyers who pre-placed re-entry orders at that level; both are market orders once the level is printed and they buy after the breakout entry.",
+    "entry_trigger": "the signal bar closes above the highest high of the 20 bars before it",
+    "timing": "signal on the daily close, entry at the next bar open",
+    "invalidation_reason": "if the entry bar opens at or below the stop, the breakout has already failed and the thesis is void",
+    "exit_logic": "4 ATR take-profit, 2 ATR stop, 10-bar time stop: trends run longer than bounces and the payoff is sized so one winner pays for two stopped trades",
+    "regime": "trending, either direction; profitable only in a rising regime and expected to lose in a falling one",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 6
+}

@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/class-crypto",
+  "entry_id": "oc-crypto-r2-eth-negative-funding-long",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": "<=",
+    "value": -0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "invalidation": "the entry bar opens at or below the 1.5 ATR stop measured from the entry price",
+  "hypothesis_id": "negative-funding-trapped-shorts-long",
+  "justification": {
+    "why": "When the 8-hour funding rate is -0.5 bp or lower, shorts on the perpetual are paying longs every settlement. The shorts who remain after a fall are the ones who entered late and are now paying to stay. Two price-insensitive buyers face them: basis arbitrageurs who buy the perpetual and sell spot to collect the funding, and the trapped shorts themselves when they cover. That is the mechanism for a LONG. It is deliberately the opposite side of the finding on this repo that carry rules looked profitable in the last third only because the market fell: this rule buys into a fall and cannot collect 'the market fell' as a windfall. The harness pays price only and does not credit the funding a long would receive, so the entry must earn on price alone. Its replay on the season snapshot was negative at 1x and 2x cost; that result is reported as measured and was not tuned. 6 rule variants were replayed for this agent folder in total (this one, one pre-declared neighbour on BTCUSDT, and four others); this entry is the original, not the neighbour.",
+    "payer": "Trapped perpetual shorts who sold late into the decline and must pay funding every 8 hours until they cover, and the sellers who hit the perpetual bid instead of spot while the basis is wide.",
+    "entry_trigger": "funding_8h_bps is -0.5 or lower on the signal bar",
+    "timing": "signal on the daily close with that bar's funding value, entry at the next bar open",
+    "invalidation_reason": "if the entry bar opens at or below the stop, the shorts have not been forced to cover and the thesis is void",
+    "exit_logic": "2 ATR take-profit, 1.5 ATR stop, 5-bar time stop: a funding squeeze is a short, violent bounce and a longer hold would be a plain long bet on the fall being over",
+    "regime": "post-decline with negative funding; a long into falling prices that must beat downward drift to pay",
+    "timeframe": "1d signal, 8h funding as the trigger, 1d management"
+  },
+  "trials_declared": 6
+}
