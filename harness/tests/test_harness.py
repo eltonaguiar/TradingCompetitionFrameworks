@@ -100,6 +100,15 @@ def test_shooting_star_is_implemented_for_short_entries():
     assert not engine.validate_entry(e), engine.validate_entry(e)
 
 
+def test_shooting_star_is_the_mirror_of_the_hammer():
+    # A hammer has a long LOWER shadow; a shooting star has a long UPPER one.
+    # They used to be the same test, so the bearish pattern fired on bullish bars.
+    bull = {"open": 100.0, "high": 101.0, "low": 94.0, "close": 100.8, "volume": 1}
+    bear = {"open": 100.0, "high": 106.0, "low": 99.0, "close": 99.2, "volume": 1}
+    assert indicators.cdl_hammer(bull) and not indicators.cdl_shooting_star(bull)
+    assert indicators.cdl_shooting_star(bear) and not indicators.cdl_hammer(bear)
+
+
 def test_bearish_pattern_long_rejected():
     e = _entry(side="LONG",
                signal={"type": "candlestick", "patterns": ["CDLSHOOTINGSTAR"],
