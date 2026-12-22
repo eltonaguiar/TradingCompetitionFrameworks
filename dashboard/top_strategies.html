@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCF top strategies per asset class &amp; $1,000 / $5,000 scenarios</title>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--border:#1f2d47;--fg:#e6edf7;--muted:#8ea1bf;--accent:#6ea8fe;--good:#4ade80;--bad:#f87171;--warn:#fbbf24;--info:#c084fc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:18px 20px 60px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:22px 0 8px;color:var(--accent)}
+h3{font-size:13.5px;margin:14px 0 6px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.sub a{color:var(--accent)}
+code{background:#0f172a;border:1px solid var(--border);border-radius:4px;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.kpi b{font-size:19px;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+select,input{background:#0f172a;color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit}
+.chip{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--fg);background:#0f172a;cursor:pointer;text-decoration:none;display:inline-block}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:12.2px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.l,th.l{text-align:left;white-space:normal}
+td.num{font-variant-numeric:tabular-nums}
+.legend{color:var(--muted);font-size:11.5px;margin:6px 0 10px;line-height:1.5}
+.legend b{color:var(--fg)}
+footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px;line-height:1.55}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;border:1px solid var(--border)}
+.badge.SURVIVED{color:var(--good);border-color:var(--good)}
+.badge.UNDER-POWERED{color:var(--warn);border-color:var(--warn)}
+.badge.RUINED{color:var(--bad);border-color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+  <h1>TCF top strategies per asset class &amp; $1,000 / $5,000 scenarios</h1>
+  <div class="sub">Paper only, not investment advice. Live from <code>top_strategies.json</code> (built by
+    <code>scripts/build_calendar_feed.py</code> from the frozen season snapshots, refreshed nightly by
+    the <code>dashboard-pages</code> workflow). Last feed: <span id="gen">loading...</span> &middot;
+    <a href="index.html">competition leaderboard &nearr;</a> &middot;
+    <a href="calendar.html">P&amp;L calendar &amp; analytics &nearr;</a></div>
+
+  <div class="card" id="method-card">
+    <h3>How these numbers are produced</h3>
+    <div class="legend">
+      <b>Rules</b> = one <code>(season, agent_id, entry_id)</code>. Every entry in <code>entries/**</code> is replayed by
+      <code>harness.engine.replay</code> on its season's frozen snapshot at the class cost of record (BOND 1.21,
+      COMMODITY 6.32, ETF 6.71, FOREX 7.533, CRYPTO 9.97, EQUITY 12.07, FUTURES 1.411, MEMECOIN 70.0 bps round trip).
+      Each asset class is ranked by snapshot trade count <b>n</b>, then by mean net return, and only rules with
+      <b>n &ge; 3</b> are rankable.
+    </div>
+    <div class="legend">
+      <b>Accounts</b> are simulated with <code>harness.portfolio.simulate</code> using the harness default allocation:
+      <b>risk_pct 1.0</b> (each trade risks 1% of equity, i.e. notional = 1% of equity, one position per fired rule),
+      <b>max_concurrent 5</b>, <b>ruin_dd_pct 50</b>, cash-basis ledger (equity moves when a trade closes).
+      Trades skipped when cash cannot fund the 1% notional or when 5 positions are already open are reported.
+      The same percentage return applies to every bankroll because sizing is a fixed fraction of equity:
+      $1,000 and $5,000 differ only by the scalar.
+    </div>
+    <div class="legend">
+      <b>Caveats:</b> in-sample snapshot replay, not forward performance. n &lt; 30 per rule means no WR/PF/DSR is
+      readable (<code>MIN_RESOLVED = 30</code>). Ranked by n and mean, so a high-n rule with a small mean (or a
+      negative one) can outrank a rare rule with a big mean — the "ranked by mean" line-up shows the alternative.
+      A past-data result does not predict the forward window (which closes 2027-01-21T00:00:00Z).
+    </div>
+  </div>
+
+  <h2>Account scenarios</h2>
+  <div class="row">
+    <label>bankroll:
+      <select id="bankroll"><option value="1000">$1,000</option><option value="5000">$5,000</option></select>
+    </label>
+    <label>rank rule:
+      <select id="rankby">
+        <option value="n">by n, then mean (default)</option>
+        <option value="mean">by mean net %, n &ge; 3</option>
+        <option value="total">by total net %, n &ge; 3</option>
+        <option value="wr">by win rate, n &ge; 3</option>
+      </select>
+    </label>
+    <span class="muted">The rank selector re-ranks each class client-side from the trade-level feed.</span>
+  </div>
+  <div class="grid" id="kpis"></div>
+  <div class="card">
+    <h3>Line-up results <span class="muted" id="scenario-badge"></span></h3>
+    <table><thead>
+      <tr><th class="l">line-up</th><th>rules</th><th>trades</th><th>filled</th><th>skipped</th>
+        <th>final equity</th><th>total return %</th><th>max DD %</th><th>Sharpe (per bar)</th>
+        <th>WR</th><th>mean %/trade</th><th class="l">verdict</th></tr>
+    </thead><tbody id="sim-body"></tbody></table>
+    <div class="legend" id="sim-note"></div>
+  </div>
+
+  <h2>Top rules per asset class</h2>
+  <div class="card">
+    <div class="row">
+      <select id="classsel"><option value="">all asset classes</option></select>
+      <select id="seasonsel"><option value="">all seasons</option></select>
+    </div>
+    <div id="ranked"></div>
+  </div>
+
+  <h2>Line-up constituents</h2>
+  <div class="card">
+    <div class="row" id="set-filter"></div>
+    <table><thead>
+      <tr><th class="l">line-up</th><th class="l">class</th><th class="l">rule</th><th class="l">entrant</th>
+        <th>n</th><th>mean %</th><th class="l">symbols</th></tr>
+    </thead><tbody id="detail-body"></tbody></table>
+  </div>
+
+  <footer>
+    <b>Definitions.</b> Final equity = cash + notional of open positions at the last bar (cost basis, no mark-to-market).
+    Total return % = (final equity / bankroll - 1) &times; 100. Max drawdown % = largest peak-to-trough decline of
+    the bar-by-bar equity curve. Sharpe = mean/stdev of per-bar equity returns (per bar, not annualised; a proxy only).
+    Verdict = harness <code>account_verdict</code>: RUINED if equity hits zero or the 50% drawdown limit,
+    UNDER-POWERED if fewer than 30 trades filled, otherwise SURVIVED.
+    <br><b>Honesty:</b> in-sample snapshot replay on frozen data; n &lt; 30 per rule means leads, not proof.
+    A past-data result does not predict the forward window. Paper only, not investment advice.
+    Generated by <code>scripts/build_calendar_feed.py</code> (<code>write_top_feed</code>) and
+    <code>dashboard/top_strategies.html</code>.
+  </footer>
+</main>
+<script>
+const state = { data: null };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtPct = x => (x == null || !isFinite(x)) ? '&mdash;' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
+const fmtNum = (x, d) => (x == null || !isFinite(x)) ? '&mdash;' : Number(x).toFixed(d == null ? 2 : d);
+const cls = x => (x == null) ? '' : (x > 0 ? 'good' : (x < 0 ? 'bad' : ''));
+
+// Re-rank a class's rules from the raw trade list when the user picks another rank rule.
+// The feed ships trades per rule only inside calendar.json, so we request it lazily.
+let CAL_TRADES = null;
+async function loadCalendarTrades() {
+  if (CAL_TRADES) return CAL_TRADES;
+  const r = await fetch('calendar.json?ts=' + Date.now());
+  if (!r.ok) { CAL_TRADES = []; return CAL_TRADES; }
+  const d = await r.json();
+  const out = [];
+  for (const [season, s] of Object.entries(d.seasons || {})) {
+    for (const t of (s.trades || [])) {
+      out.push({season, agent: t.a, entry: t.e, hyp: t.h, cls: t.c, sym: t.s, p: t.p, d: t.d});
+    }
+  }
+  CAL_TRADES = out;
+  return CAL_TRADES;
+}
+
+function rerank(rankby) {
+  if (rankby === 'n' || !CAL_TRADES) return null;
+  const groups = {};
+  for (const t of CAL_TRADES) {
+    if (t.p == null) continue;
+    const k = t.season + '|' + t.agent + '|' + t.entry;
+    (groups[k] = groups[k] || {season: t.season, agent_id: t.agent, entry_id: t.entry,
+      hypothesis_id: t.hyp, asset_class: t.cls, symbols: new Set(), nets: []});
+    groups[k].nets.push(t.p);
+    if (t.sym) groups[k].symbols.add(t.sym);
+  }
+  const by = {};
+  for (const g of Object.values(groups)) {
+    const nets = g.nets, n = nets.length;
+    if (n < 3) continue;
+    const wins = nets.filter(x => x > 0), losses = nets.filter(x => x <= 0);
+    const mean = nets.reduce((a, b) => a + b, 0) / n;
+    const total = nets.reduce((a, b) => a + b, 0);
+    const gl = -losses.reduce((a, b) => a + b, 0);
+    const row = {season: g.season, agent_id: g.agent_id, entry_id: g.entry_id,
+      hypothesis_id: g.hypothesis_id, asset_class: g.asset_class, symbols: [...g.symbols].sort(),
+      n, mean_net_pct: +mean.toFixed(4), total_pct: +total.toFixed(4),
+      wr: +(wins.length / n).toFixed(4), pf: gl > 0 ? +(wins.reduce((a, b) => a + b, 0) / gl).toFixed(4) : null};
+    (by[row.asset_class] = by[row.asset_class] || []).push(row);
+  }
+  for (const c of Object.keys(by)) {
+    const arr = by[c];
+    if (rankby === 'mean') arr.sort((a, b) => b.mean_net_pct - a.mean_net_pct);
+    else if (rankby === 'total') arr.sort((a, b) => b.total_pct - a.total_pct);
+    else if (rankby === 'wr') arr.sort((a, b) => b.wr - a.wr);
+    by[c] = arr.slice(0, 10);
+  }
+  return by;
+}
+
+function render() {
+  const d = state.data;
+  if (!d) return;
+  document.getElementById('gen').textContent = d.generated_at || 'unknown';
+  const bankroll = Number(document.getElementById('bankroll').value);
+  const rankby = document.getElementById('rankby').value;
+  const sims = (d.simulations || []).filter(s => Number(s.bankroll) === bankroll);
+  const base = sims.find(s => s.label === 'single_top1');
+  const top3 = sims.find(s => s.label === 'mix_top3');
+  const best = sims.find(s => s.label === 'top1_by_mean');
+  const all = sims.find(s => s.label === 'all_rules');
+  const kpis = [
+    ['bankroll', '$' + bankroll.toLocaleString()],
+    ['top 1 per class — final equity', base ? '$' + Number(base.final_equity).toFixed(2) : '&mdash;'],
+    ['top 1 per class — return', base ? fmtPct(base.total_return_pct) : '&mdash;'],
+    ['top 3 per class — final equity', top3 ? '$' + Number(top3.final_equity).toFixed(2) : '&mdash;'],
+    ['top 3 per class — return', top3 ? fmtPct(top3.total_return_pct) : '&mdash;'],
+    ['best-mean 1/class — final equity', best ? '$' + Number(best.final_equity).toFixed(2) : '&mdash;'],
+    ['all ranked rules — final equity', all ? '$' + Number(all.final_equity).toFixed(2) : '&mdash;'],
+    ['ranked rules in feed', String(d.rule_count)],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([k, v]) =>
+    `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+
+  document.getElementById('sim-body').innerHTML = sims.map(s => `
+    <tr>
+      <td class="l"><b>${esc(s.label)}</b><div class="muted">${esc(s.description || '')}</div></td>
+      <td class="num">${s.rules}</td><td class="num">${s.trades}</td>
+      <td class="num">${s.filled}</td><td class="num">${s.skipped}</td>
+      <td class="num">${s.final_equity == null ? '&mdash;' : '$' + Number(s.final_equity).toFixed(2)}</td>
+      <td class="num ${cls(s.total_return_pct)}">${fmtPct(s.total_return_pct)}</td>
+      <td class="num bad">${fmtNum(s.max_dd_pct, 3)}%</td>
+      <td class="num">${fmtNum(s.sharpe, 4)}</td>
+      <td class="num">${s.wr == null ? '&mdash;' : (s.wr * 100).toFixed(1) + '%'}</td>
+      <td class="num ${cls(s.mean_net_pct)}">${fmtPct(s.mean_net_pct)}</td>
+      <td class="l"><span class="badge ${esc(s.account_verdict)}">${esc(s.account_verdict)}</span></td>
+    </tr>`).join('');
+  document.getElementById('sim-note').innerHTML =
+    `Showing <b>$${bankroll.toLocaleString()}</b> scenarios (${sims.length} line-ups). ` +
+    `Both bankrolls scale identically because position notional is a fixed percentage of equity.`;
+
+  // constituents
+  const sets = [...new Set((d.simulations || []).map(s => s.label))];
+  const cur = document.getElementById('set-filter').dataset.set || sets[0];
+  document.getElementById('set-filter').innerHTML = sets.map(k =>
+    `<button class="chip ${k === cur ? 'on' : ''}" data-set="${esc(k)}">${esc(k)}</button>`).join('');
+  const chosen = sims.find(s => s.label === cur) || sims[0];
+  document.getElementById('detail-body').innerHTML = (chosen ? chosen.rules_detail : []).map(r => `
+    <tr><td class="l">${esc(chosen.label)}</td><td class="l">${esc(r.asset_class)}</td>
+      <td class="l">${esc(r.entry_id)}</td><td class="l muted">${esc(r.agent_id)}</td>
+      <td class="num">${r.n}</td><td class="num ${cls(r.mean_net_pct)}">${fmtPct(r.mean_net_pct)}</td>
+      <td class="l muted">${esc((r.symbols || []).join(', '))}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="muted">No rules in this line-up.</td></tr>';
+
+  // ranked per class
+  const classes = Object.keys(d.ranked_by_class || {}).sort();
+  const classsel = document.getElementById('classsel');
+  if (classsel.options.length === 1) {
+    classes.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; classsel.appendChild(o); });
+  }
+  const seasons = [...new Set(Object.values(d.ranked_by_class || {}).flat().map(r => r.season))].sort();
+  const seasonsel = document.getElementById('seasonsel');
+  if (seasonsel.options.length === 1) {
+    seasons.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; seasonsel.appendChild(o); });
+  }
+  const onlyClass = classsel.value, onlySeason = seasonsel.value;
+  const ranked = (rankby === 'n') ? d.ranked_by_class : (rerank(rankby) || d.ranked_by_class);
+  const showClasses = classes.filter(c => !onlyClass || c === onlyClass);
+  document.getElementById('ranked').innerHTML = showClasses.map(c => {
+    const rs = (ranked[c] || []).filter(r => !onlySeason || r.season === onlySeason);
+    if (!rs.length) return '';
+    return `<h3>${esc(c)} <span class="muted">(${rs.length} rules, rank: ${esc(rankby)})</span></h3>
+      <table><thead><tr><th>#</th><th class="l">rule</th><th class="l">entrant</th><th>n</th>
+      <th>mean %</th><th>total %</th><th>WR</th><th>PF</th><th class="l">symbols</th><th class="l">season</th>
+      </tr></thead><tbody>` +
+      rs.map((r, i) => `<tr><td class="num">${i + 1}</td>
+        <td class="l"><b>${esc(r.entry_id)}</b>${r.hypothesis_id ? ` <span class="muted">(${esc(r.hypothesis_id)})</span>` : ''}</td>
+        <td class="l muted">${esc(r.agent_id)}</td><td class="num">${r.n}</td>
+        <td class="num ${cls(r.mean_net_pct)}">${fmtPct(r.mean_net_pct)}</td>
+        <td class="num ${cls(r.total_pct)}">${fmtPct(r.total_pct)}</td>
+        <td class="num">${r.wr == null ? '&mdash;' : (r.wr * 100).toFixed(1) + '%'}</td>
+        <td class="num">${fmtNum(r.pf, 3)}</td>
+        <td class="l muted">${esc((r.symbols || []).join(', '))}</td>
+        <td class="l muted">${esc(r.season || '')}</td></tr>`).join('') +
+      '</tbody></table>';
+  }).join('') || '<div class="muted">No ranked rules for the current filter.</div>';
+}
+
+async function init() {
+  const r = await fetch('top_strategies.json?ts=' + Date.now());
+  if (!r.ok) {
+    document.getElementById('kpis').innerHTML = '<div class="muted">no top_strategies.json &mdash; run scripts/build_calendar_feed.py</div>';
+    return;
+  }
+  state.data = await r.json();
+  document.getElementById('bankroll').addEventListener('change', render);
+  document.getElementById('rankby').addEventListener('change', async () => {
+    if (document.getElementById('rankby').value !== 'n') await loadCalendarTrades();
+    render();
+  });
+  document.getElementById('classsel').addEventListener('change', render);
+  document.getElementById('seasonsel').addEventListener('change', render);
+  document.getElementById('set-filter').addEventListener('click', e => {
+    const b = e.target.closest('[data-set]');
+    if (!b) return;
+    document.getElementById('set-filter').dataset.set = b.dataset.set;
+    render();
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
