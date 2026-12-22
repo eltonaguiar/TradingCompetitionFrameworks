@@ -47,6 +47,9 @@ def evaluate(runs, now, fresh_seconds=FRESH_SECONDS):
     ``runs`` is the JSON from ``gh run list --json databaseId,status,conclusion,updatedAt``.
     An empty list means no known rebuild -> action ``run``.
     A run still in progress also counts as a rebuild already under way -> ``skip``.
+    A FAILED or CANCELLED run is not a rebuild: it must not make the feed look
+    fresh, otherwise a rebuild that just failed parks the button for 5 minutes
+    and no one can retry the thing that is broken.
     """
     if isinstance(now, str):
         now = _parse_ts(now)
@@ -63,8 +66,12 @@ def evaluate(runs, now, fresh_seconds=FRESH_SECONDS):
         return {"action": "run", "age_seconds": None, "last_updated": None, "last_run_id": None}
     ts, run = latest
     age = (now - ts).total_seconds()
-    in_progress = (run.get("status") or "") in ("in_progress", "queued", "waiting", "requested", "pending")
-    action = "skip" if (in_progress or age < fresh_seconds) else "run"
+    status = (run.get("status") or "").lower()
+    conclusion = (run.get("conclusion") or "").lower()
+    in_progress = status in ("in_progress", "queued", "waiting", "requested", "pending")
+    failed = conclusion in ("failure", "cancelled", "timed_out", "startup_failure", "action_required")
+    rebuilt = in_progress or (not failed and age < fresh_seconds)
+    action = "skip" if rebuilt else "run"
     return {"action": action, "age_seconds": round(age, 1),
             "last_updated": ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "last_run_id": run.get("databaseId")}

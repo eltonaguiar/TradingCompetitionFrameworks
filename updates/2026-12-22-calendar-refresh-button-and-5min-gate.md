@@ -77,6 +77,17 @@ Verified in headless Chromium against a local copy: fresh feed -> status
 "already fresh ... nothing sent" and no navigation; stale feed -> the anchor navigated to
 the prefilled GitHub issue URL. `node --check` clean; 202 tests pass.
 
+## Follow-up: failed Pages run parked the button (found while re-verifying)
+
+`evaluate()` only looked at `updatedAt` and `status`. A Pages run that FAILED 60 s
+ago therefore made the feed look fresh, so the gate returned `skip` for the next
+5 minutes: exactly when the page is broken and the button is the thing you want
+to press. Fixed: a run whose `conclusion` is `failure`, `cancelled`, `timed_out`,
+`startup_failure` or `action_required` never counts as a rebuild, so the gate
+returns `run`. Four tests added (`failed_run_does_not_make_feed_look_fresh`,
+`cancelled_run_...`, `successful_recent_run_still_skips`,
+`failed_run_after_an_older_success_still_runs`). Gate suite: 11 passed.
+
 ## Notes
 
 - `dashboard/calendar.json` stays git-ignored; the Pages job rebuilds it on

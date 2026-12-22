@@ -80,3 +80,26 @@ def test_cli_exit_codes(tmp_path):
                        capture_output=True, text=True)
     assert r.returncode == 10, r.stderr
     assert json.loads(r.stdout)["action"] == "run"
+
+
+def test_failed_run_does_not_make_feed_look_fresh():
+    # a Pages run that failed 60s ago is not a rebuild: the button must be able to retry
+    out = gate.evaluate([_run("2026-12-22T18:59:00Z", conclusion="failure")], NOW)
+    assert out["action"] == "run"
+
+
+def test_cancelled_run_does_not_make_feed_look_fresh():
+    out = gate.evaluate([_run("2026-12-22T18:59:00Z", conclusion="cancelled")], NOW)
+    assert out["action"] == "run"
+
+
+def test_successful_recent_run_still_skips():
+    out = gate.evaluate([_run("2026-12-22T18:59:00Z", conclusion="success")], NOW)
+    assert out["action"] == "skip"
+
+
+def test_failed_run_after_an_older_success_still_runs():
+    runs = [_run("2026-12-22T18:40:00Z", conclusion="success", databaseId=1),
+            _run("2026-12-22T18:59:00Z", conclusion="failure", databaseId=2)]
+    out = gate.evaluate(runs, NOW)
+    assert out["action"] == "run"
