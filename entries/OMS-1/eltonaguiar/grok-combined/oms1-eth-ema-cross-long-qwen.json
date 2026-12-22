@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-eth-ema-cross-long-qwen",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 9, "slow": 21, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 15},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "ema-cross-momentum-long",
+  "trials_declared": 1,
+  "justification": {
+    "why": "The best crypto rules are short-side breakouts. A long-side trend-following cross on ETH provides a different payer story (momentum continuation vs. breakdown).",
+    "payer": "Momentum traders entering on the golden cross of short-term EMAs, paying for the lag confirmation.",
+    "entry_trigger": "EMA 9 crosses above EMA 21.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 3.0 ATR, SL 1.5 ATR, 15-bar time stop.",
+    "regime": "uptrend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
