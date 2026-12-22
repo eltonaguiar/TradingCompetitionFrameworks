@@ -259,6 +259,8 @@ window.renderLeader = function (data) {
         <th><span class="tip" title="Profit factor: total money won divided by total money lost, at normal costs. Above 1 means net positive.">PF 1x</span></th>
         <th><span class="tip" title="Profit factor with double the trading costs, a stress test. Still above 1 means the edge is not just cheap fees.">PF 2x</span></th>
         <th><span class="tip" title="Expectancy in basis points (1 bp = 0.01%): average profit per trade. Positive is good; negative means it loses on average.">exp bps</span></th>
+        <th><span class="tip" title="Buy-and-hold baseline in bps: what a direction-matched passive hold over each trade's identical window returned, charged the same round-trip cost. Net vs net, so it is a fair comparison.">B&amp;H bps</span></th>
+        <th><span class="tip" title="Excess in bps: expectancy minus the buy-and-hold baseline. Positive means the rule's entry/exit timing beat simply holding; negative means it would have done better holding.">excess</span></th>
         <th><span class="tip" title="Clustered t: how strongly the average differs from zero, counted in independent clusters rather than raw trades. Bigger (positive or negative) is stronger.">t clust</span></th>
         <th><span class="tip" title="Deflated Sharpe Ratio: the probability the result is real skill after adjusting for how many ideas were tried. 0.95+ is the usual bar.">DSR</span></th>
         <th><span class="tip" title="T used: how many independent clusters (not raw trades) the statistics were computed from, and where that number came from.">T used</span></th>
@@ -644,12 +646,14 @@ function renderLeaderboard() {
       <td class="num">${fmt(r.PF_1x,2)}</td>
       <td class="num">${fmt(r.PF_2x,2)}</td>
       <td class="num ${(r.expectancy_bps ?? 0) > 0 ? "good" : "bad"}">${fmt(r.expectancy_bps,1)}</td>
+    <td class="num muted">${fmt(r.baseline_bps,1)}</td>
+    <td class="num ${(r.excess_bps ?? 0) > 0 ? "good" : "bad"}">${fmt(r.excess_bps,1)}</td>
       <td class="num">${fmt(r.t_clustered,2)}</td>
       <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
       <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict)}">${esc(r.verdict)}</span></td>
     </tr>
-    <tr class="drawer" id="drawer-${i}"><td colspan="14"></td></tr>`).join("");
+    <tr class="drawer" id="drawer-${i}"><td colspan="16"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
     const d = document.getElementById("drawer-" + tr.dataset.i);
     d.classList.toggle("open");
@@ -659,7 +663,7 @@ function renderLeaderboard() {
         "agent_id": r.agent_id, "entries": r.entries, "n (resolved trades)": r.n,
         "N (trials)": r.N, "N_eff trials": r.N_eff_trials,
         "WR": r.WR, "PF 1x": r.PF_1x, "PF 2x": r.PF_2x,
-        "expectancy bps": r.expectancy_bps, "CI95": JSON.stringify(r.CI95),
+        "expectancy bps": r.expectancy_bps, "B&H baseline bps": r.baseline_bps, "excess bps": r.excess_bps, "CI95": JSON.stringify(r.CI95),
         "t raw": r.t_raw, "t clustered": r.t_clustered, "clusters G": r.n_clusters,
         "design effect": r.cluster_design_effect, "wild bootstrap rec.": r.wild_bootstrap_recommended,
         "DSR": r.DSR, "PSR": r.PSR, "sr0": r.sr0, "T used": `${r.t_used} (${r.t_source})`,
