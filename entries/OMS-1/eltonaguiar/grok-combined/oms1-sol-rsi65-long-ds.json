@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-sol-rsi65-long-ds",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": ">", "value": 65, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "rsi-momentum-continuation-long",
+  "trials_declared": 6,
+  "justification": {
+    "why": "Existing SOL rules are breakout shorts and the only RSI rule is PEPE < 35 (mean reversion). RSI > 65 long is a momentum-continuation payer story, not a parameter variant.",
+    "payer": "Late short-coverers and trend-chasing buyers who must keep paying up.",
+    "entry_trigger": "RSI(14) > 65 on the signal bar -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.5×ATR stop from entry price.",
+    "exit_logic": "TP 3×ATR, SL 1.5×ATR, 12-bar time stop.",
+    "regime": "momentum continuation",
+    "timeframe": "1d signal, 1d management"
+  }
+}
