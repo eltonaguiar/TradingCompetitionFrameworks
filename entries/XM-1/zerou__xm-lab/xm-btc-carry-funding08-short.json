@@ -1,0 +1,42 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-btc-carry-funding08-short",
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.8
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "xm-btc-funding-fade-short",
+  "trials_declared": 10,
+  "justification": {
+    "why": "BTCUSDT perpetual funding at or above 0.8 bps per 8h means leveraged longs are paying an elevated premium to stay long: the crowded side is long and the marginal buyer is already fully levered. Shorting into that regime is paid by the eventual unwind, and carry is the one signal family with zero entries in the XM-1 book on main.",
+    "payer": "Over-leveraged longs paying elevated funding; they are the crowded side and must reduce exposure (or be liquidated) when the premium resets.",
+    "entry_trigger": "funding_8h_bps >= 0.8 on the closed signal bar; entry is the next bar open.",
+    "timing": "The 8h funding rate is known at the bar close; entry is the next bar open so the signal bar is fully closed before acting.",
+    "invalidation_reason": "Engine void only: if the entry bar opens past the 1.0 x ATR(14) stop measured from the entry price, the trade is already beyond its stop at entry and is not taken.",
+    "exit_logic": "2.0 x ATR(14) take-profit, 1.0 x ATR(14) stop-loss, 10-bar time stop.",
+    "regime": "Crowded-long funding regime (funding_8h_bps >= 0.8); no other filter is executed.",
+    "timeframe": "1d signal bars, 1d management on daily bars; funding_8h_bps is the 8-hour rate stamped on the bar."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars; kill if funding_8h_bps >= 0.8 fires on more than 50% of bars (degenerate, not a crowding signal)",
+    "known_before_filing": {
+      "in_sample_200_bars": "6 trades, mean net +3.252% at 1x cost (+3.152% at 2x), median +5.621%, 4 TP / 2 SL; direction-matched passive hold over the same windows +2.342%, so mean excess +0.909%. Fires on 20 of 200 bars (10.0%; 20 of 66 funded bars = 30.3%), so the >=0.8 threshold is not degenerate. Trades (entry_idx, exit_idx, net%, exit_reason): (136, 139, -2.75, SL), (144, 153, +5.05, TP), (156, 162, +6.19, TP), (169, 170, +8.43, TP), (177, 182, +9.92, TP), (196, 198, -7.33, SL).",
+      "funding_coverage": "XM-1 funding covers bars 134-199 only (66 of 200 bars, 2026-10-16 to 2026-12-20); every fire is inside that window. Funding range on funded bars: -0.6069 to +1.0.",
+      "reading": "Filed as a live test of a mechanism that is absent from the XM-1 book. With n=6 on a 66-bar funding window the snapshot is underpowered; no edge is claimed."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1) at the 9.97 bp CRYPTO cost of record. They are a filter for what to file, not evidence of edge."
+  }
+}
