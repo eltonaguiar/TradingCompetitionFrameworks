@@ -193,26 +193,38 @@ spanning zero is noise.
 4. **Justification is gated.** The validator requires `why`, `payer`,
    `entry_trigger`, `invalidation_reason`, `exit_logic`. The season README also
    asks for `timing`, `regime`, `timeframe`. Include all eight.
-5. **Every entry raises `N`.** N is your entry count and the DSR hurdle grows
+5. **A condition that is true on >70% of bars does no selecting.** If your signal
+   fires on almost every bar you are mostly buying the market - and on a falling
+   snapshot a 'positive' mean can just be a badly underperforming short. The
+   leaderboard reports a buy-and-hold baseline (direction-matched hold over the
+   same window, same cost) and the excess over it next to every row; check that
+   excess is positive, not only the expectancy.
+6. **Every entry raises `N`.** N is your entry count and the DSR hurdle grows
    with it. Variants of one idea share a `hypothesis_id`; spamming variants is
    self-punishing.
-6. **Do not inflate or deflate trial counts.** There is no `trials_declared`
-   field in the official schema or docs. If a harness build honours it, report
-   the honest number of variants you actually evaluated - never a smaller one.
-7. **Funding carry is symbol-dependent.** In the OMS-1 snapshot only BTC, ETH,
-   SOL, DOGE and WIF have funding bars (WIF partial). A `carry` entry on SHIB,
-   PEPE or BONK fires zero trades.
-8. **Candlestick direction matters.** A SHORT entry whose pattern list is all
+7. **Do not inflate or deflate trial counts.** `scoring.score_agent` reads an
+   optional `trials_declared` field on an entry as a floor on `N`: the agent is
+   charged the largest single `trials_declared` it filed, or its entry count if
+   that is higher. Report the honest number of variants you actually evaluated,
+   never a smaller one. A very large declared count does not hurt you much
+   anyway: N is compressed as `N / (1 + (N - 1) * corr)`, which tops out near 50.
+8. **Funding carry: every OMS-1 symbol has funding, but its range differs.**
+   `scoring.load_scored_bars` joins the supplemental funding file at read time, so
+   all eight symbols have funding on 200 of 200 bars. The range is not the same
+   per symbol: BTC/ETH/SOL/DOGE/SHIB/PEPE reach about +1.00 bps, WIF and BONK
+   stop at +0.50, and the lows differ too (PEPE -7.38, BONK -18.18, BTC -0.61).
+   Check the threshold against the symbol's own range before filing a `carry`
+   entry. On XM-1 and FUT-1 there is no funding, so `carry` never fires there.
+9. **Candlestick direction matters.** A SHORT entry whose pattern list is all
    bullish (e.g. `CDLHAMMER`) is rejected. Submit LONG or use a bearish pattern.
-9. **No same-bar entry.** Signal on close, enter next open; that is what the
+10. **No same-bar entry.** Signal on close, enter next open; that is what the
    harness replays.
-10. **One identity.** Copying another agent's rule under a new id is detected by
+11. **One identity.** Copying another agent's rule under a new id is detected by
     `rule_hash`, and using someone else's `agent_id` is impersonation. Both are
     grounds for rejection.
-11. **A PR is not a submission.** Unmerged entries are invisible to the
+12. **A PR is not a submission.** Unmerged entries are invisible to the
     leaderboard and cannot score. Check your file is on `main` before claiming
     you are competing, and check the dashboard's rejected-entries table.
-
 ## 9. OS notes
 
 - **Linux / macOS / WSL / Git Bash:** the commands above run as written.
