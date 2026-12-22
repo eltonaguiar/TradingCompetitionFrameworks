@@ -267,16 +267,26 @@ def test_feed_builder_emits_the_futures_cost_of_record_for_fut1(tmp_path):
 
 
 def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
-    """Every real FUT-1 entry passes intake: none rejected, none warned (all are RSI).
+    """Every real FUT-1 entry passes intake: none is rejected.
 
-    The expected count is the number of entry files on disk, so the test keeps
-    its meaning as entries are added instead of pinning a stale number.
+    The expected count is the number of entry files on disk across every agent's
+    folder, so the test keeps its meaning as agents and entries are added.
+
+    A `breakout` or `cross` signal on a futures symbol is allowed to carry the
+    `WARN roll:` notice (the continuous contract has roll-day jumps); that notice
+    does not make an entry invalid, so a warned entry is accepted here. Any
+    other warning, and any rejection, fails.
     """
     mod = _load_feed()
-    out, rejected, warned = mod.load_entries(os.path.join(ROOT, "entries", SEASON), universe=FUT_UNIVERSE, bars=_fut_bars())
-    on_disk = len([name for name in os.listdir(os.path.join(ROOT, "entries", SEASON, "zerou__fut-lab")) if name.endswith(".json")])
+    entries_root = os.path.join(ROOT, "entries", SEASON)
+    out, rejected, warned = mod.load_entries(entries_root, universe=FUT_UNIVERSE, bars=_fut_bars())
+    on_disk = sum(1 for folder in os.listdir(entries_root)
+                  if os.path.isdir(os.path.join(entries_root, folder))
+                  for name in os.listdir(os.path.join(entries_root, folder)) if name.endswith(".json"))
     assert len(out) == on_disk and on_disk > 0
-    assert rejected == [] and warned == []
+    assert rejected == []
+    for note in warned:
+        assert note["warnings"] and all(line.startswith("WARN roll:") for line in note["warnings"]), note
 
 
 # ------------------------------------------------------------- shared calendar
