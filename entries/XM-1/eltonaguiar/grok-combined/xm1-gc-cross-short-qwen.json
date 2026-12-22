@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-gc-cross-short-qwen",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "GC=F",
+  "side": "SHORT",
+  "signal": {"type": "cross", "fast": 10, "slow": 50, "kind": "SMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 15},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "sma-death-cross-short",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing commodity rules are long-only RSI/breakout. A short-side SMA cross captures downtrends in gold.",
+    "payer": "Trend followers exiting long positions or entering shorts on death cross, paying for lag.",
+    "entry_trigger": "SMA 10 crosses below SMA 50.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.5 ATR, SL 1.2 ATR, 15-bar time stop.",
+    "regime": "downtrend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
