@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-doge-candlestick-long-ds",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLHAMMER", "CDLENGULFING", "CDLPIERCING"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 5.0, "sl_atr": 2.5, "time_stop_bars": 20},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "candlestick-capitulation-long",
+  "trials_declared": 6,
+  "justification": {
+    "why": "Candlestick reversal is absent from OMS-1 and DOGE is an unused memecoin symbol; the pattern identifies seller exhaustion, which is a different payer than breakout/cross/RSI on PEPE.",
+    "payer": "Capitulating sellers who sold the low.",
+    "entry_trigger": "One of the named reversal patterns on the signal bar -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 2.5×ATR stop from entry price.",
+    "exit_logic": "TP 5×ATR, SL 2.5×ATR, 20-bar time stop.",
+    "regime": "seller exhaustion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
