@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-ief-candlestick-short-qwen",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "SHORT",
+  "signal": {"type": "candlestick", "patterns": ["CDLDARKCLOUDCOVER", "CDLHARAMI"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.5, "sl_atr": 0.8, "time_stop_bars": 8},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "candlestick-exhaustion-bond-short",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing bond rules are RSI/Cross. A candlestick reversal strategy captures short-term overextensions in bonds.",
+    "payer": "Mean-reversion traders fading bullish exhaustion in bonds, paying for pattern failure.",
+    "entry_trigger": "One of the named patterns on the signal bar.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 1.5 ATR, SL 0.8 ATR, 8-bar time stop.",
+    "regime": "overextension",
+    "timeframe": "1d signal, 1d management"
+  }
+}
