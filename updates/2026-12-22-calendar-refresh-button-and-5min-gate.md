@@ -57,6 +57,26 @@ twice. The workflow now listens to `labeled` only (a click creates the issue wit
 the label already attached, which still fires `labeled` exactly once; manually
 adding the label to an existing issue also fires it).
 
+## Follow-up: popup-blocker defect on the static site (found by review swarm)
+
+The first version ran `await fetch('refresh')` and called `window.open(issueUrl)` in the
+catch branch. On static GitHub Pages that fetch rejects, but by then the click's user
+activation has expired, so the browser can block the new tab and a stale click does
+nothing visible.
+
+Fix: the button is now an `<a href=...issues/new?labels=calendar-refresh>` anchor.
+- Fresh feed: `click` calls `preventDefault()` and sends nothing (same 5-minute gate).
+- Static host (`location.hostname` ends `.github.io`): no `preventDefault()`, so the
+  anchor navigates inside the click's own activation - no popup blocker involved.
+- Local server: `preventDefault()`, POST `refresh`; if whatever runs on localhost has no
+  endpoint, it falls back to `location.href = issueUrl()`.
+- `feedAgeMs()` and the status text now null-guard `CAL.data` (the old expression
+  `CAL.data.generated_at || '?'` threw when the initial load failed).
+
+Verified in headless Chromium against a local copy: fresh feed -> status
+"already fresh ... nothing sent" and no navigation; stale feed -> the anchor navigated to
+the prefilled GitHub issue URL. `node --check` clean; 202 tests pass.
+
 ## Notes
 
 - `dashboard/calendar.json` stays git-ignored; the Pages job rebuilds it on
