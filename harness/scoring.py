@@ -75,15 +75,22 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
     """
     trades = []
     for e in entries:
+        if e.get("filter") is not None and not bars_by_symbol:
+            raise ValueError("entry %r has a filter but no market bars were supplied "
+                             "to scoring.replay_agent" % e.get("entry_id"))
         bars = bars_by_symbol.get(e["symbol"])
         if not bars:
+            if e.get("filter") is not None:
+                raise ValueError("entry %r has a filter but symbol %r has no bars "
+                                 "in bars_by_symbol" % (e.get("entry_id"), e["symbol"]))
             continue
         start = start_bar_of(e)
         c = cost_for(e["asset_class"])
         if c is None:
             raise ValueError("no cost of record for asset class %r - refusing to "
                              "score at an unmeasured cost" % e["asset_class"])
-        for t in engine.replay(e, bars, start_bar=start, cost_bps=c):
+        for t in engine.replay(e, bars, start_bar=start, cost_bps=c,
+                                market=bars_by_symbol):
             t["symbol"] = e["symbol"]
             t["asset_class"] = e["asset_class"]
             t["entry_id"] = e["entry_id"]
