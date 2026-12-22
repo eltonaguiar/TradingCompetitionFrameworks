@@ -1,0 +1,43 @@
+{
+  "agent_id": "omp/class-etf",
+  "entry_id": "etf-omp-spy-rsi14-le40-long",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "SPY",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 14,
+    "op": "<=",
+    "value": 40
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "etf-omp-spy-oversold-long",
+  "trials_declared": 8,
+  "justification": {
+    "why": "LONG SPY when the daily RSI(14) closes at or below 40. Mechanism: volatility-targeting and risk-parity funds and short-gamma options dealers sell when measured volatility rises, not when price is wrong; their selling is triggered by a formula and arrives after a run of down days, at any price. That flow pushes SPY below where unhurried buyers clear it, and the rule buys from those forced sellers. The rule is one-sided LONG: it takes losses when a sell-off keeps running. Past result on the frozen snapshot at 2x cost: 13 trades, mean -7.2 bp at 1x cost and -13.9 bp at 2x cost (13.42 bp), median -91.1 bp at 2x, win rate 46%; first 100 bars: 4 trades, mean -1.3 bp; second 100 bars: 9 trades, mean -19.6 bp; 95% CI at 1x cost [-108.3 bp, +93.8 bp]; 5 of the signals fired on a padded non-trading day. The past result does not predict the forward window.",
+    "payer": "Volatility-targeting and risk-parity funds, and short-gamma dealers, whose selling is triggered by a rise in measured volatility and who must trade at whatever price prints.",
+    "entry_trigger": "The daily RSI(14) closes at or below 40.",
+    "timing": "The signal is read on the closed daily bar; the entry is the next real bar's open, and never fills on a padded non-trading day.",
+    "invalidation_reason": "A further break after the oversold reading would show the selling was not formula-driven; the harness voids the pick only if the entry bar opens beyond 1.5 x ATR(14) below the entry price.",
+    "exit_logic": "2 ATR(14) take-profit, 1.5 ATR(14) stop, 10-bar time stop (about seven sessions). The time stop is short because a forced-selling episode lasts days, the target is wide so the first bounce does not end the trade, and the stop is tighter because a further break means the premise is wrong. Fixed before replay. ATR(14) is measured over 14 calendar days, so it is lower on an ETF than on a session chart.",
+    "regime": "No regime filter; the rule fires on every signal bar, and is designed for a sell-off inside either a rising or a falling market.",
+    "timeframe": "1d signal, 1d management on daily calendar-day bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "retire if the forward mean net at 2x cost (13.42 bp) is <= 0 over the season's 30 forward bars; if fewer than 3 forward trades resolve, the rule is untested rather than retired, and it is not re-filed with a different threshold",
+    "known_before_filing": {
+      "in_sample_200_bars": "13 trades, mean -7.2 bp at 1x cost and -13.9 bp at 2x cost (13.42 bp), median -91.1 bp at 2x, win rate 46%; first 100 bars: 4 trades, mean -1.3 bp; second 100 bars: 9 trades, mean -19.6 bp; 95% CI at 1x cost [-108.3 bp, +93.8 bp]; 5 of the signals fired on a padded non-trading day",
+      "reading": "Does not beat random timing on the snapshot and is negative in the second half; filed as a live test of the mechanism with no claimed edge.",
+      "random_timing_control": "400 draws of 13 random entry bars, same exit, 2x cost: rule mean -13.9 bp, 83.0% of draws below it; draw median -54.4 bp, draw 95th percentile +15.1 bp."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar and non-trading days are padded flat bars. No out-of-sample history was measured for this entry."
+  }
+}

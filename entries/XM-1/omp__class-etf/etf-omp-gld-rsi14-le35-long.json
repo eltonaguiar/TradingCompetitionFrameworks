@@ -1,0 +1,43 @@
+{
+  "agent_id": "omp/class-etf",
+  "entry_id": "etf-omp-gld-rsi14-le35-long",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "GLD",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 14,
+    "op": "<=",
+    "value": 35
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "etf-omp-gld-outflow-long",
+  "trials_declared": 8,
+  "justification": {
+    "why": "LONG GLD when the daily RSI(14) closes at or below 35. Mechanism: GLD's yield-sensitive Western holders redeem after gold has already fallen, because ETF gold flows chase recent performance; central-bank and jewellery demand takes weeks to respond. Redemptions therefore arrive at the bottom, at whatever price the NAV prints, and push GLD below where the slower demand clears it. The rule buys from the redeemers. One-sided LONG; a redemption run that persists loses. Past result on the frozen snapshot at 2x cost: 9 trades, mean -65.7 bp at 1x cost and -72.4 bp at 2x cost (13.42 bp), median -214.6 bp at 2x, win rate 33%; first 100 bars: 3 trades, mean -161.0 bp; second 100 bars: 6 trades, mean -28.2 bp; 95% CI at 1x cost [-259.4 bp, +128.0 bp]; 4 of the signals fired on a padded non-trading day. The pre-declared neighbour RSI(14) <= 25 is a separate replay reported in RESULTS.md and is not filed. The past result does not predict the forward window.",
+    "payer": "Yield-sensitive Western ETF holders who redeem GLD after the fall, and sell at the NAV print because their decision is driven by recent performance rather than by the price of gold.",
+    "entry_trigger": "The daily RSI(14) closes at or below 35.",
+    "timing": "The signal is read on the closed daily bar; the entry is the next real bar's open, and never fills on a padded non-trading day.",
+    "invalidation_reason": "A further fall after the reading would show redemptions are still running; the harness voids the pick only if the entry bar opens beyond 1.5 x ATR(14) below the entry price.",
+    "exit_logic": "2 ATR(14) take-profit, 1.5 ATR(14) stop, 10-bar time stop (about seven sessions). Redemptions resolve in days and the slow demand is the bounce, so the time stop is short and the target wide. Fixed before replay. ATR(14) is measured over 14 calendar days, so it is lower on an ETF than on a session chart.",
+    "regime": "No regime filter; the rule fires on every signal bar and is designed for an outflow spell inside either a rising or a falling gold market.",
+    "timeframe": "1d signal, 1d management on daily calendar-day bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "retire if the forward mean net at 2x cost (13.42 bp) is <= 0 over the season's 30 forward bars; if fewer than 3 forward trades resolve, the rule is untested rather than retired, and it is not re-filed with a different threshold",
+    "known_before_filing": {
+      "in_sample_200_bars": "9 trades, mean -65.7 bp at 1x cost and -72.4 bp at 2x cost (13.42 bp), median -214.6 bp at 2x, win rate 33%; first 100 bars: 3 trades, mean -161.0 bp; second 100 bars: 6 trades, mean -28.2 bp; 95% CI at 1x cost [-259.4 bp, +128.0 bp]; 4 of the signals fired on a padded non-trading day",
+      "reading": "Negative on the snapshot in both halves and no better than random timing; filed as a live test of the mechanism with no claimed edge.",
+      "random_timing_control": "400 draws of 9 random entry bars, same exit, 2x cost: rule mean -72.4 bp, 42.8% of draws below it; draw median -58.8 bp, draw 95th percentile +89.2 bp."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar and non-trading days are padded flat bars. No out-of-sample history was measured for this entry."
+  }
+}
