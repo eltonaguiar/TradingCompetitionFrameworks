@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-zb-atr-short-qwen",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZB_FUT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 1.5, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.5, "sl_atr": 0.8, "time_stop_bars": 7},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "atr-expansion-bond-short",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing ZB rule is candlestick LONG. Using ATR as a signal (high ATR indicating exhaustion) is a different mechanism.",
+    "payer": "Volatility traders shorting bonds when volatility spikes, betting on mean reversion of volatility.",
+    "entry_trigger": "14-period ATR exceeds 1.5.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 1.5 ATR, SL 0.8 ATR, 7-bar time stop.",
+    "regime": "volatility spike",
+    "timeframe": "1d signal, 1d management"
+  }
+}
