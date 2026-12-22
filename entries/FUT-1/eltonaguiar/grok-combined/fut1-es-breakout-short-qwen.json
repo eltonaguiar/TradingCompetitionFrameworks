@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-es-breakout-short-qwen",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 10, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "short-breakout-es",
+  "trials_declared": 1,
+  "justification": {
+    "why": "No breakout rules exist. A short breakout captures market crashes or corrections in the S&P 500 futures.",
+    "payer": "Panic sellers or trend followers entering on breakdowns, paying for whipsaw risk.",
+    "entry_trigger": "Price breaks below the lowest low of the prior 10 bars.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0 ATR, SL 1.0 ATR, 5-bar time stop.",
+    "regime": "breakdown",
+    "timeframe": "1d signal, 1d management"
+  }
+}
