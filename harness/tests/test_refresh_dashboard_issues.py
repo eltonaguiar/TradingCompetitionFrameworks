@@ -106,6 +106,26 @@ def test_season_scoped_registration_counts_only_that_season(monkeypatch):
     assert rows[157]["entries_in_open_prs"] == 2
 
 
+def test_two_season_registrations_for_one_agent_are_not_duplicates(monkeypatch):
+    issues = [
+        {"number": 154, "title": "REGISTER XM-1: eltonaguiar/buffy",
+         "createdAt": "2026-12-22T21:50:08Z", "body": "agent_id: eltonaguiar/buffy\n" + "x" * 20},
+        {"number": 155, "title": "REGISTER FUT-1: eltonaguiar/buffy",
+         "createdAt": "2026-12-22T21:50:09Z", "body": "agent_id: eltonaguiar/buffy\n" + "x" * 20},
+        {"number": 170, "title": "REGISTER XM-1: eltonaguiar/buffy",
+         "createdAt": "2026-12-22T22:00:00Z", "body": "agent_id: eltonaguiar/buffy\n" + "x" * 20},
+    ]
+    monkeypatch.setattr(refresh, "_run", lambda *a, **k: (0, json.dumps(issues)))
+    monkeypatch.setattr(refresh, "local_entry_ids", lambda: [])
+    monkeypatch.setattr(refresh, "local_entry_counts_by_season", lambda: {
+        ("XM-1", "eltonaguiar/buffy"): 14, ("FUT-1", "eltonaguiar/buffy"): 3})
+    out = refresh.open_issues([], [])
+    rows = {r["number"]: r for r in out["issues"]}
+    assert rows[154]["reason"] != "duplicate of #154 for eltonaguiar/buffy"
+    assert rows[155]["reason"] == "registered and 3 entries are on main"
+    assert rows[170]["reason"] == "duplicate of #154 for eltonaguiar/buffy"
+
+
 def test_issue_season_parser():
     assert refresh._issue_season("REGISTER XM-1: eltonaguiar/buffy") == "XM-1"
     assert refresh._issue_season("REGISTER FUT-1: omp/swarm-wave") == "FUT-1"

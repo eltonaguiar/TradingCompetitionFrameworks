@@ -237,9 +237,12 @@ def open_issues(log, pr_rows):
         kind, agent = _issue_kind_and_agent(it["title"])
         season = _issue_season(it["title"])
         empty = len((it.get("body") or "").strip()) < 10
-        dup_of = first_by_agent.get((kind, agent)) if agent else None
-        if agent and (kind, agent) not in first_by_agent:
-            first_by_agent[(kind, agent)] = it["number"]
+        # A registration is unique per (kind, agent, season): an agent may
+        # register separately for XM-1 and FUT-1 without one being a duplicate.
+        dup_key = (kind, agent, season) if agent else None
+        dup_of = first_by_agent.get(dup_key) if dup_key else None
+        if dup_key and dup_key not in first_by_agent:
+            first_by_agent[dup_key] = it["number"]
         if season:
             # A season-scoped registration issue counts entries for that season only.
             live = on_main_by_season.get((season, agent), 0)
