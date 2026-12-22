@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-eth-carry-short-0.8",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">=", "value": 0.8},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "funding-high-squeeze-short-refined",
+  "trials_declared": 6,
+  "justification": {
+    "why": "Carry monetizes a cash flow rather than pure price; threshold of 0.8 captures the high-funding regime more reliably than the exact 1.0 cap while still targeting crowded longs.",
+    "payer": "Leveraged longs paying elevated funding near the cap who are the marginal buyer.",
+    "entry_trigger": "funding_8h_bps >= 0.8 on the signal bar -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.5×ATR stop measured from entry price.",
+    "exit_logic": "TP 3×ATR, SL 1.5×ATR, 10-bar time stop.",
+    "regime": "high funding crowded long",
+    "timeframe": "1d signal, 1d management"
+  }
+}
