@@ -575,17 +575,6 @@ function feedAgeMs() {
   const t = Date.parse((CAL.data && CAL.data.generated_at) || '');
   return isFinite(t) ? (Date.now() - t) : Infinity;
 }
-function openRefreshIssue() {
-  const title = encodeURIComponent('CALENDAR REFRESH: ' + new Date().toISOString().slice(0, 16) + 'Z');
-  const body = encodeURIComponent(
-    'Requested from the public calendar page.\n\n' +
-    'Feed generated_at: ' + ((CAL.data && CAL.data.generated_at) || 'unknown') + '\n\n' +
-    'The calendar-refresh workflow skips this if pages.yml already rebuilt ' +
-    'the feed within the last 5 minutes.');
-  const url = 'https://github.com/' + REPO + '/issues/new?labels=calendar-refresh'
-    + '&title=' + title + '&body=' + body;
-  window.open(url, '_blank', 'noopener');
-}
 function issueUrl() {
   const title = encodeURIComponent('CALENDAR REFRESH: ' + new Date().toISOString().slice(0, 16) + 'Z');
   const body = encodeURIComponent(
