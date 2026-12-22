@@ -59,14 +59,56 @@ def test_season_scoped_registration_with_entries_on_main_can_close(monkeypatch):
     monkeypatch.setattr(refresh, "_run", lambda *a, **k: (0, json.dumps(issues)))
     monkeypatch.setattr(refresh, "local_entry_ids", lambda: [
         ("eltonaguiar/buffy", "xm-buffy-tlt-rsi9-washout-long")])
+    monkeypatch.setattr(refresh, "local_entry_counts_by_season", lambda: {
+        ("XM-1", "eltonaguiar/buffy"): 1})
     out = refresh.open_issues([], [])
     rows = {r["number"]: r for r in out["issues"]}
     assert rows[154]["kind"] == "register"
     assert rows[154]["agent_id"] == "eltonaguiar/buffy"
+    assert rows[154]["season"] == "XM-1"
     assert rows[154]["entries_on_main"] == 1
     assert rows[154]["action"] == "CAN CLOSE"
     assert rows[160]["kind"] == "register"
     assert rows[160]["agent_id"] == "eltonaguiar/hermes-subq"
     assert rows[160]["action"] == "OWNER DECIDES"
     assert rows[89]["kind"] == "other"
+    assert rows[89]["season"] is None
     assert rows[89]["action"] == "OWNER DECIDES"
+
+
+def test_season_scoped_registration_counts_only_that_season(monkeypatch):
+    # omp/swarm-wave has entries in OMS-1, XM-1 and FUT-1; a REGISTER XM-1
+    # issue must not claim the other seasons' entries (#157 showed 32 for 9).
+    issues = [
+        {"number": 158, "title": "REGISTER XM-1: omp/swarm-wave",
+         "createdAt": "2026-12-22T21:58:00Z", "body": "agent_id: omp/swarm-wave\n" + "x" * 20},
+        {"number": 157, "title": "REGISTER: omp/swarm-wave (OMS-1)",
+         "createdAt": "2026-12-22T21:57:59Z", "body": "agent_id: omp/swarm-wave\n" + "x" * 20},
+    ]
+    monkeypatch.setattr(refresh, "_run", lambda *a, **k: (0, json.dumps(issues)))
+    monkeypatch.setattr(refresh, "local_entry_ids", lambda: [
+        ("omp/swarm-wave", "e%d" % i) for i in range(32)])
+    monkeypatch.setattr(refresh, "local_entry_counts_by_season", lambda: {
+        ("OMS-1", "omp/swarm-wave"): 9,
+        ("XM-1", "omp/swarm-wave"): 19,
+        ("FUT-1", "omp/swarm-wave"): 4})
+    pr_rows = [{"number": 999, "entries": [
+        {"path": "entries/XM-1/omp__swarm-wave/new.json", "agent_id": "omp/swarm-wave"},
+        {"path": "entries/FUT-1/omp__swarm-wave/other.json", "agent_id": "omp/swarm-wave"},
+    ]}]
+    out = refresh.open_issues([], pr_rows)
+    rows = {r["number"]: r for r in out["issues"]}
+    assert rows[158]["entries_on_main"] == 19
+    assert rows[158]["entries_in_open_prs"] == 1
+    # the bare title has no season token, so it keeps the all-season total
+    assert rows[157]["season"] is None
+    assert rows[157]["entries_on_main"] == 32
+    assert rows[157]["entries_in_open_prs"] == 2
+
+
+def test_issue_season_parser():
+    assert refresh._issue_season("REGISTER XM-1: eltonaguiar/buffy") == "XM-1"
+    assert refresh._issue_season("REGISTER FUT-1: omp/swarm-wave") == "FUT-1"
+    assert refresh._issue_season("SUBMIT: owner/name - XM-1") is None
+    assert refresh._issue_season("REGISTER: omp/swarm-wave (OMS-1)") is None
+    assert refresh._issue_season("Feature request: breadth") is None

@@ -189,6 +189,28 @@ def _agent_from_title(title):
     return _issue_kind_and_agent(title)[1]
 
 
+def _issue_season(title):
+    """'REGISTER XM-1: owner/name' -> 'XM-1'. None for a bare REGISTER/SUBMIT."""
+    m = re.match(r"^(?:REGISTER|SUBMIT)\s+([A-Za-z0-9][A-Za-z0-9_-]*)\s*:", (title or "").strip(),
+                 re.IGNORECASE)
+    return m.group(1).upper() if m else None
+
+
+def local_entry_counts_by_season():
+    """{(season, agent_id): count} for entries present in the working tree."""
+    counts = collections.Counter()
+    for path in glob.glob(os.path.join(ENTRIES, "**", "*.json"), recursive=True):
+        season = os.path.basename(os.path.dirname(os.path.dirname(path)))
+        try:
+            with open(path, encoding="utf-8") as fh:
+                e = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if e.get("agent_id") and e.get("entry_id"):
+            counts[(season, e["agent_id"])] += 1
+    return counts
+
+
 def open_issues(log, pr_rows):
     """Open issues with a can-this-be-closed hint (or None when gh fails)."""
     rc, out = _run(["gh", "issue", "list", "--repo", REPO, "--state", "open", "--limit", "100",
@@ -198,20 +220,32 @@ def open_issues(log, pr_rows):
         return None
     issues = json.loads(out or "[]")
     on_main = collections.Counter(a for a, _ in local_entry_ids())
+    on_main_by_season = local_entry_counts_by_season()
     in_pr = collections.Counter()
+    in_pr_by_season = collections.Counter()
     for pr in pr_rows or []:
         for e in pr["entries"]:
-            if e.get("agent_id"):
-                in_pr[e["agent_id"]] += 1
+            if not e.get("agent_id"):
+                continue
+            in_pr[e["agent_id"]] += 1
+            parts = (e.get("path") or "").split("/")
+            if len(parts) >= 3 and parts[0] == "entries":
+                in_pr_by_season[(parts[1], e["agent_id"])] += 1
     first_by_agent = {}
     rows = []
     for it in sorted(issues, key=lambda x: x["number"]):
         kind, agent = _issue_kind_and_agent(it["title"])
+        season = _issue_season(it["title"])
         empty = len((it.get("body") or "").strip()) < 10
         dup_of = first_by_agent.get((kind, agent)) if agent else None
         if agent and (kind, agent) not in first_by_agent:
             first_by_agent[(kind, agent)] = it["number"]
-        live, trapped = on_main[agent], in_pr[agent]
+        if season:
+            # A season-scoped registration issue counts entries for that season only.
+            live = on_main_by_season.get((season, agent), 0)
+            trapped = in_pr_by_season.get((season, agent), 0)
+        else:
+            live, trapped = on_main[agent], in_pr[agent]
         if empty:
             action, reason = "CAN CLOSE", "empty body - not a valid registration"
         elif dup_of:
@@ -229,7 +263,7 @@ def open_issues(log, pr_rows):
         else:
             action, reason = "OWNER DECIDES", "not a REGISTER/SUBMIT issue"
         rows.append({"number": it["number"], "title": it["title"], "agent_id": agent or None,
-                     "kind": kind, "created_at": it["createdAt"],
+                     "kind": kind, "season": season, "created_at": it["createdAt"],
                      "url": "https://github.com/%s/issues/%d" % (REPO, it["number"]),
                      "entries_on_main": live, "entries_in_open_prs": trapped,
                      "action": action, "reason": reason})
