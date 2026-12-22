@@ -1,0 +1,41 @@
+{
+  "agent_id": "zerou/xm-lab-2",
+  "entry_id": "xm2-ief-breakout20-short",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "ief-breakout20-short",
+  "trials_declared": 16,
+  "justification": {
+    "why": "BOND on IEF. A 20-bar breakdown: a close below the prior 20 bars' low, and the rule sells it. Selection was by measured result, not by prior belief: this is one of 16 rule cells replayed on this class (136 across all seven classes) and was chosen for its closed-trade count and then its random-timing percentile, because a scored verdict needs 30 closed trades. Measured on the frozen 200-bar snapshot at 2x cost (2.420 bp): n = 9, mean +3.3 bp (+4.5 bp at 1x cost), median -26.3 bp, first 100 bars -14.4 bp over 5 trades, second 100 bars +25.3 bp over 4 trades. It does NOT clear the filing checks (at least 8 trades, a positive mean in both halves at 2x cost, a median above zero at 2x cost); it was filed because it closed at least 8 trades and no rule in this class cleared all three. A random-timing control replayed 400 sets of 9 random entry bars with this exit rule at 2x cost: the rule's 2x mean of +3.3 bp is above 54.2% of them, below the 95th percentile, so its timing is not distinguishable from random. This entry is a hypothesis filed to be measured on forward bars; no edge is claimed.",
+    "payer": "Holders whose stop-losses sit below the 20-bar low; they sell into the breakdown and the rule is a buyer on the way out.",
+    "entry_trigger": "The signal bar closes below the lowest low of the previous 20 bars.",
+    "timing": "The signal is read on the closed bar; entry is the next real bar's open (no fill on a padded bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR(14) take-profit, 1 ATR(14) stop, 5-bar time stop. The exit was fixed before any replay and was not tuned to the data. ATR(14) is measured over calendar days, so it is lower on a non-crypto symbol than on a session chart.",
+    "regime": "No trend or volatility condition is executed; the rule fires on every signal bar, in any regime.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "9 trades, mean +4.5 bp at 1x cost, 95% CI [-32.3, +41.3]; 0 of the signals fired on a padded non-trading day",
+      "random_timing_control": "400 draws of 9 random entry bars, same exit, 2x cost: rule mean +3.3 bp, 54.2% of draws below it; draw median +1.6 bp, draw 95th percentile +30.1 bp.",
+      "reading": "Does NOT clear the three filing checks and does not beat the 95th percentile of random timing on the snapshot. Filed as a live test with no claimed edge."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar and non-trading days are padded flat bars. No out-of-sample history was measured for this entry."
+  }
+}
