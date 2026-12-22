@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy2-wif-shooting-star-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.3,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "wif-shooting-star-fade",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A shooting star on WIF daily marks a failed push to a high with sellers closing the bar near the low. Mechanism: late memecoin momentum buyers who chase green candles get trapped, and the thin book amplifies the flush. Adapted from the DeepSeek proposal for WIF SHORT with inverted hammer/engulfing; the harness classifies both as bullish patterns, so a SHORT with them is rejected and CDLSHOOTINGSTAR is the valid bearish pattern in the closed vocabulary. Snapshot replay: 11 trade(s) on the frozen snapshot; mean net +143.3 bp at 1x cost and +73.3 bp at 2x cost, win rate 64%; first half n=6 mean -6.8 bp, second half n=5 mean +323.3 bp; exits {'TIME': 10, 'SL': 1}. In-sample replay, not forward proof.",
+    "payer": "Late memecoin momentum buyers who chase the spike into the rejection bar; their stop sells pay the short.",
+    "entry_trigger": "CDLSHOOTINGSTAR fires on the daily bar.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2.5 ATR target, 1.3 ATR stop, 5-bar time stop. A rejection candle in a memecoin fades within a week.",
+    "regime": "range / high-vol",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "11 trade(s) on the frozen snapshot; mean net +143.3 bp at 1x cost and +73.3 bp at 2x cost, win rate 64%; first half n=6 mean -6.8 bp, second half n=5 mean +323.3 bp; exits {'TIME': 10, 'SL': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

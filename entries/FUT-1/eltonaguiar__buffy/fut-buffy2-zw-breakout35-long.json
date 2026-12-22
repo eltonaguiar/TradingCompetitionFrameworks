@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "fut-buffy2-zw-breakout35-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 35,
+    "buffer_atr": 0.3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "zw-35d-breakout",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A close above the prior 35-session high plus 0.3 ATR on wheat futures marks a multi-week breakout. Mechanism: commercial hedgers and passive sellers caught offside when supply shocks force physical buyers into futures. Idea from Gemini. This rule accepts ZW_FUT roll-day jump risk (engine WARN: 32 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll). Snapshot replay: 3 trade(s) on the frozen snapshot; mean net -362.2 bp at 1x cost and -363.6 bp at 2x cost, win rate 0%; first half n=2 mean -391.7 bp, second half n=1 mean -303.2 bp; exits {'SL': 2, 'TIME': 1}. In-sample replay, not forward proof.",
+    "payer": "Commercial agricultural hedgers and short speculators trapped offside by the breakout; their covering buys pay the long.",
+    "entry_trigger": "Daily close above the highest high of the prior 35 sessions plus 0.3 x ATR(14).",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 12-session time stop. A quarterly-range breakout in wheat runs two to three weeks.",
+    "regime": "trend (up) / breakout",
+    "timeframe": "1d signal, 1d management on daily sessions"
+  },
+  "pre_registration": {
+    "snapshot_replay": "3 trade(s) on the frozen snapshot; mean net -362.2 bp at 1x cost and -363.6 bp at 2x cost, win rate 0%; first half n=2 mean -391.7 bp, second half n=1 mean -303.2 bp; exits {'SL': 2, 'TIME': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

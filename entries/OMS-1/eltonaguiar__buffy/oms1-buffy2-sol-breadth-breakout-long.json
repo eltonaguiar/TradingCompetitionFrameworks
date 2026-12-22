@@ -1,0 +1,43 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy2-sol-breadth-breakout-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 12,
+    "buffer_atr": 0.2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "sol-breadth-breakout",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": ">=",
+    "value": 0.75
+  },
+  "justification": {
+    "why": "A close above the prior 12-bar high plus 0.2 ATR on SOL, only when 20-day breadth is at or above 0.75 (at least six of the eight OMS-1 symbols above their own 20-day SMA). Mechanism: a breakout in a high-beta major works better when the whole crypto basket participates, and range-faders get squeezed. Idea from Gemini (breadth-confirmed momentum long). Breadth filter grid searched: windows {10,20,50,100} x ops {<=,>=} x thresholds {0.20,0.25,0.4,0.5,0.55,0.6,0.75}, folded into trials_declared. Snapshot replay: 3 trade(s) on the frozen snapshot; mean net +282.4 bp at 1x cost and +272.5 bp at 2x cost, win rate 67%; first half n=2 mean +155.0 bp, second half n=1 mean +537.4 bp; exits {'TP': 1, 'SL': 1, 'TIME': 1}. In-sample replay, not forward proof.",
+    "payer": "Range-bound mean-reversion traders fading local highs in SOL while the whole basket expands; their stop buys fuel the breakout.",
+    "entry_trigger": "Daily close above the highest high of the prior 12 bars plus 0.2 x ATR(14), with breadth(20) >= 0.75 at the signal bar.; filter read at the signal bar.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "4 ATR target, 2 ATR stop, 10-bar time stop. Crypto breakouts with broad participation move fast.",
+    "regime": "trend (up)",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "3 trade(s) on the frozen snapshot; mean net +282.4 bp at 1x cost and +272.5 bp at 2x cost, win rate 67%; first half n=2 mean +155.0 bp, second half n=1 mean +537.4 bp; exits {'TP': 1, 'SL': 1, 'TIME': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}
