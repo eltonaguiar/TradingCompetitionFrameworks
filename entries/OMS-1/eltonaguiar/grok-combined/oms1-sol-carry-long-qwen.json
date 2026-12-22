@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-sol-carry-long-qwen",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">=", "value": 0.1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 8},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "positive-funding-long",
+  "trials_declared": 1,
+  "justification": {
+    "why": "No carry rules exist in the best list. Crypto symbols have funding. A positive funding carry strategy bets on sustained bullish sentiment.",
+    "payer": "Yield-seeking traders entering when funding rates are positive, betting on continued upward pressure.",
+    "entry_trigger": "Funding_8h_bps >= 0.1.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.5 ATR, SL 1.0 ATR, 8-bar time stop.",
+    "regime": "positive funding",
+    "timeframe": "1d signal, 1d management"
+  }
+}
