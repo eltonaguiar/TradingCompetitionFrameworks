@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-msft-breakout-long-qwen",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "breakout-momentum-equity",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing equity rules are mean-reversion (RSI) or trend-cross. A breakout strategy captures momentum bursts in large-cap tech.",
+    "payer": "Momentum traders buying new highs, paying for the false-breakout risk.",
+    "entry_trigger": "Price exceeds the highest high of the prior 20 bars.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0 ATR, SL 1.0 ATR, 10-bar time stop.",
+    "regime": "momentum",
+    "timeframe": "1d signal, 1d management"
+  }
+}
