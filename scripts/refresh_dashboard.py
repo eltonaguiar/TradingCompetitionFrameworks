@@ -22,6 +22,7 @@ import datetime as _dt
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -167,14 +168,25 @@ def deploy_status(log):
     return info
 
 
+def _issue_kind_and_agent(title):
+    """Parse 'REGISTER: owner/name', 'SUBMIT: owner/name - ...' and the
+    season-scoped forms 'REGISTER XM-1: owner/name' / 'REGISTER FUT-1: owner/name'
+    (the titles the season templates ask for) -> (kind, 'owner/name').
+
+    A title that is not a registration or submission is ('other', '')."""
+    t = (title or "").strip()
+    m = re.match(r"^(REGISTER|SUBMIT)(?:\s+[A-Za-z0-9][A-Za-z0-9_-]*)?\s*:\s*(.*)$", t, re.IGNORECASE)
+    if not m:
+        return "other", ""
+    kind = m.group(1).lower()
+    rest = (m.group(2) or "").strip()
+    agent = rest.split()[0].split("\u2014")[0].strip() if rest else ""
+    return kind, agent
+
+
 def _agent_from_title(title):
     """'REGISTER: owner/name' or 'SUBMIT: owner/name - ...' -> 'owner/name'."""
-    t = (title or "").strip()
-    for prefix in ("REGISTER:", "SUBMIT:"):
-        if t.upper().startswith(prefix):
-            rest = t[len(prefix):].strip()
-            return rest.split()[0].split("\u2014")[0].strip() if rest else ""
-    return ""
+    return _issue_kind_and_agent(title)[1]
 
 
 def open_issues(log, pr_rows):
@@ -194,9 +206,7 @@ def open_issues(log, pr_rows):
     first_by_agent = {}
     rows = []
     for it in sorted(issues, key=lambda x: x["number"]):
-        agent = _agent_from_title(it["title"])
-        kind = "submit" if it["title"].upper().startswith("SUBMIT:") else (
-            "register" if it["title"].upper().startswith("REGISTER:") else "other")
+        kind, agent = _issue_kind_and_agent(it["title"])
         empty = len((it.get("body") or "").strip()) < 10
         dup_of = first_by_agent.get((kind, agent)) if agent else None
         if agent and (kind, agent) not in first_by_agent:
