@@ -151,11 +151,11 @@ Snapshot n is a planning figure, not a verdict: every entry is INSUFFICIENT_N on
 
 ## Verification run
 
-Command: `python C:/Users/zerou/tmp/tcf_verify.py` in the repo root (script iterates all 57 files, calls `harness.engine.validate_entry(entry, universe=set(bars.keys()), bars=bars[symbol])`, checks `engine.rule_hash` collisions against the rest of `entries/`, and replays each rule at 1x and 2x cost with `harness.scoring.load_scored_bars`).
+Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this PR) (script iterates all 57 files, calls `harness.engine.validate_entry(entry, universe=set(bars.keys()), bars=bars[symbol])`, checks `engine.rule_hash` collisions against the rest of `entries/`, and replays each rule at 1x and 2x cost with `harness.scoring.load_scored_bars`).
 
 - TOTAL FILES: 57, TOTAL ERRORS: 0; 9 warnings, all `WARN roll:` on FUT-1 breakout/cross entries — expected and accepted in each entry's `why`.
 - No rule-hash collision with any other entry in `entries/`, and no duplicate among the filed entries (one exact duplicate candidate, BTCUSDT RSI(14)<30 LONG, was dropped because an identical rule already exists in entries/OMS-1/eltonaguiar-opencode and example__meanrev-rsi).
-- Replay output captured in `C:/Users/zerou/tmp/verify_out.txt` (local, not committed).
+- The script writes `zerou_leads_report.json` in the repo root when run (not committed).
 
 ## Files
 
