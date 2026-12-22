@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-nvda-atr-low-long",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "ATR", "op": "<", "value": 0.8, "window": 20},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.5, "sl_atr": 1.0, "time_stop_bars": 7},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "atr-compression-long",
+  "trials_declared": 4,
+  "justification": {
+    "why": "An unusually low ATR reading marks a volatility compression that frequently resolves with a directional expansion; the long bias matches the dominant equity trend regime.",
+    "payer": "Sellers who fade the quiet period and are forced to cover when volatility expands.",
+    "entry_trigger": "20-period ATR falls below 0.8.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 1.5 ATR, stop at 1.0 ATR, or exit after 7 bars.",
+    "regime": "volatility compression",
+    "timeframe": "1d signal, 1d management"
+  }
+}
