@@ -1,0 +1,71 @@
+name: calendar-refresh
+
+# On-demand refresh of the published calendar feed from the static GitHub Pages
+# page. GitHub Pages cannot POST to a server, so the "Refresh calendar" button
+# opens an issue carrying the `calendar-refresh` label; this workflow checks
+# whether the Pages job already rebuilt the feed in the last 5 minutes and only
+# then dispatches pages.yml.
+#
+# No schedule: the nightly Pages run (pages.yml, 23 8 * * *) stays the normal
+# refresh. This is the manual button's path and nothing else.
+#
+# The 5-minute gate is the whole point: several agents clicking the button at
+# once, or a click right after a deploy, collapses to one rebuild rather than
+# a queue of identical Pages runs.
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+concurrency:
+  group: calendar-refresh
+  cancel-in-progress: false
+
+jobs:
+  gate-and-dispatch:
+    if: contains(github.event.issue.labels.*.name, 'calendar-refresh')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Freshness gate (was the feed rebuilt in the last 5 minutes?)
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run list --repo ${{ github.repository }} --workflow pages.yml --limit 5 \
+            --json databaseId,status,conclusion,updatedAt > /tmp/pages_runs.json
+          set +e
+          python scripts/calendar_refresh_gate.py --runs-json /tmp/pages_runs.json --min-minutes 5 > /tmp/gate.json
+          rc=$?
+          set -e
+          cat /tmp/gate.json
+          action=$(python -c "import json;print(json.load(open('/tmp/gate.json'))['action'])")
+          echo "action=$action" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch pages.yml when the feed is stale
+        if: steps.gate.outputs.action == 'run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run pages.yml --repo ${{ github.repository }} --ref main
+
+      - name: Record the outcome on the request issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTION: ${{ steps.gate.outputs.action }}
+        run: |
+          if [ "$ACTION" = "run" ]; then
+            msg="Calendar feed was stale: dispatched pages.yml (workflow_dispatch). Rebuild + deploy takes about 1-2 minutes."
+          elif [ "$ACTION" = "skip" ]; then
+            msg="Calendar feed was already refreshed in the last 5 minutes (or a Pages run is in progress): nothing dispatched."
+          else
+            msg="Calendar freshness gate did not return a decision; no pages.yml dispatch was made. See this run's log."
+          fi
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body "$msg"
