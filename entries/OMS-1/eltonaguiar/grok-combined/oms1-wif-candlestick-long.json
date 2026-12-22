@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-wif-candlestick-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {"type": "candlestick", "patterns": ["CDLHAMMER", "CDLINVERTEDHAMMER", "CDLDRAGONFLYDOJI"], "min_count": 1},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 15},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "candlestick-reversal-long",
+  "trials_declared": 5,
+  "justification": {
+    "why": "Hammer-family patterns after a decline mark rejection of lower prices and a potential short-term bounce in high-beta memecoins.",
+    "payer": "Late shorts who are squeezed or cover on the reversal candle.",
+    "entry_trigger": "At least one of the listed TA-Lib hammer-family patterns.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 4.0 ATR, stop at 2.0 ATR, or exit after 15 bars.",
+    "regime": "post-decline bounce",
+    "timeframe": "1d signal, 1d management"
+  }
+}
