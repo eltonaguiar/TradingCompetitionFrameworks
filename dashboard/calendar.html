@@ -75,7 +75,7 @@ a{color:var(--accent)}
     <span id="gen">loading...</span> &middot;
     <a href="index.html">competition leaderboard &nearr;</a></div>
   <div class="row">
-    <button class="chip" id="refresh-cal-btn" title="Run the Pages rebuild job, unless the feed was already refreshed in the last 5 minutes">Refresh calendar</button>
+    <a class="chip" id="refresh-cal-btn" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/issues/new?labels=calendar-refresh" target="_blank" rel="noopener" title="Request a rebuild; nothing is sent if the feed is under 5 minutes old">Refresh calendar</a>
     <a class="chip" id="refresh-cal-actions" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/pages.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static: this opens the Actions page where you press Run workflow">Run Pages job on GitHub &nearr;</a>
     <span id="refresh-cal-status" class="muted"></span>
   </div>
@@ -529,6 +529,7 @@ async function load() {
   }
   CAL.data = await r.json();
   document.getElementById('gen').textContent = CAL.data.generated_at;
+  document.getElementById('refresh-cal-btn').href = issueUrl();
   populateFilters();
   renderAll();
   // restore deep-link filters from the URL query string
@@ -585,14 +586,33 @@ function openRefreshIssue() {
     + '&title=' + title + '&body=' + body;
   window.open(url, '_blank', 'noopener');
 }
-document.getElementById('refresh-cal-btn').onclick = async () => {
+function issueUrl() {
+  const title = encodeURIComponent('CALENDAR REFRESH: ' + new Date().toISOString().slice(0, 16) + 'Z');
+  const body = encodeURIComponent(
+    'Requested from the public calendar page.\n\n' +
+    'Feed generated_at: ' + ((CAL.data && CAL.data.generated_at) || 'unknown') + '\n\n' +
+    'The calendar-refresh workflow skips this if pages.yml already rebuilt ' +
+    'the feed within the last 5 minutes.');
+  return 'https://github.com/' + REPO + '/issues/new?labels=calendar-refresh'
+    + '&title=' + title + '&body=' + body;
+}
+document.getElementById('refresh-cal-btn').addEventListener('click', async (ev) => {
   const st = document.getElementById('refresh-cal-status');
-  const btn = document.getElementById('refresh-cal-btn');
+  const a = ev.currentTarget;
   if (feedAgeMs() < FRESH_MS) {
-    st.textContent = 'already fresh (last feed ' + (CAL.data.generated_at || '?') + ') - nothing sent';
+    ev.preventDefault();
+    st.textContent = 'already fresh (last feed ' + ((CAL.data && CAL.data.generated_at) || '?') + ') - nothing sent';
     return;
   }
-  btn.disabled = true;
+  // Static GitHub Pages has no POST endpoint. Decide that synchronously and let the
+  // anchor navigate, so the new tab opens inside the click's own user activation.
+  // window.open after an await can be blocked as a popup and the click would do nothing.
+  if (location.hostname.slice(-10) === '.github.io') {
+    st.textContent = 'opening a calendar-refresh issue...';
+    return;  // anchor href handles the navigation
+  }
+  ev.preventDefault();
+  a.setAttribute('aria-disabled', 'true');
   st.textContent = 'requesting refresh...';
   try {
     const r = await fetch('refresh', {method: 'POST'});
@@ -601,12 +621,12 @@ document.getElementById('refresh-cal-btn').onclick = async () => {
     if (d.ok) { await load(); }
     st.textContent = d.ok ? 'refreshed' : ('refresh failed: ' + (d.error || (d.output || '').slice(-200)));
   } catch (e) {
-    openRefreshIssue();
-    st.textContent = 'static page: opened a calendar-refresh issue. The workflow skips it if the feed is under 5 minutes old.';
+    st.textContent = 'no local refresh endpoint; opening the issue page instead.';
+    location.href = issueUrl();
   } finally {
-    btn.disabled = false;
+    a.removeAttribute('aria-disabled');
   }
-};
+});
 
 load();
 </script>
