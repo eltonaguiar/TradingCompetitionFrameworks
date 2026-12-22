@@ -43,8 +43,8 @@
   -> 10 passed.
 - `node --check` on the page's extracted script block -> clean.
 - Gate against the real `pages.yml` history (last run 18:27:25Z):
-  - now 18:31Z -> `skip`, age 1760.9 s? no: at 18:31 age was ~215 s -> skip;
-    at 18:29Z (95 s) -> skip, exit 0; at 18:35Z (455 s) -> run, exit 10.
+  - at 18:29Z (95 s old) -> `skip`, exit 0
+  - at 18:35Z (455 s old) -> `run`, exit 10
 - Calendar page deployed by run 51135791430 (conclusion success) is served at
   `.../calendar.html` (200) and `.../calendar.json` (200, 3.87 MB).
 
