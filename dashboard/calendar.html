@@ -74,6 +74,11 @@ a{color:var(--accent)}
     <code>scripts/build_calendar_feed.py</code> from <code>dashboard/data.json</code>). Last feed:
     <span id="gen">loading...</span> &middot;
     <a href="index.html">competition leaderboard &nearr;</a></div>
+  <div class="row">
+    <button class="chip" id="refresh-cal-btn" title="Run the Pages rebuild job, unless the feed was already refreshed in the last 5 minutes">Refresh calendar</button>
+    <a class="chip" id="refresh-cal-actions" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/pages.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static: this opens the Actions page where you press Run workflow">Run Pages job on GitHub &nearr;</a>
+    <span id="refresh-cal-status" class="muted"></span>
+  </div>
 
   <div class="card" id="filters-card">
     <h3>Filters</h3>
@@ -557,6 +562,51 @@ document.getElementById('clear-btn').onclick = () => {
   populateFilters(); syncUrl(); renderAll();
 };
 document.getElementById('unpin-btn').onclick = () => { state.pinned = null; renderPinned(); };
+
+// Refresh button. Two paths, one 5-minute gate:
+//  - local (serve_dashboard.py with --refresh-command): POST /refresh rebuilds now.
+//  - GitHub Pages (static, no POST): open an issue labelled `calendar-refresh`;
+//    .github/workflows/calendar-refresh.yml checks the same 5-minute gate using
+//    the last pages.yml run, then dispatches pages.yml only if the feed is stale.
+const FRESH_MS = 5 * 60 * 1000;
+const REPO = 'eltonaguiar/TradingCompetitionFrameworks';
+function feedAgeMs() {
+  const t = Date.parse((CAL.data && CAL.data.generated_at) || '');
+  return isFinite(t) ? (Date.now() - t) : Infinity;
+}
+function openRefreshIssue() {
+  const title = encodeURIComponent('CALENDAR REFRESH: ' + new Date().toISOString().slice(0, 16) + 'Z');
+  const body = encodeURIComponent(
+    'Requested from the public calendar page.\n\n' +
+    'Feed generated_at: ' + ((CAL.data && CAL.data.generated_at) || 'unknown') + '\n\n' +
+    'The calendar-refresh workflow skips this if pages.yml already rebuilt ' +
+    'the feed within the last 5 minutes.');
+  const url = 'https://github.com/' + REPO + '/issues/new?labels=calendar-refresh'
+    + '&title=' + title + '&body=' + body;
+  window.open(url, '_blank', 'noopener');
+}
+document.getElementById('refresh-cal-btn').onclick = async () => {
+  const st = document.getElementById('refresh-cal-status');
+  const btn = document.getElementById('refresh-cal-btn');
+  if (feedAgeMs() < FRESH_MS) {
+    st.textContent = 'already fresh (last feed ' + (CAL.data.generated_at || '?') + ') - nothing sent';
+    return;
+  }
+  btn.disabled = true;
+  st.textContent = 'requesting refresh...';
+  try {
+    const r = await fetch('refresh', {method: 'POST'});
+    if (!r.ok) throw new Error('no refresh endpoint');
+    const d = await r.json();
+    if (d.ok) { await load(); }
+    st.textContent = d.ok ? 'refreshed' : ('refresh failed: ' + (d.error || (d.output || '').slice(-200)));
+  } catch (e) {
+    openRefreshIssue();
+    st.textContent = 'static page: opened a calendar-refresh issue. The workflow skips it if the feed is under 5 minutes old.';
+  } finally {
+    btn.disabled = false;
+  }
+};
 
 load();
 </script>
