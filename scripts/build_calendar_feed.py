@@ -294,12 +294,263 @@ def main(argv=None):
     ap.add_argument("--data", default=os.path.join(ROOT, "dashboard", "data.json"))
     ap.add_argument("--out", default=os.path.join(ROOT, "dashboard", "calendar.json"))
     ap.add_argument("--data-root", default="data")
+    ap.add_argument("--top-out", default=os.path.join(ROOT, "dashboard", "top_strategies.json"))
+    ap.add_argument("--skip-top", action="store_true")
     args = ap.parse_args(argv)
     out = build_calendar_feed(args.data, args.out, data_root=args.data_root)
     print("wrote", args.out, "seasons:", list(out["seasons"].keys()),
           "trades:", out["all"]["summary"]["trades"], "days:", out["all"]["summary"]["days"])
+    if args.skip_top:
+        return 0
+    top = write_top_feed(args.top_out, data_root=args.data_root)
+    print("wrote", args.top_out, "rules:", top["rule_count"],
+          "simulations:", len(top["simulations"]))
     return 0
 
 
+
+# ---------------------------------------------------------------------------
+# Top-strategies-per-class and $1,000 / $5,000 account line-ups
+# ---------------------------------------------------------------------------
+
+TOP_PAGE_BANKROLLS = (1000.0, 5000.0)
+
+
+def _rule_key(t):
+    return (t.get("season"), t.get("agent_id"), t.get("entry_id"))
+
+
+def _top_strategies(trades):
+    """Per-asset-class ranking of rules by snapshot n, then mean net return.
+
+    A rule = (season, agent_id, entry_id); only rules with n >= 3 trades are
+    rankable so a single lucky trade can never be "the top strategy" of a class.
+    """
+    groups = {}
+    for t in trades:
+        k = _rule_key(t)
+        g = groups.setdefault(k, {"trades": [], "season": k[0], "agent_id": k[1],
+                                   "entry_id": k[2], "hypothesis_id": t.get("hypothesis_id"),
+                                   "symbols": set(), "classes": set()})
+        g["trades"].append(t)
+        if t.get("symbol"):
+            g["symbols"].add(t["symbol"])
+        if t.get("asset_class"):
+            g["classes"].add(t["asset_class"])
+    rules = []
+    for g in groups.values():
+        nets = [x["net_pct"] for x in g["trades"] if x.get("net_pct") is not None]
+        if not nets:
+            continue
+        wins = [x for x in nets if x > 0]
+        losses = [x for x in nets if x <= 0]
+        gl = -sum(losses)
+        rules.append({
+            "season": g["season"],
+            "agent_id": g["agent_id"],
+            "entry_id": g["entry_id"],
+            "hypothesis_id": g["hypothesis_id"],
+            "asset_class": (sorted(g["classes"]) or ["?"])[0],
+            "symbols": sorted(g["symbols"]),
+            "n": len(nets),
+            "mean_net_pct": round(stats.mean(nets), 4),
+            "total_pct": round(sum(nets), 4),
+            "wr": round(len(wins) / len(nets), 4),
+            "pf": round(sum(wins) / gl, 4) if gl > 0 else None,
+        })
+    by_class = {}
+    for r in rules:
+        by_class.setdefault(r["asset_class"], []).append(r)
+    out = {}
+    for cls in sorted(by_class):
+        rs = [r for r in by_class[cls] if r["n"] >= 3]
+        rs.sort(key=lambda r: (r["n"], r["mean_net_pct"]), reverse=True)
+        out[cls] = rs[:10]
+    return out, rules
+
+
+def _sim_set(label, selected, trades, n_bars_by_season, bankroll):
+    """Simulate the selected rule keys on one cash account (harness.portfolio.simulate).
+
+    Default allocation of the harness: risk_pct 1.0 -> notional = 1% of equity
+    per trade, max_concurrent 5, ruin_dd_pct 50.
+    """
+    from harness import portfolio
+    keys = {(r["season"], r["agent_id"], r["entry_id"]) for r in selected}
+    ts = [t for t in trades if _rule_key(t) in keys]
+    row = {"label": label, "bankroll": bankroll, "rules": len(selected),
+           "trades": len(ts), "filled": 0, "skipped": 0, "final_equity": None,
+           "total_return_pct": None, "max_dd_pct": None, "sharpe": None,
+           "wr": None, "mean_net_pct": None, "account_verdict": "NO_TRADES",
+           "ruin": None, "by_class": {}}
+    if not ts:
+        return row
+    nets = [t["net_pct"] for t in ts]
+    row["wr"] = round(sum(1 for x in nets if x > 0) / len(nets), 4)
+    row["mean_net_pct"] = round(stats.mean(nets), 4)
+    for cls in sorted({t["asset_class"] for t in ts}):
+        cn = [t["net_pct"] for t in ts if t["asset_class"] == cls]
+        row["by_class"][cls] = {"n": len(cn), "mean_net_pct": round(stats.mean(cn), 4)}
+    n_bars = max(n_bars_by_season[t["season"]] for t in ts)
+    alloc = portfolio.default_allocation()
+    alloc["bankroll"] = float(bankroll)
+    res = portfolio.simulate(ts, allocation=alloc, n_bars=n_bars)
+    # per-bar mark-to-market equity (cash + cost basis of open positions, as in
+    # harness.portfolio) -> Sharpe of bar returns (per bar, not annualised)
+    equity = res["equity_curve"]
+    rets = []
+    for a, b in zip(equity, equity[1:]):
+        if a > 0:
+            rets.append(b / a - 1.0)
+    sharpe = None
+    if len(rets) >= 2:
+        sd = stats.stdev(rets)
+        if sd:
+            sharpe = round(stats.mean(rets) / sd, 4)
+    row.update({
+        "filled": res["n_filled"],
+        "skipped": res["n_skipped"],
+        "final_equity": round(res["final_equity"], 4),
+        "total_return_pct": round((res["final_equity"] / bankroll - 1.0) * 100.0, 4),
+        "max_dd_pct": round(res["max_dd_pct"], 4),
+        "sharpe": sharpe,
+        "account_verdict": res["account_verdict"],
+        "ruin": res["ruin"],
+    })
+    return row
+
+
+def build_top_simulations(trades, n_bars_by_season):
+    """The six line-ups asked for, for $1,000 and $5,000:
+
+    - single_top1:  only the top-1 rule of each asset class (8 rules)
+    - mix_top3:     top-3 rules of each asset class (up to 24 rules)
+    - top1_plus_top3: top-1 of every class + the 2nd/3rd of the best-evidence
+      class (the class whose top rule has the largest n), i.e. top 1 and top 3 mixed
+    - all_rules:    every ranked rule (n >= 3) in every class
+    - top1_per_class_exclusive: one rule per class chosen from the class's top-3
+      by highest mean net return (n >= 3) - "if we traded with just individually
+      the top strategy" per class
+    - top3_crypto_futures: the top 3 rules of CRYPTO and FUTURES only (the two
+      books with the most evidence / cheapest cost)
+    """
+    ranked, _ = _top_strategies(trades)
+    top1 = [rs[0] for rs in ranked.values() if rs]
+    top3 = [r for rs in ranked.values() for r in rs[:3]]
+    best_cls = max(ranked, key=lambda c: ranked[c][0]["n"] if ranked[c] else 0)
+    top1_plus = list(top1) + [r for r in ranked[best_cls][1:3]]
+    all_rules = [r for rs in ranked.values() for r in rs]
+    top1_by_mean = []
+    for cls, rs in ranked.items():
+        if rs:
+            top1_by_mean.append(max(rs[:3], key=lambda r: r["mean_net_pct"]))
+    sets = [
+        ("single_top1", "top 1 per asset class (by n, then mean)", top1),
+        ("mix_top3", "top 3 per asset class (by n, then mean)", top3),
+        ("top1_plus_top3",
+         "top 1 of every class + 2nd/3rd of %s (best-evidence class)" % best_cls, top1_plus),
+        ("top1_by_mean", "one rule per class: best mean net among the class top 3", top1_by_mean),
+        ("top3_crypto_futures", "top 3 of CRYPTO and FUTURES only",
+         [r for c in ("CRYPTO", "FUTURES") for r in ranked.get(c, [])[:3]]),
+        ("all_rules", "top 10 ranked rules per class (n >= 3)", all_rules),
+    ]
+    rows = []
+    for key, desc, sel in sets:
+        # de-dup by rule key while preserving order
+        seen, uniq = set(), []
+        for r in sel:
+            k = (r["season"], r["agent_id"], r["entry_id"])
+            if k not in seen:
+                seen.add(k)
+                uniq.append(r)
+        for bk in TOP_PAGE_BANKROLLS:
+            row = _sim_set(key, uniq, trades, n_bars_by_season, bk)
+            row["description"] = desc
+            row["rules_detail"] = [{"season": r["season"], "agent_id": r["agent_id"],
+                                      "entry_id": r["entry_id"],
+                                      "asset_class": r["asset_class"],
+                                      "symbols": r["symbols"], "n": r["n"],
+                                      "mean_net_pct": r["mean_net_pct"]}
+                                     for r in uniq]
+            rows.append(row)
+    return rows
+
+
+def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
+    """Build dashboard/top_strategies.json from the season snapshots.
+
+    Trades from different seasons are mapped onto one shared calendar clock
+    (the sorted union of every season's bar timestamps) via their entry_ts /
+    exit_ts, so cross-season concurrency caps are ordered by real date instead
+    of by each season's local bar index (OMS-1/XM-1 bars start 2026-06-04,
+    FUT-1 bars start 2026-03-09).
+    """
+    all_trades, n_bars_by_season = [], {}
+    entries_root = entries_root or os.path.join(ROOT, "entries")
+    seasons = seasons or ("OMS-1", "XM-1", "FUT-1")
+    raw_trades = []
+    for season in seasons:
+        bars = scoring.load_scored_bars(data_root, season)
+        n_bars_by_season[season] = max((len(b) for b in bars.values()), default=200)
+        entries = []
+        for path in sorted(glob.glob(os.path.join(entries_root, season, "**", "*.json"),
+                                      recursive=True)):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    e = json.load(fh)
+            except (OSError, ValueError):
+                continue
+            entries.append(e)
+        for e in entries:
+            ebars = bars.get(e["symbol"])
+            if not ebars:
+                continue
+            c = scoring.cost_for(e["asset_class"])
+            if c is None:
+                continue
+            for t in engine.replay(e, ebars, start_bar=0, cost_bps=c):
+                t = dict(t)
+                t["symbol"] = e["symbol"]
+                t["asset_class"] = e["asset_class"]
+                t["entry_id"] = e["entry_id"]
+                t["hypothesis_id"] = e.get("hypothesis_id")
+                t["agent_id"] = e.get("agent_id")
+                t["season"] = season
+                raw_trades.append(t)
+
+    # shared calendar clock across seasons, keyed by bar timestamp
+    clock = sorted({b.get("ts") for season in seasons
+                     for bars in [scoring.load_scored_bars(data_root, season)]
+                     for b in (next((v for v in bars.values()), []) if bars else [])
+                     if b.get("ts")})
+    clock_idx = {ts: i for i, ts in enumerate(clock)}
+    for t in raw_trades:
+        ets, xts = t.get("entry_ts"), t.get("exit_ts")
+        if ets in clock_idx and xts in clock_idx:
+            t["entry_idx"] = clock_idx[ets]
+            t["exit_idx"] = clock_idx[xts]
+        all_trades.append(t)
+    shared_n = len(clock) or max(n_bars_by_season.values() or [200])
+    n_bars_by_season = {season: shared_n for season in n_bars_by_season}
+    ranked, rules = _top_strategies(all_trades)
+    simulations = build_top_simulations(all_trades, n_bars_by_season)
+    out = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "currency_note": ("net_pct is the per-trade percentage return after class cost of "
+                            "record; account results are harness.portfolio.simulate with the "
+                            "harness default allocation (risk_pct 1.0, max_concurrent 5, "
+                            "ruin_dd_pct 50)"),
+        "n_bars_by_season": n_bars_by_season,
+        "bar_clock": {"size": len(clock), "first": clock[0] if clock else None,
+                       "last": clock[-1] if clock else None,
+                       "note": "sorted union of all seasons' bar timestamps; trades are placed by entry_ts/exit_ts"},
+        "rule_count": len(rules),
+        "ranked_by_class": ranked,
+        "simulations": simulations,
+    }
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(out, fh, indent=1)
+    return out
 if __name__ == "__main__":
     sys.exit(main())

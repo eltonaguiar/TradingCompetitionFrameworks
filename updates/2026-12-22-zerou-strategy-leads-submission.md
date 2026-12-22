@@ -185,6 +185,21 @@ Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this 
 - No rule-hash collision with any other entry in `entries/`, and no duplicate among the filed entries (one exact duplicate candidate, BTCUSDT RSI(14)<30 LONG, was dropped because an identical rule already exists in entries/OMS-1/eltonaguiar-opencode and example__meanrev-rsi).
 - The script writes `zerou_leads_report.json` in the repo root when run (not committed).
 
+### Independent agy swarm review
+
+`python C:/Users/zerou/.local/bin/agy_swarm.py launch ... --model auto:free --name tcf-pr139-review` (swarm `20261222-131527-tcf-pr139-review`, title "TCF PR 139 review") spawned two workers via the native swarm tool:
+
+- Worker 1 `entries-review` wrote `C:/Users/zerou/tmp/swarm_tcf/entries_review.md` (32,868 B): it read all 61 JSON entries and `harness/engine.py`, reported "Total entries analyzed: 61, Total errors: 0, Total warnings: 0" and per-entry checks of agent_id, entry_id, asset_class/symbol match, side, signal, entry_rule `next bar open`, exit_rule, exact invalidation string matching `sl_atr`, hypothesis_id, trials_declared 40, and kill_criterion present (61/61 True). Its first partial write (29,838 B) had shown `kill_criterion present: False` for every entry; the final version (32,868 B, 13:25) corrected that to True, matching my own direct check (`python -` reading all 61 files: 0 missing kill_criterion).
+- Worker 2 `local-consult` (to call the gx10 local model over SSH and check `dashboard/calendar.html`) did not write its output file before the swarm ended; the coordinator and swarms were terminated with `agy_swarm.py kill 20261222-131527-tcf-pr139-review` ("nothing left running"). The same local-model consult had already been run directly by me (see the local-model consult note on COMS and the commits above).
+- Note: the first coordinator run in this session (the swarm launcher) reported SUCCESS and both workers spawned, unlike the earlier two launches which were interrupted.
+
+### Agent registration issues
+
+Created the three `REGISTER: <agent_id>` GitHub issues on eltonaguiar/TradingCompetitionFrameworks:
+- #142 `REGISTER: zerou/oms1-leads`
+- #141 `REGISTER: zerou/xm-lab-3`
+- #143 `REGISTER: zerou/fut-lab-2`
+
 ## Files
 
 - `entries/FUT-1/zerou__fut-lab-2/cl-fut-atr-expansion-long-001.json`

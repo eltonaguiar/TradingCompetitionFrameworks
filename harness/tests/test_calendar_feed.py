@@ -120,7 +120,7 @@ def _build(site):
                            "--entries-root", os.path.join(site, "entries"),
                            "--out", data_json]) in (0, None)
     cal_json = os.path.join(site, "calendar.json")
-    assert cal_mod.main(["--data", data_json, "--out", cal_json,
+    assert cal_mod.main(["--data", data_json, "--out", cal_json, "--skip-top",
                           "--data-root", os.path.join(site, "data")]) == 0
     with open(cal_json, encoding="utf-8") as fh:
         return json.load(fh)
@@ -183,3 +183,61 @@ def test_rankings_and_metrics_are_computed_per_group(site):
     assert summary["mean_pct"] == pytest.approx(summary["total_pct"] / summary["trades"], abs=1e-3)
     assert summary["max_dd_pct"] is not None and summary["max_dd_pct"] >= 0
     assert summary["sharpe"] is None or isinstance(summary["sharpe"], float)
+
+
+def _write_top(site):
+    cal_mod = _load("build_calendar_feed.py")
+    out = cal_mod.write_top_feed(os.path.join(site, "top.json"),
+                                  data_root=os.path.join(site, "data"),
+                                  entries_root=os.path.join(site, "entries"),
+                                  seasons=list(SPECS))
+    return out
+
+
+def test_top_feed_ranks_rules_per_class_from_snapshot_replay(site):
+    top = _write_top(site)
+    assert top["rule_count"] >= 2
+    assert set(top["ranked_by_class"]) >= {"CRYPTO", "BOND"}
+    for cls, rules in top["ranked_by_class"].items():
+        assert rules, cls
+        # rankable rules have n >= 3 and are ranked by n, then mean
+        for r in rules:
+            assert r["n"] >= 3
+            assert r["mean_net_pct"] == pytest.approx(r["total_pct"] / r["n"], abs=1e-3)
+            assert 0.0 <= r["wr"] <= 1.0
+        keys = [(r["n"], r["mean_net_pct"]) for r in rules]
+        assert keys == sorted(keys, reverse=True)
+
+
+def test_top_feed_simulations_cover_both_bankrolls_and_sets(site):
+    top = _write_top(site)
+    sims = top["simulations"]
+    labels = {s["label"] for s in sims}
+    assert {"single_top1", "mix_top3", "top1_plus_top3",
+            "top1_by_mean", "all_rules"} <= labels
+    assert {s["bankroll"] for s in sims} == {1000.0, 5000.0}
+    for s in sims:
+        assert s["trades"] >= 0 and s["filled"] + s["skipped"] == s["trades"]
+        if s["trades"]:
+            assert s["final_equity"] > 0
+            assert s["total_return_pct"] == pytest.approx(
+                (s["final_equity"] / s["bankroll"] - 1.0) * 100.0, abs=1e-2)
+            assert s["max_dd_pct"] >= 0
+    # same percentage result for both bankrolls: sizing is a fraction of equity
+    by = {(s["label"], s["bankroll"]): s for s in sims}
+    for label in labels:
+        a, b = by[(label, 1000.0)], by[(label, 5000.0)]
+        if a["final_equity"] is not None and b["final_equity"] is not None:
+            assert a["total_return_pct"] == pytest.approx(b["total_return_pct"], abs=1e-6)
+
+def test_top_feed_aligns_seasons_on_one_shared_clock(site):
+    top = _write_top(site)
+    bc = top["bar_clock"]
+    # both synthetic seasons have identical bar timestamps, so the shared clock
+    # has the same size as one season's bar series (no double counting)
+    assert bc["size"] > 0 and bc["first"] <= bc["last"]
+    # every season's trades are placed on the shared clock and the clock is the
+    # same for every season (cross-season concurrency is ordered by real date)
+    assert set(top["n_bars_by_season"]) >= {"ALPHA-1", "BETA-1"}
+    assert len(set(top["n_bars_by_season"].values())) == 1
+
