@@ -1,0 +1,33 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h9-wif-breakdown-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 15,
+    "buffer_atr": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the next bar opens past sl_atr from the signal close",
+  "hypothesis_id": "wif-breakdown-short",
+  "justification": {
+    "why": "WIF breakdown continuation: a close below the 15-day low minus 0.5 ATR marks fresh short-term supply; in a high-beta memecoin, breakdowns tend to extend as late longs are stopped out.",
+    "payer": "longs stopped out below the 15-day low; trend followers adding shorts on the breakdown",
+    "entry_trigger": "close < lowest(low, 15) - 0.5*ATR(14) on signal bar close (SHORT breakout logic)",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "next bar opens past sl_atr from signal close",
+    "exit_logic": "2 ATR target, 1 ATR stop, 8-bar time stop",
+    "regime": "breakdown",
+    "timeframe": "1d signal, 1d management"
+  },
+  "expected_trades_200bars": 3,
+  "kill_criterion": "n < 3 or mean < -0.5% after cost",
+  "trials_declared": 5
+}

@@ -1,0 +1,33 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h5-candlestick-sol-hammer-reversal",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the next bar opens below sl_atr from the signal low",
+  "hypothesis_id": "hammer-bullish-reversal-sol",
+  "justification": {
+    "why": "SOL exhibits sharp V-shaped reversals after local dips; hammer candlestick at support with long lower wick indicates buyers absorbing sell pressure. Combined with prior downtrend, this signals exhaustion of sellers.",
+    "payer": "short sellers over-extended at local lows; momentum sellers panic-covering",
+    "entry_trigger": "CDLHAMMER pattern detected on signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "next bar opens below sl_atr from signal low, meaning sellers remain in control",
+    "exit_logic": "2.5 ATR target, 1.0 ATR stop, 8-bar time stop",
+    "regime": "range-to-trend-transition",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 1
+}

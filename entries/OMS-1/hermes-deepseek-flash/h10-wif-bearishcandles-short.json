@@ -1,0 +1,35 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h10-wif-bearishcandles-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void if the next bar opens past sl_atr from the signal close",
+  "hypothesis_id": "wif-bearish-reversal-candles",
+  "justification": {
+    "why": "Every verified candlestick rule is a LONG bullish reversal (HARAMI, INVERTEDHAMMER). This is the first SHORT bearish candlestick rule: late WIF buyers at a stalled rally top get trapped when a bearish reversal candle confirms rejection.",
+    "payer": "Late buyers who chased the WIF rally and are now trapped at the top as the reversal candle confirms sellers have taken control",
+    "entry_trigger": "CDLSHOOTINGSTAR detected on signal bar close",
+    "timing": "signal on bar close, entry next open so the pattern bar is fully closed before we act",
+    "invalidation_reason": "next bar opens past sl_atr from signal close, so the entry would already be beyond the stop",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "overbought",
+    "timeframe": "1d signal, 1d management"
+  },
+  "expected_trades_200bars": 6,
+  "kill_criterion": "n < 3 or mean < -0.5% after 70bp cost",
+  "trials_declared": 6
+}

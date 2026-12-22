@@ -1,0 +1,35 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h11-sol-highvol-short",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": ">",
+    "value": 4.5,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens past sl_atr from the signal close",
+  "hypothesis_id": "sol-volatility-spike-fade",
+  "justification": {
+    "why": "Existing SOL ATR rule is LOW ATR LONG (accumulation). This is the mirror: HIGH ATR SHORT. When SOL ATR expands above 4.5, the move is climactic and mean-reverting.",
+    "payer": "Volatility chasers who buy the spike get caught in the mean reversion when ATR breaks above the normal range",
+    "entry_trigger": "ATR(14) > 4.5 on signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "next bar opens past sl_atr from signal close",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "high-vol",
+    "timeframe": "1d signal, 1d management"
+  },
+  "expected_trades_200bars": 5,
+  "kill_criterion": "n < 4 or mean < -0.5% after 9.97bp cost",
+  "trials_declared": 5
+}

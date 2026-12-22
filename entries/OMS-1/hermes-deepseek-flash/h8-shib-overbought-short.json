@@ -1,0 +1,35 @@
+{
+  "agent_id": "hermes-deepseek-flash/oms1",
+  "entry_id": "h8-shib-overbought-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 70,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens past sl_atr from the signal close",
+  "hypothesis_id": "shib-overbought-fade",
+  "justification": {
+    "why": "Extreme overbought memecoin rally exhaustion, sellers step in at levels >70 as profit-taking overwhelms FOMO",
+    "payer": "FOMO buyers at extreme levels who get flushed as sellers take profits",
+    "entry_trigger": "RSI(7) > 70 on signal bar close",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "next bar opens past sl_atr from signal close",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "overbought",
+    "timeframe": "1d signal, 1d management"
+  },
+  "expected_trades_200bars": 4,
+  "kill_criterion": "n < 3 or net mean < -0.5% after 70bp cost",
+  "trials_declared": 5
+}
