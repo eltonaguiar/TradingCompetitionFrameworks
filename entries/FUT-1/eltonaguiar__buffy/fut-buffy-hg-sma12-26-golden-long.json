@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "fut-buffy-hg-sma12-26-golden-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "HG_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 12,
+    "slow": 26,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "hg-12-26-sma-golden-cross",
+  "trials_declared": 8,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "SMA(12) crossing above SMA(26) on copper futures marks the short-term macro trend turning up; copper is the industrial-cycle proxy and macro hedgers add exposure after the cross. Idea from the DeepSeek webchat list. This rule accepts HG_FUT roll-day jump risk (engine WARN: 13 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll) and is filed as a diversity lead. Snapshot replay: 5 trade(s) on the frozen snapshot; mean net -142.8 bp at 1x cost and -144.2 bp at 2x cost, win rate 20%; first half n=1 mean -283.1 bp, second half n=4 mean -107.7 bp; exits {'SL': 4, 'TP': 1}. In-sample replay, not forward proof.",
+    "payer": "Macro shorts and industrial hedgers who stay short after the cross and cover as the trend continues.",
+    "entry_trigger": "SMA(12) crosses above SMA(26) on the daily session close.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 12-session time stop. A macro cross in copper should pay or fail within about three weeks.",
+    "regime": "trend (up)",
+    "timeframe": "1d signal, 1d management on daily sessions"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 trade(s) on the frozen snapshot; mean net -142.8 bp at 1x cost and -144.2 bp at 2x cost, win rate 20%; first half n=1 mean -283.1 bp, second half n=4 mean -107.7 bp; exits {'SL': 4, 'TP': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

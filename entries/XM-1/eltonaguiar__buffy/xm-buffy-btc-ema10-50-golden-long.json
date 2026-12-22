@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "xm-buffy-btc-ema10-50-golden-long",
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 50,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-10-50-golden-cross",
+  "trials_declared": 24,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "EMA(10) crossing above EMA(50) on daily BTC marks the point where the short-term trend overtakes the quarterly trend. Mechanism: trend-following accounts keyed to the 10/50 pair add exposure after the cross, and their staggered entries extend the move for days. Crypto trades every day, so there are no padded bars. This rule is adapted from a DeepSeek webchat proposal (which suggested the 10/50 pair on a carry rule); the cross replaces the already-filed carry rule. Snapshot replay: 1 trade(s) on the frozen snapshot; mean net +581.4 bp at 1x cost and +571.5 bp at 2x cost, win rate 100%; first half n=1 mean +581.4 bp, second half n=0 mean +0.0 bp; exits {'TP': 1}. In-sample replay, not forward proof.",
+    "payer": "Short-term traders who fade the cross or stay short from the prior downtrend get forced to cover as the fast average keeps rising above the slow one.",
+    "entry_trigger": "EMA(10) crosses above EMA(50) on the daily close.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 15-bar time stop. A 10/50 cross in BTC tends to run for one to three weeks, so 15 calendar bars fits the expected move.",
+    "regime": "trend (early trend flip)",
+    "timeframe": "1d signal, 1d management on daily calendar bars"
+  },
+  "pre_registration": {
+    "snapshot_replay": "1 trade(s) on the frozen snapshot; mean net +581.4 bp at 1x cost and +571.5 bp at 2x cost, win rate 100%; first half n=1 mean +581.4 bp, second half n=0 mean +0.0 bp; exits {'TP': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}
