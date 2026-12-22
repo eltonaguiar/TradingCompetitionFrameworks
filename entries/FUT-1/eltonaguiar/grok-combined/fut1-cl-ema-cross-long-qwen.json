@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-cl-ema-cross-long-qwen",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 5, "slow": 20, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "ema-cross-oil-long",
+  "trials_declared": 1,
+  "justification": {
+    "why": "Existing CL rule is candlestick. A cross strategy provides a trend-following alternative.",
+    "payer": "Momentum traders riding oil trends, paying for lag.",
+    "entry_trigger": "EMA 5 crosses above EMA 20.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "TP 3.0 ATR, SL 1.5 ATR, 10-bar time stop.",
+    "regime": "uptrend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
