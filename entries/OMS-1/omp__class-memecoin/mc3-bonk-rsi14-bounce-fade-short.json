@@ -1,0 +1,35 @@
+{
+  "agent_id": "omp/class-memecoin",
+  "entry_id": "mc3-bonk-rsi14-bounce-fade-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "BONKUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 40,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "trials_declared": 30,
+  "invalidation": "void if the next bar opens above the stop level (entry_px + 1.5 ATR)",
+  "hypothesis_id": "mc-bounce-fade-short",
+  "justification": {
+    "why": "Mechanism: after a fall, the first bounce draws dip-buyers who treat it as the bottom and buy on leverage; when the bounce fails, their stops just under their entries are tripped by the next decline, and the short is on the other side of that failed buying. The grammar allows one signal object, so 'a bounce inside a fall' is written as RSI(14) above 40, which is also true for most of a rise: the stated weakness is that in a rising market this rule is short almost continuously and loses to the drift, which is why the stop is tight. The rule accepts the risk that the last third of the snapshot was a strong fall; the drift check in RESULTS.md is the test of whether it adds anything beyond the fall. Past-data result on the frozen 200-bar snapshot (pooled over the five memecoins, 2x cost): n=130, mean -0.22%, median +0.82%, win rate 53.8%, not above the random-timing null (39.5th percentile). The past result was negative and not distinguishable from random timing. A past-data result does not predict the forward window.",
+    "payer": "Failed dip-buyers: longs who bought the first bounce of a decline on leverage and whose stops just under their entries are tripped when the bounce fails",
+    "entry_trigger": "RSI(14) closes above 40 on BONKUSDT (the memecoin that printed the most extreme crowded-short funding in this snapshot, the kind of event after which dip-buyers arrive)",
+    "timing": "signal is read on the daily bar close; entry is the next bar open, so the signal bar is fully closed before the order and no same-bar look-ahead is possible",
+    "invalidation_reason": "a next bar open above the 1.5 ATR stop means the bounce is still extending and the fill would be worse than the stop, so the pick is void; a close above the signal bar high means the bounce held and the fade thesis is dead",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 5-bar time limit: the fade is paid by the failure of one bounce, which is days, so a holding that has not paid by then is closed",
+    "regime": "bounce inside a decline; a rising market is the falsifying regime, where the rule shorts most bars and loses to drift",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}

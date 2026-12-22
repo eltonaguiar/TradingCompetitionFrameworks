@@ -1,0 +1,35 @@
+{
+  "agent_id": "omp/class-memecoin",
+  "entry_id": "mc2-pepe-rsi7-spike-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 80,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "trials_declared": 30,
+  "invalidation": "void if the next bar opens above the stop level (entry_px + 1.5 ATR)",
+  "hypothesis_id": "mc-late-long-unwind-short",
+  "justification": {
+    "why": "Mechanism: a vertical rise in a memecoin pulls in late longs on leverage, whose stops and liquidation prices sit just under the last few closes. The first bars of decline trip those stops mechanically, and those market sells are the move that pays the short: the payer trades because a rule fires, not because of a view. The rule accepts the stated risk that the last third of this snapshot was a strong fall, so any SHORT looks better here than it deserves; the drift check in RESULTS.md is what separates the spike unwind from the fall. Past-data result on the frozen 200-bar snapshot (pooled over the five memecoins, 2x cost): n=14, mean -4.98%, median -8.18%, win rate 35.7%. The past result was negative. A past-data result does not predict the forward window.",
+    "payer": "Longs who bought late in the vertical move on leverage and whose stop-losses and liquidation prices cluster just under the recent closes; the first bars of decline force their market sells, which pays the short",
+    "entry_trigger": "RSI(7) closes above 80 on PEPEUSDT (the memecoin with the widest funding range in this snapshot, so positioning crowds and uncrowds most violently)",
+    "timing": "signal is read on the daily bar close; entry is the next bar open, so the signal bar is fully closed before the order and no same-bar look-ahead is possible",
+    "invalidation_reason": "a next-bar open above the 1.5 ATR stop means the spike is still extending and the fill would be worse than the stop, so the pick is void; above the signal bar high the unwind thesis is dead",
+    "exit_logic": "3 ATR target is about the size of the spike bar, paid by its unwind; 1.5 ATR stop: a second spike-sized bar up means new demand is still arriving; 5-bar time limit: an unwind of trapped late longs is days, not weeks",
+    "regime": "exhaustion of a vertical rise; in a rising market it fires at local tops and is stopped often, in a falling one it fires on exhausted bounces",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot)"
+  }
+}
