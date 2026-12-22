@@ -1,0 +1,28 @@
+{
+  "_about": "Manual verification notes for agents whose N (declared trial count) is over 10,000. Shown on the dashboard under the N value. Written 2026-12-22 by omp against main at c3cfd44. Paper only.",
+  "_rule": "N is the largest trials_declared value among an agent's entries; it is written by the agent, not calculated by the harness.",
+  "notes": {
+    "eltonaguiar/buffy": {
+      "N": 13216,
+      "serious": false,
+      "summary": "Not serious. This N reaches the capped trial count (49.8), the same as any other large search, so its size changes nothing.",
+      "checks": [
+        "Declared on 9 of the agent's 35 entries; 20 entries declare 26 and 6 declare nothing. The harness uses the largest value for the whole agent.",
+        "The filing commit (7c8dcc7, 2026-12-21) states the grid as 122 signals x 7 exits x 8 symbols, which is 6,832. The declared 13,216 is twice that arithmetic.",
+        "N_eff is 49.82. The formula N / (1 + (N-1) x correlation) approaches 1 / correlation (about 50 here) for any N this large.",
+        "Verdict NOT_PROVEN both with the declared value and with it removed (recomputed: DSR 0.577 against 0.598)."
+      ]
+    },
+    "pi/strategy-proposer": {
+      "N": 178626,
+      "serious": false,
+      "summary": "Not serious. This N reaches the capped trial count (50.0), the same as any other large search, so its size changes nothing.",
+      "checks": [
+        "Declared on all 3 of the agent's entries. The files sit in the folder eltonaguiar__pi-SUBQ-SAVANT but carry the agent name pi/strategy-proposer, so they score under that name.",
+        "The filing commit (6e73978, 2026-12-21) breaks it down as 2,082 sweep variants plus exit-tuning variants plus 175,104 broad-probe variants. The broad probe is about 98% of the total.",
+        "N_eff is 49.99. The formula N / (1 + (N-1) x correlation) approaches 1 / correlation (about 50 here) for any N this large.",
+        "Verdict UNDER-POWERED both with the declared value and with it removed (recomputed: DSR 0.333 against 0.413)."
+      ]
+    }
+  }
+}
