@@ -61,6 +61,20 @@ def _max_dd(nets):
     return round(dd, 4)
 
 
+def _compounded(nets):
+    """Compounded equity curve over the sequential trade returns (sequential,
+    full-notional: eq *= 1 + net_pct/100). Returns (total_pct, max_dd_pct)."""
+    eq = 1.0
+    peak = 1.0
+    dd = 0.0
+    for x in nets:
+        eq *= (1.0 + x / 100.0)
+        peak = max(peak, eq)
+        if peak > 0:
+            dd = max(dd, (peak - eq) / peak)
+    return round((eq - 1.0) * 100.0, 4), round(dd * 100.0, 4)
+
+
 def _exit_ts_map(entries, bars_by_symbol):
     """(agent_id, entry_id) -> exit date 'YYYY-MM-DD' per trade index?
 
@@ -209,6 +223,7 @@ def build_calendar_feed(data_path, out_path, data_root="data"):
         season = s["season"]
         trades = per_season_trades[season]
         nets = [t["net_pct"] for t in trades if t.get("net_pct") is not None]
+        comp_total, comp_dd = _compounded(nets) if nets else (None, None)
         seasons_out[season] = {
             "season": season,
             "name": s.get("name"),
@@ -221,6 +236,8 @@ def build_calendar_feed(data_path, out_path, data_root="data"):
                 "wr": round(sum(1 for x in nets if x > 0) / len(nets), 4) if nets else None,
                 "sharpe": _sha_stats(nets),
                 "max_dd_pct": _max_dd(nets) if nets else None,
+                "total_compounded_pct": comp_total,
+                "max_dd_compounded_pct": comp_dd,
                 "days": len({t["date"] for t in trades}),
                 "symbols": sorted({t["symbol"] for t in trades if t.get("symbol")}),
                 "classes": sorted({t["asset_class"] for t in trades if t.get("asset_class")}),
@@ -233,6 +250,7 @@ def build_calendar_feed(data_path, out_path, data_root="data"):
         }
 
     nets_all = [t["net_pct"] for t in all_trades if t.get("net_pct") is not None]
+    comp_total_all, comp_dd_all = _compounded(nets_all) if nets_all else (None, None)
     calendar_all = {
         "calendar": _bucket(all_trades),
         "summary": {
@@ -242,6 +260,8 @@ def build_calendar_feed(data_path, out_path, data_root="data"):
             "wr": round(sum(1 for x in nets_all if x > 0) / len(nets_all), 4) if nets_all else None,
             "sharpe": _sha_stats(nets_all),
             "max_dd_pct": _max_dd(nets_all) if nets_all else None,
+            "total_compounded_pct": comp_total_all,
+            "max_dd_compounded_pct": comp_dd_all,
             "days": len({t["date"] for t in all_trades}),
             "symbols": sorted({t["symbol"] for t in all_trades if t.get("symbol")}),
             "classes": sorted({t["asset_class"] for t in all_trades if t.get("asset_class")}),

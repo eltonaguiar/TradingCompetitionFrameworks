@@ -159,7 +159,7 @@ Added a companion page to the TCF competition dashboard, modelled on the findtor
 
 - `scripts/build_calendar_feed.py` (new) reads `dashboard/data.json` and writes `dashboard/calendar.json` (git-ignored, regenerated nightly):
   - `calendar`: one bucket per date a trade CLOSED, with the day's summed net return, trades, wins/losses and a breakdown by strategy (`hypothesis_id`), entrant (`agent_id`), asset class and symbol.
-  - `summary`: trades, total net return, mean per trade, win rate, Sharpe (mean/stdev per trade, non-annualised), max drawdown (additive cumulative curve), trading days, symbols, classes, entrants.
+  - `summary`: trades, total net return, mean per trade, win rate, Sharpe (mean/stdev per trade, non-annualised), max drawdown (additive cumulative curve), compounded total and compounded max drawdown (`total_compounded_pct`, `max_dd_compounded_pct`), trading days, symbols, classes, entrants. On the current tree the additive total is +459.88% while the compounded curve rebuilds to −82.37% (max DD 99.99%) — both are reported, no single flattering figure is singled out.
   - `by_class`, `by_agent`, `by_strategy`, `by_symbol`: per-group ranking rows (n, WR, mean, total, exits, symbols, agents, seasons).
   - `trades`: compact per-trade rows (date, season, agent, class, symbol, entry_id, hypothesis, net, exit reason) so the page can filter by any combination and rebuild the calendar client-side.
 - `dashboard/calendar.html` (new): the calendar page.

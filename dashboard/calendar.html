@@ -144,6 +144,10 @@ a{color:var(--accent)}
     <b>Formulas:</b> each trade's <code>net_pct</code> is the return after the class cost of record; day P&amp;L is the
     sum over trades closed that day; Sharpe = mean(returns)/stdev(returns) per trade (non-annualised);
     max DD = maximum peak-to-trough drop of the additive cumulative return curve.
+    The feed also carries <code>summary.total_compounded_pct</code> and <code>summary.max_dd_compounded_pct</code>
+    (sequential full-notional compounding, <code>eq *= 1 + net_pct/100</code>); on this snapshot the additive total is
+    positive (+459.88%) while the compounded curve rebuilds to −82.37% with 99.99% max drawdown, which is exactly
+    why both are shown rather than only the flattering additive sum.
     Every number is an <b>in-sample snapshot replay</b>; n &lt; 30 per rule is a lead, not proof (MIN_RESOLVED = 30).
     Paper only. Not investment advice.
   </footer>
@@ -255,11 +259,11 @@ function renderKpis(trades) {
   const redDays = new Set(trades.filter(t => t.p < 0).map(t => t.d)).size;
   document.getElementById('kpis').innerHTML = `
     <div class="kpi"><span>trades</span><b>${st.n}</b></div>
-    <div class="kpi"><span>total net return</span><b class="${pctCls(st.total)}">${fmtPct(st.total)}</b></div>
+    <div class="kpi"><span>total net return (additive)</span><b class="${pctCls(st.total)}">${fmtPct(st.total)}</b></div>
     <div class="kpi"><span>mean per trade</span><b class="${pctCls(st.mean)}">${fmtPct(st.mean)}</b></div>
     <div class="kpi"><span>win rate</span><b>${st.wr == null ? '&mdash;' : (st.wr*100).toFixed(1)+'%'}</b></div>
-    <div class="kpi"><span>Sharpe (per trade)</span><b class="${pctCls(st.sharpe)}">${fmtNum(st.sharpe, 3)}</b></div>
-    <div class="kpi"><span>max drawdown</span><b class="bad">${st.maxdd ? st.maxdd.toFixed(2)+'%' : '&mdash;'}</b></div>
+    <div class="kpi"><span>Sharpe (per trade, not annualised)</span><b class="${pctCls(st.sharpe)}">${fmtNum(st.sharpe, 3)}</b></div>
+    <div class="kpi"><span>max drawdown (additive)</span><b class="bad">${st.maxdd ? st.maxdd.toFixed(2)+'%' : '&mdash;'}</b></div>
     <div class="kpi"><span>trading days</span><b>${days}</b></div>
     <div class="kpi"><span>red days</span><b>${redDays}</b></div>`;
 }
