@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-hg-ema-cross-long-ds",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "HG_FUT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 10, "slow": 30, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 12},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "ema-cross-copper-long",
+  "trials_declared": 6,
+  "justification": {
+    "why": "No cross rule exists in FUT-1 and HG_FUT appears in no existing rule; trend-following on copper is a different payer than the gold RSI mean-reversion lead.",
+    "payer": "Late shorts / under-positioned buyers chasing the confirmed trend.",
+    "entry_trigger": "EMA(10) crosses above EMA(30) -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.0×ATR stop from entry price.",
+    "exit_logic": "TP 2×ATR, SL 1×ATR, 12-bar time stop.",
+    "regime": "trend confirmation",
+    "timeframe": "1d signal, 1d management"
+  }
+}
