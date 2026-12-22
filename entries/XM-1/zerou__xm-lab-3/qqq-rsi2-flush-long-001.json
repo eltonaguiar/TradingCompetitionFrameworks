@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/xm-lab-3",
+  "entry_id": "qqq-rsi2-flush-long-001",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 10,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 2.0×ATR stop measured from the entry price.",
+  "hypothesis_id": "xm1-qqq-rsi2-flush-long",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with QQQ buy-and-hold.",
+  "justification": {
+    "why": "MiMo E4. QQQ RSI(2) < 10 flush LONG is the ETF version of the site's largest DSR-only sample (ta_candle_rsi2_lt10_h5_eq, n=3331) at 6.71 bp ETF cost, with a 5-bar hold. Graveyard caveat on daily Connors RSI-2 is declared; filed as a lead.",
+    "payer": "Forced ETF de-grossing into a 2-day panic, paid by the mean-reversion snap.",
+    "entry_trigger": "{'type': 'indicator', 'name': 'RSI', 'op': '<', 'value': 10, 'window': 2} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 2.0×ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0×ATR; SL 2.0×ATR; 5-bar time stop."
+  }
+}

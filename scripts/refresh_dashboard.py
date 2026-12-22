@@ -246,6 +246,12 @@ def main(argv=None):
         print("\n".join(log))
         return 1
 
+    # Calendar + strategy analytics feed (dashboard/calendar.json), built from
+    # the feed just written; a failure here must not block the main feed.
+    rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_calendar_feed.py")],
+                   timeout=600)
+    log.append("build_calendar_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
+
     pr_rows = None
     if not args.no_prs:
         rows = open_prs(log)

@@ -1,0 +1,30 @@
+{
+  "agent_id": "zerou/fut-lab-2",
+  "entry_id": "es-fut-breakdown-short-001",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+  "hypothesis_id": "fut1-es-breakdown-short",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with ES_FUT buy-and-hold.",
+  "justification": {
+    "why": "MiMo N3. ES_FUT SHORT 20-bar breakdown fills FUT-1's no-SHORT-breakout gap on the most liquid contract (1.411 bp). This rule accepts ES_FUT roll-day jump risk (engine WARN: 10 roll_flag bars, 0 thin_flag bars) because the mechanism is macro trend continuation, not intra-day precision.",
+    "payer": "Stop cascades below range support and systematic de-grossing supply into a break.",
+    "entry_trigger": "{'type': 'breakout', 'lookback': 20, 'buffer_atr': 0.0} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0×ATR; SL 1.0×ATR; 10-bar time stop."
+  }
+}

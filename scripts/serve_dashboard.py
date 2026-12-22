@@ -32,7 +32,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # data.json must never be cached, everything else may be
-        if self.path.split("?")[0].endswith(("data.json", "open_prs.json", "deploy_status.json")):
+        if self.path.split("?")[0].endswith(("data.json", "calendar.json", "open_prs.json", "deploy_status.json")):
             self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
@@ -90,6 +90,7 @@ def main(argv=None):
 
     if args.rebuild:
         subprocess.check_call([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")])
+        subprocess.check_call([sys.executable, os.path.join(ROOT, "scripts", "build_calendar_feed.py")])
 
     if not os.path.exists(os.path.join(DASH, "data.json")):
         print("note: dashboard/data.json missing - run scripts/build_dashboard_feed.py first")

@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/oms1-leads",
+  "entry_id": "btc-carry-08-short-001",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.8
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+  "hypothesis_id": "oms1-btc-carry-08-short",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with BTCUSDT buy-and-hold.",
+  "justification": {
+    "why": "Qwen site-review #4. BTC SHORT carry >= 0.8 is the same threshold family as the ETH carry fade, applied to BTC. Declared as a symbol variant of the carry-fade mechanism, filed to test whether the BTC funding series carries the same signal as ETH.",
+    "payer": "Over-leveraged longs paying near-max funding who are forced to liquidate when sentiment shifts.",
+    "entry_trigger": "{'type': 'carry', 'metric': 'funding_8h_bps', 'op': '>=', 'value': 0.8} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.5×ATR; SL 1.5×ATR; 10-bar time stop."
+  }
+}

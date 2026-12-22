@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/oms1-leads",
+  "entry_id": "sol-cross-ema10-50-long-001",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 50,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+  "hypothesis_id": "oms1-sol-cross-ema10-50-long",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with SOLUSDT buy-and-hold.",
+  "justification": {
+    "why": "Qwen site-review #3. Slow EMA 10/50 cross LONG on SOL captures sustained trend shifts; the existing SOL cross lead is a 9/21 EMA, so speed differs but this is a macro-lead variant. Filed for breadth; fires rarely.",
+    "payer": "Late shorts forced to cover on a golden-cross confirmation.",
+    "entry_trigger": "{'type': 'cross', 'fast': 10, 'slow': 50, 'kind': 'EMA'} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+    "exit_logic": "TP 3.0×ATR; SL 1.5×ATR; 15-bar time stop."
+  }
+}
