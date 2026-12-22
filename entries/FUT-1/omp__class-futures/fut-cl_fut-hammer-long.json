@@ -1,0 +1,41 @@
+{
+  "agent_id": "omp/class-futures",
+  "entry_id": "fut-cl_fut-hammer-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLHAMMER"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut-cl-hammer-long",
+  "trials_declared": 2,
+  "justification": {
+    "why": "A hammer in WTI crude (small body at the top of the range, lower wick at least twice the body) is the print of forced selling being taken by the storage bid. Crude is storable: when the front contract falls far enough the curve goes into contango and traders with tanks and blending capacity buy and warehouse barrels, price-insensitively, because their profit is the storage spread. On the other side are leveraged holders and money managers whose stops and margin calls force them to sell into a breakdown. A hammer prints their last forced sale being absorbed at the low, with the close back near the high. This entry buys what they are forced to give up. A candlestick signal does not fire on a contract-roll overnight jump; this entry carries no roll notice. The past-data result is reported in pre_registration and no edge is claimed.",
+    "payer": "Leveraged longs and money managers in crude who must sell at the bottom because their stop-losses and margin calls fire; their forced sale is taken by the price-insensitive storage bid (traders with tank and blend capacity).",
+    "entry_trigger": "CDLHAMMER fires on the signal bar: non-zero body, lower shadow at least twice the body, upper shadow no larger than the body.",
+    "timing": "Read on the closed signal session; entry is the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "Stop one ATR below entry: under the hammer low the storage bid did not hold. Target two ATR: a snap-back from a liquidation low is roughly the size of the liquidation. 10-session time stop: storage demand is a slow flow, and if it has not lifted the contract in two weeks it is not coming.",
+    "regime": "Fires in any regime; designed for a falling market where forced liquidation creates contango and storage demand. One-sided (long only) because storage is a bid only.",
+    "timeframe": "1d signal, 1d management on daily session bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "3 trades, mean +335.2 bp at 1x cost and +332.3 bp at the 2x stress (2.823 bp); median at 2x +830.6 bp, win rate 66.7%; halves (bars 0-99 / 100-199) -757.2 bp (n=1) / +877.1 bp (n=2); trade-matched null percentile at 2x cost 81.0 (400 draws, null mean -56.8 bp).",
+      "reading": "No edge is claimed: three trades, two of them take-profits in a crude market whose daily range is about 5 percent, are far too few to read. The rule and its parameters (hammer, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (CDLPIERCING in place of CDLHAMMER) was also replayed: 1 trade, mean -7.0 bp at 2x cost. Two variants were replayed and that count is declared.",
+      "roll_note": "A candlestick signal does not fire on a contract-roll overnight jump; this entry is not a breakout or cross and carries no roll notice."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-FUT-1), one bar per trading session. A past-data result does not predict the forward window; the season is judged on bars after submission only."
+  }
+}
