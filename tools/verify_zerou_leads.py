@@ -31,8 +31,8 @@ for f in files:
     if h in seen: print('INTERNAL DUP', f, seen[h])
     seen[h] = f
     cost = scoring.cost_for(e['asset_class'])
-    tr = engine.replay(e, bs[e['symbol']], start_bar=0, cost_bps=cost)
-    tr2 = engine.replay(e, bs[e['symbol']], start_bar=0, cost_bps=cost*2)
+    tr = engine.replay(e, bs[e['symbol']], start_bar=0, cost_bps=cost, market=bs)
+    tr2 = engine.replay(e, bs[e['symbol']], start_bar=0, cost_bps=cost*2, market=bs)
     n1 = [t['net_pct'] for t in tr]; n2 = [t['net_pct'] for t in tr2]
     exits = {}
     for t in tr: exits[t['exit_reason']] = exits.get(t['exit_reason'], 0) + 1

@@ -20,7 +20,7 @@ print("entry          symbol   side   n   exp     wr   pf   net     exits")
 print("-" * 72)
 for f in files:
     e = json.load(open(f))
-    trades = engine.replay(e, bars_cache[e["symbol"]], 0, COST)
+    trades = engine.replay(e, bars_cache[e["symbol"]], 0, COST, market=bars_cache)
     hyp = e["hypothesis_id"]
     by_hyp[hyp].extend(trades)
     grand_trades.extend(trades)

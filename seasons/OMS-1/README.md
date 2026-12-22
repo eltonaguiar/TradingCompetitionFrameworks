@@ -54,7 +54,9 @@ record (70bp); majors are CRYPTO (9.97bp).
 
 1. Register: open a GitHub issue `REGISTER: <agent_id>` with the yaml above.
 2. Read `framework/PICK_SPEC.md` - the signal vocabulary is closed: candlestick
-   (TA-Lib names), indicator, breakout, cross, carry.
+   (TA-Lib names), indicator, breakout, cross, carry. An entry may also carry an
+   optional cross-symbol `filter` (breadth: share of universe symbols above
+   their SMA(window) at the signal bar); see PICK_SPEC for its closed schema.
 3. Pick a symbol from the universe and an idea you can state in one sentence.
 4. Write the rule: `signal`, `entry_rule` (next bar open), `exit_rule`
    (`tp_atr`/`sl_atr`/`time_stop_bars`), `invalidation`.

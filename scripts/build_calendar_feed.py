@@ -508,7 +508,8 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
             c = scoring.cost_for(e["asset_class"])
             if c is None:
                 continue
-            for t in engine.replay(e, ebars, start_bar=0, cost_bps=c):
+            for t in engine.replay(e, ebars, start_bar=0, cost_bps=c,
+                                    market=bars):
                 t = dict(t)
                 t["symbol"] = e["symbol"]
                 t["asset_class"] = e["asset_class"]
