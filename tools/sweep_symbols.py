@@ -36,8 +36,8 @@ def make_entry(symbol, signal, side="LONG", hyp="h", cost=9.97):
     }
 
 
-def stats(entry, bars, cost_bps):
-    trades = engine.replay(entry, bars, 0, cost_bps)
+def stats(entry, bars, cost_bps, market=None):
+    trades = engine.replay(entry, bars, 0, cost_bps, market=market)
     if not trades:
         return None
     n = len(trades)
@@ -100,6 +100,7 @@ def main():
                           ]}))
 
     bars_cache = {sym: load_bars(sym) for sym in SYMBOLS}
+    market = bars_cache
     results = []
     for name, side, builder in grids:
         per_sym = []
@@ -107,7 +108,7 @@ def main():
         for sym in SYMBOLS:
             bars = bars_cache[sym]
             entry = make_entry(sym, builder(), side=side, hyp=name)
-            res = stats(entry, bars, cost)
+            res = stats(entry, bars, cost, market=market)
             if res is None:
                 per_sym.append(None)
                 all_valid = False

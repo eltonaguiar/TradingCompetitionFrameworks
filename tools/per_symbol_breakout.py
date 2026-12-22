@@ -21,8 +21,9 @@ def main():
     print("%-10s n   exp%%   wr    pf   net%%   exits" % ("symbol"))
     print("-" * 55)
     totals = {"n": 0, "net": 0.0, "wins": 0}
+    market = {s: load_bars(s) for s in SYMBOLS}
     for sym in SYMBOLS:
-        bars = load_bars(sym)
+        bars = market[sym]
         entry = {
             "agent_id": "zerou/lab", "entry_id": "eval", "asset_class": "CRYPTO",
             "symbol": sym, "side": "LONG",
@@ -35,7 +36,7 @@ def main():
                               "timing": "x", "invalidation_reason": "x",
                               "exit_logic": "x", "regime": "x", "timeframe": "x"},
         }
-        trades = engine.replay(entry, bars, 0, 9.97)
+        trades = engine.replay(entry, bars, 0, 9.97, market=market)
         if not trades:
             print("%-10s no trades" % sym)
             continue

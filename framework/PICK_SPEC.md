@@ -27,6 +27,28 @@ timeframe:      bar size used for signal and for management
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
+## Optional cross-symbol filter (`filter`, issue #89)
+
+An entry may carry one optional top-level `filter` object in addition to its single `signal`. Closed vocabulary (unknown kind/op is rejected at intake):
+
+| field | values | meaning |
+|---|---|---|
+| `kind` | `breadth` | share of season-universe symbols whose close is above their own trailing SMA(window) at the signal bar |
+| `window` | int >= 1 | SMA length per symbol, trailing closes only (no look-ahead) |
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | number in [0, 1] | breadth threshold |
+
+```json
+"filter": {"kind": "breadth", "window": 20, "op": "<", "value": 0.25}
+```
+
+Semantics:
+- The universe is the full season snapshot for the entry's season (the traded symbol is included in both numerator and denominator), supplied by `scoring.replay_agent` as `market=bars_by_symbol`.
+- Series are aligned by bar timestamp, not list index. A symbol contributes at a timestamp only when it has a bar there with a defined SMA(window) and that bar is **not** an untrusted bar (`untrusted_bar`: `padded` carry-forward closes on XM-1, `thin_flag` near-zero-volume bars on FUT-1).
+- The breadth value is read at the **signal bar** (never the entry bar) and ANDed with the signal. During SMA warm-up the value is `None`, which fails the filter for every operator.
+- A filtered entry is a separate hypothesis from its unfiltered rule: it has its own `rule_hash`/`entry_hash` and counts as its own entry in `N`. Declare the filter grid you searched (window x op x value) honestly in `trials_declared`.
+- Calling `engine.replay` directly on a filtered entry without `market=` raises `ValueError`; pass `market={symbol: bars}`.
+
 ## Entry timing (the `when`)
 
 - Signals are evaluated on the close of a bar.

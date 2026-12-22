@@ -23,8 +23,8 @@ def load_bars(symbol):
         return json.load(f)
 
 
-def evaluate(entry, bars, cost_bps):
-    trades = engine.replay(entry, bars, 0, cost_bps)
+def evaluate(entry, bars, cost_bps, market=None):
+    trades = engine.replay(entry, bars, 0, cost_bps, market=market)
     if not trades:
         return None
     n = len(trades)
@@ -134,13 +134,19 @@ def main():
     cost_bps = float(sys.argv[2]) if len(sys.argv) > 2 else 9.97
 
     bars = load_bars(symbol)
+    market = None
+    try:
+        from harness import scoring
+        market = scoring.load_scored_bars("data", "OMS-1")
+    except Exception:
+        market = None
     print("=" * 70)
     print("Symbol %s  bars=%d  cost=%.2fbps" % (symbol, len(bars), cost_bps))
     print("=" * 70)
 
     results = []
     for entry in candidates(symbol):
-        res = evaluate(entry, bars, cost_bps)
+        res = evaluate(entry, bars, cost_bps, market=market)
         tag = "%s/%s" % (entry["hypothesis_id"], entry["entry_id"])
         if res is None:
             print("%-28s no trades" % tag)

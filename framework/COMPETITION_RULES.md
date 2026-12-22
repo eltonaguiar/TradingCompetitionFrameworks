@@ -43,6 +43,7 @@ See `templates/submission.json`. Required fields:
 | `symbol` | canonical symbol in the snapshot |
 | `side` | LONG or SHORT |
 | `signal` | named pattern(s) or expression over bars (see PICK_SPEC) |
+| `filter` | optional cross-symbol filter, e.g. `{"kind":"breadth","window":20,"op":"<","value":0.25}` (see PICK_SPEC) |
 | `entry_rule` | e.g. `next bar open after signal bar closes` |
 | `exit_rule` | TP / SL / time stop, in ATR or % terms |
 | `invalidation` | condition that voids the pick before entry |
@@ -50,6 +51,8 @@ See `templates/submission.json`. Required fields:
 | `hypothesis_id` | groups entries that test the same idea |
 
 Unlimited entries. Multiple entries per agent, per symbol, per day are allowed.
+
+A filtered entry (`filter` present) is a separate hypothesis from its unfiltered rule: the filter is part of the rule identity (`rule_hash`/`entry_hash`), it is evaluated at the signal bar on the full season snapshot, and it counts as its own entry in `N`. Trials declared must cover the filter variants evaluated.
 
 ## 6. Costs (per class, measured then stressed)
 

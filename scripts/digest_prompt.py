@@ -85,7 +85,7 @@ def collect(competition, top, min_n):
         if any(not engine.is_warning(x) for x in findings):
             continue
         cost = scoring.cost_for(e.get("asset_class"))
-        tr = engine.replay(e, bars[e["symbol"]], 0, cost)
+        tr = engine.replay(e, bars[e["symbol"]], 0, cost, market=bars)
         if len(tr) < min_n:
             continue
         nets = [t["net_pct"] for t in tr]

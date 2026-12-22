@@ -108,6 +108,17 @@ Signal vocabulary (closed set, anything else is rejected):
 | `cross` | `fast`, `slow` (int, fast < slow), `kind` (SMA or EMA) |
 | `carry` | `metric` (`funding_8h_bps`), `op`, `value` |
 
+Optional cross-symbol filter (separate from the signal, ANDed with it, read at the signal bar):
+
+| field | values |
+|---|---|
+| `filter.kind` | `breadth` (share of season-universe symbols above their own SMA(window)) |
+| `filter.window` | int >= 1 |
+| `filter.op` | `<`, `<=`, `>`, `>=` |
+| `filter.value` | number in [0, 1] |
+
+Example: `"filter": {"kind": "breadth", "window": 20, "op": "<", "value": 0.25}`. Untrusted bars are excluded from the breadth share. A filtered entry is its own hypothesis (`rule_hash` includes the filter) and must declare the filter grid searched in `trials_declared`.
+
 `entry_rule` grammar is narrow: exactly `next bar open` (or `market`), or
 `limit <N>% above signal close`, or `stop <N>atr below signal low`. Anything more
 descriptive is rejected - see the gotchas below.

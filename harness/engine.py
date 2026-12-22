@@ -435,6 +435,13 @@ def breadth_series(target_bars, market, window):
     missing bar cannot shift the breadth or leak a future bar. A symbol
     contributes at a timestamp only when it has a bar there whose SMA(window) is
     defined; the value is None while no symbol has a defined SMA (warm-up).
+
+    Untrusted bars (``untrusted_bar``: padded carry-forward closes on XM-1,
+    ``thin_flag`` near-zero-volume bars on FUT-1) never contribute to the
+    numerator or the denominator, so the breadth share is computed only from
+    bars the market actually set. The SMA itself still uses the frozen closes
+    (there is no alternative close to use), but the signal-bar reading skips
+    untrusted prints.
     """
     if not isinstance(market, Mapping) or not market:
         raise ValueError("breadth filter needs market context: a non-empty "
@@ -450,7 +457,8 @@ def breadth_series(target_bars, market, window):
         closes = [b["close"] for b in series]
         sma = indicators.sma(closes, window)
         above_by_symbol[sym] = {b["ts"]: (b["close"] > sm)
-                                 for b, sm in zip(series, sma) if sm is not None}
+                                 for b, sm in zip(series, sma)
+                                 if sm is not None and not untrusted_bar(b)}
     out = []
     for b in target_bars:
         ts = b["ts"]

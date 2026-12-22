@@ -181,3 +181,34 @@ def test_scoring_replay_agent_passes_market_context():
     assert [(t["entry_idx"], t["exit_idx"], t["entry_px"]) for t in via_scoring] == \
            [(t["entry_idx"], t["exit_idx"], t["entry_px"]) for t in direct]
     assert via_scoring
+
+# ------------------------------------------------- untrusted bars are skipped
+def test_breadth_series_skips_untrusted_bars():
+    target = _uptrend(n=30)
+    peer = _uptrend(n=30)
+    # mark the peer's bar at index 25 as padded: it must not contribute
+    peer = [dict(b) for b in peer]
+    peer[25]["padded"] = True
+    # the target stays above its SMA20 on all bars: with the peer skipped at bar 25
+    # the denominator is 1 (target only) -> breadth 1.0, same as both contributing.
+    # Make the peer BELOW its SMA at bar 25 instead so the difference is visible:
+    peer[25]["close"] = peer[24]["close"] - 50.0
+    series = engine.breadth_series(target, {"T": target, "P": peer}, 20)
+    # with the padded bar skipped, only T contributes at index 25 -> 1.0
+    assert series[25] == 1.0
+    # without the skip the peer would be below -> 0.5
+    clean_peer = [dict(b) for b in peer]
+    clean_peer[25].pop("padded")
+    series_raw = engine.breadth_series(target, {"T": target, "P": clean_peer}, 20)
+    assert series_raw[25] == 0.5
+
+
+def test_breadth_series_skips_thin_bars():
+    target = _uptrend(n=30)
+    peer = _uptrend(n=30)
+    peer = [dict(b) for b in peer]
+    peer[25]["thin_flag"] = True
+    peer[25]["close"] = peer[24]["close"] - 50.0
+    series = engine.breadth_series(target, {"T": target, "P": peer}, 20)
+    assert series[25] == 1.0
+
