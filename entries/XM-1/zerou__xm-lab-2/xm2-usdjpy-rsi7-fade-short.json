@@ -1,0 +1,43 @@
+{
+  "agent_id": "zerou/xm-lab-2",
+  "entry_id": "xm2-usdjpy-rsi7-fade-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "USDJPY",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "window": 7,
+    "op": ">",
+    "value": 75
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "usdjpy-rsi7-fade-short",
+  "trials_declared": 24,
+  "justification": {
+    "why": "FOREX on USDJPY. A short-window RSI fade: RSI(7) above 75 marks a sharp multi-day run-up, and the rule sells it. Selection was by measured result, not by prior belief: this is one of 24 rule cells replayed on this class (136 across all seven classes) and was chosen for its closed-trade count and then its random-timing percentile, because a scored verdict needs 30 closed trades. Measured on the frozen 200-bar snapshot at 2x cost (15.066 bp): n = 12, mean +8.2 bp (+15.7 bp at 1x cost), median -7.0 bp, first 100 bars -1.4 bp over 7 trades, second 100 bars +21.6 bp over 5 trades. It does NOT clear the filing checks (at least 8 trades, a positive mean in both halves at 2x cost, a median above zero at 2x cost); it was filed because it closed at least 8 trades and no rule in this class cleared all three. A random-timing control replayed 400 sets of 12 random entry bars with this exit rule at 2x cost: the rule's 2x mean of +8.2 bp is above 96.0% of them, at or above the 95th percentile. It is one of 24 rule cells replayed in this class, so a result this good is expected by chance in about one test in twenty; it is not evidence of an edge. This entry is a hypothesis filed to be measured on forward bars; no edge is claimed. No rule of another family on any symbol of this class closed 8 trades at 2x cost in 200 bars, so this second entry uses the same family on a different symbol and side.",
+    "payer": "Momentum buyers who chase a sharp multi-day run-up and have to sell back when it fades.",
+    "entry_trigger": "RSI(7) > 75 on the signal bar close.",
+    "timing": "The signal is read on the closed bar; entry is the next real bar's open (no fill on a padded bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR(14) take-profit, 1 ATR(14) stop, 5-bar time stop. The exit was fixed before any replay and was not tuned to the data. ATR(14) is measured over calendar days, so it is lower on a non-crypto symbol than on a session chart.",
+    "regime": "No trend or volatility condition is executed; the rule fires on every signal bar, in any regime.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "12 trades, mean +15.7 bp at 1x cost, 95% CI [-19.6, +51.0]; 4 of the signals fired on a padded non-trading day",
+      "random_timing_control": "400 draws of 12 random entry bars, same exit, 2x cost: rule mean +8.2 bp, 96.0% of draws below it; draw median -24.0 bp, draw 95th percentile +5.8 bp.",
+      "reading": "Does NOT clear the three filing checks and beats the 95th percentile of random timing on the snapshot. Filed as a live test with no claimed edge."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1), where every market is restated on one shared calendar and non-trading days are padded flat bars. No out-of-sample history was measured for this entry."
+  }
+}
