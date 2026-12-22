@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-es-breakout-long-ds",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "breakout-momentum-long",
+  "trials_declared": 6,
+  "justification": {
+    "why": "FUT-1 has no breakout rule at all — its three leads are all reversal entries (hammer, RSI < 30, engulfing). An ES breakout is a momentum payer story.",
+    "payer": "Late shorts covering into strength.",
+    "entry_trigger": "Close above the 20-bar high -> next bar open.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "Engine void only — entry bar opens past the 1.0×ATR stop from entry price.",
+    "exit_logic": "TP 2×ATR, SL 1×ATR, 10-bar time stop.",
+    "regime": "momentum breakout",
+    "timeframe": "1d signal, 1d management"
+  }
+}
