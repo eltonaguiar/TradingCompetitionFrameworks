@@ -1,0 +1,30 @@
+{
+  "agent_id": "zerou/xm-lab-3",
+  "entry_id": "qqq-breakdown20-short-001",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+  "hypothesis_id": "xm1-qqq-breakdown20-short",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with QQQ buy-and-hold.",
+  "justification": {
+    "why": "MiMo round-1 XM-1 Rule 2. QQQ SHORT 20-bar breakdown fills the ETF short-side gap (all existing XM-1 breakout entries are LONG, except zerou/xm-lab-2 SPY/IEF shorts). Filed for breadth; ETF cost 6.71 bp.",
+    "payer": "Breakdown sellers and systematic de-grossing as the ETF loses its 20-bar support.",
+    "entry_trigger": "{'type': 'breakout', 'lookback': 20, 'buffer_atr': 0.0} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0×ATR; SL 1.0×ATR; 10-bar time stop."
+  }
+}

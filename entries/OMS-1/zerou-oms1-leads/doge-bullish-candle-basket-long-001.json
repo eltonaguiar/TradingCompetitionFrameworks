@@ -1,0 +1,34 @@
+{
+  "agent_id": "zerou/oms1-leads",
+  "entry_id": "doge-bullish-candle-basket-long-001",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER",
+      "CDLENGULFING",
+      "CDLPIERCING"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.5,
+    "time_stop_bars": 20
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 2.5×ATR stop measured from the entry price.",
+  "hypothesis_id": "oms1-doge-bullish-candle-basket-long",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with DOGEUSDT buy-and-hold.",
+  "justification": {
+    "why": "MiMo OMS-1 Rule 2 / DeepSeek R2. DOGE LONG on a bullish reversal candlestick basket at 5x ATR TP to clear the 70 bp cost; both models flag the 70 bp cost.",
+    "payer": "Panic sellers exhausting into a reversal candle.",
+    "entry_trigger": "{'type': 'candlestick', 'patterns': ['CDLHAMMER', 'CDLENGULFING', 'CDLPIERCING'], 'min_count': 1} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 2.5×ATR stop measured from the entry price.",
+    "exit_logic": "TP 5.0×ATR; SL 2.5×ATR; 20-bar time stop."
+  }
+}

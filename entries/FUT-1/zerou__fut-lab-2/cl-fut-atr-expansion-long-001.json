@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/fut-lab-2",
+  "entry_id": "cl-fut-atr-expansion-long-001",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": ">",
+    "value": 2.5,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+  "hypothesis_id": "fut1-cl-atr-expansion-long",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with CL_FUT buy-and-hold.",
+  "justification": {
+    "why": "MiMo round-1 FUT-1 Rule 3. CL_FUT LONG ATR(20) > 2.5 is a volatility-expansion long on oil (1.411 bp FUTURES). ATR is an unused primitive in FUT-1. This rule accepts CL_FUT roll/thin risk (engine WARN: 9 roll_flag, 1 thin_flag).",
+    "payer": "Calm-market participants run over when oil volatility expands.",
+    "entry_trigger": "{'type': 'indicator', 'name': 'ATR', 'op': '>', 'value': 2.5, 'window': 20} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+    "exit_logic": "TP 2.0×ATR; SL 1.0×ATR; 10-bar time stop."
+  }
+}
