@@ -1,0 +1,43 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-eth-ema5-20-long",
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "crypto-fast-trend-rejoin-long",
+  "trials_declared": 156,
+  "justification": {
+    "why": "When ETH's 5-day EMA reclaims the 20-day EMA after a pullback, sellers of the pullback are on the wrong side and buy back.",
+    "payer": "Sellers who sold the pullback below the 20-day EMA and have to buy back when the 5-day EMA reclaims it.",
+    "entry_trigger": "EMA(5) crosses above EMA(20) on the signal bar.",
+    "timing": "The cross is read on the closed bar; entry is the next bar open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend condition is executed beyond the two moving averages themselves; the rule fires on every EMA(5)/EMA(20) upcross.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "2 trades, mean +288.25 bp at 1x cost, 95% CI [-90.03, +666.52]; 0 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "39 trades, mean +159.3 bp at 1x cost, 95% CI [-33.41, 352.02] - did NOT clear the bar",
+      "reading": "The 5-year out-of-sample result is inconclusive (CI includes zero); filed as a live test, not as a rule with a demonstrated edge. 95% CI = mean +/- 1.96*sd/sqrt(n), the same formula as harness/scoring.py CI95.",
+      "trials_note": "trials_declared 156 = the 12-rule x 13-symbol replay grid (156 cells) replayed on the frozen XM-1 snapshot to choose this entry's rule family, which includes the 15 variants declared by this agent's earlier 8 entries"
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1)."
+  }
+}

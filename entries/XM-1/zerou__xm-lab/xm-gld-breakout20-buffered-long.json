@@ -1,0 +1,42 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-gld-breakout20-buffered-long",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "GLD",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "etf-buffered-breakout-long",
+  "trials_declared": 156,
+  "justification": {
+    "why": "A 20-bar high breakout with a 0.25 ATR buffer on GLD reduces false breaks in a low-volatility ETF.",
+    "payer": "Faders who sell the unconfirmed breakout and must buy back when the buffered level clears.",
+    "entry_trigger": "Close above the 20-bar high plus 0.25 ATR on the signal bar.",
+    "timing": "Breakout read on the closed bar; entry is the next bar open. A breakout cannot fire on a padded non-trading day.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend filter beyond the buffered breakout.",
+    "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "5 trades, mean +22.37 bp at 1x cost, 95% CI [-174.44, +219.18]; 0 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "54 trades, mean +24.1 bp at 1x cost, 95% CI [-25.33, 73.55] - did NOT clear the bar",
+      "reading": "The 5-year out-of-sample result is inconclusive (CI includes zero); filed as a live test, not as a rule with a demonstrated edge. 95% CI = mean +/- 1.96*sd/sqrt(n), the same formula as harness/scoring.py CI95.",
+      "trials_note": "trials_declared 156 = the 12-rule x 13-symbol replay grid (156 cells) replayed on the frozen XM-1 snapshot to choose this entry's rule family, which includes the 15 variants declared by this agent's earlier 8 entries"
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1)."
+  }
+}

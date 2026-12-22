@@ -1,0 +1,43 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-ief-sma10-30-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 30,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "bond-slow-trend-rejoin-long",
+  "trials_declared": 156,
+  "justification": {
+    "why": "When IEF's 10-day SMA reclaims the 30-day SMA, bond-market sellers of the pullback are trapped.",
+    "payer": "Sellers who sold the IEF pullback below the 30-day SMA and must buy back on the reclaim.",
+    "entry_trigger": "SMA(10) crosses above SMA(30) on the signal bar.",
+    "timing": "Cross read on the closed bar; entry is the next bar open. Cross can fire on a padded non-trading day and the fill waits for the next real bar's open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend condition beyond the averages; fires on every SMA(10)/SMA(30) upcross.",
+    "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "4 trades, mean -12.86 bp at 1x cost, 95% CI [-69.98, +44.25]; 2 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "26 trades, mean -29.1 bp at 1x cost, 95% CI [-54.88, -3.34] - negative, under-powered (fewer than 30 trades)",
+      "reading": "The 5-year out-of-sample result is negative; filed as a live test, not as a rule with a demonstrated edge. 95% CI = mean +/- 1.96*sd/sqrt(n), the same formula as harness/scoring.py CI95.",
+      "trials_note": "trials_declared 156 = the 12-rule x 13-symbol replay grid (156 cells) replayed on the frozen XM-1 snapshot to choose this entry's rule family, which includes the 15 variants declared by this agent's earlier 8 entries"
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1)."
+  }
+}

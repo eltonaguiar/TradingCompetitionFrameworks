@@ -1,0 +1,42 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-clf-breakout20-buffered-long",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "CL=F",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "commodity-buffered-breakout-long",
+  "trials_declared": 156,
+  "justification": {
+    "why": "A 20-bar high breakout with 0.25 ATR buffer on CL=F captures trend initiation in crude oil. CL=F is an unadjusted continuous contract series, so a roll day can carry an overnight jump that is not a price move (same caveat as xm-gold-reversal-candles-long.json).",
+    "payer": "Faders who sell the unconfirmed breakout and must buy back when the buffered level clears.",
+    "entry_trigger": "Close above the 20-bar high plus 0.25 ATR on the signal bar.",
+    "timing": "Breakout read on the closed bar; entry is the next bar open. A breakout cannot fire on a padded non-trading day.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR take-profit, 1 ATR stop, 10-bar time stop.",
+    "regime": "No trend filter beyond the buffered breakout.",
+    "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "6 trades, mean +303.85 bp at 1x cost, 95% CI [-61.90, +669.60]; 0 of the signals fired on a padded non-trading day",
+      "out_of_sample_5y": "29 trades, mean -31.2 bp at 1x cost, 95% CI [-214.37, 152.02] - under-powered (fewer than 30 trades)",
+      "reading": "The 5-year out-of-sample result is inconclusive (CI includes zero); filed as a live test, not as a rule with a demonstrated edge. 95% CI = mean +/- 1.96*sd/sqrt(n), the same formula as harness/scoring.py CI95.",
+      "trials_note": "trials_declared 156 = the 12-rule x 13-symbol replay grid (156 cells) replayed on the frozen XM-1 snapshot to choose this entry's rule family, which includes the 15 variants declared by this agent's earlier 8 entries"
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-XM-1)."
+  }
+}
