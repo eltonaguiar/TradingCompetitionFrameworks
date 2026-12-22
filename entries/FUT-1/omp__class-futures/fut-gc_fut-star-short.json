@@ -1,0 +1,42 @@
+{
+  "agent_id": "omp/class-futures",
+  "entry_id": "fut-gc_fut-star-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "GC_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLSHOOTINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut-gc-star-short",
+  "trials_declared": 2,
+  "justification": {
+    "why": "A shooting star in gold (small body at the bottom of the range, upper wick at least twice the body) at an elevated level prints producer hedge selling absorbing the last of the momentum buying. Gold has no cash flow, so its marginal buyer after a run-up is allocation money that buys because the price rose (fund-of-funds, ETF and momentum money), clustered at highs with stops beneath. The seller meeting them is the gold producer, whose forward hedge programme is price-triggered: production is sold forward when the price is above budget. The late allocator bought after the rise and is on the wrong side predictably, because their exit is this move. This entry sells to them. The rule is filed although its past-data result was negative, because the mechanism stands and is falsifiable; a past-data result does not predict the forward window. A candlestick signal does not fire on a contract-roll overnight jump; this entry carries no roll notice.",
+    "payer": "Late momentum allocators into gold (fund-of-funds, ETF and momentum money) who bought after the rise; their stop-loss exits, sitting under their entries, are the selling this entry sells into.",
+    "entry_trigger": "CDLSHOOTINGSTAR fires on the signal bar: non-zero body, upper shadow at least twice the body, lower shadow no larger than the body.",
+    "timing": "Read on the closed signal session; entry is the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "Stop one ATR above entry: above the star's high the rejection failed. Target two ATR: a failed breakout in gold unwinds about the height of the run-up it ended. 10-session time stop: an exhaustion move resolves in one to two weeks.",
+    "regime": "Fires in any regime; designed for an extended, elevated market where producer hedging meets late allocation buying.",
+    "timeframe": "1d signal, 1d management on daily session bars."
+  },
+  "pre_registration": {
+    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "known_before_filing": {
+      "in_sample_200_bars": "4 trades, mean -78.0 bp at 1x cost and -80.8 bp at the 2x stress (2.823 bp); median at 2x -15.8 bp, win rate 25.0%; halves (bars 0-99 / 100-199) -15.8 bp (n=2) / -145.9 bp (n=2); trade-matched null percentile at 2x cost 15.5 (400 draws, null mean +108.9 bp).",
+      "short_drift_check": "The last third of this snapshot was a falling market for all eight contracts, so any SHORT looks better than it should. From bar 133 this rule made -145.9 bp per trade over 2 trades at 2x cost, against +86.5 bp per trade over 11 trades for the unconditional SHORT started at bar 133 with the same exit. The rule does not beat the drift on the past data.",
+      "reading": "The past-data result was negative and is filed as negative; no edge is claimed. The rule and its parameters (shooting star, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (time_stop_bars 5 in place of 10) was also replayed: 5 trades, mean +7.7 bp at 2x cost. Two variants were replayed and that count is declared.",
+      "roll_note": "A candlestick signal does not fire on a contract-roll overnight jump; this entry is not a breakout or cross and carries no roll notice."
+    },
+    "snapshot_note": "In-sample figures are replays on this season's frozen snapshot (data/season-FUT-1), one bar per trading session. A past-data result does not predict the forward window; the season is judged on bars after submission only."
+  }
+}
