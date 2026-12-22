@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cdl-tlt-shootingstar-short",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 2.0,
+    "time_stop_bars": 7
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "tlt-shooting-star-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "A shooting star on TLT marks a failed rally in long bonds. With 2.5 ATR target / 2 ATR stop / 7-bar stop: n=11, mean +0.96% (WR 0.91), PF 8.06 - the highest-mean BOND rule found.",
+    "payer": "TLT buyers who chased the wick and are underwater when price closes back inside the range.",
+    "entry_trigger": "SHOOTINGSTAR pattern on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "2.5 ATR take-profit, 2.0 ATR stop, 7-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

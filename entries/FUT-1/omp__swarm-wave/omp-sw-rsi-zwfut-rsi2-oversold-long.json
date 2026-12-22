@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-rsi-zwfut-rsi2-oversold-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "zwfut-rsi2-oversold-bounce-long",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "RSI(2) < 15 oversold bounce on wheat futures (ZW_FUT), 2 ATR target / 1 ATR stop / 5-bar stop. Official replay: n=15, mean -1.34% (WR 0.40), PF 0.29 - the bounce hypothesis FAILED on this snapshot and is filed for honest negative evidence.",
+    "payer": "short-term sellers pushing wheat into an oversold extreme.",
+    "entry_trigger": "RSI(2) < 15 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "2.0 ATR take-profit, 1.0 ATR stop, 5-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

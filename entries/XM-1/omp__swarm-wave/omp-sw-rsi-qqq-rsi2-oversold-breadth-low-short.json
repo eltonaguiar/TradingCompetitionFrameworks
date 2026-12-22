@@ -1,0 +1,40 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-breadth-low-short",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "qqq-rsi2-oversold-breadth-low-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "QQQ RSI(2) < 15 short gated on 20-bar breadth < 0.5 (most of the universe below its own SMA20): when the broad market is weak, the oversold QQQ print continues. Official replay: n=18, mean +0.55% (WR 0.72), PF 2.30 at 3 ATR target / 1.5 ATR stop / 10-bar stop. Same n as the current ETF best with a higher mean, and demonstrates the new breadth filter on an ETF.",
+    "payer": "dip buyers in a weak-breadth tape who buy too early.",
+    "entry_trigger": "RSI(2) < 15 on the signal bar close AND breadth filter {'kind': 'breadth', 'window': 20, 'op': '<', 'value': 0.5}",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "1.0 ATR take-profit, 1.0 ATR stop, 5-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.5
+  }
+}

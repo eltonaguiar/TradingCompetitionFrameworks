@@ -1,0 +1,33 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-doge-carry-mild-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 0.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "doge-mild-positive-funding-fade-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "Lower funding threshold (0.25 bps/8h) on DOGE with the tightest 0.5 ATR target/1 ATR stop/3-bar stop gives n=59, the highest trade count of any rule found; mean -0.06% but ranked first by n, and on this snapshot even a negative mean outranks the current MEMECOIN best of -2.48%. Honest caveat: the mean is slightly negative, so this is a high-n baseline rule, not a proven edge.",
+    "payer": "meme longs paying mild positive funding on DOGE who reduce exposure when the move stalls.",
+    "entry_trigger": "funding_8h_bps > 0.25 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "0.5 ATR take-profit, 1.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

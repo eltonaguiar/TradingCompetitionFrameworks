@@ -1,0 +1,34 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-short",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "qqq-rsi2-oversold-continuation-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "Same RSI(2) < 15 short on QQQ with a wider 3 ATR target / 1.5 ATR stop / 10-bar stop: n=15, mean +1.14% (WR 0.53), PF 2.24. The wider target lets the downtrend run when it continues.",
+    "payer": "QQQ dip buyers who step in early and exit at the stop.",
+    "entry_trigger": "RSI(2) < 15 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "3.0 ATR take-profit, 1.5 ATR stop, 10-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}

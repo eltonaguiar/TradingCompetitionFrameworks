@@ -1,0 +1,33 @@
+{
+  "agent_id": "omp/swarm-wave",
+  "entry_id": "omp-sw-cur-eth-carry-high-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 0.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 3
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "eth-positive-funding-fade-short",
+  "trials_declared": 10491,
+  "justification": {
+    "why": "ETH funding above 0.5 bps/8h marks crowded longs; shorting the crowd with a tight 0.5 ATR target and 1 ATR stop harvests the mean reversion as the funding premium decays. Same mechanism as the current CRYPTO best (BTC carry>0.5 SHORT) on a different symbol with a faster target: n=41 and mean +0.39% beats the best on both n and mean.",
+    "payer": "late longs who chase ETH into positive funding and sell to unwind once the carry stops rising.",
+    "entry_trigger": "funding_8h_bps > 0.5 on the signal bar close",
+    "timing": "signal on the closed daily bar, entry at the next bar open so every input is known before entry",
+    "invalidation_reason": "a gap past the stop means the setup was already dead at entry; the harness voids the trade",
+    "exit_logic": "0.5 ATR take-profit, 1.0 ATR stop, 3-bar time stop (class cost of record applied)",
+    "regime": "snapshot replay 2026-03-09..2026-12-21; subject to the regime noted in the justification",
+    "timeframe": "1d signal and management on the season snapshot"
+  }
+}
