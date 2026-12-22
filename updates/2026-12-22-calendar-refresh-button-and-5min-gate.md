@@ -1,0 +1,56 @@
+# Calendar refresh button + 5-minute freshness gate (2026-12-22)
+
+## What was broken
+
+1. The published calendar at
+   <https://eltonaguiar.github.io/TradingCompetitionFrameworks/calendar.html>
+   returned **404** until PR #139 merged at 18:26Z: `dashboard/calendar.html` and
+   `dashboard/calendar.json` (builder) lived only on the unmerged branch, and
+   `pages.yml` uploads `dashboard/` so nothing was published.
+2. After the merge the page deployed (200), but it had **no refresh control**:
+   the page only fetched `calendar.json?ts=...` and re-rendered. There was no way
+   to ask for a rebuild, and no guard against asking repeatedly.
+3. The local dashboard page (`index.html`) has a `Refresh from GitHub` button
+   that POSTs `refresh`, and the local `serve_dashboard.py` answers that POST.
+   The calendar page never wired that up, and on GitHub Pages the POST cannot
+   work at all (static hosting returns 501 to POST).
+
+## What changed
+
+- `dashboard/calendar.html`: added a `Refresh calendar` button and a status
+  line, plus a `Run Pages job on GitHub` link.
+  - If `generated_at` is under **5 minutes** old, the click sends nothing and
+    says so (`already fresh ... nothing sent`).
+  - Locally (a `serve_dashboard.py` with `--refresh-command`) it POSTs
+    `refresh` and reloads the feed on success.
+  - On static GitHub Pages (no POST endpoint) it opens an issue carrying the
+    `calendar-refresh` label, prefilled with the current `generated_at`.
+- `.github/workflows/calendar-refresh.yml` (new): on issue `opened`/`labeled`
+  with the `calendar-refresh` label, reads the last five `pages.yml` runs,
+  runs the gate, and dispatches `pages.yml` only when stale. Comments the
+  decision back on the issue. It has no schedule: nightly `pages.yml`
+  (23 8 * * *) remains the normal refresh.
+- `scripts/calendar_refresh_gate.py` (new): pure `evaluate(runs, now)` plus CLI.
+  Skip when the newest `pages.yml` run is younger than the window or still in
+  progress; run otherwise. Exit 0 = skip, 10 = run, 2 = parse error.
+- `harness/tests/test_calendar_refresh_gate.py` (new): 7 tests - no runs, recent
+  run, stale run, the exact 300 s boundary (stale) vs 299 s (fresh), in-progress
+  runs, latest-of-several selection, and CLI exit codes.
+
+## Verification
+
+- `python -m pytest harness/tests/test_calendar_refresh_gate.py harness/tests/test_calendar_feed.py -q`
+  -> 10 passed.
+- `node --check` on the page's extracted script block -> clean.
+- Gate against the real `pages.yml` history (last run 18:27:25Z):
+  - now 18:31Z -> `skip`, age 1760.9 s? no: at 18:31 age was ~215 s -> skip;
+    at 18:29Z (95 s) -> skip, exit 0; at 18:35Z (455 s) -> run, exit 10.
+- Calendar page deployed by run 51135791430 (conclusion success) is served at
+  `.../calendar.html` (200) and `.../calendar.json` (200, 3.87 MB).
+
+## Notes
+
+- `dashboard/calendar.json` stays git-ignored; the Pages job rebuilds it on
+  every deploy, so the refreshed copy is never stale-by-commit.
+- The gate is based on the last Pages run, not a click counter: concurrent clicks
+  collapse to one rebuild.
