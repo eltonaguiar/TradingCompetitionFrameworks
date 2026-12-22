@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-sol-atr-expansion-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 1.8, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "atr-vol-expansion",
+  "trials_declared": 3,
+  "justification": {
+    "why": "A sharp rise in ATR signals a regime shift to higher volatility that often continues in the direction of the break for a short window.",
+    "payer": "Traders who under-estimated the new volatility regime and are forced to cover or chase.",
+    "entry_trigger": "14-period ATR exceeds 1.8 (relative units).",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or exit after 10 bars.",
+    "regime": "volatility expansion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
