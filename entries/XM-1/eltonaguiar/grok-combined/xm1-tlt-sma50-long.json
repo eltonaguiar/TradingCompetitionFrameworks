@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "xm1-tlt-sma50-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "SMA", "op": ">", "value": 0, "window": 50},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.5, "sl_atr": 1.0, "time_stop_bars": 12},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "sma-trend-long",
+  "trials_declared": 3,
+  "justification": {
+    "why": "Price holding above a medium-term SMA confirms an intermediate uptrend in duration; pullbacks tend to be bought by rate-sensitive accounts.",
+    "payer": "Accounts that remain short duration into a confirmed SMA uptrend.",
+    "entry_trigger": "Close is above the 50-period SMA.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 1.5 ATR, stop at 1.0 ATR, or exit after 12 bars.",
+    "regime": "uptrend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
