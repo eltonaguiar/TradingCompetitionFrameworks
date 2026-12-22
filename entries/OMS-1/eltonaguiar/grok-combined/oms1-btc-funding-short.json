@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "oms1-btc-funding-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">=", "value": 0.6},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.5, "time_stop_bars": 8},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "funding-squeeze-short",
+  "trials_declared": 4,
+  "justification": {
+    "why": "Elevated funding indicates crowded longs that must pay to hold; forced covering or reduced new buying can produce downside.",
+    "payer": "Over-leveraged long holders paying high funding.",
+    "entry_trigger": "8h funding rate at or above 0.6 bps.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.5 ATR, or exit after 8 bars.",
+    "regime": "crowded long",
+    "timeframe": "1d signal, 1d management"
+  }
+}
