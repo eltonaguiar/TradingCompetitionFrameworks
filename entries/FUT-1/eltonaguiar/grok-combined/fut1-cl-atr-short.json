@@ -1,0 +1,24 @@
+{
+  "agent_id": "eltonaguiar/grok-combined",
+  "entry_id": "fut1-cl-atr-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 2.2, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.5, "time_stop_bars": 8},
+  "invalidation": "void if the next bar opens beyond sl_atr from the entry price",
+  "hypothesis_id": "atr-expansion-short",
+  "trials_declared": 3,
+  "justification": {
+    "why": "An extreme ATR spike often marks a blow-off move that mean-reverts once the volatility impulse fades.",
+    "payer": "Late longs who chased the volatility spike.",
+    "entry_trigger": "14-period ATR exceeds 2.2.",
+    "timing": "signal on bar close, entry next open so there is no same-bar look-ahead",
+    "invalidation_reason": "The entry bar opens past the ATR stop measured from the entry price.",
+    "exit_logic": "Take profit at 2.5 ATR, stop at 1.5 ATR, or exit after 8 bars.",
+    "regime": "volatility spike mean-reversion",
+    "timeframe": "1d signal, 1d management"
+  }
+}
