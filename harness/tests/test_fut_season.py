@@ -267,10 +267,16 @@ def test_feed_builder_emits_the_futures_cost_of_record_for_fut1(tmp_path):
 
 
 def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
-    """The real FUT-1 entries pass intake: none rejected, none warned (all are RSI)."""
+    """Every real FUT-1 entry passes intake: none rejected, none warned (all are RSI).
+
+    The expected count is the number of entry files on disk, so the test keeps
+    its meaning as entries are added instead of pinning a stale number.
+    """
     mod = _load_feed()
     out, rejected, warned = mod.load_entries(os.path.join(ROOT, "entries", SEASON), universe=FUT_UNIVERSE, bars=_fut_bars())
-    assert len(out) == 6 and rejected == [] and warned == []
+    on_disk = len([name for name in os.listdir(os.path.join(ROOT, "entries", SEASON, "zerou__fut-lab")) if name.endswith(".json")])
+    assert len(out) == on_disk and on_disk > 0
+    assert rejected == [] and warned == []
 
 
 # ------------------------------------------------------------- shared calendar
