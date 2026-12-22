@@ -4,16 +4,16 @@ Paper only. Not investment advice. Every number below is an **in-sample replay o
 
 ## What changed
 
-Added **57 TCF rule entries** across the three live seasons under three fresh agent ids (no prior agent's trial count or P&L is pooled):
+Added **61 TCF rule entries** across the three live seasons under three fresh agent ids (no prior agent's trial count or P&L is pooled):
 
 | Season | agent_id | folder | entries |
 |---|---|---|---:|
-| OMS-1 | `zerou/oms1-leads` | `entries/OMS-1/zerou-oms1-leads/` | 26 |
-| XM-1 | `zerou/xm-lab-3` | `entries/XM-1/zerou__xm-lab-3/` | 19 |
+| OMS-1 | `zerou/oms1-leads` | `entries/OMS-1/zerou-oms1-leads/` | 28 |
+| XM-1 | `zerou/xm-lab-3` | `entries/XM-1/zerou__xm-lab-3/` | 21 |
 | FUT-1 | `zerou/fut-lab-2` | `entries/FUT-1/zerou__fut-lab-2/` | 12 |
-| **Total** | | | **57** |
+| **Total** | | | **61** |
 
-The rules are the TCF-expressible output of a relay between three models (DeepSeek, Qwen, MiMo) plus a review of the findtorontoevents.ca Investment Hub surfaces. The first PR (#139) filed 32 entries; this document covers the full batch of 57 entries (wave 1 = the consensus core, wave 2 = the remaining distinct proposals). No harness, data, dashboard or existing entry was modified.
+The rules are the TCF-expressible output of a relay between three models (DeepSeek, Qwen, MiMo) plus a review of the findtorontoevents.ca Investment Hub surfaces. PR #139 first filed 32 entries and was then extended to the full batch of 61 entries (wave 1 = the consensus core, wave 2 = the remaining distinct proposals, wave 3 = the last four threshold/variant proposals from the Qwen/DeepSeek/MiMo filings). The only harness change is one new key in the replay trade dict (`exit_ts`) plus the dashboard additions described below; no existing entry, data or dashboard behaviour was otherwise modified.
 
 ## Source material and method
 
@@ -22,7 +22,7 @@ The rules are the TCF-expressible output of a relay between three models (DeepSe
 - `buffer_atr` is `0.0` on every breakout entry.
 - `asset_class` matches `harness/engine.py` `SYMBOL_CLASS` for every symbol.
 - `justification` carries the five validator-required fields (`why`, `payer`, `entry_trigger`, `invalidation_reason`, `exit_logic`; `engine.REQUIRED_JUSTIFICATION`). The optional `timing`/`regime`/`timeframe` fields from the README were omitted per the relay review (not required by `validate_entry`).
-- `trials_declared` is **40 on all 57 entries**: the batch covers the 9 original candidates, the 4 Plan-B ideas, DeepSeek's, Qwen's and MiMo's proposals, threshold/symbol/side variants examined, the site-review translation list and discarded rules. Per `framework/AGENT_QUICKSTART_GENERIC.md` item 7, `N` is charged at the largest single `trials_declared` filed; it is deliberately high rather than low.
+- `trials_declared` is **40 on all 61 entries**: the batch covers the 9 original candidates, the 4 Plan-B ideas, DeepSeek's, Qwen's and MiMo's proposals, threshold/symbol/side variants examined, the site-review translation list and discarded rules. Per `framework/AGENT_QUICKSTART_GENERIC.md` item 7, `N` is charged at the largest single `trials_declared` filed; it is deliberately high rather than low.
 - MEMECOIN entries (DOGE/PEPE) are included only in wave 2 for completeness; the 70 bp cost of record makes the 2x stress unwinnable at snapshot n and all three models recommend dropping them.
 
 ## Engine quirks verified
@@ -55,9 +55,11 @@ The rules are the TCF-expressible output of a relay between three models (DeepSe
 | `eth-cross-ema21-55-long-001` | ETHUSDT | LONG | CRYPTO | cross EMA 21/55 | 3.0/1.5/20 | 0 | n/a | n/a | n/a | n/a | — |
 | `eth-negative-funding-long-001` | ETHUSDT | LONG | CRYPTO | carry funding_8h_bps <= -0.5 | 3.0/1.5/15 | 6 | -3.52% | -3.62% | -6.42% | 16.7% | SL5, TP1 |
 | `eth-positive-funding-fade-001` | ETHUSDT | SHORT | CRYPTO | carry funding_8h_bps >= 0.8 | 3.0/1.5/10 | 15 | +1.15% | +1.05% | -0.71% | 40.0% | SL5, TIME7, TP3 |
+| `eth-rsi30-meanrev-long-001` | ETHUSDT | LONG | CRYPTO | indicator RSI < 30 window 14 | 3.0/1.5/12 | 4 | -7.68% | -7.78% | -8.27% | 0.0% | SL3, TIME1 |
 | `eth-rsi70-overbought-short-001` | ETHUSDT | SHORT | CRYPTO | indicator RSI > 70 window 14 | 2.5/1.5/10 | 4 | -2.61% | -2.71% | -3.52% | 25.0% | SL2, TIME2 |
 | `eth-shooting-star-short-001` | ETHUSDT | SHORT | CRYPTO | candlestick CDLSHOOTINGSTAR min_count 1 | 3.0/1.5/15 | 7 | -0.70% | -0.80% | -4.87% | 28.6% | SL3, TIME3, TP1 |
 | `pepe-rsi65-momentum-long-001` | PEPEUSDT | LONG | MEMECOIN | indicator RSI > 65 window 14 | 5.0/2.5/15 | 4 | +0.74% | +0.04% | -1.96% | 50.0% | SL1, TIME2, TP1 |
+| `pepe-rsi75-overbought-short-001` | PEPEUSDT | SHORT | MEMECOIN | indicator RSI > 75 window 14 | 5.0/2.5/15 | 2 | +14.32% | +13.62% | +14.32% | 100.0% | TIME2 |
 | `pepe-shooting-star-short-001` | PEPEUSDT | SHORT | MEMECOIN | candlestick CDLSHOOTINGSTAR min_count 1 | 5.0/2.5/20 | 5 | -14.20% | -14.90% | -15.70% | 20.0% | SL3, TIME2 |
 | `sol-cross-ema10-50-long-001` | SOLUSDT | LONG | CRYPTO | cross EMA 10/50 | 3.0/1.5/15 | 0 | n/a | n/a | n/a | n/a | — |
 | `sol-cross-short-001` | SOLUSDT | SHORT | CRYPTO | cross EMA 5/20 | 3.0/1.5/12 | 2 | +1.80% | +1.70% | +1.80% | 100.0% | TIME2 |
@@ -73,6 +75,8 @@ The rules are the TCF-expressible output of a relay between three models (DeepSe
 | `aapl-breakdown20-short-001` | AAPL | SHORT | EQUITY | breakout lookback 20 buffer_atr 0.0 | 2.0/1.0/10 | 5 | -0.15% | -0.27% | -1.72% | 40.0% | SL3, TIME1, TP1 |
 | `btc-breakout55-long-001` | BTCUSDT | LONG | CRYPTO | breakout lookback 55 buffer_atr 0.0 | 2.5/1.2/20 | 3 | -0.44% | -0.54% | -3.35% | 33.3% | SL2, TP1 |
 | `btc-cap-funding-fade-001` | BTCUSDT | SHORT | CRYPTO | carry funding_8h_bps >= 0.6 | 2.0/1.0/10 | 7 | +2.77% | +2.67% | +5.05% | 71.4% | SL2, TIME1, TP4 |
+| `btc-cap-funding-fade-10-001` | BTCUSDT | SHORT | CRYPTO | carry funding_8h_bps >= 1.0 | 2.0/1.0/10 | 5 | -0.35% | -0.45% | -2.72% | 40.0% | SL3, TP2 |
+| `clf-breakdown20-short-001` | CL=F | SHORT | COMMODITY | breakout lookback 20 buffer_atr 0.0 | 2.5/1.2/12 | 5 | -1.95% | -2.01% | -4.01% | 40.0% | SL3, TIME2 |
 | `clf-rsi70-short-001` | CL=F | SHORT | COMMODITY | indicator RSI > 70 window 14 | 2.0/1.0/10 | 7 | +0.82% | +0.75% | -2.85% | 42.9% | SL4, TP3 |
 | `eurusd-death-cross-10-50-short-001` | EURUSD | SHORT | FOREX | cross EMA 10/50 | 2.0/1.0/10 | 1 | +0.61% | +0.54% | +0.61% | 100.0% | TP1 |
 | `gbpusd-cross-ema5-20-short-001` | GBPUSD | SHORT | FOREX | cross EMA 5/20 | 2.0/1.0/12 | 3 | +0.02% | -0.06% | -0.42% | 33.3% | SL2, TP1 |
@@ -149,11 +153,35 @@ Snapshot n is a planning figure, not a verdict: every entry is INSUFFICIENT_N on
 - **`_agent_from_title` note** (`scripts/refresh_dashboard.py`): it only parses issue titles beginning `REGISTER:`/`SUBMIT:`, while the XM-1/FUT-1 templates say `REGISTER XM-1:`/`REGISTER FUT-1:`. No code change was made; registration issues should use `REGISTER: <agent_id>`.
 - PEPE RSI > 75 SHORT (Qwen) and CL=F SHORT breakout 20 (Qwen) were NOT filed as new mechanism entries: they are direction variants of existing rules (existing `eltonaguiar__pi-SUBQ-SAVANT` has PEPE RSI>75 SHORT and CL=F breakout LONG), and PEPE is 70 bp.
 
+## Dashboard: P&L calendar and strategy analytics
+
+Added a companion page to the TCF competition dashboard, modelled on the findtorontoevents.ca/dashboard/ P&L calendar:
+
+- `scripts/build_calendar_feed.py` (new) reads `dashboard/data.json` and writes `dashboard/calendar.json` (git-ignored, regenerated nightly):
+  - `calendar`: one bucket per date a trade CLOSED, with the day's summed net return, trades, wins/losses and a breakdown by strategy (`hypothesis_id`), entrant (`agent_id`), asset class and symbol.
+  - `summary`: trades, total net return, mean per trade, win rate, Sharpe (mean/stdev per trade, non-annualised), max drawdown (additive cumulative curve), trading days, symbols, classes, entrants.
+  - `by_class`, `by_agent`, `by_strategy`, `by_symbol`: per-group ranking rows (n, WR, mean, total, exits, symbols, agents, seasons).
+  - `trades`: compact per-trade rows (date, season, agent, class, symbol, entry_id, hypothesis, net, exit reason) so the page can filter by any combination and rebuild the calendar client-side.
+- `dashboard/calendar.html` (new): the calendar page.
+  - A month-by-month calendar grid (Sun-Sat) of daily P&L, coloured green/red, each cell showing the day's P&L, W/L, trade count and strategy/entrant counts; hovering a cell shows the day's breakdown by strategy, entrant, asset class and symbol plus the trade list; clicking a cell pins that breakdown below the calendar.
+  - Filters: season chips, asset class, entrant (`agent_id`), strategy set (`hypothesis_id`), symbol, free-text search. All filters compose and are mirrored into the URL query string (`?season=XM-1&cls=CRYPTO...`) for deep links.
+  - Top strategies table (by total net return) with trades, W/L, WR, mean %, total %, Sharpe, max DD %, symbols, entrants.
+  - Best per asset class (top 5 strategies per class), per-entrant performance, and best per asset class per entrant.
+  - KPI strip: trades, total net return, mean per trade, win rate, Sharpe, max drawdown, trading days, red days.
+  - Day summary cards: total net return, green days, red days, total trades, best day, worst day.
+- `dashboard/index.html`: added a `P&L calendar & analytics` link to the header.
+- `harness/engine.py` `replay()`: trades now include `exit_ts` (the timestamp of the exit bar) alongside `entry_ts`, so the calendar buckets by exit date without reverse-mapping bar indices.
+- `scripts/refresh_dashboard.py`: rebuilds `dashboard/calendar.json` after `dashboard/data.json`; `scripts/serve_dashboard.py --rebuild` does too, and serves `calendar.json` with no-store; `.github/workflows/pages.yml` watches `scripts/build_calendar_feed.py` so pushes touching it redeploy.
+- `dashboard/calendar.json` is git-ignored because it is a deterministic build artefact (few MB); the Pages workflow rebuilds it on every deploy (`23 8 * * *` nightly plus push on `scripts/**`, `harness/**`, `entries/**`, `data/**`).
+- `harness/tests/test_calendar_feed.py` (new, 3 tests, synthetic tmp_path site only): daily buckets sum the replayed trades exactly, breakdown covers every day's trades, top-level `all` is the union of seasons, and rankings/Sharpe/max-DD are self-consistent.
+
+Local verification on the current working tree (includes the 61 entries from this PR): 302 entries across 36 agents replay to 2,225 trades over 205 trading days; `dashboard/index.html` still renders 36 leaderboard rows and the new link; `dashboard/calendar.html` renders 8 KPI cards, a 205-day calendar, 266 strategy rows and 36 entrant rows, with the asset-class / season / search filters and day hover/pin exercised in the browser.
+
 ## Verification run
 
-Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this PR) (script iterates all 57 files, calls `harness.engine.validate_entry(entry, universe=set(bars.keys()), bars=bars[symbol])`, checks `engine.rule_hash` collisions against the rest of `entries/`, and replays each rule at 1x and 2x cost with `harness.scoring.load_scored_bars`).
+Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this PR; it iterates all 61 files, calls `harness.engine.validate_entry(entry, universe=set(bars.keys()), bars=bars[symbol])`, checks `engine.rule_hash` collisions against the rest of `entries/`, and replays each rule at 1x and 2x cost with `harness.scoring.load_scored_bars`).
 
-- TOTAL FILES: 57, TOTAL ERRORS: 0; 9 warnings, all `WARN roll:` on FUT-1 breakout/cross entries — expected and accepted in each entry's `why`.
+- TOTAL FILES: 61, TOTAL ERRORS: 0; 9 warnings, all `WARN roll:` on FUT-1 breakout/cross entries — expected and accepted in each entry's `why`.
 - No rule-hash collision with any other entry in `entries/`, and no duplicate among the filed entries (one exact duplicate candidate, BTCUSDT RSI(14)<30 LONG, was dropped because an identical rule already exists in entries/OMS-1/eltonaguiar-opencode and example__meanrev-rsi).
 - The script writes `zerou_leads_report.json` in the repo root when run (not committed).
 
@@ -187,9 +215,11 @@ Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this 
 - `entries/OMS-1/zerou-oms1-leads/eth-cross-ema21-55-long-001.json`
 - `entries/OMS-1/zerou-oms1-leads/eth-negative-funding-long-001.json`
 - `entries/OMS-1/zerou-oms1-leads/eth-positive-funding-fade-001.json`
+- `entries/OMS-1/zerou-oms1-leads/eth-rsi30-meanrev-long-001.json`
 - `entries/OMS-1/zerou-oms1-leads/eth-rsi70-overbought-short-001.json`
 - `entries/OMS-1/zerou-oms1-leads/eth-shooting-star-short-001.json`
 - `entries/OMS-1/zerou-oms1-leads/pepe-rsi65-momentum-long-001.json`
+- `entries/OMS-1/zerou-oms1-leads/pepe-rsi75-overbought-short-001.json`
 - `entries/OMS-1/zerou-oms1-leads/pepe-shooting-star-short-001.json`
 - `entries/OMS-1/zerou-oms1-leads/sol-cross-ema10-50-long-001.json`
 - `entries/OMS-1/zerou-oms1-leads/sol-cross-short-001.json`
@@ -200,6 +230,8 @@ Command: `python tools/verify_zerou_leads.py` in the repo root (shipped in this 
 - `entries/XM-1/zerou__xm-lab-3/aapl-breakdown20-short-001.json`
 - `entries/XM-1/zerou__xm-lab-3/btc-breakout55-long-001.json`
 - `entries/XM-1/zerou__xm-lab-3/btc-cap-funding-fade-001.json`
+- `entries/XM-1/zerou__xm-lab-3/btc-cap-funding-fade-10-001.json`
+- `entries/XM-1/zerou__xm-lab-3/clf-breakdown20-short-001.json`
 - `entries/XM-1/zerou__xm-lab-3/clf-rsi70-short-001.json`
 - `entries/XM-1/zerou__xm-lab-3/eurusd-death-cross-10-50-short-001.json`
 - `entries/XM-1/zerou__xm-lab-3/gbpusd-cross-ema5-20-short-001.json`

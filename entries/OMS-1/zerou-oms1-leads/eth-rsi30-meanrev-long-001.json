@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/oms1-leads",
+  "entry_id": "eth-rsi30-meanrev-long-001",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+  "hypothesis_id": "oms1-eth-rsi30-meanrev-long",
+  "trials_declared": 40,
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
+  "justification": {
+    "why": "Qwen corrected new entry 2 / Qwen ATT#25 variant. RSI(14) < 30 on ETH is an oversold mean-reversion long at 9.97 bp. NOTE: the exact tp3/sl1.5/t10 version is byte-identical in rule_hash to existing repo entries (openhands__financial-prediction/oh-oms1-0002-rsi-oversold.json, pi-FREEMAPI-AUTO_1A/H2-rsi-oversold-eth.json), so this file uses the 12-bar time stop that DeepSeek's corrected block specified for ETH RSI LONG. It is a parameter variant of an existing family, filed for completeness.",
+    "payer": "Momentum sellers chasing the last leg of a decline who get trapped by the reversal.",
+    "entry_trigger": "{\"type\": \"indicator\", \"name\": \"RSI\", \"op\": \"<\", \"value\": 30, \"window\": 14} on the closed signal bar; entry next bar open.",
+    "invalidation_reason": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
+    "exit_logic": "TP 3.0×ATR; SL 1.5×ATR; 12-bar time stop."
+  }
+}

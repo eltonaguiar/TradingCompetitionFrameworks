@@ -15,6 +15,7 @@ on:
       - "harness/**"
       - "entries/**"
       - "scripts/build_dashboard_feed.py"
+      - "scripts/build_calendar_feed.py"
       - "scripts/refresh_dashboard.py"
       - "competitions.json"
       - "data/**"

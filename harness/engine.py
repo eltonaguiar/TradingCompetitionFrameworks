@@ -594,6 +594,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0):
             "entry_idx": entry_idx,
             "exit_idx": exit_idx,
             "entry_ts": bars[entry_idx]["ts"],
+            "exit_ts": bars[exit_idx]["ts"],
             "entry_px": entry_px,
             "exit_px": exit_px,
             "net_pct": net,
