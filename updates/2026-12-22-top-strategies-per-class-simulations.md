@@ -140,4 +140,12 @@ Line-up definitions:
 - Headless Playwright check of `http://127.0.0.1:8774/top_strategies.html`: title rendered, 6 simulation rows, 0 console/page errors, $1,000 -> $5,000 switch, rank-by-mean, class filter all work.
 - Nightly refresh: `pages.yml` runs `scripts/refresh_dashboard.py --no-git` (cron `23 8 * * *`), which invokes `scripts/build_calendar_feed.py`; `dashboard/` is uploaded to Pages, so `top_strategies.html` + `top_strategies.json` refresh nightly with the rest.
 
-Paper only. Not investment advice.
+- `python -m pytest harness/tests -q` -> 219 passed.
+- Independent re-computation script (separate code, not importing the builder's helpers): top-10 ranking per class matches engine replay for all 8 classes; all 12 simulation rows satisfy trades = sum of rule n, filled + skipped = trades, final_equity > 0, total_return_pct = (final_equity/bankroll - 1) x 100, and both bankrolls have identical % return and max DD ($5,000 equity = 5 x $1,000 equity within 4-dp rounding).
+- Independent agy swarm `20261222-142316-tcf-top-verify` (3 read-only workers): worker `verify-dashboard-tests` posted PASS (316 rules / 8 classes, 12 simulation rows, filled+skipped==trades, bankroll returns identical within 1e-6, ranking invariants n>=3, rules_detail present, 5/5 pytest at the time). Workers `verify-top3` and `verify-sim-lineups` did not post before the swarm was stopped; the same checks were run directly in the independent script above.
+
+## COMS
+
+Published and read back from the bus: note `notes/omp-tcf-top-strategies-per-class-20261222` (4145 B, sha256 prefix `409966867279`), child pointers `mentions/all/20261222T193653Z-05ae75` and `inbox/desktop-081g9oh/tradingcompetitionframeworks/all/20261222T193700Z-0c0a3b`, `BOARD.md` appended.
+
+Paper only. Not investment advice. A past-data result does not predict the forward window.
