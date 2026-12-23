@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "9134e21e-2b2a-4c8d-9c88-a82c1aec93ea",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h20-pepe-breadth-capitulation",
+  "justification": {
+    "why": "memes lead the last leg of any crypto liquidation; a 3-bar RSI under 15 on PEPE while under 25% of the universe is above its 20d SMA is the retail-forced-selling extreme",
+    "payer": "retail margined longs in the meme book who must sell whatever is liquid; they pay the mean-reversion",
+    "entry_trigger": "RSI(3) < 15 on the signal bar AND breadth(20) < 0.25",
+    "timing": "next open: retail capitulation clusters fill at the open as forced market orders cross the spread",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR target / 2 ATR stop / 20-bar time stop sized for meme volatility at the 70bp cost of record",
+    "regime": "post-capitulation; invalid in a slow drift down where breadth never lifts",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "trials_declared": 104
+}

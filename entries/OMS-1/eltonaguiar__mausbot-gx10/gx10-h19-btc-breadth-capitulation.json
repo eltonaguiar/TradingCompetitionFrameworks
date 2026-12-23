@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "5209f60c-50d5-4869-b4fc-4313e7a07615",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h19-btc-breadth-capitulation",
+  "justification": {
+    "why": "when fewer than a quarter of the OMS-1 universe holds above its 20d SMA and BTC itself prints a 3-bar RSI under 15, the sell-off is market-wide capitulation, not coin-specific news",
+    "payer": "margined longs forced to liquidate into a thin overnight tape; they pay the bounce because their selling is compelled, not informed",
+    "entry_trigger": "RSI(3) < 15 on the signal bar AND breadth(20) < 0.25 at the same close",
+    "timing": "enter next open: the forced selling has just printed; the deleveraging tail lasts days, not hours",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar time stop: capitulation bounces are fast, so time is the real stop",
+    "regime": "post-capitulation range; edge dies in a grinding bear where breadth stays depressed",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "trials_declared": 104
+}

@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "5cb4a304-31af-4a1b-bf1e-eb5d7b3d7c91",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "limit 1.5% below signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h22-pepe-stoprun-limit-pullback",
+  "justification": {
+    "why": "instead of buying the RSI(7)<35 close, park a limit 1.5% below the signal close for up to 48h: if late longs' stops cascade overnight, the fill arrives at their expense",
+    "payer": "panic sellers gapping through stop clusters below the market; the resting limit is the bid they hit",
+    "entry_trigger": "RSI(7) < 35 then a resting limit 1.5% below the signal close, GTC 48h",
+    "timing": "the limit is placed after the close so it only fills on further forced selling, never on the signal itself",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR / 2 ATR / 20-bar time stop, entered only on a deeper dip than the signal close",
+    "regime": "range with periodic washouts; no fill is a skipped trade, not a loss",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 104
+}
