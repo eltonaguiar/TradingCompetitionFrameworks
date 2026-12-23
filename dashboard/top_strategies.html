@@ -136,11 +136,23 @@ const fmtPct = x => (x == null || !isFinite(x)) ? '&mdash;' : (x >= 0 ? '+' : ''
 const fmtNum = (x, d) => (x == null || !isFinite(x)) ? '&mdash;' : Number(x).toFixed(d == null ? 2 : d);
 const cls = x => (x == null) ? '' : (x > 0 ? 'good' : (x < 0 ? 'bad' : ''));
 
-// Re-rank a class's rules from the raw trade list when the user picks another rank rule.
-// The feed ships trades per rule only inside calendar.json, so we request it lazily.
+// Re-rank a class's rules from the per-rule trade nets when the user picks another rank rule.
+// top_strategies.json now ships compact rule_trades; the newer feed avoids the
+// 5 MB calendar.json fetch. Older feeds fall back to calendar.json lazily.
 let CAL_TRADES = null;
 async function loadCalendarTrades() {
   if (CAL_TRADES) return CAL_TRADES;
+  if (state.data && state.data.rule_trades) {
+    const out = [];
+    for (const g of Object.values(state.data.rule_trades)) {
+      for (const p of (g.nets || [])) {
+        out.push({season: g.season, agent: g.agent_id, entry: g.entry_id, hyp: g.hypothesis_id,
+          cls: g.asset_class, syms: g.symbols || [], p});
+      }
+    }
+    CAL_TRADES = out;
+    return CAL_TRADES;
+  }
   const r = await fetch('calendar.json?ts=' + Date.now());
   if (!r.ok) { CAL_TRADES = []; return CAL_TRADES; }
   const d = await r.json();
@@ -164,6 +176,7 @@ function rerank(rankby) {
       hypothesis_id: t.hyp, asset_class: t.cls, symbols: new Set(), nets: []});
     groups[k].nets.push(t.p);
     if (t.sym) groups[k].symbols.add(t.sym);
+    for (const sym of (t.syms || [])) groups[k].symbols.add(sym);
   }
   const by = {};
   for (const g of Object.values(groups)) {

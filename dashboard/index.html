@@ -193,12 +193,9 @@ function updateLeaderBanner(data, seasonId) {
 window.addEventListener('DOMContentLoaded', () => {
   // Load the trial-count notes first, so any N over 10,000 with a note is
   // marked when the table is first drawn. A missing notes file must not delay
-  // or block the leaderboard, so the data load starts either way.
-  Promise.all([
-    loadTrialNotes(),
-    fetch('data.json?ts=' + Date.now()).then(r => r.json())
-  ]).then(([, data]) => { window.renderLeader(data); })
-    .catch(() => {});
+  // or block the leaderboard. The main script fetches data.json once and calls
+  // window.renderLeader, so this hook does not fetch it again.
+  loadTrialNotes().catch(() => {});
   document.addEventListener('mouseover', e => {
     const t = e.target.closest('.n-big'); if (t) showNoteBox(t.dataset.note, true);
   });
@@ -206,15 +203,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.target.closest('.n-big') && !e.relatedTarget.closest('.n-big')) showNoteBox(null, false);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') showNoteBox(null, false); });
-});
-
-document.getElementById('refresh-btn').addEventListener('click', () => {
-  setTimeout(() => {
-    fetch('data.json?ts=' + Date.now())
-      .then(r => r.json())
-    .then(data => window.updateLeaderBanner(data, window.state ? window.state.season : ""))
-    .catch(() => {});
-  }, 500);
 });
 
 // The page's main script sets window.state when a chip is chosen; the banner
@@ -434,6 +422,7 @@ async function loadDeploy() {
     if (r.ok) d = await r.json();
   } catch (e) { /* optional file */ }
   if (!d) { document.getElementById("last-deploy").textContent = "unknown (run scripts/refresh_dashboard.py)"; return; }
+  lastDeploySig = d.generated_at;
   const a = document.getElementById("pages-link");
   a.href = d.pages_url;
   document.getElementById("next-deploy").textContent = d.next_deploy_local + " (" + d.schedule_utc + " UTC daily)";
@@ -467,9 +456,21 @@ async function loadPRs() {
       <td class="l"><span class="pill ${e.trapped ? "v-NOT_PROVEN" : "v-PROVEN_T2"}" title="${e.trapped ? "Only in an unmerged PR - cannot score until merged." : "Merged into main - the scoreboard sees it."}">${e.trapped ? "TRAPPED (not on main)" : "on main"}</span></td></tr>`).join("");
 }
 
+function refreshIssueUrl() {
+  const title = "CALENDAR REFRESH: dashboard " + new Date().toISOString().slice(0, 16) + "Z";
+  const body = "Refresh the published dashboard feed (pages.yml).\n\nThe calendar-refresh workflow skips this if pages.yml already rebuilt the feed in the last 5 minutes.";
+  return "https://github.com/eltonaguiar/TradingCompetitionFrameworks/issues/new?labels=calendar-refresh&title="
+    + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+}
+
 async function refresh() {
   const btn = document.getElementById("refresh-btn");
   const st = document.getElementById("refresh-status");
+  // GitHub Pages is static: POST /refresh exists only in local serve_dashboard.py.
+  if (location.hostname.endsWith("github.io")) {
+    st.innerHTML = 'GitHub Pages is static - <a href="' + refreshIssueUrl() + '" target="_blank" rel="noopener">open a refresh request issue</a> or <a href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/pages.yml" target="_blank" rel="noopener">run the Pages job</a>.';
+    return;
+  }
   btn.disabled = true;
   st.textContent = "refreshing from GitHub...";
   try {
@@ -478,7 +479,7 @@ async function refresh() {
     st.textContent = d.ok ? "refreshed" : "refresh failed: " + (d.error || (d.output || "").slice(-300));
     await load();
   } catch (e) {
-    st.textContent = "refresh unavailable (restart serve_dashboard.py with --refresh-command)";
+    st.innerHTML = 'no local refresh endpoint - on GitHub Pages use the <a href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/pages.yml" target="_blank" rel="noopener">Pages job</a> or <a href="' + refreshIssueUrl() + '" target="_blank" rel="noopener">open a refresh request issue</a>.';
   } finally {
     btn.disabled = false;
   }
@@ -709,8 +710,23 @@ function renderRejected() {
   document.getElementById("warn-empty").style.display = warned.length ? "none" : "";
 }
 
+let lastDeploySig = null;
+
+// Poll the small deploy_status.json instead of the 6.5 MB data.json. Refetch
+// the feed only when generated_at changes, and skip the poll on hidden tabs.
+async function pollForUpdate() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch("deploy_status.json?ts=" + Date.now());
+    if (!r.ok) return;
+    const d = await r.json();
+    if (lastDeploySig === null) { lastDeploySig = d.generated_at; return; }
+    if (d.generated_at && d.generated_at !== lastDeploySig) await load();
+  } catch (e) { /* optional file */ }
+}
 load();
-setInterval(load, 30000);
+setInterval(pollForUpdate, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollForUpdate(); });
 </script>
 </body>
 </html>

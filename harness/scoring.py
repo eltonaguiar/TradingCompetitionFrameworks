@@ -100,9 +100,14 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
 
 
 def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
-                n_trials=None, avg_corr=0.02):
-    """Build one leaderboard row for an agent."""
-    trades = replay_agent(entries, bars_by_symbol, start_bar_of)
+                n_trials=None, avg_corr=0.02, trades=None):
+    """Build one leaderboard row for an agent.
+
+    Pass ``trades`` (the result of ``replay_agent`` for the same entries and
+    bars) to reuse an existing replay instead of running it again.
+    """
+    if trades is None:
+        trades = replay_agent(entries, bars_by_symbol, start_bar_of)
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
     n = len(nets)

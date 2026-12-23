@@ -241,3 +241,42 @@ def test_top_feed_aligns_seasons_on_one_shared_clock(site):
     assert set(top["n_bars_by_season"]) >= {"ALPHA-1", "BETA-1"}
     assert len(set(top["n_bars_by_season"].values())) == 1
 
+
+
+def test_top_feed_skips_entries_that_fail_validation(site):
+    """Rejected entries must not reach the top-strategies feed (issue #164)."""
+    cal_mod = _load("build_calendar_feed.py")
+    base = _write_top(site)["rule_count"]
+    bad = _entry("BTCUSDT", "bad/agent-ALPHA-1", "bad-1")
+    bad["justification"] = {}
+    _write_json(os.path.join(site, "entries", "ALPHA-1", "bad__agent-ALPHA-1",
+                             "bad-1.json"), bad)
+    top = _write_top(site)
+    assert "bad-1" not in json.dumps(top)
+    assert top["rule_count"] == base
+
+
+def test_top_feed_reads_seasons_from_competitions_json(site):
+    """Default seasons come from competitions.json, not a hardcoded list."""
+    cal_mod = _load("build_calendar_feed.py")
+    season = "GHOST-9"
+    _write_json(os.path.join(site, "data", "season-" + season, "SNAPSHOT_MANIFEST.json"),
+                {"universe": ["BTCUSDT"], "interval": "1d"})
+    _write_json(os.path.join(site, "data", "season-" + season, "BTCUSDT.json"), _bars())
+    _write_json(os.path.join(site, "entries", season, "test__agent-ghost", "e-1.json"),
+                _entry("BTCUSDT", "test/agent-ghost"))
+    top = cal_mod.write_top_feed(os.path.join(site, "top.json"),
+                                 data_root=os.path.join(site, "data"),
+                                 entries_root=os.path.join(site, "entries"))
+    assert set(top["n_bars_by_season"]) == set(SPECS)
+    assert "GHOST-9" not in json.dumps(top)
+
+
+def test_top_feed_ships_compact_rule_trades_for_rerank(site):
+    top = _write_top(site)
+    rt = top["rule_trades"]
+    assert rt
+    ranked_n = sum(r["n"] for rules in top["ranked_by_class"].values() for r in rules)
+    assert sum(len(g["nets"]) for g in rt.values()) >= ranked_n
+    for g in rt.values():
+        assert g["entry_id"] and g["asset_class"] and g["symbols"] and g["nets"]

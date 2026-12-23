@@ -476,6 +476,25 @@ def build_top_simulations(trades, n_bars_by_season):
     return rows
 
 
+def _seasons_from_competitions(entries_root):
+    """Active seasons from competitions.json, else the folders in entries/."""
+    path = os.path.join(os.path.dirname(os.path.abspath(entries_root)),
+                        "competitions.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            comps = json.load(fh).get("active_competitions") or []
+        seasons = [c["season"] for c in comps if c.get("season")]
+        if seasons:
+            return seasons
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        return sorted(d for d in os.listdir(entries_root)
+                      if os.path.isdir(os.path.join(entries_root, d)))
+    except OSError:
+        return []
+
+
 def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
     """Build dashboard/top_strategies.json from the season snapshots.
 
@@ -484,14 +503,29 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
     exit_ts, so cross-season concurrency caps are ordered by real date instead
     of by each season's local bar index (OMS-1/XM-1 bars start 2026-06-04,
     FUT-1 bars start 2026-03-09).
+
+    Only entries that pass engine.validate_entry (with the season universe)
+    are replayed, matching the leaderboard. The default season list is read
+    from competitions.json.
     """
     all_trades, n_bars_by_season = [], {}
     entries_root = entries_root or os.path.join(ROOT, "entries")
-    seasons = seasons or ("OMS-1", "XM-1", "FUT-1")
+    seasons = list(seasons) if seasons else _seasons_from_competitions(entries_root)
+    bars_by_season = {}
     raw_trades = []
     for season in seasons:
         bars = scoring.load_scored_bars(data_root, season)
+        bars_by_season[season] = bars
         n_bars_by_season[season] = max((len(b) for b in bars.values()), default=200)
+        universe = None
+        manifest_path = os.path.join(data_root, "season-" + season,
+                                     "SNAPSHOT_MANIFEST.json")
+        if os.path.exists(manifest_path):
+            try:
+                with open(manifest_path, encoding="utf-8") as fh:
+                    universe = json.load(fh).get("universe")
+            except (OSError, ValueError):
+                universe = None
         entries = []
         for path in sorted(glob.glob(os.path.join(entries_root, season, "**", "*.json"),
                                       recursive=True)):
@@ -499,6 +533,12 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
                 with open(path, encoding="utf-8") as fh:
                     e = json.load(fh)
             except (OSError, ValueError):
+                continue
+            if not isinstance(e, dict):
+                continue
+            ebars = bars.get(e.get("symbol"))
+            findings = engine.validate_entry(e, universe=universe, bars=ebars)
+            if [x for x in findings if not engine.is_warning(x)]:
                 continue
             entries.append(e)
         for e in entries:
@@ -521,8 +561,8 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
 
     # shared calendar clock across seasons, keyed by bar timestamp
     clock = sorted({b.get("ts") for season in seasons
-                     for bars in [scoring.load_scored_bars(data_root, season)]
-                     for b in (next((v for v in bars.values()), []) if bars else [])
+                     for b in (next((v for v in bars_by_season[season].values()), [])
+                               if bars_by_season[season] else [])
                      if b.get("ts")})
     clock_idx = {ts: i for i, ts in enumerate(clock)}
     for t in raw_trades:
@@ -535,6 +575,24 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
     n_bars_by_season = {season: shared_n for season in n_bars_by_season}
     ranked, rules = _top_strategies(all_trades)
     simulations = build_top_simulations(all_trades, n_bars_by_season)
+    # Compact per-rule trade nets so top_strategies.html can re-rank without
+    # downloading the much larger calendar.json.
+    rule_trades = {}
+    for t in all_trades:
+        k = _rule_key(t)
+        key = "%s|%s|%s" % k
+        g = rule_trades.get(key)
+        if g is None:
+            g = rule_trades[key] = {
+                "season": t.get("season"), "agent_id": t.get("agent_id"),
+                "entry_id": t.get("entry_id"),
+                "hypothesis_id": t.get("hypothesis_id"),
+                "asset_class": t.get("asset_class"),
+                "symbols": [], "nets": [],
+            }
+        if t.get("symbol") and t["symbol"] not in g["symbols"]:
+            g["symbols"].append(t["symbol"])
+        g["nets"].append(t.get("net_pct"))
     out = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "currency_note": ("net_pct is the per-trade percentage return after class cost of "
@@ -547,6 +605,7 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
                        "note": "sorted union of all seasons' bar timestamps; trades are placed by entry_ts/exit_ts"},
         "rule_count": len(rules),
         "ranked_by_class": ranked,
+        "rule_trades": rule_trades,
         "simulations": simulations,
     }
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

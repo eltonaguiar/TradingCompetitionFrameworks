@@ -106,8 +106,8 @@ def build_competition(comp, args):
 
     rows = []
     for agent_id, es in sorted(by_agent.items()):
-        row = scoring.score_agent(agent_id, es, bars, lambda e: 0)
         trades = scoring.replay_agent(es, bars, lambda e: 0)
+        row = scoring.score_agent(agent_id, es, bars, lambda e: 0, trades=trades)
         row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
         row["symbols"] = sorted({e["symbol"] for e in es})
         row["classes"] = sorted({e["asset_class"] for e in es})
