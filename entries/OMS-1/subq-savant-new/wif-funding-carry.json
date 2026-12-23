@@ -1,0 +1,23 @@
+{
+  "signal": {
+    "type": "carry",
+    "name": "funding_8h_bps",
+    "op": ">",
+    "value": 5.0,
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_funding": 0,
+    "sl_pct": 0.5,
+    "time_stop_bars": 6
+  },
+  "invalidation": "funding rate turns positive or RSI(14) closes above 70",
+  "why": "WIF funding carry fade: When 8h funding rate exceeds 5 bps, short the perpetual. Target funding rebate (tp_funding=0), stop 0.5%. Typically works in high-funding environments where rate mean-reverts.",
+  "entry_trigger": "funding_8h_bps > 5.0",
+  "invalidation_reason": "Funding rate spikes higher instead of mean-reverting",
+  "exit_logic": "Close position when funding rate crosses zero or time stop triggered",
+  "timing": "8h timeframe, execute at funding timestamp",
+  "regime": "high-funding",
+  "timeframe": "8h"
+}

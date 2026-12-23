@@ -1,0 +1,23 @@
+{
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLHAMMER"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "close below the signal bar low before entry",
+  "why": "SHIB candlestick reversal: Hammer pattern on 4h timeframe signals potential bounce. Entry next bar open. Small stop 1 ATR, target 2.5 ATR. Best when overall RSI(14) is below 50, indicating bearish exhaustion.",
+  "entry_trigger": "CDLHAMMER pattern detected on current 4h bar",
+  "invalidation_reason": "Hammer failed, price continues lower",
+  "exit_logic": "Close half at 1 ATR, trail the remaining position at 1 ATR below peak",
+  "timing": "4h timeframe, execute at bar open",
+  "regime": "exhaustion",
+  "timeframe": "4h"
+}

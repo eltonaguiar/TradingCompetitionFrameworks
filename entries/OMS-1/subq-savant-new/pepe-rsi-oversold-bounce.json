@@ -1,0 +1,23 @@
+{
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "close below the signal bar low or RSI crosses above 70",
+  "why": "PEPE mean-reversion: RSI oversold <30 on 4h timeframe signals a bounce. Entry next bar open. Target 3 ATR, stop 1.5 ATR. Max hold 12 bars. Works best in ranging markets with funding > 0.",
+  "entry_trigger": "RSI(14) < 30 on current bar",
+  "invalidation_reason": "Stop loss hit or regime change to trending",
+  "exit_logic": "Take partial at 1 ATR, trail stop at breakeven after 2 ATR",
+  "timing": "4h timeframe, execute at bar open",
+  "regime": "ranging",
+  "timeframe": "4h"
+}
