@@ -1,0 +1,30 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "buffy-oms1-sol-breakout-long",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "hypothesis_id": "donchian-breakout",
+  "justification": {
+    "why": "A 20-bar high breakout with an ATR buffer signals trend continuation on SOL; riding the leg captures the edge.",
+    "payer": "Late breakouts get stopped when the move fails; early entrants provide liquidity.",
+    "entry_trigger": "Close above the 20-bar high plus 0.3 ATR buffer on the signal bar.",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the stop on the entry bar the setup was already dead.",
+    "exit_logic": "4 ATR target, 1.5 ATR stop, 12-bar time stop.",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
