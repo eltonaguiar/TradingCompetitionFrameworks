@@ -1,0 +1,24 @@
+{
+  "signal": {
+    "type": "breakout",
+    "name": "price",
+    "op": ">",
+    "value": "SMA(20)",
+    "lookback": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20,
+    "trailing_stop": true
+  },
+  "invalidation": "close below breakout level or RSI(14) closes above 70",
+  "why": "SOL breakout: Price breaks above SMA(20) on 4h timeframe with increasing volume. Target 5 ATR, stop 2 ATR. Trailing stop activates after trade is 1 ATR in profit. Captures strong trending moves.",
+  "entry_trigger": "Price > SMA(20) on breakout bar",
+  "invalidation_reason": "Breakout failed, price rejected at SMA level",
+  "exit_logic": "Trailing stop activates when trade is 1 ATR in profit, tracks at 1 ATR below highest high",
+  "timing": "4h timeframe, execute at bar open",
+  "regime": "trending",
+  "timeframe": "4h"
+}
