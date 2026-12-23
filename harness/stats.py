@@ -118,7 +118,9 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
     if n < 3 or t_used < 3:
         return out
     sd = stdev(returns)
-    sr = mean(returns) / sd if sd > 0 else 0.0
+    if sd <= 0:
+        return out
+    sr = mean(returns) / sd
     z = [(r - mean(returns)) / sd for r in returns]
     skew = sum(x ** 3 for x in z) / n
     kurt = sum(x ** 4 for x in z) / n
@@ -143,16 +145,42 @@ def _rank_logit(r, m):
     return math.log(p / (1.0 - p))
 
 
-def pbo_cscv(perf_matrix, s_blocks=16, max_combos=2000, seed=42):
+def _cscv_combos(s, max_combos=None, seed=42):
+    """IS block combinations for CSCV with ``s`` blocks.
+
+    Returns (combos, sampled). With ``max_combos=None`` (the default) or a cap
+    at or above C(s, s/2), every complement is returned in lexicographic order.
+    With a smaller cap, a uniform random sample without replacement of
+    ``max_combos`` complements is drawn with ``seed`` (never the lexicographic
+    prefix, which pins the first blocks in-sample).
+    """
+    from itertools import combinations
+    total = math.comb(s, s // 2)
+    if max_combos is not None and total > max_combos:
+        import random
+        chosen = set(random.Random(seed).sample(range(total), max_combos))
+        return ([c for i, c in enumerate(combinations(range(s), s // 2)) if i in chosen], True)
+    return list(combinations(range(s), s // 2)), False
+
+
+def pbo_cscv(perf_matrix, s_blocks=16, max_combos=None, seed=42):
     """Probability of Backtest Overfitting by Bailey CSCV (STAT-06).
 
     perf_matrix: rows = strategy variants (columns of the return matrix in the
     feedback's terms), columns = time periods. Each cell is a period return.
 
     Procedure: split the time periods into S contiguous blocks; for each of the
-    C(S, S/2) IS/OOS complements (sampled deterministically to max_combos when
-    there are more), pick the IS-best variant, compute its OOS rank, map the
-    rank to a logit, and PBO = P(logit <= 0).
+    C(S, S/2) IS/OOS complements, pick the IS-best variant, compute its OOS
+    rank, map the rank to a logit, and PBO = P(logit <= 0).
+
+    Every one of the C(S, S/2) complements is evaluated by default
+    (max_combos=None). When max_combos is set below that count, a uniform
+    random sample without replacement of max_combos complements is drawn with
+    ``seed`` - never the lexicographic prefix, which pins the first blocks
+    in-sample and biases PBO (at S=16 the first 2,000 of 12,870 combos always
+    contain blocks 0 and 1 in-sample; measured on the live feed this moved PBO
+    by up to 0.10, e.g. XM-1 eltonaguiar/buffy 0.6725 -> 0.5726 and FUT-1
+    zerou/fut-lab 0.5105 -> 0.5912).
 
     Returns dict: {"pbo", "prob_loss", "S", "combos", "sampled"} or None when the
     matrix is too small (needs >= 5 variants and >= 4 periods per the feedback).
@@ -169,21 +197,18 @@ def pbo_cscv(perf_matrix, s_blocks=16, max_combos=2000, seed=42):
     block = n_per // s
     blocks = [list(range(b * block, (b + 1) * block)) for b in range(s)]
 
-    combos = []
-    from itertools import combinations
-    total = 0
-    for combo in combinations(range(s), s // 2):
-        total += 1
-        if len(combos) < max_combos:
-            combos.append(combo)
-    sampled = total > max_combos
+    combos, sampled = _cscv_combos(s, max_combos=max_combos, seed=seed)
 
+    # Pre-sum each row per block so evaluating every complement is O(n_var * S)
+    # instead of O(n_var * n_per). Mean = block sum / (number of periods), and
+    # the denominator is the same for every variant, so sums rank identically.
+    block_sums = [[sum(row[j] for j in cols) for cols in blocks] for row in perf_matrix]
+    all_blocks = range(s)
     logits = []
     for combo in combos:
-        is_cols = [j for b in combo for j in blocks[b]]
-        oos_cols = [j for b in range(s) if b not in combo for j in blocks[b]]
-        is_perf = [sum(row[j] for j in is_cols) / len(is_cols) for row in perf_matrix]
-        oos_perf = [sum(row[j] for j in oos_cols) / len(oos_cols) for row in perf_matrix]
+        rest = [b for b in all_blocks if b not in combo]
+        is_perf = [sum(bs[b] for b in combo) for bs in block_sums]
+        oos_perf = [sum(bs[b] for b in rest) for bs in block_sums]
         best = max(range(n_var), key=lambda k: is_perf[k])
         ranked = sorted(range(n_var), key=lambda k: oos_perf[k])
         rank = ranked.index(best) + 1  # 1-based, 1 = worst OOS

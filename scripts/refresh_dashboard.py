@@ -36,7 +36,7 @@ DEPLOY_CRON_UTC = (8, 23)   # .github/workflows/pages.yml: "23 8 * * *" -> 08:23
 def _run(cmd, cwd=ROOT, timeout=120):
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, (p.stdout or "") + (p.stderr or "")
+        return p.returncode, p.stdout or "", p.stderr or ""
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 1, str(exc)
 
@@ -47,21 +47,21 @@ def _now():
 
 def git_pull(log):
     """Fast-forward main to origin. Returns True when the tree was updated."""
-    rc, out = _run(["git", "fetch", "origin", "main", "--quiet"])
-    log.append("git fetch origin main: %s" % ("ok" if rc == 0 else out.strip()[:300]))
+    rc, _, _ = _run(["git", "fetch", "origin", "main", "--quiet"])
+    log.append("git fetch origin main: %s" % ("ok" if rc == 0 else "failed"))
     if rc != 0:
         return False
-    rc, out = _run(["git", "status", "--porcelain"])
+    rc, out, _ = _run(["git", "status", "--porcelain"])
     if rc != 0:
-        log.append("git status failed: %s" % out.strip()[:300])
+        log.append("git status failed")
         return False
     dirty = [ln for ln in out.splitlines() if ln.strip()]
     if dirty:
         log.append("working tree has %d uncommitted change(s); not pulling "
                    "(commit or stash first). Local files stay as they are." % len(dirty))
         return False
-    rc, out = _run(["git", "merge", "--ff-only", "origin/main"])
-    log.append("git merge --ff-only origin/main: %s" % ("ok" if rc == 0 else out.strip()[:300]))
+    rc, _, _ = _run(["git", "merge", "--ff-only", "origin/main"])
+    log.append("git merge --ff-only origin/main: %s" % ("ok" if rc == 0 else "failed"))
     return rc == 0
 
 

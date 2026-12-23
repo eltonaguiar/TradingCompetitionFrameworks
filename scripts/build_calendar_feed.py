@@ -300,9 +300,15 @@ def main(argv=None):
     out = build_calendar_feed(args.data, args.out, data_root=args.data_root)
     print("wrote", args.out, "seasons:", list(out["seasons"].keys()),
           "trades:", out["all"]["summary"]["trades"], "days:", out["all"]["summary"]["days"])
+
     if args.skip_top:
         return 0
-    top = write_top_feed(args.top_out, data_root=args.data_root)
+    # Read data.json to get rejected entries
+    with open(args.data, encoding="utf-8") as fh:
+        data = json.load(fh)
+    rejected_entries = {r["file"] for r in data.get("rejected_entries", [])}
+    top = write_top_feed(args.top_out, data_root=args.data_root,
+                          rejected_entries=rejected_entries)
     print("wrote", args.top_out, "rules:", top["rule_count"],
           "simulations:", len(top["simulations"]))
     return 0
@@ -476,7 +482,7 @@ def build_top_simulations(trades, n_bars_by_season):
     return rows
 
 
-def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
+def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None, rejected_entries=None):
     """Build dashboard/top_strategies.json from the season snapshots.
 
     Trades from different seasons are mapped onto one shared calendar clock
@@ -484,6 +490,10 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
     exit_ts, so cross-season concurrency caps are ordered by real date instead
     of by each season's local bar index (OMS-1/XM-1 bars start 2026-06-04,
     FUT-1 bars start 2026-03-09).
+
+    ``rejected_entries`` is a set of file paths that will be skipped (they are
+    listed in ``data.json``'s ``rejected_entries`` and should not count toward
+    top-strategies rankings).
     """
     all_trades, n_bars_by_season = [], {}
     entries_root = entries_root or os.path.join(ROOT, "entries")
@@ -499,6 +509,9 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None):
                 with open(path, encoding="utf-8") as fh:
                     e = json.load(fh)
             except (OSError, ValueError):
+                continue
+            # Skip rejected entries
+            if rejected_entries and path in rejected_entries:
                 continue
             entries.append(e)
         for e in entries:

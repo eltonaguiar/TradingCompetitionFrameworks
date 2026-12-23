@@ -233,7 +233,7 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     # count when we have it, never the raw trade count (measured exploit: a
     # zero-information rule scores DSR 1.0 at 490 entries with T = trades).
     t_indep = tc["G"] if tc["G"] >= 2 else None
-    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
+    d = stats.deflated_sharpe(nets2, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
     row["DSR"] = _fmt(d["dsr"])
     row["PSR"] = _fmt(d["psr"])
     row["sr0"] = _fmt(d["sr0"])
@@ -334,11 +334,18 @@ def _verdict(row, n):
     ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
     if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
-    if row.get("t_clustered") is None or n < 100:
+    n_eff = row.get("N_eff_trials", 0)
+    if n_eff is not None and n_eff < 25:
         return "UNDER-POWERED"
-    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR \
-            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR \
-            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
+    # clustered t must be at least 2 for PROVEN_T2
+    t_clustered = row.get("t_clustered")
+    if t_clustered is None or t_clustered < 2:
+        return "UNDER-POWERED"
+    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR             and row.get("PBO") is not None and row["PBO"] <= PBO_BAR             and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
+        # Also check the luck ceiling: DSR must exceed the luck threshold
+        luck = row.get("luck_percentile")
+        if luck is not None and luck >= 0.95:
+            return "NOT_PROVEN"  # exceeded luck ceiling
         return "PROVEN_T2"
     return "NOT_PROVEN"
 
