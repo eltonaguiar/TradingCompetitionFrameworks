@@ -210,6 +210,17 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     row["baseline_bps"] = round(stats.mean(bh) * 100.0, 2) if bh else None
     row["excess_bps"] = (round(row["expectancy_bps"] - row["baseline_bps"], 2)
                          if row["baseline_bps"] is not None else None)
+    # DSR on EXCESS returns (COMPETITION_RULES.md s7.4, SCORING_AND_LUCK.md item 4,
+    # every seasons/*/README.md): each trade's net return minus its same-window
+    # buy-and-hold baseline charged the same class cost of record. Falls back to
+    # raw net returns only when an entry's baseline is missing, and says so in
+    # row["dsr_basis"], so the DSR is never silently empty or mislabelled.
+    excess_rets = [t["net_pct"] - (t["bh_pct"] - cost_for(t["asset_class"]) / 100.0)
+                    for t in trades
+                    if t.get("bh_pct") is not None and cost_for(t["asset_class"]) is not None]
+    use_excess = bool(n) and len(excess_rets) == n
+    dsr_returns = excess_rets if use_excess else nets
+    row["dsr_basis"] = "excess" if use_excess else "net_fallback"
     mean2 = stats.mean(nets2)
     row["expectancy_bps_2x"] = round(mean2 * 100.0, 2)
     sd2 = stats.stdev(nets2)
@@ -233,7 +244,7 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     # count when we have it, never the raw trade count (measured exploit: a
     # zero-information rule scores DSR 1.0 at 490 entries with T = trades).
     t_indep = tc["G"] if tc["G"] >= 2 else None
-    d = stats.deflated_sharpe(nets, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
+    d = stats.deflated_sharpe(dsr_returns, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
     row["DSR"] = _fmt(d["dsr"])
     row["PSR"] = _fmt(d["psr"])
     row["sr0"] = _fmt(d["sr0"])

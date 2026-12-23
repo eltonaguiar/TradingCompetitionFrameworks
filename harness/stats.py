@@ -118,7 +118,9 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
     if n < 3 or t_used < 3:
         return out
     sd = stdev(returns)
-    sr = mean(returns) / sd if sd > 0 else 0.0
+    if sd <= 0:
+        return out
+    sr = mean(returns) / sd
     z = [(r - mean(returns)) / sd for r in returns]
     skew = sum(x ** 3 for x in z) / n
     kurt = sum(x ** 4 for x in z) / n
