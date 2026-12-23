@@ -23,6 +23,9 @@ CLASS_COST_BP = {
 
 MIN_RESOLVED = 30
 N_EFF_FLOOR = 25
+T_BAR = 2.0            # clustered t gate (COMPETITION_RULES.md s9, SCORING_AND_LUCK.md item 3)
+LUCK_BAR = 95.0       # luck_percentile gate: beats the 95th-percentile zero-skill ceiling
+LUCK_K_RUNS = 10000   # zero-skill runs for the luck ceiling (SCORING_AND_LUCK.md)
 DSR_BAR = 0.95
 PBO_BAR = 0.05
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
@@ -240,6 +243,20 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     row["t_used"] = d["t_used"]
     row["t_source"] = d["t_source"]
     row["PBO"] = _pbo(entries, trades, bars_by_symbol)
+    # Luck ceiling (SCORING_AND_LUCK.md item 7): percentile of the observed DSR
+    # in the best-of-K zero-skill distribution (stats.luck_percentile).
+    # n_agents = 1 (this row's own search is already charged through
+    # n_eff_trials) and the cost charged is the mean class cost of record of
+    # the trades. None when there are not enough bars - a None row can never
+    # reach PROVEN_T2 (_verdict).
+    if d["dsr"] is not None and bars_by_symbol and trades:
+        pool = [b for bars in bars_by_symbol.values() for b in bars
+                if b.get("ret") is not None]
+        costs = [cost_for(t["asset_class"]) for t in trades
+                 if cost_for(t["asset_class"]) is not None]
+        row["luck_percentile"] = stats.luck_percentile(
+            pool, n, 1, d["dsr"], k_runs=LUCK_K_RUNS, seed=42,
+            cost_bps=stats.mean(costs) if costs else 0.0)
     h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
     return row
@@ -273,6 +290,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
             n_eff = stats.effective_trials(max(2, row["N"]), avg_corr)
+            row["N_eff_trials"] = round(n_eff, 2)
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
         row["verdict"] = _verdict(row, len(nets))
@@ -334,11 +352,22 @@ def _verdict(row, n):
     ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
     if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
-    if row.get("t_clustered") is None or n < 100:
+    # Power gate: n >= 100 and n_eff >= N_EFF_FLOOR (COMPETITION_RULES.md s9,
+    # SCORING_AND_LUCK.md item 2, every seasons/*/RULES_SUMMARY.md).
+    if (row.get("t_clustered") is None or n < 100
+            or (row.get("N_eff_trials") or 0) < N_EFF_FLOOR):
         return "UNDER-POWERED"
-    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR \
-            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR \
-            and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
+    # PROVEN_T2 requires every published gate: 2x-cost CI-LB > 0, clustered
+    # t >= T_BAR, DSR >= 0.95, PBO <= 0.05, split-half both positive and the
+    # luck percentile >= LUCK_BAR (a None luck_pct never passes).
+    if ((row.get("PF_2x") or 0) > 1.0 and ci2 is not None and ci2[0] > 0
+            and (row.get("t_clustered") or 0) >= T_BAR
+            and (row.get("DSR") or 0) >= DSR_BAR
+            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
+            and row.get("luck_percentile") is not None
+            and row["luck_percentile"] >= LUCK_BAR
+            and row.get("split_half") and row["split_half"][0] > 0
+            and row["split_half"][1] > 0):
         return "PROVEN_T2"
     return "NOT_PROVEN"
 

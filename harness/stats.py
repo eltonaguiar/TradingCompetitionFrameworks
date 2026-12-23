@@ -4,6 +4,7 @@ Pure functions. No I/O.
 """
 from __future__ import annotations
 
+import functools
 import math
 import random
 from collections import defaultdict
@@ -238,3 +239,63 @@ def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0)
         best_per_run.append(best)
     best_per_run.sort()
     return best_per_run[int(0.95 * (len(best_per_run) - 1))]
+
+
+def luck_percentile(bars, n_entries, n_agents, observed_dsr, k_runs=10000, seed=42,
+                      cost_bps=0.0):
+    """Percentile (0-100) of ``observed_dsr`` in the zero-skill best-of distribution.
+
+    Same simulation as :func:`luck_ceiling`: K runs, each with ``n_agents``
+    zero-skill agents making ``n_entries`` random-side one-bar picks from ``bars``.
+    Returns the share of runs whose best zero-skill DSR is below ``observed_dsr``,
+    times 100. A rule beats the luck ceiling when this is >= 95 (the ceiling is the
+    95th percentile of that same distribution). None when there is not enough data
+    (same guard as ``luck_ceiling``).
+
+    The best-of-K distribution depends only on the bar returns, ``n_entries``,
+    ``n_agents``, ``k_runs``, ``seed`` and ``cost_bps``, so it is memoised: two
+    rows with the same trade count reuse one simulation.
+    """
+    rets = tuple(b.get("ret") for b in bars if b.get("ret") is not None)
+    if len(rets) < 30 or n_entries < 3 or observed_dsr is None:
+        return None
+    best_per_run = _zero_skill_best_distribution(rets, int(n_entries), int(n_agents),
+                                                  int(k_runs), int(seed), float(cost_bps))
+    below = sum(1 for x in best_per_run if x < observed_dsr)
+    return 100.0 * below / len(best_per_run)
+
+
+@functools.lru_cache(maxsize=128)
+def _zero_skill_best_distribution(rets, n_entries, n_agents, k_runs, seed, cost_bps):
+    """Sorted list of the best DSR in each of K zero-skill runs (memoised)."""
+    rng = random.Random(seed)
+    cost = cost_bps / 10000.0
+    m = len(rets)
+    randrange = rng.randrange
+    getrandbits = rng.getrandbits
+    sqrt = math.sqrt
+    cdf = NORM.cdf
+    best_per_run = []
+    for _ in range(k_runs):
+        best = -1.0
+        for _agent in range(n_agents):
+            s = 0.0
+            s2 = 0.0
+            for _p in range(n_entries):
+                r = rets[randrange(m)]
+                if getrandbits(1):
+                    r = -r
+                r -= cost
+                s += r
+                s2 += r * r
+            var = (s2 - s * s / n_entries) / (n_entries - 1)
+            if var > 0.0:
+                sr = (s / n_entries) / sqrt(var)
+                dsr = cdf(sr * sqrt(n_entries - 1))
+            else:
+                dsr = cdf(0.0)
+            if dsr > best:
+                best = dsr
+        best_per_run.append(best)
+    best_per_run.sort()
+    return tuple(best_per_run)
