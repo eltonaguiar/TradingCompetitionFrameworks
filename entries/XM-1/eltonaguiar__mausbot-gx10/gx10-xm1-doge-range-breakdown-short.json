@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "691c5c89-3dcb-4e0c-80da-d5160ee05183",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-doge-range-breakdown-short",
+  "justification": {
+    "why": "DOGE's 10-day range low is the most-watched level in the meme book; a close below it triggers retail stop cascades and momentum algos simultaneously",
+    "payer": "retail range-longs with stops stacked under the range, and momentum sellers who press the breakdown; both pay the next-open fill",
+    "entry_trigger": "close below the minimum low of the prior 10 bars",
+    "timing": "next open; opens gapping beyond the ATR stop void the entry per the engine",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop; the 70bp meme cost of record is the tax this breakdown must clear, and did on the snapshot lead",
+    "regime": "meme range breakdown after an extended chop; dies in V-shaped meme squeezes",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 234
+}

@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "97f2080d-d2be-42a0-8138-05399dde1926",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "CL=F",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-cl-range-breakdown-short",
+  "justification": {
+    "why": "a close below the 10-day range low in crude ends the range-held inventory premium; systematic trend funds add shorts at the same level, amplifying the move",
+    "payer": "range-fading longs whose stops sit below the 10-day low, plus CTAs whose models all sell the same print",
+    "entry_trigger": "close below the minimum low of the prior 10 bars",
+    "timing": "next open: the breakdown close is the trigger; gap-down opens beyond the stop void the trade per the engine",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop; energy ATRs are wide so the 1 ATR stop caps the whipsaw cost",
+    "regime": "range-to-trend transition in energy; fails when headline shocks whipsaw the range",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 234
+}

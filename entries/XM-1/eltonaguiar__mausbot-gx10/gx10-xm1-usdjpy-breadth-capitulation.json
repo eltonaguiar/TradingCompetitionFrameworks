@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "7f5d02d0-fc0c-45b6-810f-b2e3ee83a29e",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "USDJPY",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-usdjpy-breadth-capitulation",
+  "justification": {
+    "why": "USDJPY is the risk barometer of this universe; RSI(3)<15 while under 25% of all 18 symbols hold above their 20d SMA flags a global risk-off flush in the pair most sensitive to it",
+    "payer": "carry traders who must cut USDJPY exposure as correlations go to one; their unwind is the payer",
+    "entry_trigger": "RSI(3) < 15 AND breadth(20) < 0.25 at the signal close",
+    "timing": "next open: carry unwinds execute over days at the most liquid sessions",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop at the FOREX cost of record 7.533bp",
+    "regime": "risk-off capitulation in FX; whipsaws when the driver is a single central-bank surprise",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "trials_declared": 234
+}

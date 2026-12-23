@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "a1b884fa-521b-48b2-9a48-38287d7e7cc0",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "limit 1% below signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-tlt-stoprun-limit-pullback",
+  "justification": {
+    "why": "a 7-bar RSI under 35 in bonds marks a yield spike stretching into overextension; a resting bid 1% below the signal close harvests the stop cascade in the most liquid bond market",
+    "payer": "mortgage-hedge and convexity sellers who must transact on price, not value; their urgency funds the fill",
+    "entry_trigger": "RSI(7) < 35, then a limit 1% below the signal close GTC 48h",
+    "timing": "the limit rests where spike sellers push through; no forced selling means no fill and no trade",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop at the BOND cost of record 1.21bp",
+    "regime": "yield-spike regime; the rule is silent in calm grinds",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 234
+}
