@@ -1,0 +1,44 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "079b89a7-e0f0-4ec9-a0f7-c706a28725d7",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLENGULFING",
+      "CDLHAMMER",
+      "CDLMORNINGSTAR",
+      "CDLPIERCING",
+      "CDL3WHITESOLDIERS",
+      "CDLHARAMI",
+      "CDLINVERTEDHAMMER",
+      "CDLDRAGONFLYDOJI",
+      "CDLTRISTAR"
+    ],
+    "min_count": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-ft1-zw-dual-reversal-cluster",
+  "justification": {
+    "why": "wheat prints weather-scare selloffs that end in two-pattern absorption prints; requiring 2 of 9 TA-Lib reversal patterns on one bar filters the noise a single hammer cannot",
+    "payer": "speculative shorts who pressed the weather headline and must cover when the market stops making lows twice in one session",
+    "entry_trigger": "at least 2 of the 9 named bullish patterns on the signal bar",
+    "timing": "next open: the dual print is only complete at the close",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop; grains ATRs make the wide target appropriate",
+    "regime": "post-headline stabilization in grains; starves in trending weather markets",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 88
+}

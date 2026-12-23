@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "cf72e927-f193-4281-84c6-dfeb65e9fc0b",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "EURUSD_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 30,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-ft1-eurusd-range-breakdown-short",
+  "justification": {
+    "why": "a close below the 30-session range low in 6E ends a month of consensus positioning; this rule accepts the roll-gap risk of an unadjusted continuous contract (roll_flag bars exist in this file) in exchange for the breakout signal",
+    "payer": "range-fading longs with stops below the range low and model funds that all sell the same level on the same close",
+    "entry_trigger": "close below the minimum low of the prior 30 bars",
+    "timing": "next open; the engine voids entries that gap beyond the ATR stop",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop; FX ATRs are narrow so the target is modest by design",
+    "regime": "FX range-to-trend transition",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 88
+}
