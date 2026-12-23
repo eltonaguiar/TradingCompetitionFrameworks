@@ -33,10 +33,22 @@ PAGES_URL = "https://eltonaguiar.github.io/TradingCompetitionFrameworks/"
 DEPLOY_CRON_UTC = (8, 23)   # .github/workflows/pages.yml: "23 8 * * *" -> 08:23 UTC
 
 
-def _run(cmd, cwd=ROOT, timeout=120):
+def _run(cmd, cwd=ROOT, timeout=120, merge_stderr=False):
+    """Run a command; return (rc, stdout [+ stderr when merge_stderr or rc != 0]).
+
+    Stderr is kept out of the returned text on success because `gh` prints
+    human-readable hints on stderr (e.g. "hint: if you need to wait for this
+    pull request to be reviewed...") and callers parse stdout as JSON. Merging
+    it made `json.loads(out)` fail with "Extra data" (seen 2026-12-23 on
+    `gh pr view --json files`). On a non-zero exit stderr is appended so the
+    log messages keep the error text; merge_stderr=True keeps it in all cases.
+    """
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, (p.stdout or "") + (p.stderr or "")
+        text = p.stdout or ""
+        if merge_stderr or p.returncode != 0:
+            text += p.stderr or ""
+        return p.returncode, text
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 1, str(exc)
 
@@ -47,11 +59,11 @@ def _now():
 
 def git_pull(log):
     """Fast-forward main to origin. Returns True when the tree was updated."""
-    rc, out = _run(["git", "fetch", "origin", "main", "--quiet"])
+    rc, out = _run(["git", "fetch", "origin", "main", "--quiet"], merge_stderr=True)
     log.append("git fetch origin main: %s" % ("ok" if rc == 0 else out.strip()[:300]))
     if rc != 0:
         return False
-    rc, out = _run(["git", "status", "--porcelain"])
+    rc, out = _run(["git", "status", "--porcelain"], merge_stderr=True)
     if rc != 0:
         log.append("git status failed: %s" % out.strip()[:300])
         return False
@@ -60,7 +72,7 @@ def git_pull(log):
         log.append("working tree has %d uncommitted change(s); not pulling "
                    "(commit or stash first). Local files stay as they are." % len(dirty))
         return False
-    rc, out = _run(["git", "merge", "--ff-only", "origin/main"])
+    rc, out = _run(["git", "merge", "--ff-only", "origin/main"], merge_stderr=True)
     log.append("git merge --ff-only origin/main: %s" % ("ok" if rc == 0 else out.strip()[:300]))
     return rc == 0
 
@@ -240,7 +252,7 @@ def main(argv=None):
     # No --season: the builder scores every competition listed in competitions.json,
     # so a competition added to that list reaches the live dashboard without an edit here.
     rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")],
-                   timeout=600)
+                   timeout=600, merge_stderr=True)
     log.append("build_dashboard_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
     if rc != 0:
         print("\n".join(log))
@@ -249,7 +261,7 @@ def main(argv=None):
     # Calendar + strategy analytics feed (dashboard/calendar.json), built from
     # the feed just written; a failure here must not block the main feed.
     rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_calendar_feed.py")],
-                   timeout=600)
+                   timeout=600, merge_stderr=True)
     log.append("build_calendar_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
 
     pr_rows = None
