@@ -1,0 +1,34 @@
+{
+  "agent_id": "new-strategist/bond",
+  "entry_id": "bo-bond-r1-tlt-mean-reversion-long",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "period": 20,
+    "op": "<=",
+    "value": 0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3,
+    "sl_atr": 1.5,
+    "time_stop_bars": 25
+  },
+  "invalidation": "void if the next bar closes beyond 3 ATR from the signal close price",
+  "hypothesis_id": "tlt-mean-rev-long",
+  "justification": {
+    "why": "A significant deviation from the 20-day rolling mean in TLT's price presents a mean-reversion opportunity; going long bets the bond ETF will snap back toward its average.",
+    "payer": "impulse sellers who pushed TLT away from its mean and now fade the move, plus range-bound buyers who step in near the mean level",
+    "entry_trigger": "daily price z-score crossing above +2.0 (price below 2-standard-deviation below 20-day mean) on TLT",
+    "timing": "signal is read on the bar close; entry is the next bar open, so the oversold bar is fully closed before we act and no same-bar look-ahead is possible",
+    "invalidation_reason": "a gap up at the next open beyond 3 ATR means the mean-reversal already failed before entry, so the pick is void",
+    "exit_logic": "3 ATR take-profit, 1.5 ATR stop-loss, 25-bar time stop: captures bond ETF mean-reversion move while capping hold period",
+    "regime": "extended move away from mean in bond ETF, mean-reversion play",
+    "timeframe": "1d signal, 1d management (daily XM-1 snapshot)"
+  }
+}
