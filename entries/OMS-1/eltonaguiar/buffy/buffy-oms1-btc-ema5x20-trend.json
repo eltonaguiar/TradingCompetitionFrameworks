@@ -1,0 +1,13 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "buffy-oms1-btc-ema5x20-trend",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "cross", "fast": 5, "slow": 20, "kind": "EMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 20},
+  "invalidation": "void if the entry bar breaches the 1.2 ATR stop before any take-profit touch",
+  "hypothesis_id": "ema-cross-trend",
+  "justification": {"why": "Fast 5/20 EMA cross on daily BTC catches early trend shifts.", "payer": "Late trend chasers.", "entry_trigger": "EMA(5) crosses above EMA(20) on signal bar close.", "timing": "Signal on close, entry next open.", "invalidation_reason": "Gap through stop means setup dead.", "exit_logic": "2.5 ATR target, 1.2 ATR stop, 20-bar time stop.", "regime": "trend", "timeframe": "1d signal, 1d management"}
+}
