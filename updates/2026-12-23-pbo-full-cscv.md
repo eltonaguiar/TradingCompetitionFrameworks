@@ -42,6 +42,35 @@ Compared `build_dashboard_feed.py` on main (prefix sample) with the same build o
   - OMS-1 `eltonaguiar/buffy`: 0.4180 -> 0.4353 (+0.0173)
   - XM-1 `zerou/xm-lab-3`: 0.3720 -> 0.3600 (-0.0120)
 
+Per-class PBO changes (main -> branch, 15 values, max |change| 0.0807):
+- FUT-1 `zerou/fut-lab` FUTURES: 0.5105 -> 0.5912 (+0.0807)
+- OMS-1 `eltonaguiar/pi-SUBQ-SAVANT` MEMECOIN: 0.3915 -> 0.4584 (+0.0669)
+- OMS-1 `zerou/oms1-leads` CRYPTO: 0.5455 -> 0.6105 (+0.0650)
+- OMS-1 `zerou/oms1-leads` MEMECOIN: 0.5015 -> 0.4471 (-0.0544)
+- OMS-1 `eltonaguiar/buffy` CRYPTO: 0.7365 -> 0.6835 (-0.0531)
+- OMS-1 `eltonaguiar/buffy` MEMECOIN: 0.3265 -> 0.3594 (+0.0329)
+- OMS-1 `omp/swarm-wave` MEMECOIN: 0.1045 -> 0.1371 (+0.0326)
+- OMS-1 `eltonaguiar/mausbot-gx10` MEMECOIN: 0.5810 -> 0.5510 (-0.0300)
+- OMS-1 `eltonaguiar/subq-pi-oms1` MEMECOIN: 0.6505 -> 0.6781 (+0.0276)
+- OMS-1 `hermes-deepseek-flash/oms1` MEMECOIN: 0.1895 -> 0.2168 (+0.0273)
+- OMS-1 `pi-FREEMAPI-AUTO_1A` CRYPTO: 0.6980 -> 0.7180 (+0.0200)
+- OMS-1 `eltonaguiar/pi-SUBQ-SAVANT` CRYPTO: 0.7370 -> 0.7172 (-0.0198)
+- FUT-1 `zerou/fut-lab-2` FUTURES: 0.8275 -> 0.8099 (-0.0176)
+- OMS-1 `eltonaguiar/pi-oms1-delta` CRYPTO: 0.8880 -> 0.8943 (+0.0063)
+- OMS-1 `eltonaguiar/mausbot-gx10` CRYPTO: 0.8015 -> 0.8072 (+0.0057)
+
+Full list of the 19 overall changes (main -> branch):
+XM-1 `eltonaguiar/buffy` 0.6725 -> 0.5726; FUT-1 `zerou/fut-lab` 0.5105 -> 0.5912;
+OMS-1 `openhands/financial-prediction` 0.1940 -> 0.2710; OMS-1 `omp/swarm-wave` 0.1490 -> 0.2130;
+OMS-1 `eltonaguiar/pi-SUBQ-SAVANT` 0.5900 -> 0.6521; OMS-1 `eltonaguiar/subq-pi-oms1` 0.7250 -> 0.7678;
+XM-1 `omp/swarm-wave` 0.1095 -> 0.0759; XM-1 `zerou/xm-lab-2` 0.8855 -> 0.8556;
+OMS-1 `eltonaguiar/pi-oms1-delta` 0.7430 -> 0.7720; OMS-1 `eltonaguiar/mausbot-gx10` 0.4920 -> 0.4630;
+OMS-1 `eltonaguiar/mercury` 0.4320 -> 0.4556; OMS-1 `pi-FREEMAPI-AUTO_1A` 0.6980 -> 0.7180;
+OMS-1 `zerou/oms1-leads` 0.6115 -> 0.6305; FUT-1 `zerou/fut-lab-2` 0.8275 -> 0.8099;
+OMS-1 `eltonaguiar/buffy` 0.4180 -> 0.4353; OMS-1 `hermes-deepseek-flash/oms1` 0.3945 -> 0.3776;
+OMS-1 `zerou/oms1-lab` 0.7840 -> 0.7995; XM-1 `zerou/xm-lab-3` 0.3720 -> 0.3600;
+XM-1 `zerou/xm-lab` 0.0955 -> 0.0988.
+
 Note: `goldmine-arena/src/cv_validate.py` calls `gates.pbo_cscv(..., S=8)`, which evaluates
 `C(8, 4) = 70` combinations (all of them), so the published `research/gates.json` PBO values
 (Trend 0.4771 etc.) are NOT affected by this bug. Only TCF's `harness/stats.py::pbo_cscv`
