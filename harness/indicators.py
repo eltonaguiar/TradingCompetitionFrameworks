@@ -185,6 +185,18 @@ def cdl_shooting_star(b):
     return (body > 0 and _upper_shadow(b) >= 2.0 * body and _lower_shadow(b) <= body
             and _range(b) > 0)
 
+def cdl_evening_star(bars, i):
+    """Bearish evening star - 3-bar bearish reversal (mirror of morning star).
+
+    Day 1: bullish body. Day 2: small-bodied (gap optional). Day 3: bearish close
+    below the midpoint of day 1's body. This is the canonical bearish counterpart
+    of cdl_morningstar.
+    """
+    if i < 2:
+        return False
+    a, b, c = bars[i - 2], bars[i - 1], bars[i]
+    return (_is_bull(a) and _body(b) < _body(a) * 0.5
+            and _is_bear(c) and c["close"] < (a["open"] + a["close"]) / 2.0)
 
 def cdl_tristar(bars, i):
     if i < 2:
@@ -206,6 +218,7 @@ CANDLE_PATTERNS = {
     "CDLDRAGONFLYDOJI": lambda bars, i: cdl_dragonfly_doji(bars[i]),
     "CDLTRISTAR": cdl_tristar,
     "CDLSHOOTINGSTAR": lambda bars, i: cdl_shooting_star(bars[i]),
+    "CDLEVENINGSTAR": cdl_evening_star,
 }
 
 
