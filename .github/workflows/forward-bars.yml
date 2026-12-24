@@ -55,6 +55,11 @@ jobs:
         run: |
           python scripts/append_forward_bars.py --all --verify
 
+      # A season can fail on its own - the source refuses this region, or one
+      # series stops matching the frozen prefix - and the step's exit 2 is the
+      # loud signal for that. It must not also throw away an append that a
+      # *different* season just wrote, so the commit step runs regardless and
+      # the job still ends red.
       - name: Append the bars that printed since the last run
         if: ${{ !inputs.dry_run }}
         run: |
@@ -66,7 +71,7 @@ jobs:
           python scripts/append_forward_bars.py --all --dry-run
 
       - name: Commit the appended chunks
-        if: ${{ !inputs.dry_run }}
+        if: ${{ always() && !inputs.dry_run }}
         run: |
           git config user.name "forward-bars bot"
           git config user.email "forward-bars@users.noreply.github.com"
