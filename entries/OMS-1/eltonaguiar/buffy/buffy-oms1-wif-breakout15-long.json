@@ -1,0 +1,13 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "buffy-oms1-wif-breakout15-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 15, "buffer_atr": 0.3},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 4.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "hypothesis_id": "donchian-breakout",
+  "justification": {"why": "15-bar high breakout on daily WIF signals trend continuation.", "payer": "Late breakouts get stopped.", "entry_trigger": "Close above 15-bar high plus 0.3 ATR.", "timing": "Signal on close, entry next open.", "invalidation_reason": "Gap through stop means setup dead.", "exit_logic": "4 ATR target, 1.5 ATR stop, 12-bar time stop.", "regime": "trend", "timeframe": "1d signal, 1d management"}
+}
