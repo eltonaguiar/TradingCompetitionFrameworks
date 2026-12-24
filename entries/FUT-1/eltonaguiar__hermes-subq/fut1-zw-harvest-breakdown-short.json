@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "fut1-zw-harvest-breakdown-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "grain-breakdown-continuation",
+  "trials_declared": 6,
+  "trials_scope": "FUT-1: 6 candidate configurations pre-registered and replayed exactly once each (6 in the first wave, in the second), every one counted here including the runs that produced 0 trades or a negative mean at 1x or 2x cost. Uniform kill rule fixed before any replay: n < 4, or mean(net) <= 0 at 1x, or mean(net) <= 0 at 2x, or mean(net - bh) <= 0 (bh = the direction-matched passive hold over the same window). Survivors (2 of 6) were kept by trade count and mechanism, not by the best snapshot mean. Nothing was re-tuned after its first replay.",
+  "kill_criterion": "Kill if the rule fires fewer than 4 times on the snapshot; kill if mean net at the FUTURES cost of record (1.411 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold; kill if live paper n >= 25 and the mean excess over buy-and-hold is <= 0.",
+  "justification": {
+    "why": "Grain breaks are supply-driven. A new 20-session low in wheat reflects producer hedge pressure, not a demand forecast, and producers who wait for a bounce to sell are the bid the short needs. The digest's FUTURES rows trade crude and gold; the only wheat row in that class is absent, so the harvest-hedging mechanism is not represented. This rule explicitly accepts the roll and thin-session risk of the unadjusted continuous wheat contract: the 20-session low is read across bars whose roll_flag marks a contract jump and whose thin sessions are not a real market, so a break can be a roll artifact rather than hedge pressure.",
+    "payer": "Producer (farmer) hedgers who defend the 20-session low hoping for a bounce, and index longs who add below the level and then sell the break.",
+    "entry_trigger": "ZW_FUT closes below the lowest low of the prior 20 sessions (breakout lookback 20, buffer_atr 0.0, ignored by the engine); the entry is filled at the next session open.",
+    "timing": "Signal is read on the closed session and filled at the next session open; the breakout signal is direction-agnostic in the engine, and the SHORT side is what makes this the downside break.",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price, i.e. the breakdown was bought back before the trade existed. Continuous-contract rolls are flagged on these bars and are a known risk.",
+    "exit_logic": "Take profit 2.5 x ATR(14), stop 1.5 x ATR(14), 12-session time stop. Wheat's ATR is about 3% of price, so a 2.5 ATR target lets a harvest-hedge break pay without needing a trend.",
+    "regime": "trend (down)",
+    "timeframe": "1 daily session signal, daily management"
+  }
+}
