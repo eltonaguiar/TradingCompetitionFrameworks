@@ -41,7 +41,10 @@ same bullet. The throwaway probe scripts used while measuring are not part of th
 critique cites one — each cites the committed replay instead.
 
 Numbers were re-run on one tree (`8e17360`, cost of record per class in `harness/scoring.py`) —
-nothing here is quoted from a prior document.
+nothing here is quoted from a prior document. `scripts/verify_arena_stage1.py` re-runs every
+one of the 85 rows from its own entry file and reproduces all of `n`, `net1x`, `net2x`,
+`excess` and `fire`, on `8e17360` and again on `c661e84`; run it before quoting a figure from
+this document, and read each class section in the unit it prints (four print percent, four bp).
 
 ## Verdict tally
 
