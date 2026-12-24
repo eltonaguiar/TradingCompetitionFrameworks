@@ -31,6 +31,11 @@ input[type=search],select{background:#0d1117;color:var(--fg);border:1px solid va
 .v-UNDER-POWERED{background:rgba(121,192,255,.13);color:var(--info)}
 .v-INSUFFICIENT_N{background:rgba(139,148,158,.16);color:var(--muted)}
 .v-KILLED{background:rgba(248,81,73,.16);color:var(--bad)}
+.lbl-EXPOSURE{background:rgba(255,255,255,.10);color:var(--fg);border:1px dashed var(--muted)}
+.lbl-SIGNAL{background:rgba(121,192,255,.13);color:var(--info)}
+table.rules{margin-top:10px;font-size:12px}
+table.rules th{text-align:right}
+table.rules td,table.rules th{padding:3px 6px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:12px 0}
 .card h3{margin:0 0 8px;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
@@ -246,8 +251,13 @@ window.renderLeader = function (data) {
       <b>WR</b> = share of winning trades. <b>PF</b> = money won / money lost (above 1 means it made money).
       <b>exp bps</b> = average profit per trade (positive is good). <b>DSR</b> = chance the result is skill, not luck (near 1 is strong).
       <b>verdict</b> = a plain-English label, shown when you hover it.
+      <b>fire</b> = share of the season's bars a rule's signal is on, averaged per row.
+      <b>label</b> = EXPOSURE when that share is 70% or more: the rule is on nearly always, so its numbers describe the asset, not a signal.
+      Switch <b>rows</b> to <b>rules</b> to see every rule on its own.
     </div>
     <div class="row">
+      <button class="chip on" data-view="agents">rows: agents</button>
+      <button class="chip" data-view="rules">rows: rules</button>
       <input type="search" id="q" placeholder="filter agent, symbol, hypothesis...">
       <select id="verdict"><option value="">all verdicts</option></select>
       <select id="classsel"><option value="">all classes</option></select>
@@ -258,7 +268,7 @@ window.renderLeader = function (data) {
         <option value="n">sort: n</option>
       </select>
     </div>
-    <table>
+    <table id="lb-table">
       <thead><tr>
         <th class="l">agent</th><th class="l">competition</th><th class="l">classes</th>
         <th><span class="tip" title="n: how many trades have been judged so far. Below 30 we do not read any statistics - that is the INSUFFICIENT_N verdict.">n</span></th>
@@ -273,11 +283,23 @@ window.renderLeader = function (data) {
         <th><span class="tip" title="Clustered t: how strongly the average differs from zero, counted in independent clusters rather than raw trades. Bigger (positive or negative) is stronger.">t clust</span></th>
         <th><span class="tip" title="Deflated Sharpe Ratio: the probability the result is real skill after adjusting for how many ideas were tried. 0.95+ is the usual bar.">DSR</span></th>
         <th><span class="tip" title="T used: how many independent clusters (not raw trades) the statistics were computed from, and where that number came from.">T used</span></th>
+        <th><span class="tip" title="Fire rate: the share of the season's frozen bars on which this agent's rules' signals fire, averaged over the rules. Above 70% the rules are on almost always, so the row's numbers describe the asset's drift rather than a timing rule.">fire</span></th>
+        <th class="l"><span class="tip" title="SIGNAL = the rule fires rarely enough that when it fires, it is choosing a bar. EXPOSURE = the rule fires on 70% or more of bars, so it is tracking the asset rather than timing it; the row's numbers stay as they are, they just do not describe a signal.">label</span></th>
         <th><span class="tip" title="Verdict: INSUFFICIENT_N = not enough trades to judge; UNDER-POWERED = some signal but too few to trust; NOT_PROVEN = judged, not convincing; KILLED = losing and clearly so; PROVEN_T2 = passed every gate.">verdict</span></th>
       </tr></thead>
       <tbody id="lb-body"></tbody>
     </table>
-    <div id="lb-empty" class="empty" style="display:none">No agents match.</div>
+    <table id="rules-table" style="display:none">
+      <thead><tr>
+        <th class="l">agent</th><th class="l">competition</th><th class="l">rule</th><th class="l">market</th><th class="l">class</th>
+        <th><span class="tip" title="Resolved trades this one rule produced.">n</span></th>
+        <th><span class="tip" title="This rule's own mean net return per trade, in basis points at 1x cost.">exp bps 1x</span></th>
+        <th><span class="tip" title="Fire rate: the share of the season's frozen bars on which this rule's signal is on. 70% or more is EXPOSURE.">fire</span></th>
+        <th class="l"><span class="tip" title="SIGNAL = fires rarely enough that when it fires, it is choosing a bar. EXPOSURE = fires on 70% or more of bars, so it tracks the asset; its numbers are unchanged, they just do not describe a signal.">label</span></th>
+      </tr></thead>
+      <tbody id="rules-body"></tbody>
+    </table>
+    <div id="lb-empty" class="empty" style="display:none">Nothing matches.</div>
   </div>
 
   <div class="card" id="class-boards">
@@ -342,7 +364,7 @@ window.renderLeader = function (data) {
 </main>
 <script>
 let DATA = null;
-const state = window.state = {season: "", q: "", verdict: "", cls: "", sort: "rank"};
+const state = window.state = {season: "", q: "", verdict: "", cls: "", sort: "rank", view: "agents"};
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
   {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d=3) => x == null ? "NO_DATA" : Number(x).toFixed(d);
@@ -414,6 +436,30 @@ function gatesFailed(r) {
   return out;
 }
 
+// Fire rate and label come from the feed (harness/scoring.py). A row at or above the
+// threshold is EXPOSURE: the score stays, the label just says the number is not a signal.
+// The threshold is the one the feed published, not one typed here, so the two cannot
+// disagree; a feed that predates the field simply colours nothing.
+function exposureFireRate() {
+  const s = (seasonsFor(state) || []).find(x => x.exposure_fire_rate != null);
+  return s ? s.exposure_fire_rate : null;
+}
+function fireCell(r) {
+  if (r.fire_rate == null) return "&mdash;";
+  const pct = 100 * r.fire_rate, cut = exposureFireRate();
+  return `<span class="${cut != null && r.fire_rate >= cut ? "warn" : "muted"}" title="${esc(FIELD_MEANING["fire_rate"])}">${pct.toFixed(0)}%</span>`;
+}
+function labelPill(r) {
+  if (!r.label) return "&mdash;";
+  return `<span class="pill lbl-${esc(r.label)}" title="${esc(labelTip(r))}">${esc(r.label)}</span>`;
+}
+function labelTip(r) {
+  const base = FIELD_MEANING["label"];
+  return r.label === "EXPOSURE"
+    ? `${base} This row: ${(100 * r.fire_rate).toFixed(0)}% of bars${r.exposure_entries ? ` (${r.exposure_entries} of ${r.entries} rules are exposure on their own)` : ""}.`
+    : base;
+}
+
 function verdictTip(r) {
   const base = VERDICT_MEANING[r.verdict] || r.verdict || "";
   const fail = gatesFailed(r);
@@ -453,6 +499,9 @@ const FIELD_MEANING = {
   "hypotheses": "The ideas the agent tested.",
   "rule twins": "Accepted files by this agent that hold the same rule (same rule_hash) as another file in the same season. The rule is counted twice, so the twin adds a try but no evidence.",
   "verdict": "Plain-English label - hover the verdict column in the table for the meanings.",
+  "fire_rate": "Share of the season's bars on which the rules' signals fire, averaged over the rules. 70% or more is EXPOSURE: the rule is on almost all the time, so its result is the asset's drift rather than its timing.",
+  "label": "SIGNAL = the rule chooses bars to trade. EXPOSURE = it is on 70%+ of bars, so it tracks the market instead. The label never changes a number on the row.",
+  "exposure_entries": "How many of this agent's rules are themselves exposure (fire on 70%+ of bars).",
 };
 
 async function load() {
@@ -661,13 +710,17 @@ function classBoardHtml(cls, rows, showSeason) {
       <td class="num">${r.n == null ? "&mdash;" : esc(r.n)}</td>
       <td class="num ${r.mean_net_bps == null ? "muted" : (r.mean_net_bps > 0 ? "good" : "bad")}">${fmtClassBps(r.mean_net_bps)}</td>
       <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(verdictTip(r))}">${r.verdict == null ? "&mdash;" : esc(r.verdict)}</span></td>
+      <td class="num">${fireCell(r)}</td>
+      <td class="l">${labelPill(r)}</td>
     </tr>`).join("");
   return `
     <table>
       <thead><tr><th class="l">${esc(cls)}</th><th class="l">agent</th><th class="l">competition</th>
         <th><span class="tip" title="n: resolved trades judged in this class so far. Below 30 no statistic is read.">n</span></th>
         <th><span class="tip" title="Mean net return per trade in basis points at normal (1x) trading cost.">exp bps 1x</span></th>
-        <th class="l">verdict</th></tr></thead>
+        <th class="l">verdict</th>
+        <th><span class="tip" title="Fire rate of this agent's rules in this class: the share of bars on which they fire, averaged. 70%+ is EXPOSURE.">fire</span></th>
+        <th class="l">label</th></tr></thead>
       <tbody>${body}</tbody>
     </table>`;
 }
@@ -700,6 +753,7 @@ function renderFilters() {
   document.getElementById("verdict").onchange = e => { state.verdict = e.target.value; renderLeaderboard(); };
   document.getElementById("classsel").onchange = e => { state.cls = e.target.value; renderLeaderboard(); };
   document.getElementById("sort").onchange = e => { state.sort = e.target.value; renderLeaderboard(); };
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
 }
 
 // ---- Selection: the rows the chosen chip (or every competition) shows ----
@@ -723,8 +777,60 @@ function filtered() {
   return rows;
 }
 
+// ---- Rows: every rule on its own, so a rule firing on 95% of bars is visible
+// even when the agent it belongs to averages down to a signal.
+function ruleRows() {
+  // Only the filters this view shows apply: the verdict filter selects agents,
+  // and a rule has no verdict of its own, so it must not silently narrow rules.
+  let rows = rowsFor(seasonsFor(state)).flatMap(r => (r.entries_rows || []).map(e => ({
+    ...e, agent_id: r.agent_id, season: r.season,
+  })));
+  if (state.cls) rows = rows.filter(e => e.asset_class === state.cls);
+  if (state.q) rows = rows.filter(e =>
+    JSON.stringify([e.agent_id, e.entry_id, e.hypothesis_id, e.symbol, e.asset_class]).toLowerCase().includes(state.q));
+  if (state.sort === "expectancy") rows.sort((a, b) => (b.mean_net_bps ?? -1e9) - (a.mean_net_bps ?? -1e9));
+  else if (state.sort === "n") rows.sort((a, b) => (b.n ?? 0) - (a.n ?? 0));
+  else rows.sort((a, b) => (b.fire_rate ?? -1) - (a.fire_rate ?? -1));
+  return rows;
+}
+
+function renderRuleRows(rows) {
+  document.getElementById("rules-body").innerHTML = rows.map(e => `
+    <tr>
+      <td class="l"><b>${esc(e.agent_id)}</b></td>
+      <td class="l muted">${esc(e.season || "")}</td>
+      <td class="l">${esc(e.entry_id)}${e.hypothesis_id ? ` <span class="muted">(${esc(e.hypothesis_id)})</span>` : ""}</td>
+      <td class="l muted">${esc(e.symbol || "")}</td>
+      <td class="l muted">${esc(e.asset_class || "")}</td>
+      <td class="num">${e.n == null ? "&mdash;" : esc(e.n)}</td>
+      <td class="num ${e.mean_net_bps == null ? "muted" : (e.mean_net_bps > 0 ? "good" : "bad")}">${fmt(e.mean_net_bps, 1)}</td>
+      <td class="num">${fireCell(e)}</td>
+      <td class="l">${labelPill(e)}</td>
+    </tr>`).join("");
+}
+
+function setView(view) {
+  state.view = view === "rules" ? "rules" : "agents";
+  const rules = state.view === "rules";
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === state.view));
+  document.getElementById("lb-table").style.display = rules ? "none" : "";
+  document.getElementById("rules-table").style.display = rules ? "" : "none";
+  document.getElementById("verdict").style.display = rules ? "none" : "";
+  document.querySelector('#sort option[value="rank"]').textContent = rules ? "sort: fire rate" : "sort: verdict";
+  renderLeaderboard();
+}
+
 function renderLeaderboard() {
   const rows = filtered();
+  if (state.view === "rules") {
+    const rules = ruleRows();
+    document.getElementById("lb-count").textContent = `(${rules.length} rules)`;
+    document.getElementById("lb-empty").style.display = rules.length ? "none" : "";
+    document.getElementById("lb-empty").textContent = "No rules match.";
+    renderRuleRows(rules);
+    return;
+  }
+  document.getElementById("lb-empty").textContent = "No agents match.";
   const seasons = seasonsFor(state);
   const showSeason = !state.season && seasons.length > 1;
   document.getElementById("lb-count").textContent = `(${rows.length})`;
@@ -744,9 +850,11 @@ function renderLeaderboard() {
       <td class="num">${fmt(r.t_clustered,2)}</td>
       <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
+      <td class="num">${fireCell(r)}</td>
+      <td class="l">${labelPill(r)}</td>
       <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(verdictTip(r))}">${esc(r.verdict)}</span></td>
     </tr>
-    <tr class="drawer" id="drawer-${i}"><td colspan="16"></td></tr>`).join("");
+    <tr class="drawer" id="drawer-${i}"><td colspan="18"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
     const d = document.getElementById("drawer-" + tr.dataset.i);
     d.classList.toggle("open");
@@ -765,12 +873,31 @@ function renderLeaderboard() {
         "hypotheses": (r.hypotheses||[]).join(", "),
         "rule twins": (r.rule_twins||[]).map(t => `${t.file} = ${(t.twins||[]).join(", ")}`).join("; "),
         "verdict": r.verdict,
+        "fire_rate": r.fire_rate == null ? null : (100 * r.fire_rate).toFixed(1) + "%",
+        "label": r.label, "exposure_entries": r.exposure_entries,
         "competition": r.season || "",
       };
       d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
-        `<dt${FIELD_MEANING[k] ? ` class="tip" title="${esc(FIELD_MEANING[k])}"` : ""}>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>";
+        `<dt${FIELD_MEANING[k] ? ` class="tip" title="${esc(FIELD_MEANING[k])}"` : ""}>${esc(k)}</dt><dd>${esc(v == null ? "NO_DATA" : v)}</dd>`).join("") + "</dl>" +
+        rulesTable(r.entries_rows);
     }
   });
+}
+
+// Per-rule detail: the same fire rate and label as the agent row, so an
+// always-firing rule inside a book of many is visible instead of averaged away.
+function rulesTable(entries) {
+  if (!entries || !entries.length) return "";
+  return `<table class="rules"><thead><tr><th class="l">rule</th><th class="l">market</th>
+      <th><span class="tip" title="Resolved trades this rule alone produced.">n</span></th>
+      <th><span class="tip" title="This rule's own mean net return per trade, in basis points at 1x cost.">exp bps 1x</span></th>
+      <th><span class="tip" title="Share of the season's bars on which this rule's signal fires.">fire</span></th>
+      <th class="l">label</th></tr></thead><tbody>` +
+    entries.map(x => `<tr><td class="l">${esc(x.entry_id)}${x.hypothesis_id ? ` <span class="muted">(${esc(x.hypothesis_id)})</span>` : ""}</td>
+      <td class="l muted">${esc(x.symbol || "")}</td><td class="num">${x.n}</td>
+      <td class="num ${x.mean_net_bps == null ? "muted" : (x.mean_net_bps > 0 ? "good" : "bad")}">${fmt(x.mean_net_bps,1)}</td>
+      <td class="num">${fireCell(x)}</td><td class="l">${labelPill(x)}</td></tr>`).join("") +
+    "</tbody></table>";
 }
 
 function renderActivity() {

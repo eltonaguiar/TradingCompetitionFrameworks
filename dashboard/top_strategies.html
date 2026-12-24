@@ -37,6 +37,8 @@ footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid 
 .badge.SURVIVED{color:var(--good);border-color:var(--good)}
 .badge.UNDER-POWERED{color:var(--warn);border-color:var(--warn)}
 .badge.RUINED{color:var(--bad);border-color:var(--bad)}
+.badge.EXPOSURE{color:var(--warn);border-color:var(--warn);border-style:dashed}
+.badge.SIGNAL{color:var(--info);border-color:var(--info)}
 </style>
 <link rel="stylesheet" href="ui.css">
 <script src="ui.js"></script>
@@ -137,7 +139,9 @@ footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid 
     <div class="row" id="set-filter"></div>
     <table><thead>
       <tr><th class="l">line-up</th><th class="l">class</th><th class="l">rule</th><th class="l">entrant</th>
-        <th>n</th><th>mean %</th><th class="l">symbols</th></tr>
+        <th>n</th><th>mean %</th>
+        <th title="Share of the season's bars on which the rule's signal fires. 70%+ is EXPOSURE.">fire</th>
+        <th class="l">label</th><th class="l">symbols</th></tr>
     </thead><tbody id="detail-body"></tbody></table>
   </div>
 
@@ -180,6 +184,12 @@ async function loadCalendarTrades() {
 
 function rerank(rankby) {
   if (rankby === 'n' || !CAL_TRADES) return null;
+  // Re-ranking rebuilds rows from the calendar trades; the measured fire rate and
+  // label live only on the feed's own rows, so they are carried over by rule key.
+  const meta = {};
+  for (const r of Object.values((state.data && state.data.ranked_by_class) || {}).flat()) {
+    meta[r.season + '|' + r.agent_id + '|' + r.entry_id] = {fire_rate: r.fire_rate, label: r.label};
+  }
   const groups = {};
   for (const t of CAL_TRADES) {
     if (t.p == null) continue;
@@ -200,7 +210,9 @@ function rerank(rankby) {
     const row = {season: g.season, agent_id: g.agent_id, entry_id: g.entry_id,
       hypothesis_id: g.hypothesis_id, asset_class: g.asset_class, symbols: [...g.symbols].sort(),
       n, mean_net_pct: +mean.toFixed(4), total_pct: +total.toFixed(4),
-      wr: +(wins.length / n).toFixed(4), pf: gl > 0 ? +(wins.reduce((a, b) => a + b, 0) / gl).toFixed(4) : null};
+      wr: +(wins.length / n).toFixed(4), pf: gl > 0 ? +(wins.reduce((a, b) => a + b, 0) / gl).toFixed(4) : null,
+      fire_rate: (meta[g.season + '|' + g.agent_id + '|' + g.entry_id] || {}).fire_rate ?? null,
+      label: (meta[g.season + '|' + g.agent_id + '|' + g.entry_id] || {}).label ?? null};
     (by[row.asset_class] = by[row.asset_class] || []).push(row);
   }
   for (const c of Object.keys(by)) {
@@ -402,8 +414,10 @@ function render() {
     <tr><td class="l">${esc(chosen.label)}</td><td class="l">${esc(r.asset_class)}</td>
       <td class="l">${esc(r.entry_id)}</td><td class="l muted">${esc(r.agent_id)}</td>
       <td class="num">${r.n}</td><td class="num ${cls(r.mean_net_pct)}">${fmtPct(r.mean_net_pct)}</td>
+      <td class="num ${r.label === 'EXPOSURE' ? 'warn' : 'muted'}">${r.fire_rate == null ? '&mdash;' : (r.fire_rate * 100).toFixed(0) + '%'}</td>
+      <td class="l">${r.label ? `<span class="badge ${esc(r.label)}">${esc(r.label)}</span>` : '&mdash;'}</td>
       <td class="l muted">${esc((r.symbols || []).join(', '))}</td></tr>`).join('')
-    || '<tr><td colspan="7" class="muted">No rules in this line-up.</td></tr>';
+    || '<tr><td colspan="9" class="muted">No rules in this line-up.</td></tr>';
 
   // ranked per class
   const classes = Object.keys(d.ranked_by_class || {}).sort();
@@ -424,7 +438,9 @@ function render() {
     if (!rs.length) return '';
     return `<h3>${esc(c)} <span class="muted">(${rs.length} rules, rank: ${esc(rankby)})</span></h3>
       <table><thead><tr><th>#</th><th class="l">rule</th><th class="l">entrant</th><th>n</th>
-      <th>mean %</th><th>total %</th><th>WR</th><th>PF</th><th class="l">symbols</th><th class="l">season</th>
+      <th>mean %</th><th>total %</th><th>WR</th><th>PF</th>
+      <th title="Share of the season's bars on which the rule's signal fires. 70%+ is EXPOSURE: the rule is on almost always, so its returns are the asset's drift, not its timing.">fire</th>
+      <th class="l">label</th><th class="l">symbols</th><th class="l">season</th>
       </tr></thead><tbody>` +
       rs.map((r, i) => `<tr><td class="num">${i + 1}</td>
         <td class="l"><b>${esc(r.entry_id)}</b>${r.hypothesis_id ? ` <span class="muted">(${esc(r.hypothesis_id)})</span>` : ''}</td>
@@ -433,6 +449,8 @@ function render() {
         <td class="num ${cls(r.total_pct)}">${fmtPct(r.total_pct)}</td>
         <td class="num">${r.wr == null ? '&mdash;' : (r.wr * 100).toFixed(1) + '%'}</td>
         <td class="num">${fmtNum(r.pf, 3)}</td>
+        <td class="num ${r.label === 'EXPOSURE' ? 'warn' : 'muted'}">${r.fire_rate == null ? '&mdash;' : (r.fire_rate * 100).toFixed(0) + '%'}</td>
+        <td class="l">${r.label ? `<span class="badge ${esc(r.label)}" title="${r.label === 'EXPOSURE' ? "This rule fires on 70%+ of bars: it is the asset, not a timing signal. Its numbers stand; the label says what they describe." : "This rule fires on under 70% of bars, so when it fires it is choosing bars."}">${esc(r.label)}</span>` : '&mdash;'}</td>
         <td class="l muted">${esc((r.symbols || []).join(', '))}</td>
         <td class="l muted">${esc(r.season || '')}</td></tr>`).join('') +
       '</tbody></table>';

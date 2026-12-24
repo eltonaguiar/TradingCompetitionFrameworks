@@ -34,7 +34,10 @@ sys.path.insert(0, ROOT)
 from harness import engine, scoring, stats  # noqa: E402
 
 SIGNAL_FIRE_MIN = 0.01
-SIGNAL_FIRE_MAX = 0.70
+# The exposure cut is scoring's, not a second copy: the dashboard labels a row
+# EXPOSURE at exactly this rate, so a rule can never survive this ranking and
+# be labelled a market proxy on the dashboard (or the reverse).
+SIGNAL_FIRE_MAX = scoring.EXPOSURE_FIRE_RATE
 
 
 def active_seasons(root=ROOT):
@@ -44,14 +47,10 @@ def active_seasons(root=ROOT):
 
 def fire_rate(e, bars):
     """Share of bars on which the signal fires; None when the signal cannot be read."""
-    fired = 0
-    for i in range(len(bars)):
-        try:
-            if engine._signal_fires(e["signal"], bars, i, e.get("side")):
-                fired += 1
-        except Exception:
-            return None
-    return fired / len(bars) if bars else None
+    try:
+        return engine.signal_fire_rate(e, bars)
+    except Exception:
+        return None
 
 
 def row_for(season, path, entry, bars):

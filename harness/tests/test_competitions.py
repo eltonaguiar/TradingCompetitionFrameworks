@@ -308,6 +308,28 @@ def test_feed_gives_each_season_the_cost_of_record_of_exactly_its_symbols_classe
         assert s["stress_cost_multiple"] == 2
 
 
+def test_feed_publishes_the_exposure_threshold_and_labels_the_proxy_rows(feed_mod, site):
+    """The site's RSI <= 100 entry fires wherever RSI is defined: a market proxy.
+
+    The season states the threshold it applied, and the row says EXPOSURE while
+    still carrying its trades, verdict and per-rule rows - nothing is dropped or
+    re-scored for being a proxy. 186 of the site's 200 bars follow RSI's 14-bar
+    warm-up, so the measured share is 0.93 rather than 1.0.
+    """
+    feed = _feed(feed_mod, site, [])
+    for s in feed["seasons"]:
+        assert s["exposure_fire_rate"] == scoring.EXPOSURE_FIRE_RATE == 0.70
+        assert s["leaderboard"], s["season"]
+        for row in s["leaderboard"]:
+            assert row["fire_rate"] == pytest.approx(186 / 200)
+            assert row["fire_rate"] >= scoring.EXPOSURE_FIRE_RATE
+            assert row["label"] == "EXPOSURE"
+            assert row["exposure_entries"] == row["entries"]
+            assert row["verdict"] in ("PROVEN_T2", "NOT_PROVEN", "UNDER-POWERED",
+                                      "INSUFFICIENT_N", "KILLED")
+            assert [e["label"] for e in row["entries_rows"]] == ["EXPOSURE"] * row["entries"]
+
+
 def test_feed_cost_moves_with_the_scoring_table_not_with_the_builder(feed_mod, site, monkeypatch):
     monkeypatch.setitem(COSTS, "CRYPTO", 3.5)
     feed = _feed(feed_mod, site, [])

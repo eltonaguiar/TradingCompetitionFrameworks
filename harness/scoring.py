@@ -27,6 +27,18 @@ DSR_BAR = 0.95
 PBO_BAR = 0.05
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
 
+# A signal firing on this share of the season's bars or more is a market proxy,
+# not a timing rule: its net is the asset's drift with extra steps, its win rate
+# and its Sharpe describe the asset rather than the rule, and buying and holding
+# reproduces it for one round trip. 70% is the cut scripts/rank_entries_by_class.py
+# already applies when it decides which entries can survive a ranking
+# (SIGNAL_FIRE_MAX), so the label and the ranking cannot disagree. A row at or
+# above it keeps its numbers and its score and is labelled EXPOSURE; nothing is
+# hidden or deleted.
+EXPOSURE_FIRE_RATE = 0.70
+EXPOSURE_LABEL = "EXPOSURE"
+SIGNAL_LABEL = "SIGNAL"
+
 
 def load_scored_bars(data_root, season):
     """Frozen season bars with supplemental funding joined at read time.
@@ -68,6 +80,83 @@ def cost_for(asset_class):
     return CLASS_COST_BP.get(asset_class)
 
 
+def fire_label(fire_rate):
+    """EXPOSURE / SIGNAL for a fire rate, or None when no rate was measured.
+
+    The one place the exposure cut is applied, so the dashboard row, its
+    per-class rows, the per-entry rows and the per-class ranking cannot label
+    the same rule differently. An unknown rate gets no label: a rule whose
+    signal could not be read has no measured fire share, and labelling it would
+    assert one.
+    """
+    if fire_rate is None:
+        return None
+    return EXPOSURE_LABEL if fire_rate >= EXPOSURE_FIRE_RATE else SIGNAL_LABEL
+
+
+def _rate_fields(fire_rates):
+    """fire_rate / label fields for a row built from one or more entries.
+
+    The rate of a row is the mean of its entries' rates, never the maximum: one
+    always-firing entry in a book of ten does not make the book a market proxy,
+    and its aggregate net is still a strategy's net. ``exposure_entries``
+    counts the entries that are exposure on their own, so a proxy inside a
+    mixed book is visible instead of averaged away.
+    """
+    rates = [r for r in fire_rates if r is not None]
+    if not rates:
+        return {"fire_rate": None, "label": None, "exposure_entries": 0}
+    rate = round(sum(rates) / len(rates), 4)
+    return {"fire_rate": rate,
+            "label": fire_label(rate),
+            "exposure_entries": sum(1 for r in rates if r >= EXPOSURE_FIRE_RATE)}
+
+
+def entry_fire_rates(entries, bars_by_symbol):
+    """Each entry's fire rate, in the order given; None when it has no bars.
+
+    Computed once per entry per build and threaded through ``score_agent`` /
+    ``_class_rows`` / ``entry_rows``: the rate is the same number on an
+    agent row, its class rows and its per-entry rows, and the indicator series
+    behind it is not rebuilt three times.
+    """
+    rates = []
+    for e in entries:
+        bars = bars_by_symbol.get(e["symbol"])
+        rates.append(engine.signal_fire_rate(e, bars) if bars else None)
+    return rates
+
+
+def entry_rows(entries, trades, bars_by_symbol, fire_rates=None):
+    """One row per entry: its own fire rate, label and replay means.
+
+    Grouped from the trades ``replay_agent`` already produced for the same
+    entries, so a per-entry figure is an aggregation of the agent's own replay
+    and never a second replay with its own numbers. This is what lets a book of
+    many rules be read rule by rule: an always-firing rule inside a mixed agent
+    is then visible as EXPOSURE instead of being averaged into the agent row.
+    """
+    rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
+    by_entry = defaultdict(list)
+    for t in trades:
+        by_entry[t["entry_id"]].append(t["net_pct"])
+    rows = []
+    for e, rate in zip(entries, rates):
+        nets = by_entry.get(e["entry_id"], [])
+        fire_rate = None if rate is None else round(rate, 4)
+        rows.append({
+            "entry_id": e["entry_id"],
+            "hypothesis_id": e.get("hypothesis_id"),
+            "symbol": e["symbol"],
+            "asset_class": e["asset_class"],
+            "n": len(nets),
+            "mean_net_bps": round(stats.mean(nets) * 100.0, 2) if nets else None,
+            "fire_rate": fire_rate,
+            "label": fire_label(fire_rate),
+        })
+    return rows
+
+
 def replay_agent(entries, bars_by_symbol, start_bar_of):
     """Replay all entries of one agent. Returns trade dicts with cost applied.
 
@@ -100,8 +189,19 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
 
 
 def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
-                n_trials=None, avg_corr=0.02):
-    """Build one leaderboard row for an agent."""
+                n_trials=None, avg_corr=0.02, with_entries=False, fire_rates=None):
+    """Build one leaderboard row for an agent.
+
+    Every row carries ``fire_rate``: the mean share of the season's bars on
+    which its entries' signals fire, and ``label``, which is EXPOSURE at or
+    above ``EXPOSURE_FIRE_RATE``. The label never touches a number in the row -
+    a market proxy's net, win rate and verdict are as true as any other row's,
+    they just do not describe a timing rule.
+
+    ``with_entries`` adds ``entries_rows`` (see ``entry_rows``): each entry's
+    own fire rate, label and replay mean, so the feed can show which rule in a
+    book is exposure.
+    """
     trades = replay_agent(entries, bars_by_symbol, start_bar_of)
     nets = [t["net_pct"] for t in trades]
     stamps = [t["entry_ts"] for t in trades]
@@ -115,10 +215,11 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
     n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
+    rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
 
     # per-class rows (``leaderboard_by_class`` reads them off the agent row)
     by_class = _class_rows(agent_id, entries, trades, bars_by_symbol,
-                           max(declared) if declared else 0, avg_corr)
+                           max(declared) if declared else 0, avg_corr, fire_rates=rates)
 
     row = {
         "agent_id": agent_id,
@@ -136,6 +237,9 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "allocation": None, "equity_final": None, "max_dd": None,
         "ruin": None, "account_verdict": None, "equity_curve": None,
         "n_filled": None, "n_skipped": None,
+        **_rate_fields(rates),
+        **({"entries_rows": entry_rows(entries, trades, bars_by_symbol, fire_rates=rates)}
+           if with_entries else {}),
         "by_class": by_class,
     }
     if n < MIN_RESOLVED:
@@ -245,7 +349,8 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     return row
 
 
-def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_corr):
+def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_corr,
+                fire_rates=None):
     """Per-asset-class rows for one agent, keyed by asset class.
 
     Each row is scored from that agent's entries of one class only, with the
@@ -257,6 +362,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
     class row never faces a lower hurdle than the agent's overall row. Below
     MIN_RESOLVED trades only the mean is defined and the verdict is INSUFFICIENT_N.
     """
+    rates = fire_rates if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
     rows = {}
     classes = sorted({e["asset_class"] for e in entries})
     for cls in classes:
@@ -267,6 +373,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             "agent_id": agent_id, "asset_class": cls,
             "entries": len(cls_entries), "n": len(nets), "trades": cls_trades,
             "mean_net_bps": round(stats.mean(nets) * 100.0, 2) if nets else None,
+            **_rate_fields([r for e, r in zip(entries, rates) if e["asset_class"] == cls]),
         }
         if len(nets) >= MIN_RESOLVED:
             # report the trial count the row was charged, so a reader can see it is the

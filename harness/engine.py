@@ -707,6 +707,27 @@ def _signal_fires(signal, bars, i, side=None):
                 ">": v > target, ">=": v >= target}[op]
     return False
 
+def signal_fire_rate(entry, bars):
+    """Share of ``bars`` on which the entry's signal fires; None when it cannot be read.
+
+    This is the one definition of "how often does this rule fire" in the repo:
+    the dashboard row, the per-class row and the per-class ranking all read it,
+    so a rule is never an always-on market proxy on one page and a timing
+    signal on another. It is the raw signal share, so it can be read before the
+    rule's filters and entry logic are applied and it does not depend on
+    whether any trade resolved.
+
+    A signal the engine cannot evaluate raises rather than counting as "did not
+    fire": a rate of 0 from an unreadable signal would read as a rare signal.
+    """
+    if not bars:
+        return None
+    fired = 0
+    for i in range(len(bars)):
+        if _signal_fires(entry["signal"], bars, i, side=entry.get("side")):
+            fired += 1
+    return fired / len(bars)
+
 
 def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
     """Replay one entry's rule over bars[start_bar:].

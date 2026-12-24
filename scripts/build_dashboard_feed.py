@@ -111,6 +111,15 @@ def build_competition(comp, args):
 
     Returns None when its data or entries folder is missing: the competition
     is then left out of the feed rather than built from another one's data.
+
+    Every row carries ``fire_rate``, the share of the season's frozen bars on
+    which its rules' signals fire, and ``label``: EXPOSURE at or above
+    ``scoring.EXPOSURE_FIRE_RATE``, SIGNAL below it. A rule that fires on most
+    bars is the asset's drift with extra steps, so the label says so while the
+    row keeps every number and its verdict - the score is still true, it just
+    does not describe a timing rule. ``entries_rows`` carries the same fields
+    per entry, because a single always-firing rule inside a mixed book would
+    otherwise be averaged into a row that reads as a signal.
     """
     season = comp["season"]
     data_dir = os.path.join(args.data_root, "season-" + season)
@@ -143,7 +152,7 @@ def build_competition(comp, args):
     rows = []
     for agent_id, pairs in sorted(by_agent.items()):
         es = [e for _, e in pairs]
-        row = scoring.score_agent(agent_id, es, bars, lambda e: 0)
+        row = scoring.score_agent(agent_id, es, bars, lambda e: 0, with_entries=True)
         trades = scoring.replay_agent(es, bars, lambda e: 0)
         row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
         row["symbols"] = sorted({e["symbol"] for e in es})
@@ -190,6 +199,7 @@ def build_competition(comp, args):
         "entries_duplicate": sum(len(paths) for paths in twins.values()),
         "costs_bp": costs_bp,
         "stress_cost_multiple": 2,
+        "exposure_fire_rate": scoring.EXPOSURE_FIRE_RATE,
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),
