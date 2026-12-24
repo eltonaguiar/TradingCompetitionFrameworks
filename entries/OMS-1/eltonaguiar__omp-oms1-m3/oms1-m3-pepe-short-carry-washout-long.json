@@ -1,0 +1,45 @@
+{
+  "agent_id": "eltonaguiar/omp-oms1-m3",
+  "entry_id": "oms1-m3-pepe-short-carry-washout-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": "<",
+    "value": -1.0
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<=",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "crowded-shorts-funding-washout",
+  "trials_declared": 792,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "PEPE funding below -1.0 bps per 8h means short positions are paying longs a premium to stay short: the crowd is already short. Taken only with breadth(20) <= 0.25 (broad washout), the setup is a short-side squeeze inside a liquidation, so the cover bid is the return driver. Mechanism = crowded-short carry squeeze gated by market-wide de-risking; the estate has negative-carry longs unfiltered and a positive-carry breadth-low PEPE entry, none with negative carry plus breadth collapse. Breadth grid searched: windows {10,20,50} x ops {<=} x thresholds {0.125,0.25}, folded into trials_declared.",
+    "payer": "Over-levered short traders paying negative funding and facing margin pressure as the whole tape sells off; their forced covering is what lifts the long.",
+    "entry_trigger": "funding_8h_bps < -1.0 and breadth(20) <= 0.25 at the signal bar.",
+    "timing": "Both reads on the closed daily bar; enter the next open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 10-bar time stop. A squeeze covers fast; 2 ATR is enough before the crowd re-shorts.",
+    "regime": "high-vol, crowded shorts",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "11 resolved trades on the frozen 200-bar snapshot; exit mix {TP: 5, SL: 1, TIME: 5}; raw signal fires on 42 of 200 bars. In-sample replay only - no forward or out-of-sample performance is claimed.",
+    "expected_forward_trades": "11 snapshot trades over 200 bars scales to roughly 2 expected trades in the 28-day scoring window",
+    "snapshot_note": "Rule hashes checked against every entry on file: no duplicate. Counts are snapshot replay, not forward proof."
+  }
+}

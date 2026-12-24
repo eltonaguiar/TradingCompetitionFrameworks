@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-oms1-m3",
+  "entry_id": "oms1-m3-eth-reclaim-stop-entry-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "stop 0.1atr above signal high GTC 2h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "eth-reclaim-confirmation-after-two-bar-flush",
+  "trials_declared": 792,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "RSI(2) below 15 on ETH is a two-day liquidation flush. The estate holds 37 next-open RSI(2)-style entries and exactly 2 stop entries; this rule buys only once the next session trades above the signal bar's high, so the fill confirms sellers are done instead of catching the knife. Mechanism = execution confirmation of exhaustion, orthogonal to the signal parameter.",
+    "payer": "Capitulating long holders and momentum shorts still pressing the flush; their covering on the reclaim bar is the liquidity the stop entry lifts.",
+    "entry_trigger": "RSI(2) < 15 on the daily close; buy stop 0.1 x ATR(14) above the signal-bar high, valid 2 sessions.",
+    "timing": "Signal on the closed daily bar; entry only on a later session that trades through the signal high, so no same-bar fill.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar time stop. After a reclaim, the bounce should outrun the stop distance.",
+    "regime": "high-vol, post-flush",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "9 resolved trades on the frozen 200-bar snapshot; exit mix {TP: 1, SL: 6, TIME: 2}; raw signal fires on 34 of 200 bars. In-sample replay only - no forward or out-of-sample performance is claimed.",
+    "expected_forward_trades": "9 snapshot trades over 200 bars scales to roughly 1 expected trade in the 28-day scoring window",
+    "snapshot_note": "Rule hashes checked against every entry on file: no duplicate. Counts are snapshot replay, not forward proof."
+  }
+}

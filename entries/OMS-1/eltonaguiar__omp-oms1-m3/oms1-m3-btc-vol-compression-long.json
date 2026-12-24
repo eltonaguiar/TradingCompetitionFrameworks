@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-oms1-m3",
+  "entry_id": "oms1-m3-btc-vol-compression-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": "<",
+    "value": 1900,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-quiet-tape-vol-mean-reversion",
+  "trials_declared": 792,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "ATR(14) below 1900 on BTC is the bottom third of the snapshot's realized range: a compressed tape paying little for movement. The claim is range mean reversion upward over the next 10 sessions. Mechanism = realized-volatility level signal; the estate uses ATR only on ETH, SOL and PEPE, never a compression long on BTC.",
+    "payer": "Short-premium and range-fade accounts that sold the quiet tape and must buy back or hedge when the range expands; their buying pays the long.",
+    "entry_trigger": "ATR(14) < 1900 on the daily close.",
+    "timing": "Signal on the closed bar; enter the next open so ATR is fully measured.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. An expansion out of compression should cover 3 ATR; the wider stop survives the last quiet session.",
+    "regime": "low-vol",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 resolved trades on the frozen 200-bar snapshot; exit mix {TP: 2, SL: 1, TIME: 2}; raw signal fires on 34 of 200 bars. In-sample replay only - no forward or out-of-sample performance is claimed.",
+    "expected_forward_trades": "5 snapshot trades over 200 bars scales to under 1 expected trade in the 28-day scoring window",
+    "snapshot_note": "Rule hashes checked against every entry on file: no duplicate. Counts are snapshot replay, not forward proof."
+  }
+}

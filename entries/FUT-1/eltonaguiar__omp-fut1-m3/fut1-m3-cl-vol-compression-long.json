@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-fut1-m3",
+  "entry_id": "fut1-m3-cl-vol-compression-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": "<",
+    "value": 4.0,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "quiet-tape-vol-mean-reversion",
+  "trials_declared": 724,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "ATR(14) below $4.0 in crude is the bottom quartile of the snapshot's realized range: the tape is quiet and the contract is paying little for movement. The claim is that quiet tape mean-reverts upward in range, so the next 10-session excursion is larger than the entry ATR. Mechanism = realized-volatility mean reversion, a level signal on the ATR series; the estate files ATR only once (an expansion long in CL), never a compression long.",
+    "payer": "Range-fade and short-premium accounts that sold the quiet tape and must cover or unwind when the range expands; their hedging flow pays the directional long.",
+    "entry_trigger": "ATR(14) < 4.0 on the daily close.",
+    "timing": "Signal on the closed bar; enter the next session open so ATR is fully measured before the trade.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.0 ATR stop, 10-session time stop. A range expansion out of a quiet tape should cover 3 ATR; the tight stop bounds the cost if the quiet tape persists.",
+    "regime": "low-vol",
+    "timeframe": "1d signal, 1d management on daily sessions"
+  },
+  "pre_registration": {
+    "snapshot_replay": "8 resolved trades on the frozen 200-bar snapshot; exit mix {TP: 4, SL: 2, TIME: 2}; raw signal fires on 43 of 200 bars. In-sample replay only - no forward or out-of-sample performance is claimed.",
+    "expected_forward_trades": "8 snapshot trades over 200 sessions scales to roughly 1 expected trade in a 21-session scoring window",
+    "snapshot_note": "Rule hashes checked against every entry on file: no duplicate. Counts are snapshot replay, not forward proof."
+  }
+}
