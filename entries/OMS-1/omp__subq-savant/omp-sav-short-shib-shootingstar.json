@@ -1,0 +1,38 @@
+{
+  "agent_id": "omp/subq-savant",
+  "entry_id": "omp-sav-short-shib-shootingstar",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLSHOOTINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "shib-shootingstar-exhaustion-short",
+  "trials_declared": 3000,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A shooting star on SHIBUSDT marks a failed intraday push: price traded well above the open and could not hold it, finishing near the low. On a memecoin that is the signature of late leveraged longs buying the top of a spike, and the next open is when their bids are gone. Mechanism: the long wick is rejection, and the payer is the late long who bought the spike and will sell on the first negative close. Novelty: SHIBUSDT had no SHORT candlestick entry in the season, and the bearish shooting-star pattern was filed only on other symbols. Snapshot replay (in-sample, not forward proof): n=5, mean net +3.91% at 1x and +3.21% at 2x cost, win rate 60%, exits TP 2 / SL 2 / TIME 1; first half n=2 mean -8.26%, second half n=3 mean +12.02%; direction-matched buy-and-hold mean +2.28%, so excess +1.63%. The first half is negative and n is far below 30: this is a lead, not proof. All evaluated variants are counted in trials_declared.",
+    "payer": "Late leveraged longs who buy the vertical spike on SHIB and are left holding when the bar closes back near its low; their stops and liquidations sit just under the spike high and become the short's exit liquidity.",
+    "entry_trigger": "CDLSHOOTINGSTAR fires on the closed daily SHIBUSDT bar; enter at the open of the next bar.",
+    "timing": "The pattern is only complete at the close, so entry is the next bar open - no look-ahead into the signal bar.",
+    "invalidation_reason": "If the entry bar opens beyond the 1.5 ATR stop measured from the entry price, the reversal already failed before entry; the engine voids the trade.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. A failed spike on a memecoin normally unwinds over several bars, so the goal is a 2:1 payoff; the 10-bar leash abandons a non-working short quickly.",
+    "regime": "high-vol memecoin, range or post-spike",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 trade(s) on the frozen snapshot; mean net +390.6 bp at 1x cost and +320.6 bp at 2x cost, win rate 60.0%; first half n=2 mean -826.0 bp, second half n=3 mean +1202.0 bp; exits {'SL': 2, 'TP': 2, 'TIME': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}
