@@ -308,14 +308,17 @@ function renderEvidence(d, sims) {
     ? ` On the luck charge, the best of the ${(sims || []).length} line-ups is <b>${esc(best.label)}</b>: `
       + `per-bar Sharpe ${fmtNum(best.sharpe, 4)} (${fmtNum(best.sharpe * Math.sqrt(252), 2)} annualised over `
       + `${bars} bars), deflated to <b>${fmtNum(dsrOf(best, d), 3)}</b> once all ${d.rule_count} candidate rules `
-      + `are charged as trials. It needs ${fmtNum(SR_POOL_STD * expectedMaxSharpe(Math.max(2, d.rule_count)), 3)} `
-      + `per bar just to break even against luck, and ${fmtNum(neededSharpe(d.rule_count, bars), 3)} to reach 0.95.`
+      + `are charged as trials (harness pool std ${SR_POOL_STD} per bar). It needs `
+      + `${fmtNum(SR_POOL_STD * expectedMaxSharpe(Math.max(2, d.rule_count)), 3)} per bar just to break even `
+      + `against luck &mdash; ${fmtNum(SR_POOL_STD * expectedMaxSharpe(Math.max(2, d.rule_count)) * Math.sqrt(252), 2)} `
+      + `annualised &mdash; and ${fmtNum(neededSharpe(d.rule_count, bars), 3)} to reach 0.95.`
     : "";
   const dsrTh = document.getElementById('dsr-th');
   if (dsrTh) {
     dsrTh.className = 'tip';
     dsrTh.title = `Deflated Sharpe: the chance a line-up's per-bar Sharpe is real once you charge for every rule `
-      + `that was tried (${d.rule_count}) across ${bars} bars. Below 0.95 the result is consistent with luck.`;
+      + `that was tried (${d.rule_count}) across ${bars} bars, at the harness cross-sectional Sharpe spread of `
+      + `${SR_POOL_STD} per period (harness/scoring.py DSR_POOL_STD). Below 0.95 the result is consistent with luck.`;
   }
   document.getElementById('evidence').innerHTML =
     `<table><thead><tr><th class="l">class</th><th>rules shown</th><th>median n</th><th>deepest n</th>
