@@ -13,8 +13,9 @@ python scripts/rank_entries_by_class.py --top 6 --min-n 10
 python scripts/rank_entries_by_class.py --json /tmp/rank.json
 ```
 
-524 entry files across the three open seasons; 489 validate and fire at least once; **33 survive the
-gate**.
+534 entry files across the three open seasons; 499 validate and fire at least once; **34 survive the
+gate**. (First run of this doc used 524/489/33, before `af2e6e6`-era entries landed; the surviving set
+is unchanged except one marginal ETF row, `gx10-xm-1-etf-gld-cross821-short`, now listed below.)
 
 Sibling audit, different question: `research/asset-class-sweep-2026-12-24.md` verdicts **every** cell
 across all three seasons (PASS-BOTH / MEASURE-DEPENDENT / KILL) and asks whether anything is
@@ -38,8 +39,8 @@ Ranking is by **excess**, not by net. Net ranks the tape; excess ranks the timin
 
 ## Result
 
-`CRYPTO 7/168`, `MEMECOIN 9/148`, `FUTURES 8/64`, `EQUITY 3/26`, `COMMODITY 2/21`, `FOREX 2/21`,
-`BOND 1/21`, `ETF 1/20`.
+`CRYPTO 7/170`, `MEMECOIN 9/150`, `FUTURES 8/65`, `EQUITY 3/27`, `COMMODITY 2/22`, `FOREX 2/22`,
+`BOND 1/22`, `ETF 2/21`.
 
 ### CRYPTO (7) — cost 9.97 bp
 
@@ -94,7 +95,7 @@ better price and gets marked to the same exit. Same caution for #4: it is labell
 *continuation* (short RSI(2) < 15) — the opposite of the classic mean-reversion read, and it is
 exactly the direction that a failing dip-buy implies.
 
-### EQUITY (3), ETF (1), FOREX (2), BOND (1), COMMODITY (2)
+### EQUITY (3), ETF (2), FOREX (2), BOND (1), COMMODITY (2)
 
 | class | entry | rule | symbol | n | net 2x | excess | t | fire |
 |---|---|---|---|---:|---:|---:|---:|---:|
@@ -102,6 +103,7 @@ exactly the direction that a failing dip-buy implies.
 | EQUITY | `0000cc6d-…` | RSI(7) < 35, limit 1 % below, LONG | NVDA | 11 | +0.58 % | +1.60 % | 0.31 | .35 |
 | EQUITY | `omp-sw-cdl-msft-harami-long` | CDLHARAMI | MSFT | 15 | +0.55 % | +0.48 % | 0.98 | .10 |
 | ETF | `xm1-etf-spy-breadth-breakdown-short` | 10-bar low + breadth < .25 | SPY | 6 | +1.01 % | +0.92 % | 1.42 | .10 |
+| ETF | `gx10-xm-1-etf-gld-cross821-short` | EMA(8/21) dead cross, SHORT | GLD | 5 | +1.39 % | +0.07 % | 1.31 | .03 |
 | FOREX | `omp-sw-rsi-eurusd-rsi2-oversold-short` | RSI(2) < 15, oversold **continuation** | EURUSD | 21 | +0.21 % | +0.22 % | 2.77 | .33 |
 | FOREX | `xm1-forex-eurusd-breakdown-short` | 10-bar low | EURUSD | 8 | +0.25 % | +0.19 % | 1.49 | .07 |
 | BOND | `xm1-bond-tlt-breakdown-short` | 30-bar low | TLT | 7 | +0.59 % | +0.19 % | 2.74 | .07 |
@@ -138,6 +140,11 @@ reads. No verdict below rests on a SearXNG result.
    evidence. If a carry rule is filed at all, it must be an **event** rule (funding crossing a level,
    not sitting above one) with the Janorium split-half plus held-out-tail test replicated on our data.
    `tcf-5` (carry into OMS-1) is now a *negative-prior* task, not an obvious promotion.
+   **Measured 2026-12-24**: `research/2026-12-24-funding-carry-audit.md` runs that event test with
+   frozen parameters on the OMS-1 bars — 1 of 32 cells clears, and it is a short on PEPE, the only
+   symbol that rose (+39.9 %). The level form is also inert for 4 entries whose threshold sits above
+   the symbol's saturated maximum (1.00 bps), and WIF/BONK feed the field a 4h print into a key named
+   for 8h.
 2. **Candlestick rows survive the external check best** and are the rows with the smallest n. That is the
    honest state of the board: the best-supported mechanisms are the least measured.
 3. **The FUTURES board is mostly one limit-order artifact.** RSI(7) < 35 long and RSI(7) > 65 short both
