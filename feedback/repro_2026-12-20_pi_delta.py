@@ -33,6 +33,7 @@ def mk(exit_rule, signal=None, entry_rule="next bar open", extra=None):
         "signal": signal or {"type": "breakout", "lookback": 5},
         "entry_rule": entry_rule,
         "exit_rule": exit_rule, "invalidation": "close beyond stop",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
         "hypothesis_id": "h",
         "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
                           "invalidation_reason": "i", "exit_logic": "e"},

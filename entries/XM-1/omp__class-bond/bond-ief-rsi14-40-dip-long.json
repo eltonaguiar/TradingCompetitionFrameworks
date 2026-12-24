@@ -33,7 +33,6 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "12 trades, mean +16.0 bp at 1x cost and +14.8 bp at 2x cost, median +4.9 bp at 2x, win rate 58.3%; first half -0.7 bp over 6 trades, second half +3.6 bp over 6 trades",
       "pre_declared_neighbour": "Same signal with entry 'limit 0.5atr below signal low GTC 5h': 9 trades, mean +3.6 bp at 1x, +2.4 bp at 2x, 62.5th percentile of random timing",

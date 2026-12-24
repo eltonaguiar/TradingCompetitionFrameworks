@@ -39,6 +39,7 @@ def _entry(signal, entry_id="e1", symbol="BTCUSDT", agent_id="a/b"):
             "signal": signal, "entry_rule": "next bar open",
             "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 5},
             "invalidation": "close below signal low", "filter": None,
+            "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
             "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
                               "invalidation_reason": "i", "exit_logic": "x"}}
 

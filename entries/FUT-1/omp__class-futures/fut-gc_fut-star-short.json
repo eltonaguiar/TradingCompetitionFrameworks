@@ -31,7 +31,6 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "4 trades, mean -78.0 bp at 1x cost and -80.8 bp at the 2x stress (2.823 bp); median at 2x -15.8 bp, win rate 25.0%; halves (bars 0-99 / 100-199) -15.8 bp (n=2) / -145.9 bp (n=2); trade-matched null percentile at 2x cost 15.5 (400 draws, null mean +108.9 bp).",
       "short_drift_check": "The last third of this snapshot was a falling market for all eight contracts, so any SHORT looks better than it should. From bar 133 this rule made -145.9 bp per trade over 2 trades at 2x cost, against +86.5 bp per trade over 11 trades for the unconditional SHORT started at bar 133 with the same exit. The rule does not beat the drift on the past data.",

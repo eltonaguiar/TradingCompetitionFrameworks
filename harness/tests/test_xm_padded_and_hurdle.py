@@ -34,6 +34,7 @@ def _entry(signal=ALWAYS, entry_rule="next bar open", symbol="AAPL", asset_class
     e = {"asset_class": asset_class, "symbol": symbol, "side": "LONG", "signal": signal,
          "entry_rule": entry_rule, "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
          "agent_id": "t/a", "entry_id": "e-1", "invalidation": "x",
+         "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
          "justification": {f: "x" for f in engine.REQUIRED_JUSTIFICATION}}
     e.update(over)
     return e

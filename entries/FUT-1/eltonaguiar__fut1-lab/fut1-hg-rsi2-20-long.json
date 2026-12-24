@@ -33,7 +33,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions. An indicator signal reads the series rather than a level across bars, so this entry carries no roll notice."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "RSI window {2,3} x LONG thresholds {5,10,15,20} and SHORT thresholds {80,85,90,95} = 16 cells on HG_FUT at tp2/sl1/10, plus 5 exit configurations on the RSI(2)<20 LONG cell: 21 complete entry variants for this symbol (1x cost only while searching). Threshold 20 is the least extreme cell of the grid and was chosen as the widest one that still needs a real flush; it is not the best cell by mean.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. This is the largest sample in the lab and still short of the 30-trade read floor; nothing here is a win rate."
   }

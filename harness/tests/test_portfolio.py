@@ -34,6 +34,7 @@ def _entry(**over):
         "entry_rule": "next bar open",
         "exit_rule": {"tp_atr": 1.5, "sl_atr": 1.0, "time_stop_bars": 5},
         "invalidation": "close below signal low",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
         "hypothesis_id": "h-1",
         "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
                           "invalidation_reason": "i", "exit_logic": "x"},

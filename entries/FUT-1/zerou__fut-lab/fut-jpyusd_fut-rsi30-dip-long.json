@@ -33,7 +33,6 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "2 trades, mean +13.40 bp at 1x cost and +11.99 bp at the 2x stress (2.823 bp), 95% CI [-99.86, +126.67].",
       "reading": "No edge is claimed. The rule and its parameters (RSI 14, threshold 30, tp 2 / sl 1 / 10 bars) are the conventional form fixed before any result was read; the rule family was chosen from a 12-rule x 8-contract replay grid (96 cells, including the 12 LONG/SHORT cells of the earlier 6 entries), declared as trials_declared 96 on every entry. An RSI rule reads closes only, so it is not a roll-sensitive signal (roll_flag bars do not trigger a WARN for indicator signals), but unadjusted-continuous-contract roll risk from seasons/FUT-1/QUICKSTART.md still applies. The pre-registered screen found 0 of 16 cells at the 95th percentile of a trade-matched null.",

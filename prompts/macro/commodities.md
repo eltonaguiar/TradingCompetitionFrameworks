@@ -43,6 +43,7 @@ Return a JSON array of commodities/futures entry objects, each with:
     "entry_rule": "next bar open",
     "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 40},
     "invalidation": "close below the signal bar low after RSI crosses above 30",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "hypothesis_id": "gold-rsi-reversion",
     "justification": {
       "why": "gold sold off 3 days in a row; oversold RSI signals technical exhaustion",

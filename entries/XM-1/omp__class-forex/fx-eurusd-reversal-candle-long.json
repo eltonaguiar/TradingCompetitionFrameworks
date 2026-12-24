@@ -31,7 +31,6 @@
     "timeframe": "1d signal, 1d management on the XM-1 shared calendar (bar counts are calendar days)."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "snapshot_200_bars": "16 trades, mean -0.5 bp at 1x cost and -8.1 bp at 2x cost, median -29.8 bp at 2x, win rate 43.8 percent (6 TP, 8 SL, 2 time). Halves (bars 0-99 / 100-199): 5 trades mean -0.8 bp / 11 trades mean -11.4 bp. Trade-matched null (400 draws): percentile 95.5 at 2x. The past result is negative at 2x cost; filed on the mechanism, not on the result.",
       "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (limit 0.25% below the signal close, GTC 3 bars) was replayed and is not filed."

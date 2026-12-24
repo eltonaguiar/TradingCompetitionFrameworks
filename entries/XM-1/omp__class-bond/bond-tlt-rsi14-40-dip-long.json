@@ -33,7 +33,6 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "15 trades, mean +0.6 bp at 1x cost and +0.5 bp at 2x cost, median -5.0 bp at 2x, win rate 40.0%; first half -2.4 bp over 8 trades, second half +3.7 bp over 7 trades",
       "pre_declared_neighbour": "RSI(14) < 35: 11 trades, mean -0.1 bp at 1x, -2.2 bp at 2x, 59th percentile of random timing",

@@ -31,7 +31,6 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "8 trades, mean +11.8 bp at 1x cost and +8.9 bp at the 2x stress (2.823 bp); median at 2x -81.8 bp, win rate 37.5%; halves (bars 0-99 / 100-199) +7.3 bp (n=5) / +11.7 bp (n=3); trade-matched null percentile at 2x cost 79.8 (400 draws, null mean -27.9 bp).",
       "reading": "No edge is claimed; 8 trades with a negative median are not evidence either way. The rule and its parameters (engulfing, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (CDLHAMMER in place of CDLENGULFING) was also replayed: 8 trades, mean -21.4 bp at 2x cost. Two variants were replayed and that count is declared.",

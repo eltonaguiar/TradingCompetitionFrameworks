@@ -47,6 +47,7 @@ See `templates/submission.json`. Required fields:
 | `entry_rule` | e.g. `next bar open after signal bar closes` |
 | `exit_rule` | TP / SL / time stop, in ATR or % terms |
 | `invalidation` | condition that voids the pick before entry |
+| `kill_criterion` | the retirement rule: the forward trade floor (>= 30 resolved) and the result at the 2x class cost that retires it |
 | `justification` | why this pick, why now (required, structured) |
 | `hypothesis_id` | groups entries that test the same idea |
 

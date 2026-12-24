@@ -54,6 +54,7 @@ def _entry(symbol="CL_FUT", entry_id="e-1", signal=None, **over):
         "entry_rule": "next bar open",
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 5},
         "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
         "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
                           "invalidation_reason": "i", "exit_logic": "x"},
     }
@@ -346,6 +347,7 @@ def test_warning_counts_thin_bars_alongside_roll_bars():
          "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
          "entry_rule": "next bar open", "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
          "agent_id": "t/a", "entry_id": "e-thin", "invalidation": "x",
+         "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
          "justification": {f: "x" for f in engine.REQUIRED_JUSTIFICATION}}
     warns = [x for x in engine.validate_entry(e, FUT_UNIVERSE, bars=bars) if engine.is_warning(x)]
     assert len(warns) == 1 and "thin_flag bar(s)" in warns[0]

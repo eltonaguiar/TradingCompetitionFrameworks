@@ -133,8 +133,13 @@ def _contradiction(asset_class, symbol, expected):
 COST_CLASSES = {"BOND", "COMMODITY", "ETF", "FOREX", "CRYPTO", "EQUITY",
                 "PENNY_STOCK", "MEMECOIN", "FUTURES"}
 
+# kill_criterion is required: a rule with no falsification condition cannot be
+# retired by its own pre-registered test, so it would sit on the board forever.
+# The floor it must name (>= 30 forward trades, tested at 2x class cost) is
+# enforced separately by harness/tests/test_kill_criterion_gate.py.
 REQUIRED_FIELDS = ("agent_id", "entry_id", "asset_class", "symbol", "side",
-                   "signal", "entry_rule", "exit_rule", "invalidation", "justification")
+                   "signal", "entry_rule", "exit_rule", "invalidation", "justification",
+                   "kill_criterion")
 
 REQUIRED_JUSTIFICATION = ("why", "payer", "entry_trigger", "invalidation_reason", "exit_logic")
 

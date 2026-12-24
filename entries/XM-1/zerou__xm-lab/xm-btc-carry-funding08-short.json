@@ -32,7 +32,6 @@
     "timeframe": "1d signal bars, 1d management on daily bars; funding_8h_bps is the 8-hour rate stamped on the bar."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "6 trades, mean net +3.252% at 1x cost (+3.152% at 2x), median +5.621%, 4 TP / 2 SL; direction-matched passive hold over the same windows +2.342%, so mean excess +0.909%. Fires on 20 of 200 bars (10.0%; 20 of 66 funded bars = 30.3%), so the >=0.8 threshold is not degenerate. Trades (entry_idx, exit_idx, net%, exit_reason): (136, 139, -2.75, SL), (144, 153, +5.05, TP), (156, 162, +6.19, TP), (169, 170, +8.43, TP), (177, 182, +9.92, TP), (196, 198, -7.33, SL).",
       "funding_coverage": "XM-1 funding covers bars 134-199 only (66 of 200 bars, 2026-10-16 to 2026-12-20); every fire is inside that window. Funding range on funded bars: -0.6069 to +1.0.",

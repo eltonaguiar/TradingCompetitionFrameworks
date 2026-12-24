@@ -35,7 +35,6 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "17 trades, mean -65.3 bp at 1x cost, 95% CI [-152.9, 22.3]; 0 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "106 trades, mean +70.1 bp at 1x cost, 95% CI [+24.4, +115.8] - cleared the bar, but the same rule lost on the 200 in-sample bars while gold nearly tripled over the longer window",

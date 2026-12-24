@@ -31,7 +31,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Breakout lookback {10,20,40,55} LONG and {20,55} SHORT = 6 cells on ZW_FUT at tp2/sl1/10, plus 5 exit configurations on the lookback-20 cell: 11 complete entry variants for this symbol. Lookback 20 is the conventional month-of-sessions level declared before the sweep, not the best cell (lookback 55 showed a larger positive mean on 2 trades).",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The one large positive trade behind the mean is in the second half of the snapshot; the first half of the sample is negative. n is far below the 30-trade read floor."
   }

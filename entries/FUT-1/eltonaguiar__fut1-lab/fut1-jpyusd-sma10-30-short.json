@@ -32,7 +32,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Cross grid {SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} = 12 cells on JPYUSD_FUT at tp2/sl1/10, plus 5 exit configurations on this cell: 17 complete entry variants for this symbol. The filed cell is SMA 10/30 SHORT; the EMA 5/20 SHORT cell was negative on the snapshot and the SMA 5/20 cells had the same 5-trade sample with a worse mean, so this is not a cherry-picked outlier either - every JPYUSD cross cell in the grid is within the noise band of a no-edge rule.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. 4 trades, all in the second half of the sample; n is far below the 30-trade read floor and no win rate or DSR is readable."
   }

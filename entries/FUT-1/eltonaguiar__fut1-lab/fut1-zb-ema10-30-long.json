@@ -32,7 +32,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Same 22-variant ZB_FUT cross grid as fut1-zb-ema5-20-short ({SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} at tp2/sl1/10 plus 5 exit configurations on two cells). This is the paired LONG leg of the same mechanism, filed so the direction is pre-declared rather than chosen after the fact; on the snapshot it is the losing side of the pair.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. n is far below the 30-trade read floor; no win rate or DSR is readable."
   }
