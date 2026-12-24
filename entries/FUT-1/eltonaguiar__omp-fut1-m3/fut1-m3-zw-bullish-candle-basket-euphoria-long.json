@@ -31,7 +31,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "wheat-bullish-reversal-basket-under-broad-strength",
   "trials_declared": 598,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A bullish reversal candle in wheat on its own is noise - the estate already files the same candle basket on ZW_FUT unfiltered, which is why this entry adds nothing on the candle leg. The claim is the gate: the same candle is only taken when more than 60% of the eight futures contracts are above their 20-bar SMA, i.e. the reversal is happening inside a broad bid for commodity exposure rather than against it. In that state the candle marks a bid being defended by index and CTA flow, and the reversal survives long enough to be worth holding. Excess over buy-and-hold is +13 bp and four of five exits are time stops, so this is a weak lead and is filed as one.",
     "payer": "The short who sold the breakdown into the candle and is now forced to buy back into a market where the rest of the complex is also bid.",

@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "copper-vertical-repricing-fade",
   "trials_declared": 598,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "The estate holds 482 entries and not one HG_FUT short: every copper rule on file is long, so the short side of this contract is untested. A two-bar RSI above 90 is one session of vertical repricing; in copper that is usually a squeeze on a thin prompt market rather than a change in the physical balance, so the fade is the mean-reversion leg of the squeeze unwinding once the forced buyers are done. Measured excess over buy-and-hold is +13 bp at a 1.411 bp round-trip cost, i.e. the mechanism is not distinguished from noise on this snapshot; it is filed as a lead because the two halves agree in sign (+18 bp and +109 bp) and because the short side is genuinely absent from the estate, not because the number is large.",
     "payer": "The momentum and CTA buyer who chases the vertical move and the short who is squeezed out of it; the fade sells to the last of that buying.",

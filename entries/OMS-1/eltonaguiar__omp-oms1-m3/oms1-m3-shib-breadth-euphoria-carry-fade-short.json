@@ -26,7 +26,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "shib-euphoria-breadth-gated-funding-fade",
   "trials_declared": 694,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "Funding above 0.5 bp is near-always-on for SHIB (it prints on a large share of bars), so on its own it selects nothing. The gate that makes it a rule is breadth: more than 60% of the universe above its 20-bar SMA means the whole book is extended at once, which is the state in which memecoin funding is paid by the last cohort of longs rather than by a genuine squeeze. The estate carries SHIB funding>0.5 unfiltered; the euphoria breadth gate on top of it is the new dimension, and the honest reading of the measurement is that it is thin - excess over buy-and-hold is +26 bp, the CI straddles zero, and the second half is a quarter of the first. Filed as a lead, not an edge.",
     "payer": "The last long into an extended market: he is paying the elevated funding and buying from a book that has already been accumulating, so his forced exit is the short's cover.",

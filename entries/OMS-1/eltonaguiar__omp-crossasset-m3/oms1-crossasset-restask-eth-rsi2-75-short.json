@@ -31,5 +31,6 @@
     "timing": "Signal and filter read on the closed daily bar only; the order cannot fill before the next bar, so no bar at or before the signal is used.",
     "regime": "Snapshot replay 2026-03-09..2026-12-20 (200 daily bars, frozen 2026-12-20T00:40:16Z), ETH -11.7% over the window. Live scoring only starts on bars strictly after submission.",
     "timeframe": "1d signal, 1d management on the season snapshot"
-  }
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired."
 }
