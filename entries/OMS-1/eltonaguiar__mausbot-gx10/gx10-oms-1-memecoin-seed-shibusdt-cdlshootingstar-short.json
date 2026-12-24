@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-oms-1-memecoin-seed-shibusdt-cdlshootingstar-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-oms-1-memecoin-seed",
+  "justification": {
+    "why": "a shooting star after an extended run marks waning buying pressure; the 2.5 ATR target, 1.2 ATR stop and 8-bar stop let a fast fade run",
+    "payer": "retail chasers of the last parabolic leg",
+    "entry_trigger": "CDLSHOOTINGSTAR on the signal bar close",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "regime-neutral; the payer story is mechanical",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2508
+}

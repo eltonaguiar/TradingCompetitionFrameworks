@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-xm-1-equity-seed-msft-brk20-short",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm-1-equity-seed",
+  "justification": {
+    "why": "a 20-bar breakdown catches late longs; the continuation exits before the retest",
+    "payer": "late MSFT longs below support",
+    "entry_trigger": "close below the 20-bar low",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "regime-neutral; the payer story is mechanical",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2508
+}
