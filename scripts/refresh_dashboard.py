@@ -34,11 +34,26 @@ DEPLOY_CRON_UTC = (8, 23)   # .github/workflows/pages.yml: "23 8 * * *" -> 08:23
 
 
 def _run(cmd, cwd=ROOT, timeout=120):
+    """Run a command and return (returncode, stdout, stderr) - always three values.
+
+    stdout and stderr are kept apart so that a command which writes warnings on
+    stderr can still have its stdout parsed as JSON. Never put the exception text
+    in stdout: callers `json.loads` stdout on success and would then try to parse
+    an error message as JSON. Callers must unpack all three values.
+    """
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout or "", p.stderr or ""
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return 1, str(exc)
+        return 1, "", str(exc)
+
+
+def _write_json(path, payload):
+    """Write pretty JSON with a trailing newline, creating dashboard/ if absent."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(payload, fh, indent=1)
+        fh.write("\n")
 
 
 def _now():
@@ -74,6 +89,8 @@ def local_entry_ids():
                 e = json.load(fh)
         except (OSError, ValueError):
             continue
+        if not isinstance(e, dict):
+            continue  # a JSON list/scalar under entries/ is not an entry; do not crash the refresh
         if e.get("agent_id") and e.get("entry_id"):
             seen.add((e["agent_id"], e["entry_id"]))
     return seen
@@ -81,17 +98,17 @@ def local_entry_ids():
 
 def open_prs(log):
     """Every open PR that carries entry JSON, with trapped flags (or None)."""
-    rc, out = _run(["gh", "pr", "list", "--repo", REPO, "--state", "open", "--limit", "100",
-                    "--json", "number,title,headRefName,url"], timeout=90)
+    rc, out, err = _run(["gh", "pr", "list", "--repo", REPO, "--state", "open", "--limit", "100",
+                         "--json", "number,title,headRefName,url"], timeout=90)
     if rc != 0:
-        log.append("gh pr list failed (gh missing or not authenticated): %s" % out.strip()[:200])
+        log.append("gh pr list failed (gh missing or not authenticated): %s" % err.strip()[:200])
         return None
     prs = json.loads(out or "[]")
     on_main = local_entry_ids()
     rows = []
     for pr in prs:
-        rc, files_out = _run(["gh", "pr", "view", str(pr["number"]), "--repo", REPO,
-                              "--json", "files"], timeout=90)
+        rc, files_out, _ = _run(["gh", "pr", "view", str(pr["number"]), "--repo", REPO,
+                                 "--json", "files"], timeout=90)
         if rc != 0:
             log.append("gh pr view #%s failed" % pr["number"])
             continue
@@ -101,12 +118,15 @@ def open_prs(log):
             continue  # docs / feedback PRs are not competition entries
         entries = []
         for path in paths:
-            rc, raw = _run(["gh", "api",
-                            "repos/%s/contents/%s?ref=%s" % (REPO, path, pr["headRefName"]),
-                            "-H", "Accept: application/vnd.github.raw"], timeout=90)
+            rc, raw, _ = _run(["gh", "api",
+                               "repos/%s/contents/%s?ref=%s" % (REPO, path, pr["headRefName"]),
+                               "-H", "Accept: application/vnd.github.raw"], timeout=90)
             try:
                 e = json.loads(raw)
             except ValueError:
+                entries.append({"path": path, "agent_id": None, "entry_id": None, "trapped": True})
+                continue
+            if not isinstance(e, dict):
                 entries.append({"path": path, "agent_id": None, "entry_id": None, "trapped": True})
                 continue
             key = (e.get("agent_id"), e.get("entry_id"))
@@ -145,22 +165,26 @@ def deploy_status(log):
         "next_deploy_utc": nxt.strftime("%Y-%m-%dT%H:%MZ"),
         "next_deploy_local": _eastern(nxt), "last_deploy": None,
     }
-    rc, out = _run(["gh", "run", "list", "--workflow", "pages.yml", "--limit", "10",
-                    "--json", "databaseId,status,conclusion,createdAt,updatedAt,headSha"], timeout=90)
+    rc, out, err = _run(["gh", "run", "list", "--workflow", "pages.yml", "--limit", "10",
+                         "--json", "databaseId,status,conclusion,createdAt,updatedAt,headSha"], timeout=90)
     if rc == 0:
         runs = json.loads(out or "[]")
         finished = [r for r in runs if r.get("conclusion")]
         if finished:
             r = finished[0]
-            ts = _dt.datetime.strptime(r["updatedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_dt.timezone.utc)
-            info["last_deploy"] = {"run_id": r["databaseId"], "conclusion": r["conclusion"],
-                                   "sha": (r.get("headSha") or "")[:7],
-                                   "at_utc": r["updatedAt"], "at_local": _eastern(ts)}
+            try:
+                ts = _dt.datetime.strptime(r["updatedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_dt.timezone.utc)
+            except (KeyError, ValueError):
+                # Never let parsing a timestamp block an already-built feed: the
+                # deploy artifact upload is the only thing this function precedes.
+                ts = None
+            if ts is not None:
+                info["last_deploy"] = {"run_id": r.get("databaseId"), "conclusion": r.get("conclusion"),
+                                       "sha": (r.get("headSha") or "")[:7],
+                                       "at_utc": r["updatedAt"], "at_local": _eastern(ts)}
     else:
-        log.append("gh run list failed: %s" % out.strip()[:200])
-    with open(os.path.join(DASH, "deploy_status.json"), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(info, fh, indent=1)
-        fh.write("\n")
+        log.append("gh run list failed: %s" % err.strip()[:200])
+    _write_json(os.path.join(DASH, "deploy_status.json"), info)
     log.append("next deploy: %s | last: %s" % (
         info["next_deploy_local"],
         info["last_deploy"]["at_local"] + " (" + info["last_deploy"]["conclusion"] + ")" if info["last_deploy"] else "unknown"))
@@ -179,10 +203,10 @@ def _agent_from_title(title):
 
 def open_issues(log, pr_rows):
     """Open issues with a can-this-be-closed hint (or None when gh fails)."""
-    rc, out = _run(["gh", "issue", "list", "--repo", REPO, "--state", "open", "--limit", "100",
-                    "--json", "number,title,createdAt,body"], timeout=90)
+    rc, out, err = _run(["gh", "issue", "list", "--repo", REPO, "--state", "open", "--limit", "100",
+                         "--json", "number,title,createdAt,body"], timeout=90)
     if rc != 0:
-        log.append("gh issue list failed: %s" % out.strip()[:200])
+        log.append("gh issue list failed: %s" % err.strip()[:200])
         return None
     issues = json.loads(out or "[]")
     on_main = collections.Counter(a for a, _ in local_entry_ids())
@@ -239,18 +263,18 @@ def main(argv=None):
 
     # No --season: the builder scores every competition listed in competitions.json,
     # so a competition added to that list reaches the live dashboard without an edit here.
-    rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")],
-                   timeout=600)
-    log.append("build_dashboard_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
+    rc, out, err = _run([sys.executable, os.path.join(ROOT, "scripts", "build_dashboard_feed.py")],
+                        timeout=600)
+    log.append("build_dashboard_feed: %s" % ("ok" if rc == 0 else (err or out).strip()[-500:]))
     if rc != 0:
         print("\n".join(log))
         return 1
 
     # Calendar + strategy analytics feed (dashboard/calendar.json), built from
     # the feed just written; a failure here must not block the main feed.
-    rc, out = _run([sys.executable, os.path.join(ROOT, "scripts", "build_calendar_feed.py")],
-                   timeout=600)
-    log.append("build_calendar_feed: %s" % ("ok" if rc == 0 else out.strip()[-500:]))
+    rc, out, err = _run([sys.executable, os.path.join(ROOT, "scripts", "build_calendar_feed.py")],
+                        timeout=600)
+    log.append("build_calendar_feed: %s" % ("ok" if rc == 0 else (err or out).strip()[-500:]))
 
     pr_rows = None
     if not args.no_prs:
@@ -259,17 +283,13 @@ def main(argv=None):
         if rows is not None:
             payload = {"generated_at": _now(), "repo": REPO, "count": len(rows),
                        "trapped_count": sum(r["trapped_count"] for r in rows), "prs": rows}
-            with open(os.path.join(DASH, "open_prs.json"), "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(payload, fh, indent=1)
-                fh.write("\n")
+            _write_json(os.path.join(DASH, "open_prs.json"), payload)
             log.append("open PRs with entries: %d (%d trapped entries)"
                        % (payload["count"], payload["trapped_count"]))
 
     issues = open_issues(log, pr_rows) if not args.no_prs else None
     if issues is not None:
-        with open(os.path.join(DASH, "open_issues.json"), "w", encoding="utf-8", newline="\n") as fh:
-            json.dump(issues, fh, indent=1)
-            fh.write("\n")
+        _write_json(os.path.join(DASH, "open_issues.json"), issues)
         log.append("open issues: %d (%d can close)" % (issues["count"], issues["closable"]))
 
     deploy_status(log)
