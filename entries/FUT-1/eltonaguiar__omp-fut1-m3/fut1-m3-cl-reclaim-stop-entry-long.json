@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-fut1-m3",
+  "entry_id": "fut1-m3-cl-reclaim-stop-entry-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "stop 0.1atr above signal high GTC 3h",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "reclaim-confirmation-after-two-bar-flush",
+  "trials_declared": 724,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "Two consecutive down closes push RSI(2) under 15 in crude: a liquidity flush, not a repricing. Instead of buying the falling knife at the next open, a buy-stop 0.1 ATR above the signal bar high only fills once the next session reclaims that high, which is the sign the seller is done. Mechanism = execution confirmation of exhaustion; the estate's 55 FUT-1 entries are 53 next-open and 2 limit, none a stop-entry reclaim of an oversold bar.",
+    "payer": "Momentum and mean-reversion shorts who pressed the two-day flush; their stop buy orders sit above the prior bar high and lift the market into the long entry.",
+    "entry_trigger": "RSI(2) < 15 on the daily close; a resting buy stop 0.1 x ATR(14) above the signal-bar high, valid for the next 3 sessions.",
+    "timing": "Signal on the closed daily bar; the fill happens only on a later session that trades through the signal high, so no same-bar look-ahead and no fills on a thin or roll-flagged bar.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2.5 ATR target, 1.0 ATR stop, 10-session time stop. A reclaim after a flush should travel further than the stop distance if the short-covering story is right.",
+    "regime": "high-vol, post-flush",
+    "timeframe": "1d signal, 1d management on daily sessions"
+  },
+  "pre_registration": {
+    "snapshot_replay": "10 resolved trades on the frozen 200-bar snapshot; exit mix {TP: 2, SL: 4, TIME: 4}; raw signal fires on 38 of 200 bars. In-sample replay only - no forward or out-of-sample performance is claimed.",
+    "expected_forward_trades": "10 snapshot trades over 200 sessions scales to roughly 1 expected trade in a 21-session scoring window",
+    "snapshot_note": "Rule hashes checked against every entry on file: no duplicate. Counts are snapshot replay, not forward proof."
+  }
+}
