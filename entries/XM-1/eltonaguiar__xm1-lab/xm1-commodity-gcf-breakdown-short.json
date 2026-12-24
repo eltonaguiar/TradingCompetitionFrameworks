@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/xm1-lab",
+  "entry_id": "xm1-commodity-gcf-breakdown-short",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "GC=F",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "xm1-gold-short-breakdown-unadjusted-contract",
+  "trials_declared": 1849,
+  "trials_scope": "1849 configurations replayed in this lab, counted once each after de-duplication (enumerated by trial_union() in build_entries.py and executed end-to-end by trials_audit.py). By symbol: TLT 152, IEF 52, GC=F 48, GLD 66, SPY 246, QQQ 178, MSFT 35, NVDA 43, AAPL 16, BTCUSDT 198, ETHUSDT 228, SOLUSDT 192, DOGEUSDT 66, EURUSD 133, GBPUSD 98, USDJPY 98. By trigger: 793 breakouts, 514 EMA crosses, 446 indicator cells (RSI/ATR thresholds and the always-on SMA gate), 96 funding-carry cells, of which 452 are filter-bearing (the breadth grid declared for entry 4). The 20 digest rows of REPORT.md \u00a74 are not in this count: replaying someone else's filed rule is verification, not a trial. This entry's own leg is the 114 GC=F and GLD cells: 84 breakouts, 12 EMA crosses, 18 indicator cells. Nothing else is dropped from the count because a variant looked bad.",
+  "kill_criterion": "Kill if n = 0 on the snapshot; kill if the 10-bar-low trigger fires on more than 50% of bars; kill if live paper n >= 25 and mean net at 6.32 bp is <= 0; kill if a contract roll gap rather than a level break accounts for the largest single trade.",
+  "justification": {
+    "why": "Gold futures break under their 10-bar low and keep going because the marginal long is a momentum or trend follower sized to the recent range, not a physical hedger: losing the short-term floor forces the same crowd out on the same signal. The short lookback is deliberate, since the 10-bar low is where intraweek length actually carries its risk. GC=F here is an unadjusted continuous contract with zero roll_flag and zero thin_flag bars in this snapshot, so a roll gap would be indistinguishable from a level break; that basis risk is the known cost of the only gold series the season offers. The digest's three COMMODITY rows are all CL=F energy longs, so this is a different contract and the opposite side.",
+    "payer": "Momentum longs and dip-buyers stacked just above the 10-bar low, plus short-dated call owners who sell the future to cut delta once the level goes. Their liquidation of length is the paper a short takes.",
+    "entry_trigger": "GC=F closes below the lowest low of the prior 10 bars (breakout lookback 10); entry at the next bar open.",
+    "timing": "signal is read on the closed bar; the order fills at the next bar's open, so there is no same-bar look-ahead and no fill on a padded or thin bar",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+    "exit_logic": "Take profit 2.0 x ATR(14), stop 1.0 x ATR(14), 10-bar time stop.",
+    "regime": "trend (commodity momentum break on an unadjusted continuous contract)",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}
