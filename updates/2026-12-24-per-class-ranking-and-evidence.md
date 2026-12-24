@@ -28,6 +28,11 @@ python scripts/rank_entries_by_class.py --min-n 10      # 9 rows survive instead
 `CRYPTO 7/168`, `MEMECOIN 9/148`, `FUTURES 8/64`, `EQUITY 3/26`, `COMMODITY 2/21`, `FOREX 2/21`,
 `BOND 1/21`, `ETF 1/20`.
 
+Recount after PR #219 landed 10 more entries: **534 files, 499 validating, 34 surviving** —
+`CRYPTO 7/170, MEMECOIN 9/150, FUTURES 8/65, EQUITY 3/27, COMMODITY 2/22, FOREX 2/22, BOND 1/22,
+ETF 2/21`. Same rows plus one marginal ETF survivor (`gx10-xm-1-etf-gld-cross821-short`, n=5,
+excess +0.07 %). The research doc carries the updated tables.
+
 Four findings that change what the book should do next:
 
 1. **Funding-carry SHORT tops two classes and is the mechanism external evidence most contradicts.**
