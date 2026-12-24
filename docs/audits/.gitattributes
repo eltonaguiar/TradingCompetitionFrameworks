@@ -1,0 +1,2 @@
+# Audit documents: stored bytes must equal worktree bytes (see research/.gitattributes).
+*.md -text

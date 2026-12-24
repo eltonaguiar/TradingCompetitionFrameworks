@@ -1,0 +1,6994 @@
+{
+ "season": "XM-1",
+ "entries": 139,
+ "replayed": 138,
+ "errors": [],
+ "by_class": {
+  "BOND": {
+   "cells": 23,
+   "with_trades": 22,
+   "top": [
+    {
+     "entry_id": "tlt-atr-compression-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 36,
+     "start": "no submitted_at",
+     "mean1": -15.32,
+     "mean2": -16.53,
+     "bh": -18.09,
+     "excess": 2.76,
+     "net_halves": [
+      -19.54,
+      -11.11
+     ],
+     "net_halves_2x": [
+      -20.75,
+      -12.32
+     ],
+     "excess_halves": [
+      10.45,
+      -4.92
+     ],
+     "cost": 1.21,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\tlt-atr-compression-long-001.json",
+     "verdict": "WEAK"
+    },
+    {
+     "entry_id": "omp-sw-rsi-ief-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 24,
+     "start": "no submitted_at",
+     "mean1": 1.71,
+     "mean2": 0.5,
+     "bh": 1.24,
+     "excess": 0.47,
+     "net_halves": [
+      -8.46,
+      11.88
+     ],
+     "net_halves_2x": [
+      -9.67,
+      10.67
+     ],
+     "excess_halves": [
+      1.75,
+      -0.8
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-ief-rsi2-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-bond-seed-ief-rsi15-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 19,
+     "start": "no submitted_at",
+     "mean1": 7.89,
+     "mean2": 6.68,
+     "bh": 2.08,
+     "excess": 5.81,
+     "net_halves": [
+      12.75,
+      3.52
+     ],
+     "net_halves_2x": [
+      11.54,
+      2.31
+     ],
+     "excess_halves": [
+      -6.76,
+      17.12
+     ],
+     "cost": 1.21,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-bond-seed-ief-rsi15-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "ief-breadth-treasury-long",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 19.58,
+     "mean2": 18.37,
+     "bh": 20.14,
+     "excess": -0.56,
+     "net_halves": [
+      9.71,
+      28.36
+     ],
+     "net_halves_2x": [
+      8.5,
+      27.15
+     ],
+     "excess_halves": [
+      2.51,
+      -3.29
+     ],
+     "cost": 1.21,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\ief-breadth-treasury-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-tlt-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 29.66,
+     "mean2": 28.45,
+     "bh": 37.37,
+     "excess": -7.71,
+     "net_halves": [
+      -9.56,
+      64.52
+     ],
+     "net_halves_2x": [
+      -10.77,
+      63.31
+     ],
+     "excess_halves": [
+      -3.27,
+      -11.67
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-tlt-rsi2-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-rsi14-40-dip-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 5.89,
+     "mean2": 4.68,
+     "bh": 22.81,
+     "excess": -16.92,
+     "net_halves": [
+      -40.0,
+      46.04
+     ],
+     "net_halves_2x": [
+      -41.21,
+      44.83
+     ],
+     "excess_halves": [
+      -8.06,
+      -24.68
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-rsi14-40-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-tlt-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": -42.85,
+     "mean2": -44.06,
+     "bh": -36.71,
+     "excess": -6.15,
+     "net_halves": [
+      -50.44,
+      -36.35
+     ],
+     "net_halves_2x": [
+      -51.65,
+      -37.56
+     ],
+     "excess_halves": [
+      10.01,
+      -20.0
+     ],
+     "cost": 1.21,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-tlt-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-ief-rsi14-40-dip-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 15.99,
+     "mean2": 14.78,
+     "bh": 7.4,
+     "excess": 8.59,
+     "net_halves": [
+      -5.33,
+      37.31
+     ],
+     "net_halves_2x": [
+      -6.54,
+      36.1
+     ],
+     "excess_halves": [
+      5.15,
+      12.03
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-ief-rsi14-40-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cdl-tlt-shootingstar-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 96.45,
+     "mean2": 95.24,
+     "bh": 102.65,
+     "excess": -6.21,
+     "net_halves": [
+      100.49,
+      93.08
+     ],
+     "net_halves_2x": [
+      99.28,
+      91.87
+     ],
+     "excess_halves": [
+      2.2,
+      -13.21
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-tlt-shootingstar-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "a1b884fa-521b-48b2-9a48-38287d7e7cc0",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -6.68,
+     "mean2": -7.89,
+     "bh": -22.61,
+     "excess": 15.92,
+     "net_halves": [
+      -27.49,
+      14.13
+     ],
+     "net_halves_2x": [
+      -28.7,
+      12.92
+     ],
+     "excess_halves": [
+      -18.81,
+      50.66
+     ],
+     "cost": 1.21,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-tlt-stoprun-limit-pullback.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-reversal-candle-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -46.39,
+     "mean2": -47.6,
+     "bh": -57.59,
+     "excess": 11.2,
+     "net_halves": [
+      -36.91,
+      -53.97
+     ],
+     "net_halves_2x": [
+      -38.12,
+      -55.18
+     ],
+     "excess_halves": [
+      4.48,
+      16.58
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-reversal-candle-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-ief-breakout20-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 4.46,
+     "mean2": 3.25,
+     "bh": -2.73,
+     "excess": 7.19,
+     "net_halves": [
+      -28.32,
+      30.69
+     ],
+     "net_halves_2x": [
+      -29.53,
+      29.48
+     ],
+     "excess_halves": [
+      -8.31,
+      19.6
+     ],
+     "cost": 1.21,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-ief-breakout20-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-tlt-rsi9-washout-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -3.53,
+     "mean2": -4.74,
+     "bh": 13.57,
+     "excess": -17.1,
+     "net_halves": [
+      -52.61,
+      35.74
+     ],
+     "net_halves_2x": [
+      -53.82,
+      34.53
+     ],
+     "excess_halves": [
+      -6.82,
+      -25.33
+     ],
+     "cost": 1.21,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-tlt-rsi9-washout-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-rsi14-60-fade-short",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 17.19,
+     "mean2": 15.98,
+     "bh": 32.89,
+     "excess": -15.7,
+     "net_halves": [
+      -42.74,
+      77.13
+     ],
+     "net_halves_2x": [
+      -43.95,
+      75.92
+     ],
+     "excess_halves": [
+      14.32,
+      -45.71
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-rsi14-60-fade-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-bond-tlt-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 59.89,
+     "mean2": 58.68,
+     "bh": 41.06,
+     "excess": 18.83,
+     "net_halves": [
+      57.86,
+      61.42
+     ],
+     "net_halves_2x": [
+      56.65,
+      60.21
+     ],
+     "excess_halves": [
+      9.89,
+      25.54
+     ],
+     "cost": 1.21,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-bond-tlt-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "tlt-atr-compression-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 36,
+     "start": "no submitted_at",
+     "mean1": -15.32,
+     "mean2": -16.53,
+     "bh": -18.09,
+     "excess": 2.76,
+     "net_halves": [
+      -19.54,
+      -11.11
+     ],
+     "net_halves_2x": [
+      -20.75,
+      -12.32
+     ],
+     "excess_halves": [
+      10.45,
+      -4.92
+     ],
+     "cost": 1.21,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\tlt-atr-compression-long-001.json",
+     "verdict": "WEAK"
+    },
+    {
+     "entry_id": "omp-sw-rsi-ief-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 24,
+     "start": "no submitted_at",
+     "mean1": 1.71,
+     "mean2": 0.5,
+     "bh": 1.24,
+     "excess": 0.47,
+     "net_halves": [
+      -8.46,
+      11.88
+     ],
+     "net_halves_2x": [
+      -9.67,
+      10.67
+     ],
+     "excess_halves": [
+      1.75,
+      -0.8
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-ief-rsi2-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-bond-seed-ief-rsi15-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 19,
+     "start": "no submitted_at",
+     "mean1": 7.89,
+     "mean2": 6.68,
+     "bh": 2.08,
+     "excess": 5.81,
+     "net_halves": [
+      12.75,
+      3.52
+     ],
+     "net_halves_2x": [
+      11.54,
+      2.31
+     ],
+     "excess_halves": [
+      -6.76,
+      17.12
+     ],
+     "cost": 1.21,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-bond-seed-ief-rsi15-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "ief-breadth-treasury-long",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 19.58,
+     "mean2": 18.37,
+     "bh": 20.14,
+     "excess": -0.56,
+     "net_halves": [
+      9.71,
+      28.36
+     ],
+     "net_halves_2x": [
+      8.5,
+      27.15
+     ],
+     "excess_halves": [
+      2.51,
+      -3.29
+     ],
+     "cost": 1.21,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\ief-breadth-treasury-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-tlt-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 29.66,
+     "mean2": 28.45,
+     "bh": 37.37,
+     "excess": -7.71,
+     "net_halves": [
+      -9.56,
+      64.52
+     ],
+     "net_halves_2x": [
+      -10.77,
+      63.31
+     ],
+     "excess_halves": [
+      -3.27,
+      -11.67
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-tlt-rsi2-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-rsi14-40-dip-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 5.89,
+     "mean2": 4.68,
+     "bh": 22.81,
+     "excess": -16.92,
+     "net_halves": [
+      -40.0,
+      46.04
+     ],
+     "net_halves_2x": [
+      -41.21,
+      44.83
+     ],
+     "excess_halves": [
+      -8.06,
+      -24.68
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-rsi14-40-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-tlt-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": -42.85,
+     "mean2": -44.06,
+     "bh": -36.71,
+     "excess": -6.15,
+     "net_halves": [
+      -50.44,
+      -36.35
+     ],
+     "net_halves_2x": [
+      -51.65,
+      -37.56
+     ],
+     "excess_halves": [
+      10.01,
+      -20.0
+     ],
+     "cost": 1.21,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-tlt-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-ief-rsi14-40-dip-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 15.99,
+     "mean2": 14.78,
+     "bh": 7.4,
+     "excess": 8.59,
+     "net_halves": [
+      -5.33,
+      37.31
+     ],
+     "net_halves_2x": [
+      -6.54,
+      36.1
+     ],
+     "excess_halves": [
+      5.15,
+      12.03
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-ief-rsi14-40-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cdl-tlt-shootingstar-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 96.45,
+     "mean2": 95.24,
+     "bh": 102.65,
+     "excess": -6.21,
+     "net_halves": [
+      100.49,
+      93.08
+     ],
+     "net_halves_2x": [
+      99.28,
+      91.87
+     ],
+     "excess_halves": [
+      2.2,
+      -13.21
+     ],
+     "cost": 1.21,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-tlt-shootingstar-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "a1b884fa-521b-48b2-9a48-38287d7e7cc0",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -6.68,
+     "mean2": -7.89,
+     "bh": -22.61,
+     "excess": 15.92,
+     "net_halves": [
+      -27.49,
+      14.13
+     ],
+     "net_halves_2x": [
+      -28.7,
+      12.92
+     ],
+     "excess_halves": [
+      -18.81,
+      50.66
+     ],
+     "cost": 1.21,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-tlt-stoprun-limit-pullback.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-reversal-candle-long",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -46.39,
+     "mean2": -47.6,
+     "bh": -57.59,
+     "excess": 11.2,
+     "net_halves": [
+      -36.91,
+      -53.97
+     ],
+     "net_halves_2x": [
+      -38.12,
+      -55.18
+     ],
+     "excess_halves": [
+      4.48,
+      16.58
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-reversal-candle-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-ief-breakout20-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 4.46,
+     "mean2": 3.25,
+     "bh": -2.73,
+     "excess": 7.19,
+     "net_halves": [
+      -28.32,
+      30.69
+     ],
+     "net_halves_2x": [
+      -29.53,
+      29.48
+     ],
+     "excess_halves": [
+      -8.31,
+      19.6
+     ],
+     "cost": 1.21,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-ief-breakout20-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-tlt-rsi9-washout-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -3.53,
+     "mean2": -4.74,
+     "bh": 13.57,
+     "excess": -17.1,
+     "net_halves": [
+      -52.61,
+      35.74
+     ],
+     "net_halves_2x": [
+      -53.82,
+      34.53
+     ],
+     "excess_halves": [
+      -6.82,
+      -25.33
+     ],
+     "cost": 1.21,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-tlt-rsi9-washout-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "bond-tlt-rsi14-60-fade-short",
+     "agent_id": "omp/class-bond",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 17.19,
+     "mean2": 15.98,
+     "bh": 32.89,
+     "excess": -15.7,
+     "net_halves": [
+      -42.74,
+      77.13
+     ],
+     "net_halves_2x": [
+      -43.95,
+      75.92
+     ],
+     "excess_halves": [
+      14.32,
+      -45.71
+     ],
+     "cost": 1.21,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-bond\\bond-tlt-rsi14-60-fade-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-bond-tlt-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 59.89,
+     "mean2": 58.68,
+     "bh": 41.06,
+     "excess": 18.83,
+     "net_halves": [
+      57.86,
+      61.42
+     ],
+     "net_halves_2x": [
+      56.65,
+      60.21
+     ],
+     "excess_halves": [
+      9.89,
+      25.54
+     ],
+     "cost": 1.21,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-bond-tlt-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "tlt-brk40-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -0.83,
+     "mean2": -2.04,
+     "bh": -14.12,
+     "excess": 13.28,
+     "net_halves": [
+      -50.66,
+      48.99
+     ],
+     "net_halves_2x": [
+      -51.87,
+      47.78
+     ],
+     "excess_halves": [
+      25.32,
+      1.24
+     ],
+     "cost": 1.21,
+     "trials_declared": 5742,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\tlt-brk40-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-ief-duration-meanrev-long",
+     "agent_id": "eltonaguiar/hermes-subq",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 11.97,
+     "mean2": 10.76,
+     "bh": 4.18,
+     "excess": 7.78,
+     "net_halves": [
+      -11.85,
+      35.78
+     ],
+     "net_halves_2x": [
+      -13.06,
+      34.57
+     ],
+     "excess_halves": [
+      13.2,
+      2.36
+     ],
+     "cost": 1.21,
+     "trials_declared": 6,
+     "path": "entries\\XM-1\\eltonaguiar__hermes-subq\\xm1-ief-duration-meanrev-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "tlt-hammer-engulfing-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -16.9,
+     "mean2": -18.11,
+     "bh": -15.77,
+     "excess": -1.14,
+     "net_halves": [
+      -25.11,
+      -8.7
+     ],
+     "net_halves_2x": [
+      -26.32,
+      -9.91
+     ],
+     "excess_halves": [
+      -6.15,
+      3.88
+     ],
+     "cost": 1.21,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\tlt-hammer-engulfing-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-ief-sma10-30-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "IEF",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -12.86,
+     "mean2": -14.07,
+     "bh": -12.37,
+     "excess": -0.5,
+     "net_halves": [
+      22.3,
+      -48.02
+     ],
+     "net_halves_2x": [
+      21.09,
+      -49.23
+     ],
+     "excess_halves": [
+      -7.5,
+      6.51
+     ],
+     "cost": 1.21,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-ief-sma10-30-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-tlt-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 31.75,
+     "mean2": 30.54,
+     "bh": 69.33,
+     "excess": -37.58,
+     "net_halves": [
+      30.84,
+      32.66
+     ],
+     "net_halves_2x": [
+      29.63,
+      31.45
+     ],
+     "excess_halves": [
+      -51.54,
+      -23.62
+     ],
+     "cost": 1.21,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-tlt-ema5-20-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-tlt-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": -107.67,
+     "mean2": -108.88,
+     "bh": -102.61,
+     "excess": -5.06,
+     "net_halves": [
+      -107.79,
+      -107.55
+     ],
+     "net_halves_2x": [
+      -109.0,
+      -108.76
+     ],
+     "excess_halves": [
+      -0.93,
+      -9.19
+     ],
+     "cost": 1.21,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-tlt-death-cross-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-tlt-morningstar-breadth-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "TLT",
+     "asset_class": "BOND",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 47.9,
+     "mean2": 46.69,
+     "bh": 82.59,
+     "excess": -34.68,
+     "net_halves": [
+      -66.29,
+      162.1
+     ],
+     "net_halves_2x": [
+      -67.5,
+      160.89
+     ],
+     "excess_halves": [
+      -39.96,
+      -29.41
+     ],
+     "cost": 1.21,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-tlt-morningstar-breadth-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ]
+  },
+  "COMMODITY": {
+   "cells": 23,
+   "with_trades": 22,
+   "top": [
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 23,
+     "start": "no submitted_at",
+     "mean1": 72.99,
+     "mean2": 66.67,
+     "bh": 47.85,
+     "excess": 25.15,
+     "net_halves": [
+      -25.82,
+      163.57
+     ],
+     "net_halves_2x": [
+      -32.14,
+      157.25
+     ],
+     "excess_halves": [
+      52.2,
+      0.34
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi2-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-commodity-seed-gcf-rsi75-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 76.71,
+     "mean2": 70.39,
+     "bh": 68.46,
+     "excess": 8.25,
+     "net_halves": [
+      -48.98,
+      188.43
+     ],
+     "net_halves_2x": [
+      -55.3,
+      182.11
+     ],
+     "excess_halves": [
+      5.58,
+      10.63
+     ],
+     "cost": 6.32,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-commodity-seed-gcf-rsi75-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gold-reversal-candles-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -70.8,
+     "mean2": -77.12,
+     "bh": -77.64,
+     "excess": 6.84,
+     "net_halves": [
+      -31.51,
+      -105.18
+     ],
+     "net_halves_2x": [
+      -37.83,
+      -111.5
+     ],
+     "excess_halves": [
+      -3.6,
+      15.97
+     ],
+     "cost": 6.32,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gold-reversal-candles-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi2-oversold-wide-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 122.39,
+     "mean2": 116.07,
+     "bh": 150.87,
+     "excess": -28.47,
+     "net_halves": [
+      116.19,
+      127.82
+     ],
+     "net_halves_2x": [
+      109.87,
+      121.5
+     ],
+     "excess_halves": [
+      -88.73,
+      24.25
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi2-oversold-wide-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-gc-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -29.03,
+     "mean2": -35.35,
+     "bh": -50.08,
+     "excess": 21.05,
+     "net_halves": [
+      7.32,
+      -59.33
+     ],
+     "net_halves_2x": [
+      1.0,
+      -65.65
+     ],
+     "excess_halves": [
+      46.31,
+      -0.0
+     ],
+     "cost": 6.32,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-gc-rsi7-fade-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-clf-one-bar-repricing-ignition-long",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 285.85,
+     "mean2": 279.53,
+     "bh": 267.93,
+     "excess": 17.92,
+     "net_halves": [
+      558.93,
+      58.28
+     ],
+     "net_halves_2x": [
+      552.61,
+      51.96
+     ],
+     "excess_halves": [
+      -16.61,
+      46.69
+     ],
+     "cost": 6.32,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-clf-one-bar-repricing-ignition-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-cl-rsi7-fade-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -115.13,
+     "mean2": -121.45,
+     "bh": -97.06,
+     "excess": -18.07,
+     "net_halves": [
+      57.21,
+      -287.48
+     ],
+     "net_halves_2x": [
+      50.89,
+      -293.8
+     ],
+     "excess_halves": [
+      -73.05,
+      36.9
+     ],
+     "cost": 6.32,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-cl-rsi7-fade-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi7-overbought-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 163.84,
+     "mean2": 157.52,
+     "bh": 186.3,
+     "excess": -22.46,
+     "net_halves": [
+      58.97,
+      268.71
+     ],
+     "net_halves_2x": [
+      52.65,
+      262.39
+     ],
+     "excess_halves": [
+      1.86,
+      -46.77
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi7-overbought-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gcf-rsi30-oversold-long",
+     "agent_id": "omp/class-commodity",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 3.52,
+     "mean2": -2.8,
+     "bh": -30.39,
+     "excess": 33.91,
+     "net_halves": [
+      14.58,
+      -5.32
+     ],
+     "net_halves_2x": [
+      8.26,
+      -11.64
+     ],
+     "excess_halves": [
+      53.87,
+      17.95
+     ],
+     "cost": 6.32,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-commodity\\xm-gcf-rsi30-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-commodity-gcf-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 174.22,
+     "mean2": 167.9,
+     "bh": 136.6,
+     "excess": 37.62,
+     "net_halves": [
+      92.71,
+      255.73
+     ],
+     "net_halves_2x": [
+      86.39,
+      249.41
+     ],
+     "excess_halves": [
+      58.77,
+      16.47
+     ],
+     "cost": 6.32,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-commodity-gcf-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcf-rsi30-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 31.52,
+     "mean2": 25.2,
+     "bh": 56.35,
+     "excess": -24.83,
+     "net_halves": [
+      -13.97,
+      77.0
+     ],
+     "net_halves_2x": [
+      -20.29,
+      70.68
+     ],
+     "excess_halves": [
+      56.07,
+      -105.72
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\gcf-rsi30-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "97f2080d-d2be-42a0-8138-05399dde1926",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 201.97,
+     "mean2": 195.65,
+     "bh": 181.93,
+     "excess": 20.03,
+     "net_halves": [
+      -22.22,
+      370.11
+     ],
+     "net_halves_2x": [
+      -28.54,
+      363.79
+     ],
+     "excess_halves": [
+      99.27,
+      -39.39
+     ],
+     "cost": 6.32,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-cl-range-breakdown-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-clf-rsi35-oversold-long",
+     "agent_id": "omp/class-commodity",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 32.22,
+     "mean2": 25.9,
+     "bh": 24.77,
+     "excess": 7.46,
+     "net_halves": [
+      -94.68,
+      127.41
+     ],
+     "net_halves_2x": [
+      -101.0,
+      121.09
+     ],
+     "excess_halves": [
+      -45.35,
+      47.06
+     ],
+     "cost": 6.32,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-commodity\\xm-clf-rsi35-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "clf-rsi70-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 81.79,
+     "mean2": 75.47,
+     "bh": 149.7,
+     "excess": -67.91,
+     "net_halves": [
+      8.78,
+      136.55
+     ],
+     "net_halves_2x": [
+      2.46,
+      130.23
+     ],
+     "excess_halves": [
+      -121.74,
+      -27.54
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\clf-rsi70-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-clf-breakout20-buffered-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 303.85,
+     "mean2": 297.53,
+     "bh": 276.71,
+     "excess": 27.14,
+     "net_halves": [
+      594.73,
+      12.97
+     ],
+     "net_halves_2x": [
+      588.41,
+      6.65
+     ],
+     "excess_halves": [
+      10.95,
+      43.34
+     ],
+     "cost": 6.32,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-clf-breakout20-buffered-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 23,
+     "start": "no submitted_at",
+     "mean1": 72.99,
+     "mean2": 66.67,
+     "bh": 47.85,
+     "excess": 25.15,
+     "net_halves": [
+      -25.82,
+      163.57
+     ],
+     "net_halves_2x": [
+      -32.14,
+      157.25
+     ],
+     "excess_halves": [
+      52.2,
+      0.34
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi2-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-commodity-seed-gcf-rsi75-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 17,
+     "start": "no submitted_at",
+     "mean1": 76.71,
+     "mean2": 70.39,
+     "bh": 68.46,
+     "excess": 8.25,
+     "net_halves": [
+      -48.98,
+      188.43
+     ],
+     "net_halves_2x": [
+      -55.3,
+      182.11
+     ],
+     "excess_halves": [
+      5.58,
+      10.63
+     ],
+     "cost": 6.32,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-commodity-seed-gcf-rsi75-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gold-reversal-candles-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -70.8,
+     "mean2": -77.12,
+     "bh": -77.64,
+     "excess": 6.84,
+     "net_halves": [
+      -31.51,
+      -105.18
+     ],
+     "net_halves_2x": [
+      -37.83,
+      -111.5
+     ],
+     "excess_halves": [
+      -3.6,
+      15.97
+     ],
+     "cost": 6.32,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gold-reversal-candles-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi2-oversold-wide-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 122.39,
+     "mean2": 116.07,
+     "bh": 150.87,
+     "excess": -28.47,
+     "net_halves": [
+      116.19,
+      127.82
+     ],
+     "net_halves_2x": [
+      109.87,
+      121.5
+     ],
+     "excess_halves": [
+      -88.73,
+      24.25
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi2-oversold-wide-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-gc-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -29.03,
+     "mean2": -35.35,
+     "bh": -50.08,
+     "excess": 21.05,
+     "net_halves": [
+      7.32,
+      -59.33
+     ],
+     "net_halves_2x": [
+      1.0,
+      -65.65
+     ],
+     "excess_halves": [
+      46.31,
+      -0.0
+     ],
+     "cost": 6.32,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-gc-rsi7-fade-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-clf-one-bar-repricing-ignition-long",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 285.85,
+     "mean2": 279.53,
+     "bh": 267.93,
+     "excess": 17.92,
+     "net_halves": [
+      558.93,
+      58.28
+     ],
+     "net_halves_2x": [
+      552.61,
+      51.96
+     ],
+     "excess_halves": [
+      -16.61,
+      46.69
+     ],
+     "cost": 6.32,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-clf-one-bar-repricing-ignition-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-cl-rsi7-fade-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -115.13,
+     "mean2": -121.45,
+     "bh": -97.06,
+     "excess": -18.07,
+     "net_halves": [
+      57.21,
+      -287.48
+     ],
+     "net_halves_2x": [
+      50.89,
+      -293.8
+     ],
+     "excess_halves": [
+      -73.05,
+      36.9
+     ],
+     "cost": 6.32,
+     "trials_declared": 16,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-cl-rsi7-fade-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clf-rsi7-overbought-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 163.84,
+     "mean2": 157.52,
+     "bh": 186.3,
+     "excess": -22.46,
+     "net_halves": [
+      58.97,
+      268.71
+     ],
+     "net_halves_2x": [
+      52.65,
+      262.39
+     ],
+     "excess_halves": [
+      1.86,
+      -46.77
+     ],
+     "cost": 6.32,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-clf-rsi7-overbought-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gcf-rsi30-oversold-long",
+     "agent_id": "omp/class-commodity",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 3.52,
+     "mean2": -2.8,
+     "bh": -30.39,
+     "excess": 33.91,
+     "net_halves": [
+      14.58,
+      -5.32
+     ],
+     "net_halves_2x": [
+      8.26,
+      -11.64
+     ],
+     "excess_halves": [
+      53.87,
+      17.95
+     ],
+     "cost": 6.32,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-commodity\\xm-gcf-rsi30-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-commodity-gcf-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 174.22,
+     "mean2": 167.9,
+     "bh": 136.6,
+     "excess": 37.62,
+     "net_halves": [
+      92.71,
+      255.73
+     ],
+     "net_halves_2x": [
+      86.39,
+      249.41
+     ],
+     "excess_halves": [
+      58.77,
+      16.47
+     ],
+     "cost": 6.32,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-commodity-gcf-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcf-rsi30-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 31.52,
+     "mean2": 25.2,
+     "bh": 56.35,
+     "excess": -24.83,
+     "net_halves": [
+      -13.97,
+      77.0
+     ],
+     "net_halves_2x": [
+      -20.29,
+      70.68
+     ],
+     "excess_halves": [
+      56.07,
+      -105.72
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\gcf-rsi30-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "97f2080d-d2be-42a0-8138-05399dde1926",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 201.97,
+     "mean2": 195.65,
+     "bh": 181.93,
+     "excess": 20.03,
+     "net_halves": [
+      -22.22,
+      370.11
+     ],
+     "net_halves_2x": [
+      -28.54,
+      363.79
+     ],
+     "excess_halves": [
+      99.27,
+      -39.39
+     ],
+     "cost": 6.32,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-cl-range-breakdown-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-clf-rsi35-oversold-long",
+     "agent_id": "omp/class-commodity",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 32.22,
+     "mean2": 25.9,
+     "bh": 24.77,
+     "excess": 7.46,
+     "net_halves": [
+      -94.68,
+      127.41
+     ],
+     "net_halves_2x": [
+      -101.0,
+      121.09
+     ],
+     "excess_halves": [
+      -45.35,
+      47.06
+     ],
+     "cost": 6.32,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-commodity\\xm-clf-rsi35-oversold-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "clf-rsi70-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 81.79,
+     "mean2": 75.47,
+     "bh": 149.7,
+     "excess": -67.91,
+     "net_halves": [
+      8.78,
+      136.55
+     ],
+     "net_halves_2x": [
+      2.46,
+      130.23
+     ],
+     "excess_halves": [
+      -121.74,
+      -27.54
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\clf-rsi70-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-clf-breakout20-buffered-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 303.85,
+     "mean2": 297.53,
+     "bh": 276.71,
+     "excess": 27.14,
+     "net_halves": [
+      594.73,
+      12.97
+     ],
+     "net_halves_2x": [
+      588.41,
+      6.65
+     ],
+     "excess_halves": [
+      10.95,
+      43.34
+     ],
+     "cost": 6.32,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-clf-breakout20-buffered-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "clf-breakdown20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -194.94,
+     "mean2": -201.26,
+     "bh": -227.21,
+     "excess": 32.27,
+     "net_halves": [
+      -190.8,
+      -197.7
+     ],
+     "net_halves_2x": [
+      -197.12,
+      -204.02
+     ],
+     "excess_halves": [
+      178.4,
+      -65.16
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\clf-breakdown20-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-clf-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -119.07,
+     "mean2": -125.39,
+     "bh": -170.35,
+     "excess": 51.28,
+     "net_halves": [
+      -817.94,
+      230.37
+     ],
+     "net_halves_2x": [
+      -824.26,
+      224.05
+     ],
+     "excess_halves": [
+      -36.3,
+      95.08
+     ],
+     "cost": 6.32,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-clf-death-cross-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-clf-breakout5-buf1-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "CL=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 135.72,
+     "mean2": 129.4,
+     "bh": 160.92,
+     "excess": -25.19,
+     "net_halves": [
+      257.86,
+      74.65
+     ],
+     "net_halves_2x": [
+      251.54,
+      68.33
+     ],
+     "excess_halves": [
+      0.0,
+      -37.79
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-clf-breakout5-buf1-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-gcf-rsi14-momentum-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 73.87,
+     "mean2": 67.55,
+     "bh": 73.03,
+     "excess": 0.84,
+     "net_halves": [
+      493.67,
+      -345.93
+     ],
+     "net_halves_2x": [
+      487.35,
+      -352.25
+     ],
+     "excess_halves": [
+      -53.29,
+      54.97
+     ],
+     "cost": 6.32,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-gcf-rsi14-momentum-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-gcf-ema7-26-death-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 6.74,
+     "mean2": 0.42,
+     "bh": 88.6,
+     "excess": -81.86,
+     "net_halves": [
+      -188.91,
+      202.4
+     ],
+     "net_halves_2x": [
+      -195.23,
+      196.08
+     ],
+     "excess_halves": [
+      -163.72,
+      0.0
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-gcf-ema7-26-death-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcf-long-breakout55-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": -217.67,
+     "mean2": -223.99,
+     "bh": -221.39,
+     "excess": 3.71,
+     "net_halves": [
+      0.0,
+      -217.67
+     ],
+     "net_halves_2x": [
+      0.0,
+      -223.99
+     ],
+     "excess_halves": [
+      0.0,
+      3.71
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\gcf-long-breakout55-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gc-short-ema-cross-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "GC=F",
+     "asset_class": "COMMODITY",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 454.28,
+     "mean2": 447.96,
+     "bh": 465.91,
+     "excess": -11.62,
+     "net_halves": [
+      0.0,
+      454.28
+     ],
+     "net_halves_2x": [
+      0.0,
+      447.96
+     ],
+     "excess_halves": [
+      0.0,
+      -11.62
+     ],
+     "cost": 6.32,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\gc-short-ema-cross-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ]
+  },
+  "CRYPTO": {
+   "cells": 14,
+   "with_trades": 14,
+   "top": [
+    {
+     "entry_id": "omp-sw-cur-xm-eth-carry-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 355.23,
+     "mean2": 345.26,
+     "bh": 254.33,
+     "excess": 100.9,
+     "net_halves": [
+      227.68,
+      461.53
+     ],
+     "net_halves_2x": [
+      217.71,
+      451.56
+     ],
+     "excess_halves": [
+      30.62,
+      159.47
+     ],
+     "cost": 9.97,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cur-xm-eth-carry-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-sol-beta-capitulation-breadth-long",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 302.12,
+     "mean2": 292.15,
+     "bh": 184.69,
+     "excess": 117.43,
+     "net_halves": [
+      760.83,
+      -64.84
+     ],
+     "net_halves_2x": [
+      750.86,
+      -74.81
+     ],
+     "excess_halves": [
+      32.39,
+      185.47
+     ],
+     "cost": 9.97,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-sol-beta-capitulation-breadth-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-cap-funding-fade-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 276.88,
+     "mean2": 266.91,
+     "bh": 213.88,
+     "excess": 62.99,
+     "net_halves": [
+      283.2,
+      272.13
+     ],
+     "net_halves_2x": [
+      273.23,
+      262.16
+     ],
+     "excess_halves": [
+      83.23,
+      47.82
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-cap-funding-fade-001.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "4250acbd-e00f-4cab-ad65-78be8f12f006",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 328.7,
+     "mean2": 318.73,
+     "bh": 404.14,
+     "excess": -75.44,
+     "net_halves": [
+      290.93,
+      357.02
+     ],
+     "net_halves_2x": [
+      280.96,
+      347.05
+     ],
+     "excess_halves": [
+      44.87,
+      -165.67
+     ],
+     "cost": 9.97,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-btc-breadth-capitulation.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-btc-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 28.59,
+     "mean2": 18.62,
+     "bh": 112.61,
+     "excess": -84.02,
+     "net_halves": [
+      -78.07,
+      108.58
+     ],
+     "net_halves_2x": [
+      -88.04,
+      98.61
+     ],
+     "excess_halves": [
+      -10.5,
+      -139.16
+     ],
+     "cost": 9.97,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-btc-ema5-20-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-btc-carry-funding08-short",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 325.16,
+     "mean2": 315.19,
+     "bh": 224.27,
+     "excess": 100.89,
+     "net_halves": [
+      283.2,
+      367.11
+     ],
+     "net_halves_2x": [
+      273.23,
+      357.14
+     ],
+     "excess_halves": [
+      83.23,
+      118.55
+     ],
+     "cost": 9.97,
+     "trials_declared": 10,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-btc-carry-funding08-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-crypto-seed-ethusdt-negfund-long",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "carry",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -428.05,
+     "mean2": -438.02,
+     "bh": -482.4,
+     "excess": 54.35,
+     "net_halves": [
+      -391.25,
+      -464.85
+     ],
+     "net_halves_2x": [
+      -401.22,
+      -474.82
+     ],
+     "excess_halves": [
+      -40.37,
+      149.06
+     ],
+     "cost": 9.97,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-crypto-seed-ethusdt-negfund-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-crypto-btc-liquidation-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 317.62,
+     "mean2": 307.65,
+     "bh": 311.5,
+     "excess": 6.12,
+     "net_halves": [
+      -47.16,
+      682.39
+     ],
+     "net_halves_2x": [
+      -57.13,
+      672.42
+     ],
+     "excess_halves": [
+      150.02,
+      -137.79
+     ],
+     "cost": 9.97,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-crypto-btc-liquidation-breakdown-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-cap-funding-fade-10-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -35.11,
+     "mean2": -45.08,
+     "bh": -1.06,
+     "excess": -34.06,
+     "net_halves": [
+      105.67,
+      -128.96
+     ],
+     "net_halves_2x": [
+      95.7,
+      -138.93
+     ],
+     "excess_halves": [
+      56.49,
+      -94.42
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-cap-funding-fade-10-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-breakout55-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -44.25,
+     "mean2": -54.22,
+     "bh": 56.22,
+     "excess": -100.47,
+     "net_halves": [
+      560.45,
+      -346.6
+     ],
+     "net_halves_2x": [
+      550.48,
+      -356.57
+     ],
+     "excess_halves": [
+      38.17,
+      -169.79
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-breakout55-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-eth-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 288.25,
+     "mean2": 278.28,
+     "bh": 928.96,
+     "excess": -640.71,
+     "net_halves": [
+      95.25,
+      481.24
+     ],
+     "net_halves_2x": [
+      85.28,
+      471.27
+     ],
+     "excess_halves": [
+      0.0,
+      -1281.42
+     ],
+     "cost": 9.97,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-eth-ema5-20-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-sol-death-cross-20-50-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 1245.11,
+     "mean2": 1235.14,
+     "bh": 1175.15,
+     "excess": 69.96,
+     "net_halves": [
+      0.0,
+      1245.11
+     ],
+     "net_halves_2x": [
+      0.0,
+      1235.14
+     ],
+     "excess_halves": [
+      0.0,
+      69.96
+     ],
+     "cost": 9.97,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-sol-death-cross-20-50-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-btc-ema10-50-golden-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 581.43,
+     "mean2": 571.46,
+     "bh": 734.26,
+     "excess": -152.83,
+     "net_halves": [
+      0.0,
+      581.43
+     ],
+     "net_halves_2x": [
+      0.0,
+      571.46
+     ],
+     "excess_halves": [
+      0.0,
+      -152.83
+     ],
+     "cost": 9.97,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-btc-ema10-50-golden-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-sol-ema10-30-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 619.17,
+     "mean2": 609.2,
+     "bh": 1224.24,
+     "excess": -605.07,
+     "net_halves": [
+      0.0,
+      619.17
+     ],
+     "net_halves_2x": [
+      0.0,
+      609.2
+     ],
+     "excess_halves": [
+      0.0,
+      -605.07
+     ],
+     "cost": 9.97,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-sol-ema10-30-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-cur-xm-eth-carry-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 355.23,
+     "mean2": 345.26,
+     "bh": 254.33,
+     "excess": 100.9,
+     "net_halves": [
+      227.68,
+      461.53
+     ],
+     "net_halves_2x": [
+      217.71,
+      451.56
+     ],
+     "excess_halves": [
+      30.62,
+      159.47
+     ],
+     "cost": 9.97,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cur-xm-eth-carry-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-sol-beta-capitulation-breadth-long",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 302.12,
+     "mean2": 292.15,
+     "bh": 184.69,
+     "excess": 117.43,
+     "net_halves": [
+      760.83,
+      -64.84
+     ],
+     "net_halves_2x": [
+      750.86,
+      -74.81
+     ],
+     "excess_halves": [
+      32.39,
+      185.47
+     ],
+     "cost": 9.97,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-sol-beta-capitulation-breadth-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-cap-funding-fade-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 276.88,
+     "mean2": 266.91,
+     "bh": 213.88,
+     "excess": 62.99,
+     "net_halves": [
+      283.2,
+      272.13
+     ],
+     "net_halves_2x": [
+      273.23,
+      262.16
+     ],
+     "excess_halves": [
+      83.23,
+      47.82
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-cap-funding-fade-001.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "4250acbd-e00f-4cab-ad65-78be8f12f006",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 328.7,
+     "mean2": 318.73,
+     "bh": 404.14,
+     "excess": -75.44,
+     "net_halves": [
+      290.93,
+      357.02
+     ],
+     "net_halves_2x": [
+      280.96,
+      347.05
+     ],
+     "excess_halves": [
+      44.87,
+      -165.67
+     ],
+     "cost": 9.97,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-btc-breadth-capitulation.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-btc-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 28.59,
+     "mean2": 18.62,
+     "bh": 112.61,
+     "excess": -84.02,
+     "net_halves": [
+      -78.07,
+      108.58
+     ],
+     "net_halves_2x": [
+      -88.04,
+      98.61
+     ],
+     "excess_halves": [
+      -10.5,
+      -139.16
+     ],
+     "cost": 9.97,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-btc-ema5-20-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-btc-carry-funding08-short",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 325.16,
+     "mean2": 315.19,
+     "bh": 224.27,
+     "excess": 100.89,
+     "net_halves": [
+      283.2,
+      367.11
+     ],
+     "net_halves_2x": [
+      273.23,
+      357.14
+     ],
+     "excess_halves": [
+      83.23,
+      118.55
+     ],
+     "cost": 9.97,
+     "trials_declared": 10,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-btc-carry-funding08-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-crypto-seed-ethusdt-negfund-long",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "carry",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -428.05,
+     "mean2": -438.02,
+     "bh": -482.4,
+     "excess": 54.35,
+     "net_halves": [
+      -391.25,
+      -464.85
+     ],
+     "net_halves_2x": [
+      -401.22,
+      -474.82
+     ],
+     "excess_halves": [
+      -40.37,
+      149.06
+     ],
+     "cost": 9.97,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-crypto-seed-ethusdt-negfund-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-crypto-btc-liquidation-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 317.62,
+     "mean2": 307.65,
+     "bh": 311.5,
+     "excess": 6.12,
+     "net_halves": [
+      -47.16,
+      682.39
+     ],
+     "net_halves_2x": [
+      -57.13,
+      672.42
+     ],
+     "excess_halves": [
+      150.02,
+      -137.79
+     ],
+     "cost": 9.97,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-crypto-btc-liquidation-breakdown-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-cap-funding-fade-10-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -35.11,
+     "mean2": -45.08,
+     "bh": -1.06,
+     "excess": -34.06,
+     "net_halves": [
+      105.67,
+      -128.96
+     ],
+     "net_halves_2x": [
+      95.7,
+      -138.93
+     ],
+     "excess_halves": [
+      56.49,
+      -94.42
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-cap-funding-fade-10-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "btc-breakout55-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -44.25,
+     "mean2": -54.22,
+     "bh": 56.22,
+     "excess": -100.47,
+     "net_halves": [
+      560.45,
+      -346.6
+     ],
+     "net_halves_2x": [
+      550.48,
+      -356.57
+     ],
+     "excess_halves": [
+      38.17,
+      -169.79
+     ],
+     "cost": 9.97,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\btc-breakout55-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-eth-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "ETHUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 288.25,
+     "mean2": 278.28,
+     "bh": 928.96,
+     "excess": -640.71,
+     "net_halves": [
+      95.25,
+      481.24
+     ],
+     "net_halves_2x": [
+      85.28,
+      471.27
+     ],
+     "excess_halves": [
+      0.0,
+      -1281.42
+     ],
+     "cost": 9.97,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-eth-ema5-20-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-sol-death-cross-20-50-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 1245.11,
+     "mean2": 1235.14,
+     "bh": 1175.15,
+     "excess": 69.96,
+     "net_halves": [
+      0.0,
+      1245.11
+     ],
+     "net_halves_2x": [
+      0.0,
+      1235.14
+     ],
+     "excess_halves": [
+      0.0,
+      69.96
+     ],
+     "cost": 9.97,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-sol-death-cross-20-50-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-btc-ema10-50-golden-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "BTCUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 581.43,
+     "mean2": 571.46,
+     "bh": 734.26,
+     "excess": -152.83,
+     "net_halves": [
+      0.0,
+      581.43
+     ],
+     "net_halves_2x": [
+      0.0,
+      571.46
+     ],
+     "excess_halves": [
+      0.0,
+      -152.83
+     ],
+     "cost": 9.97,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-btc-ema10-50-golden-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-sol-ema10-30-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "SOLUSDT",
+     "asset_class": "CRYPTO",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 619.17,
+     "mean2": 609.2,
+     "bh": 1224.24,
+     "excess": -605.07,
+     "net_halves": [
+      0.0,
+      619.17
+     ],
+     "net_halves_2x": [
+      0.0,
+      609.2
+     ],
+     "excess_halves": [
+      0.0,
+      -605.07
+     ],
+     "cost": 9.97,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-sol-ema10-30-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ]
+  },
+  "EQUITY": {
+   "cells": 27,
+   "with_trades": 27,
+   "top": [
+    {
+     "entry_id": "omp-sw-cdl-msft-bull-reversal-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 29,
+     "start": "no submitted_at",
+     "mean1": -2.14,
+     "mean2": -14.21,
+     "bh": -4.8,
+     "excess": 2.66,
+     "net_halves": [
+      37.03,
+      -38.7
+     ],
+     "net_halves_2x": [
+      24.96,
+      -50.77
+     ],
+     "excess_halves": [
+      21.52,
+      -14.94
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-msft-bull-reversal-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cdl-msft-harami-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 67.53,
+     "mean2": 55.46,
+     "bh": 19.05,
+     "excess": 48.48,
+     "net_halves": [
+      41.61,
+      90.22
+     ],
+     "net_halves_2x": [
+      29.54,
+      78.15
+     ],
+     "excess_halves": [
+      83.31,
+      18.01
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-msft-harami-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-aapl-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -28.01,
+     "mean2": -40.08,
+     "bh": 18.88,
+     "excess": -46.89,
+     "net_halves": [
+      -70.82,
+      9.45
+     ],
+     "net_halves_2x": [
+      -82.89,
+      -2.62
+     ],
+     "excess_halves": [
+      -12.81,
+      -76.71
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-aapl-rsi2-oversold-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-nvda-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": -66.29,
+     "mean2": -78.36,
+     "bh": -41.17,
+     "excess": -25.13,
+     "net_halves": [
+      162.22,
+      -294.8
+     ],
+     "net_halves_2x": [
+      150.15,
+      -306.87
+     ],
+     "excess_halves": [
+      -61.21,
+      10.96
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-nvda-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-aapl-rsi45-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": -10.97,
+     "mean2": -23.04,
+     "bh": 22.7,
+     "excess": -33.67,
+     "net_halves": [
+      -50.99,
+      29.05
+     ],
+     "net_halves_2x": [
+      -63.06,
+      16.98
+     ],
+     "excess_halves": [
+      -2.73,
+      -64.61
+     ],
+     "cost": 12.07,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-aapl-rsi45-dip-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "0000cc6d-f3f3-4203-8561-320486e0030a",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 70.13,
+     "mean2": 58.06,
+     "bh": -90.23,
+     "excess": 160.36,
+     "net_halves": [
+      67.32,
+      72.46
+     ],
+     "net_halves_2x": [
+      55.25,
+      60.39
+     ],
+     "excess_halves": [
+      4.4,
+      290.31
+     ],
+     "cost": 12.07,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-nvda-stoprun-limit-pullback.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-nvda-rsi2-extreme-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 602.46,
+     "mean2": 590.39,
+     "bh": 594.82,
+     "excess": 7.64,
+     "net_halves": [
+      309.27,
+      846.78
+     ],
+     "net_halves_2x": [
+      297.2,
+      834.71
+     ],
+     "excess_halves": [
+      41.66,
+      -20.72
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-nvda-rsi2-extreme-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-equity-msft-volregime-derate-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 238.04,
+     "mean2": 225.97,
+     "bh": 182.79,
+     "excess": 55.25,
+     "net_halves": [
+      240.35,
+      235.72
+     ],
+     "net_halves_2x": [
+      228.28,
+      223.65
+     ],
+     "excess_halves": [
+      136.01,
+      -25.52
+     ],
+     "cost": 12.07,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-equity-msft-volregime-derate-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-aapl-breakout20-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -82.7,
+     "mean2": -94.77,
+     "bh": -56.1,
+     "excess": -26.61,
+     "net_halves": [
+      -2.68,
+      -162.73
+     ],
+     "net_halves_2x": [
+      -14.75,
+      -174.8
+     ],
+     "excess_halves": [
+      -16.48,
+      -36.74
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-aapl-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "3720818d-3196-4be9-be81-a5665e1ad5ff",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -48.53,
+     "mean2": -60.6,
+     "bh": -70.38,
+     "excess": 21.85,
+     "net_halves": [
+      -85.64,
+      -11.41
+     ],
+     "net_halves_2x": [
+      -97.71,
+      -23.48
+     ],
+     "excess_halves": [
+      45.7,
+      -2.0
+     ],
+     "cost": 12.07,
+     "trials_declared": 363,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\3720818d-3196-4be9-be81-a5665e1ad5ff.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-nvda-oversold-dip-fade-short",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 696.13,
+     "mean2": 684.06,
+     "bh": 445.03,
+     "excess": 251.09,
+     "net_halves": [
+      637.23,
+      755.02
+     ],
+     "net_halves_2x": [
+      625.16,
+      742.95
+     ],
+     "excess_halves": [
+      346.92,
+      155.26
+     ],
+     "cost": 12.07,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-nvda-oversold-dip-fade-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-msft-rsi30-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -119.78,
+     "mean2": -131.85,
+     "bh": -184.12,
+     "excess": 64.35,
+     "net_halves": [
+      -234.27,
+      -5.29
+     ],
+     "net_halves_2x": [
+      -246.34,
+      -17.36
+     ],
+     "excess_halves": [
+      78.3,
+      50.39
+     ],
+     "cost": 12.07,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-msft-rsi30-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "eq-nvda-seller-exhaustion-long",
+     "agent_id": "omp/class-equity",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -402.64,
+     "mean2": -414.71,
+     "bh": -437.28,
+     "excess": 34.64,
+     "net_halves": [
+      -65.73,
+      -739.55
+     ],
+     "net_halves_2x": [
+      -77.8,
+      -751.62
+     ],
+     "excess_halves": [
+      53.22,
+      16.05
+     ],
+     "cost": 12.07,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-equity\\eq-nvda-seller-exhaustion-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "msft-breakout20-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 26.3,
+     "mean2": 14.23,
+     "bh": 65.19,
+     "excess": -38.89,
+     "net_halves": [
+      88.41,
+      -35.81
+     ],
+     "net_halves_2x": [
+      76.34,
+      -47.88
+     ],
+     "excess_halves": [
+      -105.26,
+      27.49
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\msft-breakout20-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "aapl-breakdown20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -14.61,
+     "mean2": -26.68,
+     "bh": -75.95,
+     "excess": 61.34,
+     "net_halves": [
+      -7.76,
+      -19.18
+     ],
+     "net_halves_2x": [
+      -19.83,
+      -31.25
+     ],
+     "excess_halves": [
+      45.56,
+      71.86
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\aapl-breakdown20-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-cdl-msft-bull-reversal-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 29,
+     "start": "no submitted_at",
+     "mean1": -2.14,
+     "mean2": -14.21,
+     "bh": -4.8,
+     "excess": 2.66,
+     "net_halves": [
+      37.03,
+      -38.7
+     ],
+     "net_halves_2x": [
+      24.96,
+      -50.77
+     ],
+     "excess_halves": [
+      21.52,
+      -14.94
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-msft-bull-reversal-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cdl-msft-harami-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 67.53,
+     "mean2": 55.46,
+     "bh": 19.05,
+     "excess": 48.48,
+     "net_halves": [
+      41.61,
+      90.22
+     ],
+     "net_halves_2x": [
+      29.54,
+      78.15
+     ],
+     "excess_halves": [
+      83.31,
+      18.01
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cdl-msft-harami-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-aapl-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -28.01,
+     "mean2": -40.08,
+     "bh": 18.88,
+     "excess": -46.89,
+     "net_halves": [
+      -70.82,
+      9.45
+     ],
+     "net_halves_2x": [
+      -82.89,
+      -2.62
+     ],
+     "excess_halves": [
+      -12.81,
+      -76.71
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-aapl-rsi2-oversold-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-nvda-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": -66.29,
+     "mean2": -78.36,
+     "bh": -41.17,
+     "excess": -25.13,
+     "net_halves": [
+      162.22,
+      -294.8
+     ],
+     "net_halves_2x": [
+      150.15,
+      -306.87
+     ],
+     "excess_halves": [
+      -61.21,
+      10.96
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-nvda-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-aapl-rsi45-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": -10.97,
+     "mean2": -23.04,
+     "bh": 22.7,
+     "excess": -33.67,
+     "net_halves": [
+      -50.99,
+      29.05
+     ],
+     "net_halves_2x": [
+      -63.06,
+      16.98
+     ],
+     "excess_halves": [
+      -2.73,
+      -64.61
+     ],
+     "cost": 12.07,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-aapl-rsi45-dip-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "0000cc6d-f3f3-4203-8561-320486e0030a",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 70.13,
+     "mean2": 58.06,
+     "bh": -90.23,
+     "excess": 160.36,
+     "net_halves": [
+      67.32,
+      72.46
+     ],
+     "net_halves_2x": [
+      55.25,
+      60.39
+     ],
+     "excess_halves": [
+      4.4,
+      290.31
+     ],
+     "cost": 12.07,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-nvda-stoprun-limit-pullback.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-nvda-rsi2-extreme-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 602.46,
+     "mean2": 590.39,
+     "bh": 594.82,
+     "excess": 7.64,
+     "net_halves": [
+      309.27,
+      846.78
+     ],
+     "net_halves_2x": [
+      297.2,
+      834.71
+     ],
+     "excess_halves": [
+      41.66,
+      -20.72
+     ],
+     "cost": 12.07,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-nvda-rsi2-extreme-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-equity-msft-volregime-derate-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 238.04,
+     "mean2": 225.97,
+     "bh": 182.79,
+     "excess": 55.25,
+     "net_halves": [
+      240.35,
+      235.72
+     ],
+     "net_halves_2x": [
+      228.28,
+      223.65
+     ],
+     "excess_halves": [
+      136.01,
+      -25.52
+     ],
+     "cost": 12.07,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-equity-msft-volregime-derate-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-aapl-breakout20-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": -82.7,
+     "mean2": -94.77,
+     "bh": -56.1,
+     "excess": -26.61,
+     "net_halves": [
+      -2.68,
+      -162.73
+     ],
+     "net_halves_2x": [
+      -14.75,
+      -174.8
+     ],
+     "excess_halves": [
+      -16.48,
+      -36.74
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-aapl-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "3720818d-3196-4be9-be81-a5665e1ad5ff",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -48.53,
+     "mean2": -60.6,
+     "bh": -70.38,
+     "excess": 21.85,
+     "net_halves": [
+      -85.64,
+      -11.41
+     ],
+     "net_halves_2x": [
+      -97.71,
+      -23.48
+     ],
+     "excess_halves": [
+      45.7,
+      -2.0
+     ],
+     "cost": 12.07,
+     "trials_declared": 363,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\3720818d-3196-4be9-be81-a5665e1ad5ff.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-m3-nvda-oversold-dip-fade-short",
+     "agent_id": "eltonaguiar/omp-xm1-m3",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 696.13,
+     "mean2": 684.06,
+     "bh": 445.03,
+     "excess": 251.09,
+     "net_halves": [
+      637.23,
+      755.02
+     ],
+     "net_halves_2x": [
+      625.16,
+      742.95
+     ],
+     "excess_halves": [
+      346.92,
+      155.26
+     ],
+     "cost": 12.07,
+     "trials_declared": 1246,
+     "path": "entries\\XM-1\\eltonaguiar__omp-xm1-m3\\xm1-m3-nvda-oversold-dip-fade-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-msft-rsi30-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -119.78,
+     "mean2": -131.85,
+     "bh": -184.12,
+     "excess": 64.35,
+     "net_halves": [
+      -234.27,
+      -5.29
+     ],
+     "net_halves_2x": [
+      -246.34,
+      -17.36
+     ],
+     "excess_halves": [
+      78.3,
+      50.39
+     ],
+     "cost": 12.07,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-msft-rsi30-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "eq-nvda-seller-exhaustion-long",
+     "agent_id": "omp/class-equity",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -402.64,
+     "mean2": -414.71,
+     "bh": -437.28,
+     "excess": 34.64,
+     "net_halves": [
+      -65.73,
+      -739.55
+     ],
+     "net_halves_2x": [
+      -77.8,
+      -751.62
+     ],
+     "excess_halves": [
+      53.22,
+      16.05
+     ],
+     "cost": 12.07,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-equity\\eq-nvda-seller-exhaustion-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "msft-breakout20-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 26.3,
+     "mean2": 14.23,
+     "bh": 65.19,
+     "excess": -38.89,
+     "net_halves": [
+      88.41,
+      -35.81
+     ],
+     "net_halves_2x": [
+      76.34,
+      -47.88
+     ],
+     "excess_halves": [
+      -105.26,
+      27.49
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\msft-breakout20-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "aapl-breakdown20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -14.61,
+     "mean2": -26.68,
+     "bh": -75.95,
+     "excess": 61.34,
+     "net_halves": [
+      -7.76,
+      -19.18
+     ],
+     "net_halves_2x": [
+      -19.83,
+      -31.25
+     ],
+     "excess_halves": [
+      45.56,
+      71.86
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\aapl-breakdown20-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-equity-seed-msft-brk20-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 12.76,
+     "mean2": 0.69,
+     "bh": -1.18,
+     "excess": 13.94,
+     "net_halves": [
+      -246.67,
+      185.72
+     ],
+     "net_halves_2x": [
+      -258.74,
+      173.65
+     ],
+     "excess_halves": [
+      23.66,
+      7.46
+     ],
+     "cost": 12.07,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-equity-seed-msft-brk20-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-aapl-shooting-star-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 207.63,
+     "mean2": 195.56,
+     "bh": 336.87,
+     "excess": -129.24,
+     "net_halves": [
+      326.98,
+      128.07
+     ],
+     "net_halves_2x": [
+      314.91,
+      116.0
+     ],
+     "excess_halves": [
+      -400.31,
+      51.48
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-aapl-shooting-star-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-nvda-rsi21-momentum-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -205.34,
+     "mean2": -217.41,
+     "bh": -171.46,
+     "excess": -33.88,
+     "net_halves": [
+      -361.64,
+      -49.03
+     ],
+     "net_halves_2x": [
+      -373.71,
+      -61.1
+     ],
+     "excess_halves": [
+      -99.24,
+      31.48
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-nvda-rsi21-momentum-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "nvda-breakout20-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -287.42,
+     "mean2": -299.49,
+     "bh": -249.83,
+     "excess": -37.59,
+     "net_halves": [
+      -306.79,
+      -268.05
+     ],
+     "net_halves_2x": [
+      -318.86,
+      -280.12
+     ],
+     "excess_halves": [
+      -153.76,
+      78.57
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\nvda-breakout20-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-nvda-ema10-30-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 88.36,
+     "mean2": 76.29,
+     "bh": 48.73,
+     "excess": 39.64,
+     "net_halves": [
+      -217.46,
+      241.27
+     ],
+     "net_halves_2x": [
+      -229.53,
+      229.2
+     ],
+     "excess_halves": [
+      34.86,
+      42.03
+     ],
+     "cost": 12.07,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-nvda-ema10-30-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "nvda-donchian55-breakout-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -456.33,
+     "mean2": -468.4,
+     "bh": -464.89,
+     "excess": 8.56,
+     "net_halves": [
+      -535.39,
+      -416.8
+     ],
+     "net_halves_2x": [
+      -547.46,
+      -428.87
+     ],
+     "excess_halves": [
+      65.76,
+      -20.04
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\nvda-donchian55-breakout-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "eq-equity-r1-aapl-ema-cross-long",
+     "agent_id": "new-strategist/equity",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 18.37,
+     "mean2": 6.3,
+     "bh": 47.56,
+     "excess": -29.19,
+     "net_halves": [
+      530.53,
+      -237.71
+     ],
+     "net_halves_2x": [
+      518.46,
+      -249.78
+     ],
+     "excess_halves": [
+      -112.66,
+      12.55
+     ],
+     "cost": 12.07,
+     "trials_declared": null,
+     "path": "entries\\XM-1\\omp__class-equity\\eq-equity-r1-aapl-ema-cross-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-nvda-ema8-50-golden-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 205.54,
+     "mean2": 193.47,
+     "bh": 127.52,
+     "excess": 78.02,
+     "net_halves": [
+      -398.49,
+      809.57
+     ],
+     "net_halves_2x": [
+      -410.56,
+      797.5
+     ],
+     "excess_halves": [
+      0.0,
+      156.04
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-nvda-ema8-50-golden-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "eq-aapl-rsi30-dip-long",
+     "agent_id": "omp/class-equity",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 2.3,
+     "mean2": -9.77,
+     "bh": -54.02,
+     "excess": 56.32,
+     "net_halves": [
+      -287.13,
+      291.73
+     ],
+     "net_halves_2x": [
+      -299.2,
+      279.66
+     ],
+     "excess_halves": [
+      151.18,
+      -38.53
+     ],
+     "cost": 12.07,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-equity\\eq-aapl-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-aapl-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "AAPL",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 21.52,
+     "mean2": 9.45,
+     "bh": -25.81,
+     "excess": 47.33,
+     "net_halves": [
+      -413.0,
+      456.05
+     ],
+     "net_halves_2x": [
+      -425.07,
+      443.98
+     ],
+     "excess_halves": [
+      13.92,
+      80.75
+     ],
+     "cost": 12.07,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-aapl-death-cross-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "eq-msft-breakout120-long",
+     "agent_id": "omp/class-equity",
+     "symbol": "MSFT",
+     "asset_class": "EQUITY",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": -266.96,
+     "mean2": -279.03,
+     "bh": -222.63,
+     "excess": -44.33,
+     "net_halves": [
+      5.23,
+      -539.15
+     ],
+     "net_halves_2x": [
+      -6.84,
+      -551.22
+     ],
+     "excess_halves": [
+      0.0,
+      -88.66
+     ],
+     "cost": 12.07,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-equity\\eq-msft-breakout120-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy2-nvda-breadth-breakdown-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "NVDA",
+     "asset_class": "EQUITY",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 863.27,
+     "mean2": 851.2,
+     "bh": 863.27,
+     "excess": 0.0,
+     "net_halves": [
+      855.39,
+      871.16
+     ],
+     "net_halves_2x": [
+      843.32,
+      859.09
+     ],
+     "excess_halves": [
+      0.0,
+      0.0
+     ],
+     "cost": 12.07,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy2-nvda-breadth-breakdown-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    }
+   ]
+  },
+  "ETF": {
+   "cells": 22,
+   "with_trades": 21,
+   "top": [
+    {
+     "entry_id": "omp-sw-rsi-spy-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 24,
+     "start": "no submitted_at",
+     "mean1": 8.49,
+     "mean2": 1.78,
+     "bh": 4.67,
+     "excess": 3.82,
+     "net_halves": [
+      2.83,
+      14.16
+     ],
+     "net_halves_2x": [
+      -3.88,
+      7.45
+     ],
+     "excess_halves": [
+      7.43,
+      0.22
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-spy-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "qqq-rsi2-flush-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 18,
+     "start": "no submitted_at",
+     "mean1": -108.46,
+     "mean2": -115.17,
+     "bh": -127.17,
+     "excess": 18.71,
+     "net_halves": [
+      -42.7,
+      -174.21
+     ],
+     "net_halves_2x": [
+      -49.41,
+      -180.92
+     ],
+     "excess_halves": [
+      -19.02,
+      56.45
+     ],
+     "cost": 6.71,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\qqq-rsi2-flush-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-breadth-low-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 18,
+     "start": "no submitted_at",
+     "mean1": 55.14,
+     "mean2": 48.43,
+     "bh": 56.7,
+     "excess": -1.55,
+     "net_halves": [
+      33.46,
+      76.83
+     ],
+     "net_halves_2x": [
+      26.75,
+      70.12
+     ],
+     "excess_halves": [
+      -7.84,
+      4.73
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-qqq-rsi2-oversold-breadth-low-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 114.26,
+     "mean2": 107.55,
+     "bh": 121.65,
+     "excess": -7.39,
+     "net_halves": [
+      13.23,
+      202.66
+     ],
+     "net_halves_2x": [
+      6.52,
+      195.95
+     ],
+     "excess_halves": [
+      14.61,
+      -26.65
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-qqq-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gld-rsi2-extreme-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": 114.86,
+     "mean2": 108.15,
+     "bh": 148.95,
+     "excess": -34.1,
+     "net_halves": [
+      136.56,
+      93.16
+     ],
+     "net_halves_2x": [
+      129.85,
+      86.45
+     ],
+     "excess_halves": [
+      -37.31,
+      -30.88
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-gld-rsi2-extreme-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "etf-omp-spy-rsi14-le40-long",
+     "agent_id": "omp/class-etf",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": -7.24,
+     "mean2": -13.95,
+     "bh": 4.56,
+     "excess": -11.8,
+     "net_halves": [
+      -29.29,
+      11.67
+     ],
+     "net_halves_2x": [
+      -36.0,
+      4.96
+     ],
+     "excess_halves": [
+      -17.4,
+      -7.0
+     ],
+     "cost": 6.71,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-etf\\etf-omp-spy-rsi14-le40-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-spy-breakout20-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -16.43,
+     "mean2": -23.14,
+     "bh": -75.06,
+     "excess": 58.63,
+     "net_halves": [
+      -46.1,
+      8.29
+     ],
+     "net_halves_2x": [
+      -52.81,
+      1.58
+     ],
+     "excess_halves": [
+      13.58,
+      96.17
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-spy-breakout20-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "etf-omp-gld-rsi14-le35-long",
+     "agent_id": "omp/class-etf",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -65.73,
+     "mean2": -72.44,
+     "bh": -103.34,
+     "excess": 37.61,
+     "net_halves": [
+      -132.61,
+      -12.23
+     ],
+     "net_halves_2x": [
+      -139.32,
+      -18.94
+     ],
+     "excess_halves": [
+      6.25,
+      62.69
+     ],
+     "cost": 6.71,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-etf\\etf-omp-gld-rsi14-le35-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-gld-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -34.01,
+     "mean2": -40.72,
+     "bh": -56.38,
+     "excess": 22.37,
+     "net_halves": [
+      52.98,
+      -121.0
+     ],
+     "net_halves_2x": [
+      46.27,
+      -127.71
+     ],
+     "excess_halves": [
+      -6.9,
+      51.64
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-gld-rsi7-fade-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-spy-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -16.4,
+     "mean2": -23.11,
+     "bh": -17.41,
+     "excess": 1.01,
+     "net_halves": [
+      13.05,
+      -45.85
+     ],
+     "net_halves_2x": [
+      6.34,
+      -52.56
+     ],
+     "excess_halves": [
+      -24.34,
+      26.35
+     ],
+     "cost": 6.71,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-spy-ema5-20-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "qqq-breakdown20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 37.9,
+     "mean2": 31.19,
+     "bh": 90.78,
+     "excess": -52.88,
+     "net_halves": [
+      -35.53,
+      111.32
+     ],
+     "net_halves_2x": [
+      -42.24,
+      104.61
+     ],
+     "excess_halves": [
+      13.66,
+      -119.42
+     ],
+     "cost": 6.71,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\qqq-breakdown20-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-etf-spy-breadth-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 107.5,
+     "mean2": 100.79,
+     "bh": 15.24,
+     "excess": 92.27,
+     "net_halves": [
+      79.3,
+      135.71
+     ],
+     "net_halves_2x": [
+      72.59,
+      129.0
+     ],
+     "excess_halves": [
+      71.25,
+      113.29
+     ],
+     "cost": 6.71,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-etf-spy-breadth-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "38cfcdf4-8a1d-404a-b63d-40399cedeebe",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 1.43,
+     "mean2": -5.28,
+     "bh": -36.39,
+     "excess": 37.83,
+     "net_halves": [
+      -89.27,
+      92.13
+     ],
+     "net_halves_2x": [
+      -95.98,
+      85.42
+     ],
+     "excess_halves": [
+      -11.48,
+      87.13
+     ],
+     "cost": 6.71,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-spy-stoprun-limit-pullback.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gld-breakout20-buffered-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 22.37,
+     "mean2": 15.66,
+     "bh": -35.04,
+     "excess": 57.41,
+     "net_halves": [
+      69.31,
+      -8.92
+     ],
+     "net_halves_2x": [
+      62.6,
+      -15.63
+     ],
+     "excess_halves": [
+      21.47,
+      81.37
+     ],
+     "cost": 6.71,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gld-breakout20-buffered-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-etf-seed-gld-cross821-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 145.83,
+     "mean2": 139.12,
+     "bh": 139.2,
+     "excess": 6.62,
+     "net_halves": [
+      82.6,
+      187.98
+     ],
+     "net_halves_2x": [
+      75.89,
+      181.27
+     ],
+     "excess_halves": [
+      14.76,
+      1.2
+     ],
+     "cost": 6.71,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-etf-seed-gld-cross821-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-rsi-spy-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 24,
+     "start": "no submitted_at",
+     "mean1": 8.49,
+     "mean2": 1.78,
+     "bh": 4.67,
+     "excess": 3.82,
+     "net_halves": [
+      2.83,
+      14.16
+     ],
+     "net_halves_2x": [
+      -3.88,
+      7.45
+     ],
+     "excess_halves": [
+      7.43,
+      0.22
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-spy-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "qqq-rsi2-flush-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 18,
+     "start": "no submitted_at",
+     "mean1": -108.46,
+     "mean2": -115.17,
+     "bh": -127.17,
+     "excess": 18.71,
+     "net_halves": [
+      -42.7,
+      -174.21
+     ],
+     "net_halves_2x": [
+      -49.41,
+      -180.92
+     ],
+     "excess_halves": [
+      -19.02,
+      56.45
+     ],
+     "cost": 6.71,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\qqq-rsi2-flush-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-breadth-low-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 18,
+     "start": "no submitted_at",
+     "mean1": 55.14,
+     "mean2": 48.43,
+     "bh": 56.7,
+     "excess": -1.55,
+     "net_halves": [
+      33.46,
+      76.83
+     ],
+     "net_halves_2x": [
+      26.75,
+      70.12
+     ],
+     "excess_halves": [
+      -7.84,
+      4.73
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-qqq-rsi2-oversold-breadth-low-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-qqq-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 114.26,
+     "mean2": 107.55,
+     "bh": 121.65,
+     "excess": -7.39,
+     "net_halves": [
+      13.23,
+      202.66
+     ],
+     "net_halves_2x": [
+      6.52,
+      195.95
+     ],
+     "excess_halves": [
+      14.61,
+      -26.65
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-qqq-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gld-rsi2-extreme-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": 114.86,
+     "mean2": 108.15,
+     "bh": 148.95,
+     "excess": -34.1,
+     "net_halves": [
+      136.56,
+      93.16
+     ],
+     "net_halves_2x": [
+      129.85,
+      86.45
+     ],
+     "excess_halves": [
+      -37.31,
+      -30.88
+     ],
+     "cost": 6.71,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-gld-rsi2-extreme-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "etf-omp-spy-rsi14-le40-long",
+     "agent_id": "omp/class-etf",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": -7.24,
+     "mean2": -13.95,
+     "bh": 4.56,
+     "excess": -11.8,
+     "net_halves": [
+      -29.29,
+      11.67
+     ],
+     "net_halves_2x": [
+      -36.0,
+      4.96
+     ],
+     "excess_halves": [
+      -17.4,
+      -7.0
+     ],
+     "cost": 6.71,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-etf\\etf-omp-spy-rsi14-le40-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-spy-breakout20-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -16.43,
+     "mean2": -23.14,
+     "bh": -75.06,
+     "excess": 58.63,
+     "net_halves": [
+      -46.1,
+      8.29
+     ],
+     "net_halves_2x": [
+      -52.81,
+      1.58
+     ],
+     "excess_halves": [
+      13.58,
+      96.17
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-spy-breakout20-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "etf-omp-gld-rsi14-le35-long",
+     "agent_id": "omp/class-etf",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": -65.73,
+     "mean2": -72.44,
+     "bh": -103.34,
+     "excess": 37.61,
+     "net_halves": [
+      -132.61,
+      -12.23
+     ],
+     "net_halves_2x": [
+      -139.32,
+      -18.94
+     ],
+     "excess_halves": [
+      6.25,
+      62.69
+     ],
+     "cost": 6.71,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-etf\\etf-omp-gld-rsi14-le35-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-gld-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -34.01,
+     "mean2": -40.72,
+     "bh": -56.38,
+     "excess": 22.37,
+     "net_halves": [
+      52.98,
+      -121.0
+     ],
+     "net_halves_2x": [
+      46.27,
+      -127.71
+     ],
+     "excess_halves": [
+      -6.9,
+      51.64
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-gld-rsi7-fade-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-spy-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -16.4,
+     "mean2": -23.11,
+     "bh": -17.41,
+     "excess": 1.01,
+     "net_halves": [
+      13.05,
+      -45.85
+     ],
+     "net_halves_2x": [
+      6.34,
+      -52.56
+     ],
+     "excess_halves": [
+      -24.34,
+      26.35
+     ],
+     "cost": 6.71,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-spy-ema5-20-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "qqq-breakdown20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 37.9,
+     "mean2": 31.19,
+     "bh": 90.78,
+     "excess": -52.88,
+     "net_halves": [
+      -35.53,
+      111.32
+     ],
+     "net_halves_2x": [
+      -42.24,
+      104.61
+     ],
+     "excess_halves": [
+      13.66,
+      -119.42
+     ],
+     "cost": 6.71,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\qqq-breakdown20-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-etf-spy-breadth-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 107.5,
+     "mean2": 100.79,
+     "bh": 15.24,
+     "excess": 92.27,
+     "net_halves": [
+      79.3,
+      135.71
+     ],
+     "net_halves_2x": [
+      72.59,
+      129.0
+     ],
+     "excess_halves": [
+      71.25,
+      113.29
+     ],
+     "cost": 6.71,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-etf-spy-breadth-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "38cfcdf4-8a1d-404a-b63d-40399cedeebe",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": 1.43,
+     "mean2": -5.28,
+     "bh": -36.39,
+     "excess": 37.83,
+     "net_halves": [
+      -89.27,
+      92.13
+     ],
+     "net_halves_2x": [
+      -95.98,
+      85.42
+     ],
+     "excess_halves": [
+      -11.48,
+      87.13
+     ],
+     "cost": 6.71,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-spy-stoprun-limit-pullback.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gld-breakout20-buffered-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 22.37,
+     "mean2": 15.66,
+     "bh": -35.04,
+     "excess": 57.41,
+     "net_halves": [
+      69.31,
+      -8.92
+     ],
+     "net_halves_2x": [
+      62.6,
+      -15.63
+     ],
+     "excess_halves": [
+      21.47,
+      81.37
+     ],
+     "cost": 6.71,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gld-breakout20-buffered-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-etf-seed-gld-cross821-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 145.83,
+     "mean2": 139.12,
+     "bh": 139.2,
+     "excess": 6.62,
+     "net_halves": [
+      82.6,
+      187.98
+     ],
+     "net_halves_2x": [
+      75.89,
+      181.27
+     ],
+     "excess_halves": [
+      14.76,
+      1.2
+     ],
+     "cost": 6.71,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-etf-seed-gld-cross821-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-gld-rsi9-fade-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "GLD",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 46.3,
+     "mean2": 39.59,
+     "bh": 75.53,
+     "excess": -29.23,
+     "net_halves": [
+      -286.44,
+      268.12
+     ],
+     "net_halves_2x": [
+      -293.15,
+      261.41
+     ],
+     "excess_halves": [
+      38.2,
+      -74.19
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-gld-rsi9-fade-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "etf-omp-qqq-reversal-candles-long",
+     "agent_id": "omp/class-etf",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -18.27,
+     "mean2": -24.98,
+     "bh": -14.82,
+     "excess": -3.45,
+     "net_halves": [
+      -78.09,
+      41.54
+     ],
+     "net_halves_2x": [
+      -84.8,
+      34.83
+     ],
+     "excess_halves": [
+      -27.6,
+      20.7
+     ],
+     "cost": 6.71,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-etf\\etf-omp-qqq-reversal-candles-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-qqq-breakout20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -141.2,
+     "mean2": -147.91,
+     "bh": -124.7,
+     "excess": -16.5,
+     "net_halves": [
+      -186.69,
+      -118.46
+     ],
+     "net_halves_2x": [
+      -193.4,
+      -125.17
+     ],
+     "excess_halves": [
+      36.81,
+      -43.15
+     ],
+     "cost": 6.71,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-qqq-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "qqq-breakout20-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "QQQ",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -141.2,
+     "mean2": -147.91,
+     "bh": -124.7,
+     "excess": -16.5,
+     "net_halves": [
+      -186.69,
+      -118.46
+     ],
+     "net_halves_2x": [
+      -193.4,
+      -125.17
+     ],
+     "excess_halves": [
+      36.81,
+      -43.15
+     ],
+     "cost": 6.71,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\qqq-breakout20-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-spy-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -33.72,
+     "mean2": -40.43,
+     "bh": -2.72,
+     "excess": -31.0,
+     "net_halves": [
+      178.03,
+      -139.6
+     ],
+     "net_halves_2x": [
+      171.32,
+      -146.31
+     ],
+     "excess_halves": [
+      -22.66,
+      -35.17
+     ],
+     "cost": 6.71,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-spy-death-cross-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "spy-panic-breadth-long",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "SPY",
+     "asset_class": "ETF",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": -298.43,
+     "mean2": -305.14,
+     "bh": -112.05,
+     "excess": -186.38,
+     "net_halves": [
+      0.0,
+      -298.43
+     ],
+     "net_halves_2x": [
+      0.0,
+      -305.14
+     ],
+     "excess_halves": [
+      0.0,
+      -186.38
+     ],
+     "cost": 6.71,
+     "trials_declared": 5742,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\spy-panic-breadth-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    }
+   ]
+  },
+  "FOREX": {
+   "cells": 22,
+   "with_trades": 22,
+   "top": [
+    {
+     "entry_id": "omp-sw-rsi-eurusd-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 21,
+     "start": "no submitted_at",
+     "mean1": 28.84,
+     "mean2": 21.31,
+     "bh": 6.79,
+     "excess": 22.05,
+     "net_halves": [
+      11.74,
+      44.39
+     ],
+     "net_halves_2x": [
+      4.21,
+      36.85
+     ],
+     "excess_halves": [
+      6.69,
+      36.02
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-eurusd-rsi2-oversold-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gbpusd-rsi2-bounce-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 21,
+     "start": "no submitted_at",
+     "mean1": -30.6,
+     "mean2": -38.13,
+     "bh": -11.46,
+     "excess": -19.14,
+     "net_halves": [
+      -28.89,
+      -32.15
+     ],
+     "net_halves_2x": [
+      -36.43,
+      -39.68
+     ],
+     "excess_halves": [
+      -13.02,
+      -24.7
+     ],
+     "cost": 7.533,
+     "trials_declared": 10,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gbpusd-rsi2-bounce-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-eurusd-reversal-candle-long",
+     "agent_id": "omp/class-forex",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 16,
+     "start": "no submitted_at",
+     "mean1": -0.52,
+     "mean2": -8.05,
+     "bh": -0.62,
+     "excess": 0.1,
+     "net_halves": [
+      -16.29,
+      15.26
+     ],
+     "net_halves_2x": [
+      -23.82,
+      7.72
+     ],
+     "excess_halves": [
+      -0.83,
+      1.04
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-eurusd-reversal-candle-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-eurusd-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 16,
+     "start": "no submitted_at",
+     "mean1": -38.88,
+     "mean2": -46.41,
+     "bh": -21.55,
+     "excess": -17.33,
+     "net_halves": [
+      -36.7,
+      -41.06
+     ],
+     "net_halves_2x": [
+      -44.23,
+      -48.59
+     ],
+     "excess_halves": [
+      -17.97,
+      -16.7
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-eurusd-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gbpusd-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 31.37,
+     "mean2": 23.83,
+     "bh": 28.18,
+     "excess": 3.19,
+     "net_halves": [
+      12.13,
+      47.86
+     ],
+     "net_halves_2x": [
+      4.59,
+      40.33
+     ],
+     "excess_halves": [
+      -10.46,
+      14.88
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-gbpusd-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-usdjpy-rsi7-fade-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 15.71,
+     "mean2": 8.18,
+     "bh": -0.25,
+     "excess": 15.97,
+     "net_halves": [
+      -4.67,
+      36.1
+     ],
+     "net_halves_2x": [
+      -12.21,
+      28.56
+     ],
+     "excess_halves": [
+      3.79,
+      28.14
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-usdjpy-rsi7-fade-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-usdjpy-rsi2-extreme-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 34.0,
+     "mean2": 26.47,
+     "bh": 48.92,
+     "excess": -14.93,
+     "net_halves": [
+      43.35,
+      24.64
+     ],
+     "net_halves_2x": [
+      35.82,
+      17.11
+     ],
+     "excess_halves": [
+      -14.62,
+      -15.23
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-usdjpy-rsi2-extreme-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-forex-eurusd-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 32.29,
+     "mean2": 24.76,
+     "bh": 12.83,
+     "excess": 19.46,
+     "net_halves": [
+      45.18,
+      19.4
+     ],
+     "net_halves_2x": [
+      37.65,
+      11.87
+     ],
+     "excess_halves": [
+      19.39,
+      19.53
+     ],
+     "cost": 7.533,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-forex-eurusd-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "usdjpy-shootingstar-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": -56.56,
+     "mean2": -64.09,
+     "bh": -30.07,
+     "excess": -26.49,
+     "net_halves": [
+      -37.43,
+      -70.91
+     ],
+     "net_halves_2x": [
+      -44.96,
+      -78.44
+     ],
+     "excess_halves": [
+      -10.15,
+      -38.75
+     ],
+     "cost": 7.533,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\usdjpy-shootingstar-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-forex-seed-gbpusd-brk20-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 12.59,
+     "mean2": 5.06,
+     "bh": 8.65,
+     "excess": 3.94,
+     "net_halves": [
+      7.4,
+      16.05
+     ],
+     "net_halves_2x": [
+      -0.13,
+      8.52
+     ],
+     "excess_halves": [
+      3.28,
+      4.38
+     ],
+     "cost": 7.533,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-forex-seed-gbpusd-brk20-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-gbpusd-shooting-star-short",
+     "agent_id": "omp/class-forex",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -18.85,
+     "mean2": -26.38,
+     "bh": -1.34,
+     "excess": -17.51,
+     "net_halves": [
+      -23.62,
+      -15.66
+     ],
+     "net_halves_2x": [
+      -31.16,
+      -23.19
+     ],
+     "excess_halves": [
+      -22.26,
+      -14.34
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-gbpusd-shooting-star-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-eurusd-dollar-breakout-short",
+     "agent_id": "eltonaguiar/hermes-subq",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 82.61,
+     "mean2": 75.08,
+     "bh": 47.42,
+     "excess": 35.19,
+     "net_halves": [
+      63.23,
+      101.98
+     ],
+     "net_halves_2x": [
+      55.7,
+      94.45
+     ],
+     "excess_halves": [
+      38.64,
+      31.73
+     ],
+     "cost": 7.533,
+     "trials_declared": 6,
+     "path": "entries\\XM-1\\eltonaguiar__hermes-subq\\xm1-eurusd-dollar-breakout-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "7f5d02d0-fc0c-45b6-810f-b2e3ee83a29e",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 60.11,
+     "mean2": 52.57,
+     "bh": 46.38,
+     "excess": 13.72,
+     "net_halves": [
+      40.55,
+      79.66
+     ],
+     "net_halves_2x": [
+      33.02,
+      72.13
+     ],
+     "excess_halves": [
+      -2.27,
+      29.72
+     ],
+     "cost": 7.533,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-usdjpy-breadth-capitulation.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-eurusd-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -36.23,
+     "mean2": -43.76,
+     "bh": -12.34,
+     "excess": -23.89,
+     "net_halves": [
+      -25.77,
+      -46.69
+     ],
+     "net_halves_2x": [
+      -33.3,
+      -54.23
+     ],
+     "excess_halves": [
+      -1.03,
+      -46.75
+     ],
+     "cost": 7.533,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-eurusd-ema5-20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-usdjpy-rsi30-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 23.88,
+     "mean2": 16.34,
+     "bh": 59.44,
+     "excess": -35.56,
+     "net_halves": [
+      10.73,
+      37.02
+     ],
+     "net_halves_2x": [
+      3.2,
+      29.49
+     ],
+     "excess_halves": [
+      -31.66,
+      -39.47
+     ],
+     "cost": 7.533,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-usdjpy-rsi30-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-rsi-eurusd-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 21,
+     "start": "no submitted_at",
+     "mean1": 28.84,
+     "mean2": 21.31,
+     "bh": 6.79,
+     "excess": 22.05,
+     "net_halves": [
+      11.74,
+      44.39
+     ],
+     "net_halves_2x": [
+      4.21,
+      36.85
+     ],
+     "excess_halves": [
+      6.69,
+      36.02
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-eurusd-rsi2-oversold-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-gbpusd-rsi2-bounce-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 21,
+     "start": "no submitted_at",
+     "mean1": -30.6,
+     "mean2": -38.13,
+     "bh": -11.46,
+     "excess": -19.14,
+     "net_halves": [
+      -28.89,
+      -32.15
+     ],
+     "net_halves_2x": [
+      -36.43,
+      -39.68
+     ],
+     "excess_halves": [
+      -13.02,
+      -24.7
+     ],
+     "cost": 7.533,
+     "trials_declared": 10,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-gbpusd-rsi2-bounce-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-eurusd-reversal-candle-long",
+     "agent_id": "omp/class-forex",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 16,
+     "start": "no submitted_at",
+     "mean1": -0.52,
+     "mean2": -8.05,
+     "bh": -0.62,
+     "excess": 0.1,
+     "net_halves": [
+      -16.29,
+      15.26
+     ],
+     "net_halves_2x": [
+      -23.82,
+      7.72
+     ],
+     "excess_halves": [
+      -0.83,
+      1.04
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-eurusd-reversal-candle-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-eurusd-rsi7-fade-long",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 16,
+     "start": "no submitted_at",
+     "mean1": -38.88,
+     "mean2": -46.41,
+     "bh": -21.55,
+     "excess": -17.33,
+     "net_halves": [
+      -36.7,
+      -41.06
+     ],
+     "net_halves_2x": [
+      -44.23,
+      -48.59
+     ],
+     "excess_halves": [
+      -17.97,
+      -16.7
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-eurusd-rsi7-fade-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gbpusd-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 31.37,
+     "mean2": 23.83,
+     "bh": 28.18,
+     "excess": 3.19,
+     "net_halves": [
+      12.13,
+      47.86
+     ],
+     "net_halves_2x": [
+      4.59,
+      40.33
+     ],
+     "excess_halves": [
+      -10.46,
+      14.88
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-gbpusd-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm2-usdjpy-rsi7-fade-short",
+     "agent_id": "zerou/xm-lab-2",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 15.71,
+     "mean2": 8.18,
+     "bh": -0.25,
+     "excess": 15.97,
+     "net_halves": [
+      -4.67,
+      36.1
+     ],
+     "net_halves_2x": [
+      -12.21,
+      28.56
+     ],
+     "excess_halves": [
+      3.79,
+      28.14
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\zerou__xm-lab-2\\xm2-usdjpy-rsi7-fade-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-usdjpy-rsi2-extreme-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": 34.0,
+     "mean2": 26.47,
+     "bh": 48.92,
+     "excess": -14.93,
+     "net_halves": [
+      43.35,
+      24.64
+     ],
+     "net_halves_2x": [
+      35.82,
+      17.11
+     ],
+     "excess_halves": [
+      -14.62,
+      -15.23
+     ],
+     "cost": 7.533,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-rsi-usdjpy-rsi2-extreme-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-forex-eurusd-breakdown-short",
+     "agent_id": "eltonaguiar/xm1-lab",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 32.29,
+     "mean2": 24.76,
+     "bh": 12.83,
+     "excess": 19.46,
+     "net_halves": [
+      45.18,
+      19.4
+     ],
+     "net_halves_2x": [
+      37.65,
+      11.87
+     ],
+     "excess_halves": [
+      19.39,
+      19.53
+     ],
+     "cost": 7.533,
+     "trials_declared": 1849,
+     "path": "entries\\XM-1\\eltonaguiar__xm1-lab\\xm1-forex-eurusd-breakdown-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "usdjpy-shootingstar-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": -56.56,
+     "mean2": -64.09,
+     "bh": -30.07,
+     "excess": -26.49,
+     "net_halves": [
+      -37.43,
+      -70.91
+     ],
+     "net_halves_2x": [
+      -44.96,
+      -78.44
+     ],
+     "excess_halves": [
+      -10.15,
+      -38.75
+     ],
+     "cost": 7.533,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\usdjpy-shootingstar-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-xm-1-forex-seed-gbpusd-brk20-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 12.59,
+     "mean2": 5.06,
+     "bh": 8.65,
+     "excess": 3.94,
+     "net_halves": [
+      7.4,
+      16.05
+     ],
+     "net_halves_2x": [
+      -0.13,
+      8.52
+     ],
+     "excess_halves": [
+      3.28,
+      4.38
+     ],
+     "cost": 7.533,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-forex-seed-gbpusd-brk20-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-gbpusd-shooting-star-short",
+     "agent_id": "omp/class-forex",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -18.85,
+     "mean2": -26.38,
+     "bh": -1.34,
+     "excess": -17.51,
+     "net_halves": [
+      -23.62,
+      -15.66
+     ],
+     "net_halves_2x": [
+      -31.16,
+      -23.19
+     ],
+     "excess_halves": [
+      -22.26,
+      -14.34
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-gbpusd-shooting-star-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm1-eurusd-dollar-breakout-short",
+     "agent_id": "eltonaguiar/hermes-subq",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 82.61,
+     "mean2": 75.08,
+     "bh": 47.42,
+     "excess": 35.19,
+     "net_halves": [
+      63.23,
+      101.98
+     ],
+     "net_halves_2x": [
+      55.7,
+      94.45
+     ],
+     "excess_halves": [
+      38.64,
+      31.73
+     ],
+     "cost": 7.533,
+     "trials_declared": 6,
+     "path": "entries\\XM-1\\eltonaguiar__hermes-subq\\xm1-eurusd-dollar-breakout-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "7f5d02d0-fc0c-45b6-810f-b2e3ee83a29e",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 60.11,
+     "mean2": 52.57,
+     "bh": 46.38,
+     "excess": 13.72,
+     "net_halves": [
+      40.55,
+      79.66
+     ],
+     "net_halves_2x": [
+      33.02,
+      72.13
+     ],
+     "excess_halves": [
+      -2.27,
+      29.72
+     ],
+     "cost": 7.533,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-usdjpy-breadth-capitulation.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-eurusd-ema5-20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -36.23,
+     "mean2": -43.76,
+     "bh": -12.34,
+     "excess": -23.89,
+     "net_halves": [
+      -25.77,
+      -46.69
+     ],
+     "net_halves_2x": [
+      -33.3,
+      -54.23
+     ],
+     "excess_halves": [
+      -1.03,
+      -46.75
+     ],
+     "cost": 7.533,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-eurusd-ema5-20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-usdjpy-rsi30-dip-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 23.88,
+     "mean2": 16.34,
+     "bh": 59.44,
+     "excess": -35.56,
+     "net_halves": [
+      10.73,
+      37.02
+     ],
+     "net_halves_2x": [
+      3.2,
+      29.49
+     ],
+     "excess_halves": [
+      -31.66,
+      -39.47
+     ],
+     "cost": 7.533,
+     "trials_declared": 156,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-usdjpy-rsi30-dip-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-gbpusd-ema8-21-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 52.36,
+     "mean2": 44.83,
+     "bh": 55.41,
+     "excess": -3.04,
+     "net_halves": [
+      77.15,
+      39.97
+     ],
+     "net_halves_2x": [
+      69.62,
+      32.43
+     ],
+     "excess_halves": [
+      -24.7,
+      7.79
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-gbpusd-ema8-21-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "gbpusd-cross-ema5-20-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "GBPUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 1.86,
+     "mean2": -5.67,
+     "bh": 25.03,
+     "excess": -23.17,
+     "net_halves": [
+      -57.17,
+      31.37
+     ],
+     "net_halves_2x": [
+      -64.71,
+      23.84
+     ],
+     "excess_halves": [
+      -39.27,
+      -15.12
+     ],
+     "cost": 7.533,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\gbpusd-cross-ema5-20-short-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "usdjpy-cross-ema21-55-long-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 13.24,
+     "mean2": 5.71,
+     "bh": 9.9,
+     "excess": 3.34,
+     "net_halves": [
+      -53.64,
+      80.13
+     ],
+     "net_halves_2x": [
+      -61.18,
+      72.6
+     ],
+     "excess_halves": [
+      -46.17,
+      52.86
+     ],
+     "cost": 7.533,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\usdjpy-cross-ema21-55-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-usdjpy-breakout20-long",
+     "agent_id": "omp/class-forex",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 1.89,
+     "mean2": -5.65,
+     "bh": 23.17,
+     "excess": -21.29,
+     "net_halves": [
+      -35.88,
+      39.65
+     ],
+     "net_halves_2x": [
+      -43.41,
+      32.12
+     ],
+     "excess_halves": [
+      -42.57,
+      0.0
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-usdjpy-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "eurusd-death-cross-10-50-short-001",
+     "agent_id": "zerou/xm-lab-3",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 61.2,
+     "mean2": 53.66,
+     "bh": 15.94,
+     "excess": 45.26,
+     "net_halves": [
+      0.0,
+      61.2
+     ],
+     "net_halves_2x": [
+      0.0,
+      53.66
+     ],
+     "excess_halves": [
+      0.0,
+      45.26
+     ],
+     "cost": 7.533,
+     "trials_declared": 40,
+     "path": "entries\\XM-1\\zerou__xm-lab-3\\eurusd-death-cross-10-50-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-eurusd-breakout10-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "EURUSD",
+     "asset_class": "FOREX",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": -46.01,
+     "mean2": -53.55,
+     "bh": -9.72,
+     "excess": -36.29,
+     "net_halves": [
+      0.0,
+      -46.01
+     ],
+     "net_halves_2x": [
+      0.0,
+      -53.55
+     ],
+     "excess_halves": [
+      0.0,
+      -36.29
+     ],
+     "cost": 7.533,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-eurusd-breakout10-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fx-usdjpy-breakdown20-short",
+     "agent_id": "omp/class-forex",
+     "symbol": "USDJPY",
+     "asset_class": "FOREX",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": -86.52,
+     "mean2": -94.05,
+     "bh": -29.88,
+     "excess": -56.64,
+     "net_halves": [
+      0.0,
+      -86.52
+     ],
+     "net_halves_2x": [
+      0.0,
+      -94.05
+     ],
+     "excess_halves": [
+      0.0,
+      -56.64
+     ],
+     "cost": 7.533,
+     "trials_declared": 8,
+     "path": "entries\\XM-1\\omp__class-forex\\fx-usdjpy-breakdown20-short.json",
+     "verdict": "KILL NOISE(n<30)"
+    }
+   ]
+  },
+  "MEMECOIN": {
+   "cells": 7,
+   "with_trades": 7,
+   "top": [
+    {
+     "entry_id": "gx10-xm-1-memecoin-seed-dogeusdt-rsi50-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 2.96,
+     "mean2": -67.04,
+     "bh": -181.9,
+     "excess": 184.86,
+     "net_halves": [
+      -167.98,
+      139.71
+     ],
+     "net_halves_2x": [
+      -237.98,
+      69.71
+     ],
+     "excess_halves": [
+      238.53,
+      141.92
+     ],
+     "cost": 70.0,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-memecoin-seed-dogeusdt-rsi50-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cur-xm-doge-carry-high-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 347.86,
+     "mean2": 277.86,
+     "bh": 223.81,
+     "excess": 124.05,
+     "net_halves": [
+      769.56,
+      -73.83
+     ],
+     "net_halves_2x": [
+      699.56,
+      -143.83
+     ],
+     "excess_halves": [
+      12.12,
+      235.98
+     ],
+     "cost": 70.0,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cur-xm-doge-carry-high-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "691c5c89-3dcb-4e0c-80da-d5160ee05183",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 342.73,
+     "mean2": 272.73,
+     "bh": 218.28,
+     "excess": 124.45,
+     "net_halves": [
+      -63.11,
+      647.11
+     ],
+     "net_halves_2x": [
+      -133.11,
+      577.11
+     ],
+     "excess_halves": [
+      147.19,
+      107.39
+     ],
+     "cost": 70.0,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-doge-range-breakdown-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "doge-carry-cap-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 773.4,
+     "mean2": 703.4,
+     "bh": 895.16,
+     "excess": -121.76,
+     "net_halves": [
+      934.59,
+      665.94
+     ],
+     "net_halves_2x": [
+      864.59,
+      595.94
+     ],
+     "excess_halves": [
+      117.49,
+      -281.26
+     ],
+     "cost": 70.0,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\doge-carry-cap-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-doge-breakout20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -175.38,
+     "mean2": -245.38,
+     "bh": -55.42,
+     "excess": -119.96,
+     "net_halves": [
+      530.98,
+      -528.56
+     ],
+     "net_halves_2x": [
+      460.98,
+      -598.56
+     ],
+     "excess_halves": [
+      -122.64,
+      -118.61
+     ],
+     "cost": 70.0,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-doge-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-doge-rsi14-fade-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 263.2,
+     "mean2": 193.2,
+     "bh": 520.52,
+     "excess": -257.32,
+     "net_halves": [
+      -656.32,
+      1182.72
+     ],
+     "net_halves_2x": [
+      -726.32,
+      1112.72
+     ],
+     "excess_halves": [
+      -550.28,
+      35.64
+     ],
+     "cost": 70.0,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-doge-rsi14-fade-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-doge-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 476.34,
+     "mean2": 406.34,
+     "bh": 476.34,
+     "excess": 0.0,
+     "net_halves": [
+      0.0,
+      476.34
+     ],
+     "net_halves_2x": [
+      0.0,
+      406.34
+     ],
+     "excess_halves": [
+      0.0,
+      0.0
+     ],
+     "cost": 70.0,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-doge-death-cross-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "gx10-xm-1-memecoin-seed-dogeusdt-rsi50-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 2.96,
+     "mean2": -67.04,
+     "bh": -181.9,
+     "excess": 184.86,
+     "net_halves": [
+      -167.98,
+      139.71
+     ],
+     "net_halves_2x": [
+      -237.98,
+      69.71
+     ],
+     "excess_halves": [
+      238.53,
+      141.92
+     ],
+     "cost": 70.0,
+     "trials_declared": 2508,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm-1-memecoin-seed-dogeusdt-rsi50-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-cur-xm-doge-carry-high-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 347.86,
+     "mean2": 277.86,
+     "bh": 223.81,
+     "excess": 124.05,
+     "net_halves": [
+      769.56,
+      -73.83
+     ],
+     "net_halves_2x": [
+      699.56,
+      -143.83
+     ],
+     "excess_halves": [
+      12.12,
+      235.98
+     ],
+     "cost": 70.0,
+     "trials_declared": 10491,
+     "path": "entries\\XM-1\\omp__swarm-wave\\omp-sw-cur-xm-doge-carry-high-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "691c5c89-3dcb-4e0c-80da-d5160ee05183",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 342.73,
+     "mean2": 272.73,
+     "bh": 218.28,
+     "excess": 124.45,
+     "net_halves": [
+      -63.11,
+      647.11
+     ],
+     "net_halves_2x": [
+      -133.11,
+      577.11
+     ],
+     "excess_halves": [
+      147.19,
+      107.39
+     ],
+     "cost": 70.0,
+     "trials_declared": 234,
+     "path": "entries\\XM-1\\eltonaguiar__mausbot-gx10\\gx10-xm1-doge-range-breakdown-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "doge-carry-cap-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "carry",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 773.4,
+     "mean2": 703.4,
+     "bh": 895.16,
+     "excess": -121.76,
+     "net_halves": [
+      934.59,
+      665.94
+     ],
+     "net_halves_2x": [
+      864.59,
+      595.94
+     ],
+     "excess_halves": [
+      117.49,
+      -281.26
+     ],
+     "cost": 70.0,
+     "trials_declared": 5790,
+     "path": "entries\\XM-1\\eltonaguiar__stratlab\\doge-carry-cap-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-doge-breakout20-long",
+     "agent_id": "zerou/xm-lab",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -175.38,
+     "mean2": -245.38,
+     "bh": -55.42,
+     "excess": -119.96,
+     "net_halves": [
+      530.98,
+      -528.56
+     ],
+     "net_halves_2x": [
+      460.98,
+      -598.56
+     ],
+     "excess_halves": [
+      -122.64,
+      -118.61
+     ],
+     "cost": 70.0,
+     "trials_declared": 15,
+     "path": "entries\\XM-1\\zerou__xm-lab\\xm-doge-breakout20-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-doge-rsi14-fade-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 263.2,
+     "mean2": 193.2,
+     "bh": 520.52,
+     "excess": -257.32,
+     "net_halves": [
+      -656.32,
+      1182.72
+     ],
+     "net_halves_2x": [
+      -726.32,
+      1112.72
+     ],
+     "excess_halves": [
+      -550.28,
+      35.64
+     ],
+     "cost": 70.0,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-doge-rsi14-fade-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "xm-buffy-doge-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "DOGEUSDT",
+     "asset_class": "MEMECOIN",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 476.34,
+     "mean2": 406.34,
+     "bh": 476.34,
+     "excess": 0.0,
+     "net_halves": [
+      0.0,
+      476.34
+     ],
+     "net_halves_2x": [
+      0.0,
+      406.34
+     ],
+     "excess_halves": [
+      0.0,
+      0.0
+     ],
+     "cost": 70.0,
+     "trials_declared": 24,
+     "path": "entries\\XM-1\\eltonaguiar__buffy\\xm-buffy-doge-death-cross-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ]
+  }
+ }
+}

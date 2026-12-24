@@ -1,0 +1,2416 @@
+{
+ "season": "FUT-1",
+ "entries": 65,
+ "replayed": 65,
+ "errors": [],
+ "by_class": {
+  "FUTURES": {
+   "cells": 65,
+   "with_trades": 65,
+   "top": [
+    {
+     "entry_id": "omp-sw-cdl-es-bull-reversal-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 40,
+     "start": "no submitted_at",
+     "mean1": 24.43,
+     "mean2": 23.02,
+     "bh": 26.85,
+     "excess": -2.42,
+     "net_halves": [
+      61.79,
+      -12.92
+     ],
+     "net_halves_2x": [
+      60.38,
+      -14.34
+     ],
+     "excess_halves": [
+      -3.37,
+      -1.46
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-cdl-es-bull-reversal-long.json",
+     "verdict": "WEAK"
+    },
+    {
+     "entry_id": "cl-fut-atr-expansion-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 29,
+     "start": "no submitted_at",
+     "mean1": 1.87,
+     "mean2": 0.46,
+     "bh": -30.67,
+     "excess": 32.54,
+     "net_halves": [
+      -165.73,
+      158.31
+     ],
+     "net_halves_2x": [
+      -167.14,
+      156.9
+     ],
+     "excess_halves": [
+      -16.01,
+      77.86
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\cl-fut-atr-expansion-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-rsi3-70-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 23,
+     "start": "no submitted_at",
+     "mean1": -12.63,
+     "mean2": -14.04,
+     "bh": -17.91,
+     "excess": 5.28,
+     "net_halves": [
+      -79.29,
+      48.47
+     ],
+     "net_halves_2x": [
+      -80.7,
+      47.06
+     ],
+     "excess_halves": [
+      7.91,
+      2.87
+     ],
+     "cost": 1.411,
+     "trials_declared": 5742,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\es-rsi3-70-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-hg-rsi2-20-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 19,
+     "start": "no submitted_at",
+     "mean1": 71.89,
+     "mean2": 70.48,
+     "bh": 76.23,
+     "excess": -4.35,
+     "net_halves": [
+      144.76,
+      6.3
+     ],
+     "net_halves_2x": [
+      143.35,
+      4.89
+     ],
+     "excess_halves": [
+      -75.53,
+      59.72
+     ],
+     "cost": 1.411,
+     "trials_declared": 21,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-hg-rsi2-20-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-fut-rsi2-flush-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -67.97,
+     "mean2": -69.38,
+     "bh": -104.45,
+     "excess": 36.48,
+     "net_halves": [
+      -404.68,
+      226.65
+     ],
+     "net_halves_2x": [
+      -406.09,
+      225.24
+     ],
+     "excess_halves": [
+      30.55,
+      41.68
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\cl-fut-rsi2-flush-long-001.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-zwfut-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -134.12,
+     "mean2": -135.53,
+     "bh": -157.26,
+     "excess": 23.14,
+     "net_halves": [
+      -91.05,
+      -171.81
+     ],
+     "net_halves_2x": [
+      -92.46,
+      -173.22
+     ],
+     "excess_halves": [
+      14.29,
+      30.88
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-zwfut-rsi2-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "zb-rsi75-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 24.38,
+     "mean2": 22.97,
+     "bh": 27.99,
+     "excess": -3.62,
+     "net_halves": [
+      74.69,
+      -19.64
+     ],
+     "net_halves_2x": [
+      73.27,
+      -21.06
+     ],
+     "excess_halves": [
+      -26.45,
+      16.36
+     ],
+     "cost": 1.411,
+     "trials_declared": 5790,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\zb-rsi75-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-fut-1-futures-seed-jpyusdfut-rsi75-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "JPYUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": 23.78,
+     "mean2": 22.37,
+     "bh": -0.37,
+     "excess": 24.14,
+     "net_halves": [
+      -0.18,
+      47.74
+     ],
+     "net_halves_2x": [
+      -1.59,
+      46.33
+     ],
+     "excess_halves": [
+      18.7,
+      29.58
+     ],
+     "cost": 1.411,
+     "trials_declared": 2508,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-fut-1-futures-seed-jpyusdfut-rsi75-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clfut-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 290.97,
+     "mean2": 289.56,
+     "bh": 247.76,
+     "excess": 43.21,
+     "net_halves": [
+      623.53,
+      5.92
+     ],
+     "net_halves_2x": [
+      622.12,
+      4.51
+     ],
+     "excess_halves": [
+      28.4,
+      55.89
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-clfut-rsi2-oversold-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-brk5-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 125.97,
+     "mean2": 124.56,
+     "bh": 88.41,
+     "excess": 37.56,
+     "net_halves": [
+      209.37,
+      54.48
+     ],
+     "net_halves_2x": [
+      207.96,
+      53.07
+     ],
+     "excess_halves": [
+      -48.51,
+      111.34
+     ],
+     "cost": 1.411,
+     "trials_declared": 5742,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\cl-brk5-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-gc-bullreversal-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": -137.96,
+     "mean2": -139.37,
+     "bh": -129.05,
+     "excess": -8.92,
+     "net_halves": [
+      -170.99,
+      -104.93
+     ],
+     "net_halves_2x": [
+      -172.4,
+      -106.34
+     ],
+     "excess_halves": [
+      1.46,
+      -19.29
+     ],
+     "cost": 1.411,
+     "trials_declared": 21,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-gc-bullreversal-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "a4f3b752-b6d0-4d16-8968-cc99e6ee2f13",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 299.57,
+     "mean2": 298.16,
+     "bh": 163.5,
+     "excess": 136.07,
+     "net_halves": [
+      647.05,
+      10.0
+     ],
+     "net_halves_2x": [
+      645.64,
+      8.59
+     ],
+     "excess_halves": [
+      145.13,
+      128.53
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-cl-stoprun-limit-fade.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-eurusd_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "EURUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -41.7,
+     "mean2": -43.11,
+     "bh": -44.49,
+     "excess": 2.79,
+     "net_halves": [
+      -32.35,
+      -49.49
+     ],
+     "net_halves_2x": [
+      -33.76,
+      -50.9
+     ],
+     "excess_halves": [
+      7.88,
+      -1.45
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-eurusd_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gcfut-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 209.21,
+     "mean2": 207.8,
+     "bh": 214.75,
+     "excess": -5.54,
+     "net_halves": [
+      145.64,
+      262.18
+     ],
+     "net_halves_2x": [
+      144.23,
+      260.77
+     ],
+     "excess_halves": [
+      0.0,
+      -10.16
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-gcfut-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-hg-vertical-repricing-fade-short",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 63.14,
+     "mean2": 61.73,
+     "bh": 50.46,
+     "excess": 12.68,
+     "net_halves": [
+      17.57,
+      108.71
+     ],
+     "net_halves_2x": [
+      16.16,
+      107.3
+     ],
+     "excess_halves": [
+      22.9,
+      2.46
+     ],
+     "cost": 1.411,
+     "trials_declared": 598,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-hg-vertical-repricing-fade-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    }
+   ],
+   "all": [
+    {
+     "entry_id": "omp-sw-cdl-es-bull-reversal-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 40,
+     "start": "no submitted_at",
+     "mean1": 24.43,
+     "mean2": 23.02,
+     "bh": 26.85,
+     "excess": -2.42,
+     "net_halves": [
+      61.79,
+      -12.92
+     ],
+     "net_halves_2x": [
+      60.38,
+      -14.34
+     ],
+     "excess_halves": [
+      -3.37,
+      -1.46
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-cdl-es-bull-reversal-long.json",
+     "verdict": "WEAK"
+    },
+    {
+     "entry_id": "cl-fut-atr-expansion-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 29,
+     "start": "no submitted_at",
+     "mean1": 1.87,
+     "mean2": 0.46,
+     "bh": -30.67,
+     "excess": 32.54,
+     "net_halves": [
+      -165.73,
+      158.31
+     ],
+     "net_halves_2x": [
+      -167.14,
+      156.9
+     ],
+     "excess_halves": [
+      -16.01,
+      77.86
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\cl-fut-atr-expansion-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-rsi3-70-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 23,
+     "start": "no submitted_at",
+     "mean1": -12.63,
+     "mean2": -14.04,
+     "bh": -17.91,
+     "excess": 5.28,
+     "net_halves": [
+      -79.29,
+      48.47
+     ],
+     "net_halves_2x": [
+      -80.7,
+      47.06
+     ],
+     "excess_halves": [
+      7.91,
+      2.87
+     ],
+     "cost": 1.411,
+     "trials_declared": 5742,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\es-rsi3-70-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-hg-rsi2-20-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 19,
+     "start": "no submitted_at",
+     "mean1": 71.89,
+     "mean2": 70.48,
+     "bh": 76.23,
+     "excess": -4.35,
+     "net_halves": [
+      144.76,
+      6.3
+     ],
+     "net_halves_2x": [
+      143.35,
+      4.89
+     ],
+     "excess_halves": [
+      -75.53,
+      59.72
+     ],
+     "cost": 1.411,
+     "trials_declared": 21,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-hg-rsi2-20-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-fut-rsi2-flush-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -67.97,
+     "mean2": -69.38,
+     "bh": -104.45,
+     "excess": 36.48,
+     "net_halves": [
+      -404.68,
+      226.65
+     ],
+     "net_halves_2x": [
+      -406.09,
+      225.24
+     ],
+     "excess_halves": [
+      30.55,
+      41.68
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\cl-fut-rsi2-flush-long-001.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-zwfut-rsi2-oversold-long",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": -134.12,
+     "mean2": -135.53,
+     "bh": -157.26,
+     "excess": 23.14,
+     "net_halves": [
+      -91.05,
+      -171.81
+     ],
+     "net_halves_2x": [
+      -92.46,
+      -173.22
+     ],
+     "excess_halves": [
+      14.29,
+      30.88
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-zwfut-rsi2-oversold-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "zb-rsi75-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 15,
+     "start": "no submitted_at",
+     "mean1": 24.38,
+     "mean2": 22.97,
+     "bh": 27.99,
+     "excess": -3.62,
+     "net_halves": [
+      74.69,
+      -19.64
+     ],
+     "net_halves_2x": [
+      73.27,
+      -21.06
+     ],
+     "excess_halves": [
+      -26.45,
+      16.36
+     ],
+     "cost": 1.411,
+     "trials_declared": 5790,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\zb-rsi75-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gx10-fut-1-futures-seed-jpyusdfut-rsi75-short",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "JPYUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 14,
+     "start": "no submitted_at",
+     "mean1": 23.78,
+     "mean2": 22.37,
+     "bh": -0.37,
+     "excess": 24.14,
+     "net_halves": [
+      -0.18,
+      47.74
+     ],
+     "net_halves_2x": [
+      -1.59,
+      46.33
+     ],
+     "excess_halves": [
+      18.7,
+      29.58
+     ],
+     "cost": 1.411,
+     "trials_declared": 2508,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-fut-1-futures-seed-jpyusdfut-rsi75-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-clfut-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 290.97,
+     "mean2": 289.56,
+     "bh": 247.76,
+     "excess": 43.21,
+     "net_halves": [
+      623.53,
+      5.92
+     ],
+     "net_halves_2x": [
+      622.12,
+      4.51
+     ],
+     "excess_halves": [
+      28.4,
+      55.89
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-clfut-rsi2-oversold-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-brk5-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 13,
+     "start": "no submitted_at",
+     "mean1": 125.97,
+     "mean2": 124.56,
+     "bh": 88.41,
+     "excess": 37.56,
+     "net_halves": [
+      209.37,
+      54.48
+     ],
+     "net_halves_2x": [
+      207.96,
+      53.07
+     ],
+     "excess_halves": [
+      -48.51,
+      111.34
+     ],
+     "cost": 1.411,
+     "trials_declared": 5742,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\cl-brk5-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-gc-bullreversal-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 12,
+     "start": "no submitted_at",
+     "mean1": -137.96,
+     "mean2": -139.37,
+     "bh": -129.05,
+     "excess": -8.92,
+     "net_halves": [
+      -170.99,
+      -104.93
+     ],
+     "net_halves_2x": [
+      -172.4,
+      -106.34
+     ],
+     "excess_halves": [
+      1.46,
+      -19.29
+     ],
+     "cost": 1.411,
+     "trials_declared": 21,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-gc-bullreversal-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "a4f3b752-b6d0-4d16-8968-cc99e6ee2f13",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 299.57,
+     "mean2": 298.16,
+     "bh": 163.5,
+     "excess": 136.07,
+     "net_halves": [
+      647.05,
+      10.0
+     ],
+     "net_halves_2x": [
+      645.64,
+      8.59
+     ],
+     "excess_halves": [
+      145.13,
+      128.53
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-cl-stoprun-limit-fade.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-eurusd_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "EURUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": -41.7,
+     "mean2": -43.11,
+     "bh": -44.49,
+     "excess": 2.79,
+     "net_halves": [
+      -32.35,
+      -49.49
+     ],
+     "net_halves_2x": [
+      -33.76,
+      -50.9
+     ],
+     "excess_halves": [
+      7.88,
+      -1.45
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-eurusd_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "omp-sw-rsi-gcfut-rsi2-oversold-short",
+     "agent_id": "omp/swarm-wave",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 11,
+     "start": "no submitted_at",
+     "mean1": 209.21,
+     "mean2": 207.8,
+     "bh": 214.75,
+     "excess": -5.54,
+     "net_halves": [
+      145.64,
+      262.18
+     ],
+     "net_halves_2x": [
+      144.23,
+      260.77
+     ],
+     "excess_halves": [
+      0.0,
+      -10.16
+     ],
+     "cost": 1.411,
+     "trials_declared": 10491,
+     "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-rsi-gcfut-rsi2-oversold-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-hg-vertical-repricing-fade-short",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 63.14,
+     "mean2": 61.73,
+     "bh": 50.46,
+     "excess": 12.68,
+     "net_halves": [
+      17.57,
+      108.71
+     ],
+     "net_halves_2x": [
+      16.16,
+      107.3
+     ],
+     "excess_halves": [
+      22.9,
+      2.46
+     ],
+     "cost": 1.411,
+     "trials_declared": 598,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-hg-vertical-repricing-fade-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-cl-reclaim-stop-entry-long",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 10,
+     "start": "no submitted_at",
+     "mean1": 91.42,
+     "mean2": 90.01,
+     "bh": 314.85,
+     "excess": -223.42,
+     "net_halves": [
+      149.87,
+      32.97
+     ],
+     "net_halves_2x": [
+      148.46,
+      31.56
+     ],
+     "excess_halves": [
+      -214.22,
+      -232.63
+     ],
+     "cost": 1.411,
+     "trials_declared": 724,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-cl-reclaim-stop-entry-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-hg-vol-expansion-long",
+     "agent_id": "eltonaguiar/hermes-subq",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 9,
+     "start": "no submitted_at",
+     "mean1": 93.15,
+     "mean2": 91.74,
+     "bh": 15.07,
+     "excess": 78.08,
+     "net_halves": [
+      130.95,
+      62.91
+     ],
+     "net_halves_2x": [
+      129.54,
+      61.5
+     ],
+     "excess_halves": [
+      89.04,
+      69.31
+     ],
+     "cost": 1.411,
+     "trials_declared": 6,
+     "path": "entries\\FUT-1\\eltonaguiar__hermes-subq\\fut1-hg-vol-expansion-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "zw-fut-breakdown20-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 38.14,
+     "mean2": 36.73,
+     "bh": -8.32,
+     "excess": 46.47,
+     "net_halves": [
+      -289.97,
+      366.25
+     ],
+     "net_halves_2x": [
+      -291.38,
+      364.84
+     ],
+     "excess_halves": [
+      101.33,
+      -8.4
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\zw-fut-breakdown20-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-cl-vol-compression-long",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 671.74,
+     "mean2": 670.33,
+     "bh": 631.27,
+     "excess": 40.47,
+     "net_halves": [
+      1021.3,
+      322.18
+     ],
+     "net_halves_2x": [
+      1019.88,
+      320.77
+     ],
+     "excess_halves": [
+      39.98,
+      40.97
+     ],
+     "cost": 1.411,
+     "trials_declared": 724,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-cl-vol-compression-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-cl-range-breakout-long",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 106.82,
+     "mean2": 105.41,
+     "bh": 71.95,
+     "excess": 34.87,
+     "net_halves": [
+      -88.46,
+      302.1
+     ],
+     "net_halves_2x": [
+      -89.87,
+      300.69
+     ],
+     "excess_halves": [
+      -142.07,
+      211.8
+     ],
+     "cost": 1.411,
+     "trials_declared": 598,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-cl-range-breakout-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-zb_fut-engulf-long",
+     "agent_id": "omp/class-futures",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 10.34,
+     "mean2": 8.93,
+     "bh": -5.44,
+     "excess": 15.78,
+     "net_halves": [
+      30.89,
+      -10.2
+     ],
+     "net_halves_2x": [
+      29.47,
+      -11.62
+     ],
+     "excess_halves": [
+      10.97,
+      20.59
+     ],
+     "cost": 1.411,
+     "trials_declared": 2,
+     "path": "entries\\FUT-1\\omp__class-futures\\fut-zb_fut-engulf-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "hg-fut-cross-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 28.63,
+     "mean2": 27.22,
+     "bh": 22.44,
+     "excess": 6.19,
+     "net_halves": [
+      104.03,
+      -46.78
+     ],
+     "net_halves_2x": [
+      102.62,
+      -48.19
+     ],
+     "excess_halves": [
+      -27.79,
+      40.17
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\hg-fut-cross-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-fut-breakout-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 29.47,
+     "mean2": 28.06,
+     "bh": 25.76,
+     "excess": 3.71,
+     "net_halves": [
+      162.31,
+      -103.36
+     ],
+     "net_halves_2x": [
+      160.9,
+      -104.77
+     ],
+     "excess_halves": [
+      14.0,
+      -6.58
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\es-fut-breakout-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-es-breadth-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 98.04,
+     "mean2": 96.63,
+     "bh": 95.59,
+     "excess": 2.45,
+     "net_halves": [
+      141.04,
+      55.05
+     ],
+     "net_halves_2x": [
+      139.63,
+      53.64
+     ],
+     "excess_halves": [
+      5.68,
+      -0.77
+     ],
+     "cost": 1.411,
+     "trials_declared": 23,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-es-breadth-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-jpyusd_fut-rsi60-long",
+     "agent_id": "omp/class-futures",
+     "symbol": "JPYUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": -48.96,
+     "mean2": -50.37,
+     "bh": -38.77,
+     "excess": -10.19,
+     "net_halves": [
+      -74.86,
+      -23.05
+     ],
+     "net_halves_2x": [
+      -76.27,
+      -24.47
+     ],
+     "excess_halves": [
+      -14.52,
+      -5.85
+     ],
+     "cost": 1.411,
+     "trials_declared": 2,
+     "path": "entries\\FUT-1\\omp__class-futures\\fut-jpyusd_fut-rsi60-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "cf72e927-f193-4281-84c6-dfeb65e9fc0b",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "EURUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 8,
+     "start": "no submitted_at",
+     "mean1": 44.3,
+     "mean2": 42.89,
+     "bh": 57.3,
+     "excess": -13.0,
+     "net_halves": [
+      55.74,
+      32.86
+     ],
+     "net_halves_2x": [
+      54.33,
+      31.45
+     ],
+     "excess_halves": [
+      -2.07,
+      -23.92
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-eurusd-range-breakdown-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "c9019cd8-4704-49c3-bcb4-81ab0260570b",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 203.23,
+     "mean2": 201.81,
+     "bh": 34.06,
+     "excess": 169.16,
+     "net_halves": [
+      70.51,
+      302.76
+     ],
+     "net_halves_2x": [
+      69.1,
+      301.35
+     ],
+     "excess_halves": [
+      112.5,
+      211.66
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-cl-stoprun-limit-pullback.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-zw-harvest-breakdown-short",
+     "agent_id": "eltonaguiar/hermes-subq",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 17.25,
+     "mean2": 15.84,
+     "bh": -44.56,
+     "excess": 61.81,
+     "net_halves": [
+      -422.52,
+      347.08
+     ],
+     "net_halves_2x": [
+      -423.93,
+      345.67
+     ],
+     "excess_halves": [
+      147.76,
+      -2.66
+     ],
+     "cost": 1.411,
+     "trials_declared": 6,
+     "path": "entries\\FUT-1\\eltonaguiar__hermes-subq\\fut1-zw-harvest-breakdown-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-fut-breakdown-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": -45.55,
+     "mean2": -46.96,
+     "bh": -75.44,
+     "excess": 29.89,
+     "net_halves": [
+      -108.77,
+      1.86
+     ],
+     "net_halves_2x": [
+      -110.18,
+      0.45
+     ],
+     "excess_halves": [
+      16.44,
+      39.98
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\es-fut-breakdown-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-zb-ema5-20-short",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 7,
+     "start": "no submitted_at",
+     "mean1": 55.91,
+     "mean2": 54.5,
+     "bh": 56.94,
+     "excess": -1.02,
+     "net_halves": [
+      40.96,
+      67.13
+     ],
+     "net_halves_2x": [
+      39.55,
+      65.72
+     ],
+     "excess_halves": [
+      7.73,
+      -7.59
+     ],
+     "cost": 1.411,
+     "trials_declared": 22,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-zb-ema5-20-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-zb_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 6,
+     "start": "no submitted_at",
+     "mean1": -50.81,
+     "mean2": -52.22,
+     "bh": -28.06,
+     "excess": -22.75,
+     "net_halves": [
+      2.49,
+      -104.11
+     ],
+     "net_halves_2x": [
+      1.08,
+      -105.52
+     ],
+     "excess_halves": [
+      -0.31,
+      -45.19
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-zb_fut-rsi30-dip-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-zw-breakout20-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 57.82,
+     "mean2": 56.41,
+     "bh": 2.14,
+     "excess": 55.68,
+     "net_halves": [
+      -267.27,
+      274.55
+     ],
+     "net_halves_2x": [
+      -268.68,
+      273.14
+     ],
+     "excess_halves": [
+      116.15,
+      15.37
+     ],
+     "cost": 1.411,
+     "trials_declared": 11,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-zw-breakout20-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-fut-shooting-star-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -138.48,
+     "mean2": -139.89,
+     "bh": -179.53,
+     "excess": 41.05,
+     "net_halves": [
+      344.3,
+      -460.33
+     ],
+     "net_halves_2x": [
+      342.89,
+      -461.74
+     ],
+     "excess_halves": [
+      147.31,
+      -29.79
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\cl-fut-shooting-star-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy-hg-sma12-26-golden-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -142.81,
+     "mean2": -144.22,
+     "bh": -171.28,
+     "excess": 28.47,
+     "net_halves": [
+      -254.32,
+      -68.46
+     ],
+     "net_halves_2x": [
+      -255.73,
+      -69.88
+     ],
+     "excess_halves": [
+      52.37,
+      12.54
+     ],
+     "cost": 1.411,
+     "trials_declared": 8,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy-hg-sma12-26-golden-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "cl-shootingstar-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 168.62,
+     "mean2": 167.21,
+     "bh": 144.23,
+     "excess": 24.39,
+     "net_halves": [
+      266.73,
+      103.22
+     ],
+     "net_halves_2x": [
+      265.32,
+      101.81
+     ],
+     "excess_halves": [
+      29.69,
+      20.86
+     ],
+     "cost": 1.411,
+     "trials_declared": 5790,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\cl-shootingstar-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-zw-bullish-candle-basket-euphoria-long",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 393.34,
+     "mean2": 391.93,
+     "bh": 380.04,
+     "excess": 13.3,
+     "net_halves": [
+      273.78,
+      473.05
+     ],
+     "net_halves_2x": [
+      272.37,
+      471.64
+     ],
+     "excess_halves": [
+      0.0,
+      22.17
+     ],
+     "cost": 1.411,
+     "trials_declared": 598,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-zw-bullish-candle-basket-euphoria-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-gc-shootingstar-short",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 4.46,
+     "mean2": 3.05,
+     "bh": 20.91,
+     "excess": -16.45,
+     "net_halves": [
+      147.4,
+      -90.83
+     ],
+     "net_halves_2x": [
+      145.99,
+      -92.24
+     ],
+     "excess_halves": [
+      0.0,
+      -27.42
+     ],
+     "cost": 1.411,
+     "trials_declared": 21,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-gc-shootingstar-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-zw_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": -95.14,
+     "mean2": -96.56,
+     "bh": -63.05,
+     "excess": -32.09,
+     "net_halves": [
+      -262.79,
+      16.62
+     ],
+     "net_halves_2x": [
+      -264.2,
+      15.21
+     ],
+     "excess_halves": [
+      -48.34,
+      -21.26
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-zw_fut-rsi30-dip-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-gc_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 152.99,
+     "mean2": 151.58,
+     "bh": 235.47,
+     "excess": -82.47,
+     "net_halves": [
+      439.71,
+      -38.15
+     ],
+     "net_halves_2x": [
+      438.29,
+      -39.56
+     ],
+     "excess_halves": [
+      -24.5,
+      -121.12
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-gc_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "079b89a7-e0f0-4ec9-a0f7-c706a28725d7",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 5,
+     "start": "no submitted_at",
+     "mean1": 366.55,
+     "mean2": 365.14,
+     "bh": 485.11,
+     "excess": -118.56,
+     "net_halves": [
+      545.93,
+      246.97
+     ],
+     "net_halves_2x": [
+      544.52,
+      245.56
+     ],
+     "excess_halves": [
+      -60.97,
+      -156.95
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-zw-dual-reversal-cluster.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-m3-gc-breadth-capitulation-long",
+     "agent_id": "eltonaguiar/omp-fut1-m3",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 283.42,
+     "mean2": 282.01,
+     "bh": 221.76,
+     "excess": 61.66,
+     "net_halves": [
+      439.71,
+      127.14
+     ],
+     "net_halves_2x": [
+      438.29,
+      125.73
+     ],
+     "excess_halves": [
+      -24.5,
+      147.82
+     ],
+     "cost": 1.411,
+     "trials_declared": 724,
+     "path": "entries\\FUT-1\\eltonaguiar__omp-fut1-m3\\fut1-m3-gc-breadth-capitulation-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-jpyusd-sma10-30-short",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "JPYUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 45.18,
+     "mean2": 43.77,
+     "bh": -6.93,
+     "excess": 52.11,
+     "net_halves": [
+      17.57,
+      72.8
+     ],
+     "net_halves_2x": [
+      16.15,
+      71.39
+     ],
+     "excess_halves": [
+      100.31,
+      3.91
+     ],
+     "cost": 1.411,
+     "trials_declared": 17,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-jpyusd-sma10-30-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-breakout20-short",
+     "agent_id": "eltonaguiar/stratlab",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 68.29,
+     "mean2": 66.88,
+     "bh": 45.04,
+     "excess": 23.26,
+     "net_halves": [
+      -179.78,
+      316.36
+     ],
+     "net_halves_2x": [
+      -181.19,
+      314.95
+     ],
+     "excess_halves": [
+      67.23,
+      -20.72
+     ],
+     "cost": 1.411,
+     "trials_declared": 5790,
+     "path": "entries\\FUT-1\\eltonaguiar__stratlab\\es-breakout20-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-gc_fut-star-short",
+     "agent_id": "omp/class-futures",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "candlestick",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": -79.41,
+     "mean2": -80.82,
+     "bh": -97.33,
+     "excess": 17.92,
+     "net_halves": [
+      -14.38,
+      -144.44
+     ],
+     "net_halves_2x": [
+      -15.79,
+      -145.85
+     ],
+     "excess_halves": [
+      0.0,
+      35.84
+     ],
+     "cost": 1.411,
+     "trials_declared": 2,
+     "path": "entries\\FUT-1\\omp__class-futures\\fut-gc_fut-star-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "f1f32182-231d-42b3-81d6-ccf077325f69",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 144.29,
+     "mean2": 142.88,
+     "bh": 144.71,
+     "excess": -0.41,
+     "net_halves": [
+      136.41,
+      152.18
+     ],
+     "net_halves_2x": [
+      134.99,
+      150.77
+     ],
+     "excess_halves": [
+      -10.57,
+      9.75
+     ],
+     "cost": 1.411,
+     "trials_declared": 88,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\gx10-ft1-zw-breadth-capitulation.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-eurusd-sma5-20-short",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "EURUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 4,
+     "start": "no submitted_at",
+     "mean1": 64.22,
+     "mean2": 62.81,
+     "bh": 71.38,
+     "excess": -7.16,
+     "net_halves": [
+      28.77,
+      99.67
+     ],
+     "net_halves_2x": [
+      27.36,
+      98.26
+     ],
+     "excess_halves": [
+      9.21,
+      -23.53
+     ],
+     "cost": 1.411,
+     "trials_declared": 17,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-eurusd-sma5-20-short.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-cl_fut-hammer-long",
+     "agent_id": "omp/class-futures",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "candlestick",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 333.74,
+     "mean2": 332.33,
+     "bh": 47.69,
+     "excess": 286.05,
+     "net_halves": [
+      -755.76,
+      878.49
+     ],
+     "net_halves_2x": [
+      -757.18,
+      877.08
+     ],
+     "excess_halves": [
+      887.82,
+      -14.84
+     ],
+     "cost": 1.411,
+     "trials_declared": 2,
+     "path": "entries\\FUT-1\\omp__class-futures\\fut-cl_fut-hammer-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "zb-fut-cross-ema10-30-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 16.68,
+     "mean2": 15.27,
+     "bh": -15.75,
+     "excess": 32.43,
+     "net_halves": [
+      64.43,
+      -7.19
+     ],
+     "net_halves_2x": [
+      63.02,
+      -8.6
+     ],
+     "excess_halves": [
+      0.0,
+      48.65
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\zb-fut-cross-ema10-30-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-cl-rsi14-70-short",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "indicator",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 523.25,
+     "mean2": 521.84,
+     "bh": 492.85,
+     "excess": 30.4,
+     "net_halves": [
+      1123.71,
+      223.01
+     ],
+     "net_halves_2x": [
+      1122.3,
+      221.6
+     ],
+     "excess_halves": [
+      51.11,
+      20.04
+     ],
+     "cost": 1.411,
+     "trials_declared": 22,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-cl-rsi14-70-short.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcfut-cross-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": 306.23,
+     "mean2": 304.82,
+     "bh": 288.77,
+     "excess": 17.46,
+     "net_halves": [
+      134.96,
+      391.86
+     ],
+     "net_halves_2x": [
+      133.55,
+      390.45
+     ],
+     "excess_halves": [
+      0.0,
+      26.19
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\gcfut-cross-short-001.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut1-zb-ema10-30-long",
+     "agent_id": "eltonaguiar/fut1-lab",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -31.4,
+     "mean2": -32.81,
+     "bh": -30.95,
+     "excess": -0.45,
+     "net_halves": [
+      -111.03,
+      8.42
+     ],
+     "net_halves_2x": [
+      -112.44,
+      7.01
+     ],
+     "excess_halves": [
+      8.22,
+      -4.78
+     ],
+     "cost": 1.411,
+     "trials_declared": 22,
+     "path": "entries\\FUT-1\\eltonaguiar__fut1-lab\\fut1-zb-ema10-30-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "es-fut-breakout55-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -197.1,
+     "mean2": -198.51,
+     "bh": -177.27,
+     "excess": -19.83,
+     "net_halves": [
+      -222.01,
+      -184.64
+     ],
+     "net_halves_2x": [
+      -223.42,
+      -186.06
+     ],
+     "excess_halves": [
+      25.86,
+      -42.67
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\es-fut-breakout55-long-001.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy2-zw-breakout35-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 3,
+     "start": "no submitted_at",
+     "mean1": -362.23,
+     "mean2": -363.64,
+     "bh": -301.85,
+     "excess": -60.38,
+     "net_halves": [
+      -395.86,
+      -345.41
+     ],
+     "net_halves_2x": [
+      -397.27,
+      -346.82
+     ],
+     "excess_halves": [
+      -9.09,
+      -86.02
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy2-zw-breakout35-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-hg_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "HG_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 72.39,
+     "mean2": 70.97,
+     "bh": -14.74,
+     "excess": 87.12,
+     "net_halves": [
+      -316.18,
+      460.95
+     ],
+     "net_halves_2x": [
+      -317.59,
+      459.54
+     ],
+     "excess_halves": [
+      0.0,
+      174.25
+     ],
+     "cost": 1.411,
+     "trials_declared": 96,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-hg_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy-zw-death-cross-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "ZW_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 125.36,
+     "mean2": 123.95,
+     "bh": 41.97,
+     "excess": 83.39,
+     "net_halves": [
+      -425.42,
+      676.14
+     ],
+     "net_halves_2x": [
+      -426.83,
+      674.73
+     ],
+     "excess_halves": [
+      108.86,
+      57.91
+     ],
+     "cost": 1.411,
+     "trials_declared": 8,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy-zw-death-cross-short.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-es_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 410.64,
+     "mean2": 409.23,
+     "bh": 383.73,
+     "excess": 26.91,
+     "net_halves": [
+      374.6,
+      446.69
+     ],
+     "net_halves_2x": [
+      373.18,
+      445.28
+     ],
+     "excess_halves": [
+      11.89,
+      41.93
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-es_fut-rsi30-dip-long.json",
+     "verdict": "PASS-BOTH NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy-es-breakout55-short",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "breakout",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": -183.79,
+     "mean2": -185.2,
+     "bh": -208.18,
+     "excess": 24.4,
+     "net_halves": [
+      -335.14,
+      -32.43
+     ],
+     "net_halves_2x": [
+      -336.55,
+      -33.84
+     ],
+     "excess_halves": [
+      48.79,
+      0.0
+     ],
+     "cost": 1.411,
+     "trials_declared": 8,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy-es-breakout55-short.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy2-zb-sma10-50-golden-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": -6.05,
+     "mean2": -7.46,
+     "bh": -17.48,
+     "excess": 11.43,
+     "net_halves": [
+      149.08,
+      -161.19
+     ],
+     "net_halves_2x": [
+      147.67,
+      -162.6
+     ],
+     "excess_halves": [
+      17.27,
+      5.58
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy2-zb-sma10-50-golden-long.json",
+     "verdict": "MEASURE-DEPENDENT(excess-stable,net-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-jpyusd_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "JPYUSD_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 13.4,
+     "mean2": 11.99,
+     "bh": 4.57,
+     "excess": 8.83,
+     "net_halves": [
+      -44.39,
+      71.19
+     ],
+     "net_halves_2x": [
+      -45.8,
+      69.78
+     ],
+     "excess_halves": [
+      35.99,
+      -18.34
+     ],
+     "cost": 1.411,
+     "trials_declared": 96,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-jpyusd_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-es_fut-break55-long",
+     "agent_id": "omp/class-futures",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "breakout",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": -88.77,
+     "mean2": -90.18,
+     "bh": -80.12,
+     "excess": -8.65,
+     "net_halves": [
+      -76.04,
+      -101.49
+     ],
+     "net_halves_2x": [
+      -77.45,
+      -102.9
+     ],
+     "excess_halves": [
+      0.0,
+      -17.29
+     ],
+     "cost": 1.411,
+     "trials_declared": 2,
+     "path": "entries\\FUT-1\\omp__class-futures\\fut-es_fut-break55-long.json",
+     "verdict": "KILL NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-cl_fut-rsi30-dip-long",
+     "agent_id": "zerou/fut-lab",
+     "symbol": "CL_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "indicator",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 274.33,
+     "mean2": 272.91,
+     "bh": 336.22,
+     "excess": -61.9,
+     "net_halves": [
+      -730.37,
+      1279.02
+     ],
+     "net_halves_2x": [
+      -731.78,
+      1277.61
+     ],
+     "excess_halves": [
+      -66.7,
+      -57.09
+     ],
+     "cost": 1.411,
+     "trials_declared": 12,
+     "path": "entries\\FUT-1\\zerou__fut-lab\\fut-cl_fut-rsi30-dip-long.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "fut-buffy2-es-ema8-21-breadth-long",
+     "agent_id": "eltonaguiar/buffy",
+     "symbol": "ES_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 2,
+     "start": "no submitted_at",
+     "mean1": 350.8,
+     "mean2": 349.39,
+     "bh": 350.8,
+     "excess": 0.0,
+     "net_halves": [
+      522.49,
+      179.1
+     ],
+     "net_halves_2x": [
+      521.08,
+      177.69
+     ],
+     "excess_halves": [
+      0.0,
+      0.0
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\eltonaguiar__buffy\\fut-buffy2-es-ema8-21-breadth-long.json",
+     "verdict": "MEASURE-DEPENDENT(net-stable,excess-not) NOISE(n<30)"
+    },
+    {
+     "entry_id": "16e016d7-ea77-4430-a062-a7e2f468d5b3",
+     "agent_id": "eltonaguiar/mausbot-gx10",
+     "symbol": "ZB_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 235.71,
+     "mean2": 234.3,
+     "bh": 273.31,
+     "excess": -37.61,
+     "net_halves": [
+      0.0,
+      235.71
+     ],
+     "net_halves_2x": [
+      0.0,
+      234.3
+     ],
+     "excess_halves": [
+      0.0,
+      -37.61
+     ],
+     "cost": 1.411,
+     "trials_declared": 363,
+     "path": "entries\\FUT-1\\eltonaguiar__mausbot-gx10\\16e016d7-ea77-4430-a062-a7e2f468d5b3.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcfut-cross-long-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "LONG",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 453.02,
+     "mean2": 451.61,
+     "bh": 524.12,
+     "excess": -71.1,
+     "net_halves": [
+      0.0,
+      453.02
+     ],
+     "net_halves_2x": [
+      0.0,
+      451.61
+     ],
+     "excess_halves": [
+      0.0,
+      -71.1
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\gcfut-cross-long-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    },
+    {
+     "entry_id": "gcfut-cross-ema10-50-short-001",
+     "agent_id": "zerou/fut-lab-2",
+     "symbol": "GC_FUT",
+     "asset_class": "FUTURES",
+     "side": "SHORT",
+     "signal": "cross",
+     "n": 1,
+     "start": "no submitted_at",
+     "mean1": 499.24,
+     "mean2": 497.83,
+     "bh": 499.24,
+     "excess": 0.0,
+     "net_halves": [
+      0.0,
+      499.24
+     ],
+     "net_halves_2x": [
+      0.0,
+      497.83
+     ],
+     "excess_halves": [
+      0.0,
+      0.0
+     ],
+     "cost": 1.411,
+     "trials_declared": 40,
+     "path": "entries\\FUT-1\\zerou__fut-lab-2\\gcfut-cross-ema10-50-short-001.json",
+     "verdict": "WEAK NOISE(n<30)"
+    }
+   ]
+  }
+ }
+}

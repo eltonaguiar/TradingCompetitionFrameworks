@@ -1,0 +1,734 @@
+{
+ "min_n": 30,
+ "seasons": {
+  "OMS-1": {
+   "entries": 330,
+   "replayed": 328,
+   "symbols": 8
+  },
+  "XM-1": {
+   "entries": 139,
+   "replayed": 138,
+   "symbols": 17
+  },
+  "FUT-1": {
+   "entries": 65,
+   "replayed": 65,
+   "symbols": 8
+  }
+ },
+ "pricing": [
+  {
+   "season": "OMS-1",
+   "entry_id": "h26-btc-cdlhammer-short",
+   "symbol": "BTCUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "CRYPTO",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 9.97,
+   "errors": [
+    "side SHORT contradicts an all-bullish candlestick set ['CDLHAMMER'] (submit LONG or use a bearish pattern)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\h26-btc-cdlhammer-short.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "h57-wif-cdlhammer-short",
+   "symbol": "WIFUSDT",
+   "declared_class": "MEMECOIN",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 70.0,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "side SHORT contradicts an all-bullish candlestick set ['CDLHAMMER'] (submit LONG or use a bearish pattern)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\h57-wif-cdlhammer-short.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "h7-morningstar-sol-long",
+   "symbol": "SOLUSDT",
+   "declared_class": "MEMECOIN",
+   "symbol_class": "CRYPTO",
+   "declared_cost_bp": 70.0,
+   "true_cost_bp": 9.97,
+   "errors": [
+    "asset_class 'MEMECOIN' contradicts symbol 'SOLUSDT' (expected 'CRYPTO'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\h7-morningstar-sol-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k10-carry-pepe-short",
+   "symbol": "PEPEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'PEPEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k10-carry-pepe-short.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k11-breakout7-doge-long",
+   "symbol": "DOGEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'DOGEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k11-breakout7-doge-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k12-ema5-20-shib-long",
+   "symbol": "SHIBUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'SHIBUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k12-ema5-20-shib-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k13-breakout7-pep-long",
+   "symbol": "PEPEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'PEPEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k13-breakout7-pep-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k14-carry-wif-short",
+   "symbol": "WIFUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'WIFUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k14-carry-wif-short.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "k15-ema12-26-bon-long",
+   "symbol": "BONKUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'BONKUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\eltonaguiar__pi-SUBQ-SAVANT\\k15-ema12-26-bon-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "oc-crypto-r4-eurusd-breakout-long",
+   "symbol": "EURUSD",
+   "declared_class": "CRYPTO",
+   "symbol_class": "FOREX",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 7.533,
+   "errors": [
+    "symbol 'EURUSD' not in the season universe ['BONKUSDT', 'BTCUSDT', 'DOGEUSDT', 'ETHUSDT', 'PEPEUSDT', 'SHIBUSDT', 'SOLUSDT', 'WIFUSDT']",
+    "asset_class 'CRYPTO' contradicts symbol 'EURUSD' (expected 'FOREX'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\omp__class-crypto\\oc-crypto-r4-eurusd-breakout-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "fx-gbpusd-r1-mean-rev-long",
+   "symbol": "GBPUSD",
+   "declared_class": "FOREX",
+   "symbol_class": "FOREX",
+   "declared_cost_bp": 7.533,
+   "true_cost_bp": 7.533,
+   "errors": [
+    "symbol 'GBPUSD' not in the season universe ['BONKUSDT', 'BTCUSDT', 'DOGEUSDT', 'ETHUSDT', 'PEPEUSDT', 'SHIBUSDT', 'SOLUSDT', 'WIFUSDT']"
+   ],
+   "path": "entries\\OMS-1\\omp__class-forex\\fx-gbpusd-r1-mean-rev-long.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "159baec3-4d39-4d49-999b-e1069f428795",
+   "symbol": "BONKUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'BONKUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\159baec3-4d39-4d49-999b-e1069f428795.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "15f5e3a8-7118-440b-83a3-7f11c72c8d8d",
+   "symbol": "SHIBUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'SHIBUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\15f5e3a8-7118-440b-83a3-7f11c72c8d8d.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "2a16d092-e392-484e-b479-1063ffb98247",
+   "symbol": "WIFUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'WIFUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\2a16d092-e392-484e-b479-1063ffb98247.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "4c75a2e6-0da9-470e-9d74-7d210a561ea0",
+   "symbol": "DOGEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'DOGEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\4c75a2e6-0da9-470e-9d74-7d210a561ea0.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "61c6e5d0-dcbb-4b94-8cf9-f5f0d30d049e",
+   "symbol": "SHIBUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'SHIBUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\61c6e5d0-dcbb-4b94-8cf9-f5f0d30d049e.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "8727c455-147a-4382-ad11-3fb99396f208",
+   "symbol": "PEPEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'PEPEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\8727c455-147a-4382-ad11-3fb99396f208.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "88669274-7c94-4004-9f50-23ef2ab01de4",
+   "symbol": "DOGEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'DOGEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\88669274-7c94-4004-9f50-23ef2ab01de4.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "8be32978-6ea7-455a-8c54-bb211102cea7",
+   "symbol": "WIFUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'WIFUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\8be32978-6ea7-455a-8c54-bb211102cea7.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "8ff9597c-4875-48ff-99d6-e19828640f35",
+   "symbol": "BONKUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'BONKUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\8ff9597c-4875-48ff-99d6-e19828640f35.json"
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "db09b5ac-34a2-4ea5-96d2-f76fd60ab60f",
+   "symbol": "PEPEUSDT",
+   "declared_class": "CRYPTO",
+   "symbol_class": "MEMECOIN",
+   "declared_cost_bp": 9.97,
+   "true_cost_bp": 70.0,
+   "errors": [
+    "asset_class 'CRYPTO' contradicts symbol 'PEPEUSDT' (expected 'MEMECOIN'; see the season README for the cost of record)"
+   ],
+   "path": "entries\\OMS-1\\zerou-oms1-lab\\db09b5ac-34a2-4ea5-96d2-f76fd60ab60f.json"
+  },
+  {
+   "season": "XM-1",
+   "entry_id": "eq-equity-r2-googl-sma-cross-long",
+   "symbol": "GOOGL",
+   "declared_class": "EQUITY",
+   "symbol_class": null,
+   "declared_cost_bp": 12.07,
+   "true_cost_bp": null,
+   "errors": [
+    "symbol 'GOOGL' not in the season universe ['AAPL', 'BTCUSDT', 'CL=F', 'DOGEUSDT', 'ETHUSDT', 'EURUSD', 'GBPUSD', 'GC=F', 'GLD', 'IEF', 'MSFT', 'NVDA', 'QQQ', 'SOLUSDT', 'SPY', 'TLT', 'USDJPY']"
+   ],
+   "path": "entries\\XM-1\\omp__class-equity\\eq-equity-r2-googl-sma-cross-long.json"
+  }
+ ],
+ "bar_quality": {
+  "OMS-1": {},
+  "XM-1": {
+   "AAPL": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "CL=F": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "EURUSD": {
+    "roll": 0,
+    "padding": 29,
+    "zero_volume": 200,
+    "thin": 0,
+    "bars": 200
+   },
+   "GBPUSD": {
+    "roll": 0,
+    "padding": 29,
+    "zero_volume": 200,
+    "thin": 0,
+    "bars": 200
+   },
+   "GC=F": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 63,
+    "thin": 0,
+    "bars": 200
+   },
+   "GLD": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "IEF": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "MSFT": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "NVDA": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "QQQ": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "SPY": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "TLT": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   },
+   "USDJPY": {
+    "roll": 0,
+    "padding": 29,
+    "zero_volume": 200,
+    "thin": 0,
+    "bars": 200
+   }
+  },
+  "FUT-1": {
+   "CL_FUT": {
+    "roll": 9,
+    "padding": 0,
+    "zero_volume": 1,
+    "thin": 1,
+    "bars": 200
+   },
+   "ES_FUT": {
+    "roll": 10,
+    "padding": 0,
+    "zero_volume": 0,
+    "thin": 0,
+    "bars": 200
+   },
+   "EURUSD_FUT": {
+    "roll": 2,
+    "padding": 0,
+    "zero_volume": 0,
+    "thin": 1,
+    "bars": 200
+   },
+   "GC_FUT": {
+    "roll": 12,
+    "padding": 0,
+    "zero_volume": 2,
+    "thin": 3,
+    "bars": 200
+   },
+   "HG_FUT": {
+    "roll": 13,
+    "padding": 0,
+    "zero_volume": 1,
+    "thin": 1,
+    "bars": 200
+   },
+   "JPYUSD_FUT": {
+    "roll": 2,
+    "padding": 0,
+    "zero_volume": 0,
+    "thin": 9,
+    "bars": 200
+   },
+   "ZB_FUT": {
+    "roll": 10,
+    "padding": 0,
+    "zero_volume": 0,
+    "thin": 51,
+    "bars": 200
+   },
+   "ZW_FUT": {
+    "roll": 32,
+    "padding": 0,
+    "zero_volume": 1,
+    "thin": 43,
+    "bars": 200
+   }
+  }
+ },
+ "cells": [
+  {
+   "season": "FUT-1",
+   "entry_id": "omp-sw-cdl-es-bull-reversal-long",
+   "symbol": "ES_FUT",
+   "asset_class": "FUTURES",
+   "side": "LONG",
+   "signal": "candlestick",
+   "n": 40,
+   "eligible_bars": 185,
+   "saturation": 0.216,
+   "mean_net_pct": 24.43,
+   "path": "entries\\FUT-1\\omp__swarm-wave\\omp-sw-cdl-es-bull-reversal-long.json",
+   "best_net_pct": 244.34,
+   "worst_net_pct": -256.12,
+   "total_net_pct": 977.4,
+   "winners": 24,
+   "top1_share": 0.25,
+   "top3_share": 0.658,
+   "mean2_drop1_bp": 17.38,
+   "mean2_drop3_bp": 7.63,
+   "mean2_bp": 23.02,
+   "occupancy": 0.324,
+   "mean_hold_bars": 1.5,
+   "overlap_trades": 0,
+   "bar_flags": {
+    "roll": 10,
+    "padding": 0,
+    "zero_volume": 0,
+    "thin": 0,
+    "bars": 200
+   }
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "omp-sw-cur-doge-carry-mild-short",
+   "symbol": "DOGEUSDT",
+   "asset_class": "MEMECOIN",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 59,
+   "eligible_bars": 185,
+   "saturation": 0.319,
+   "mean_net_pct": -6.43,
+   "path": "entries\\OMS-1\\omp__swarm-wave\\omp-sw-cur-doge-carry-mild-short.json",
+   "best_net_pct": 389.41,
+   "worst_net_pct": -820.96,
+   "total_net_pct": -379.4,
+   "winners": 41,
+   "top1_share": null,
+   "top3_share": null,
+   "mean2_drop1_bp": -83.26,
+   "mean2_drop3_bp": -94.1,
+   "mean2_bp": -76.43,
+   "occupancy": 0.222,
+   "mean_hold_bars": 0.69,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "omp-sw-cur-sol-carry-positive-long",
+   "symbol": "SOLUSDT",
+   "asset_class": "CRYPTO",
+   "side": "LONG",
+   "signal": "carry",
+   "n": 54,
+   "eligible_bars": 185,
+   "saturation": 0.292,
+   "mean_net_pct": 68.37,
+   "path": "entries\\OMS-1\\omp__swarm-wave\\omp-sw-cur-sol-carry-positive-long.json",
+   "best_net_pct": 461.25,
+   "worst_net_pct": -584.55,
+   "total_net_pct": 3692.0,
+   "winners": 39,
+   "top1_share": 0.125,
+   "top3_share": 0.347,
+   "mean2_drop1_bp": 50.99,
+   "mean2_drop3_bp": 37.29,
+   "mean2_bp": 58.4,
+   "occupancy": 0.232,
+   "mean_hold_bars": 0.8,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "omp-sw-cdl-sol-bull-reversal-long",
+   "symbol": "SOLUSDT",
+   "asset_class": "CRYPTO",
+   "side": "LONG",
+   "signal": "candlestick",
+   "n": 41,
+   "eligible_bars": 185,
+   "saturation": 0.222,
+   "mean_net_pct": 50.44,
+   "path": "entries\\OMS-1\\omp__swarm-wave\\omp-sw-cdl-sol-bull-reversal-long.json",
+   "best_net_pct": 945.04,
+   "worst_net_pct": -1309.98,
+   "total_net_pct": 2067.9,
+   "winners": 19,
+   "top1_share": 0.457,
+   "top3_share": 1.084,
+   "mean2_drop1_bp": 18.1,
+   "mean2_drop3_bp": -14.52,
+   "mean2_bp": 40.47,
+   "occupancy": 0.297,
+   "mean_hold_bars": 1.34,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "omp-sw-cur-eth-carry-high-short",
+   "symbol": "ETHUSDT",
+   "asset_class": "CRYPTO",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 41,
+   "eligible_bars": 185,
+   "saturation": 0.222,
+   "mean_net_pct": 39.48,
+   "path": "entries\\OMS-1\\omp__swarm-wave\\omp-sw-cur-eth-carry-high-short.json",
+   "best_net_pct": 404.3,
+   "worst_net_pct": -738.13,
+   "total_net_pct": 1618.6,
+   "winners": 28,
+   "top1_share": 0.25,
+   "top3_share": 0.618,
+   "mean2_drop1_bp": 20.39,
+   "mean2_drop3_bp": 6.29,
+   "mean2_bp": 29.51,
+   "occupancy": 0.151,
+   "mean_hold_bars": 0.68,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "gx10-h6-btc-carry-short",
+   "symbol": "BTCUSDT",
+   "asset_class": "CRYPTO",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 40,
+   "eligible_bars": 185,
+   "saturation": 0.216,
+   "mean_net_pct": 31.65,
+   "path": "entries\\OMS-1\\eltonaguiar__mausbot-gx10\\gx10-h6-btc-carry-short.json",
+   "best_net_pct": 593.72,
+   "worst_net_pct": -699.9,
+   "total_net_pct": 1265.8,
+   "winners": 25,
+   "top1_share": 0.469,
+   "top3_share": 1.064,
+   "mean2_drop1_bp": 7.26,
+   "mean2_drop3_bp": -12.17,
+   "mean2_bp": 21.68,
+   "occupancy": 0.308,
+   "mean_hold_bars": 1.43,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "omp-sw-cur-doge-carry-high-short",
+   "symbol": "DOGEUSDT",
+   "asset_class": "MEMECOIN",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 40,
+   "eligible_bars": 185,
+   "saturation": 0.216,
+   "mean_net_pct": 33.46,
+   "path": "entries\\OMS-1\\omp__swarm-wave\\omp-sw-cur-doge-carry-high-short.json",
+   "best_net_pct": 848.81,
+   "worst_net_pct": -1449.62,
+   "total_net_pct": 1338.5,
+   "winners": 24,
+   "top1_share": 0.634,
+   "top3_share": 1.551,
+   "mean2_drop1_bp": -57.44,
+   "mean2_drop3_bp": -89.92,
+   "mean2_bp": -36.54,
+   "occupancy": 0.346,
+   "mean_hold_bars": 1.6,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "gx10-h2-btc-carry-lowbar",
+   "symbol": "BTCUSDT",
+   "asset_class": "CRYPTO",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 37,
+   "eligible_bars": 185,
+   "saturation": 0.2,
+   "mean_net_pct": -10.19,
+   "path": "entries\\OMS-1\\eltonaguiar__mausbot-gx10\\gx10-h2-btc-carry-lowbar.json",
+   "best_net_pct": 948.08,
+   "worst_net_pct": -843.82,
+   "total_net_pct": -376.9,
+   "winners": 17,
+   "top1_share": null,
+   "top3_share": null,
+   "mean2_drop1_bp": -46.78,
+   "mean2_drop3_bp": -91.86,
+   "mean2_bp": -20.16,
+   "occupancy": 0.546,
+   "mean_hold_bars": 2.73,
+   "overlap_trades": 0
+  },
+  {
+   "season": "OMS-1",
+   "entry_id": "gx10-h1-eth-carry-peak",
+   "symbol": "ETHUSDT",
+   "asset_class": "CRYPTO",
+   "side": "SHORT",
+   "signal": "carry",
+   "n": 31,
+   "eligible_bars": 185,
+   "saturation": 0.168,
+   "mean_net_pct": 5.58,
+   "path": "entries\\OMS-1\\eltonaguiar__mausbot-gx10\\gx10-h1-eth-carry-peak.json",
+   "best_net_pct": 1166.95,
+   "worst_net_pct": -928.34,
+   "total_net_pct": 173.1,
+   "winners": 13,
+   "top1_share": 6.743,
+   "top3_share": 18.877,
+   "mean2_drop1_bp": -43.1,
+   "mean2_drop3_bp": -120.46,
+   "mean2_bp": -4.39,
+   "occupancy": 0.368,
+   "mean_hold_bars": 2.19,
+   "overlap_trades": 0
+  },
+  {
+   "season": "XM-1",
+   "entry_id": "tlt-atr-compression-long-001",
+   "symbol": "TLT",
+   "asset_class": "BOND",
+   "side": "LONG",
+   "signal": "indicator",
+   "n": 36,
+   "eligible_bars": 185,
+   "saturation": 0.195,
+   "mean_net_pct": -15.32,
+   "path": "entries\\XM-1\\zerou__xm-lab-3\\tlt-atr-compression-long-001.json",
+   "best_net_pct": 158.96,
+   "worst_net_pct": -109.34,
+   "total_net_pct": -551.6,
+   "winners": 10,
+   "top1_share": null,
+   "top3_share": null,
+   "mean2_drop1_bp": -21.51,
+   "mean2_drop3_bp": -32.06,
+   "mean2_bp": -16.53,
+   "occupancy": 0.503,
+   "mean_hold_bars": 2.58,
+   "overlap_trades": 0,
+   "bar_flags": {
+    "roll": 0,
+    "padding": 32,
+    "zero_volume": 62,
+    "thin": 0,
+    "bars": 200
+   }
+  }
+ ],
+ "manifest": {
+  "path": "defects_manifest.txt",
+  "files": 534,
+  "sha256": "440b96d85ed14d2527f203cfe7be1c0f147c6e22ef9829579cf0e174006552e7"
+ }
+}

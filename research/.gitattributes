@@ -1,0 +1,10 @@
+# Audit artifacts: stored bytes must equal worktree bytes.
+# The audit docs cite sha256 of defects_manifest.txt as the entry-set pin; with
+# core.autocrlf=true and no rule here, a fresh checkout rewrites the file to CRLF
+# and the digest no longer matches. -text = no conversion, in either direction.
+audit_defects.py            -text
+defects_manifest.txt        -text
+defects_2026-12-24.json     -text
+sweep_cells.py              -text
+sweep_*.json                -text
+asset-class-sweep-*.md      -text
