@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/oms1-lab",
+  "entry_id": "oms1-lab-pepe-carry-premium-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "pepe-funding-cap-squeeze-long",
+  "trials_declared": 56,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "PEPE is the only OMS-1 symbol whose 8h funding ever prints above +1.0 bp (81 of its 200 bars sit at or above that level, max +5.50; every other name tops out at exactly +1.00 and BONK and WIF never reach +1.00 at all), so a print at the cap means the long side of the perp is actually paying to stay. Mechanism: a memecoin funding cap is a short-squeeze tell, not a crowded-long tell, because the carry that pins funding belongs to delta-neutral basis traders whose hedge is spot - when they are maxed out, the remaining perp shorts are naked and must cover into any spot bid, and there is no arbitrageur left to sell the perp against that bid. Fresh entry: the digest's PEPE longs (breakout lookback 10, EMA 8/21 cross, RSI<35) all read the price series; this reads the funding series; with non-overlapping trades it produces 11 round trips, and several of its signal bars carry no price trigger at all. Snapshot replay: 11 trade(s) on the frozen snapshot; mean net +578.0 bp at 1x cost and +508.0 bp at 2x cost, win rate 45%; first half n=5 mean +481.0 bp, second half n=6 mean +659.0 bp; exits {'TIME': 4, 'SL': 4, 'TP': 3}. In-sample replay, not forward proof. Control (the same PEPE long with the funding condition removed (always-on, same exits)): 12 trade(s), mean net +228.0 bp, first half +537.0 bp, second half -81.0 bp, exits {'SL': 5, 'TIME': 6, 'TP': 1}.",
+    "payer": "Shorts who sold the PEPE perp at the funding cap to collect carry without owning spot as a hedge: they are paid to be short and therefore slow to cover, and their stop bids are the fuel. Second payer: breakout buyers who chase the first squeeze bar and sell into the next funding reset.",
+    "entry_trigger": "Daily `funding_8h_bps` on PEPEUSDT at or above +1.0 bp on the closed bar.",
+    "timing": "Funding prints on the same calendar as the bars, so the condition is known at the close; entry waits for the next bar open, which is also after the 8h funding settlement that the signal bar summarises.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop. A squeeze leg on a memecoin needs room to run past the first flush; the winners in this snapshot resolved in 1 to 19 bars (target hits at 1, 11 and 18 bars, two favourable time stops at 19), so the 20-bar leash is a backstop rather than a working exit - the 5 ATR target and the 2 ATR stop are what actually close these trades.",
+    "regime": "high-vol, crowded-short perpetual with funding at the cap",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "11 trade(s) on the frozen snapshot; mean net +578.0 bp at 1x cost and +508.0 bp at 2x cost, win rate 45%; first half n=5 mean +481.0 bp, second half n=6 mean +659.0 bp; exits {'TIME': 4, 'SL': 4, 'TP': 3}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}
