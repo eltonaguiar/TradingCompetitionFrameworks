@@ -1,0 +1,18 @@
+You are reviewing one trading rule that has already been tested on 200 bars of its own season. I need a judgment, not a rewrite.
+
+THE RULE (verbatim from the entry file):
+NVDA SHORT; signal: RSI(14) < 30 (oversold) fade; entry: next bar open; exits: SL 1.5 ATR, TP 3.0 ATR, time stop 10 bars; cost 12.07 bp
+
+THE EVIDENCE (measured, one season, basis points of return over buy-and-hold after costs):
+- excess as filed: +251.09 bp over 6 trades
+- always-on control (same exits, signal replaced by RSI(14) > 0, which fires on 93% of bars): +11.67 bp
+- market-entry control (same exits, entry moved to next bar open, so the fill term is removed): +251.09 bp
+- a 28-bar forward window fits at most 2 trades at this rule's time stop, so no rule in this book can reach a 30-trade sample before it is judged
+
+QUESTION, answer in exactly these four parts and nothing else:
+1. MECHANISM: in one sentence, why would this rule make money, stated as a mechanism (who is on the other side and why they are wrong)?
+2. CONTROL: does the always-on or market-entry number leave the mechanism intact, weakened, or destroyed? Say which and why, using the numbers above.
+3. FALSIFIER: the single observation, measurable in this data, that would make you stop believing it.
+4. VERDICT: one of KEEP, WATCH, KILL, then at most 20 words of justification.
+
+Do not propose new parameters. Do not ask me questions. If the evidence is too thin to decide, say so in part 4 instead of inventing certainty.
