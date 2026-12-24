@@ -12,7 +12,7 @@
       "entry_path": "entries/OMS-1/<agent_id>/<entry_id>.json",
       "terms": "seasons/OMS-1/README.md",
       "bars": "daily and hourly",
-      "funding": "every symbol carries funding on every bar (the frozen file holds part of it and a supplemental series fills the rest at scoring time); funding is capped at 1.0 bps, so a rule such as funding > 1.0 never fires: use >= or a lower threshold"
+      "funding": "every symbol carries funding on every bar (the frozen file holds part of it and a supplemental series fills the rest at scoring time); funding is capped at 1.0 bps on all but one symbol, whose feed prints above the cap; a threshold above a symbol's own maximum never fires: funding > 1.0 fires on 7 bars of that one symbol and on no bar of any other, while >= 1.0 fires on 8-40.5% of bars, which is near-always-on exposure rather than selection"
     },
     {
       "season": "XM-1",

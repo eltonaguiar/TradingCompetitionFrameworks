@@ -167,9 +167,11 @@ target on EURUSD pays 19% of the whole distance in cost. That is why the cheap
 contracts are where a two-sided rule can survive, and why a memecoin rule needs an
 unusually large move to show anything at 70 bp.
 
-**3. Funding is capped at +1.00 bps and its range differs per symbol, so a threshold
-above a symbol's maximum can never fire.** Share of the 200 bars at or above each
-threshold, OMS-1:
+**3. Funding is capped at +1.00 bps for every symbol except PEPEUSDT, and its range
+differs per symbol, so a threshold above a symbol's maximum can never fire.** PEPE is
+the one exception: the raw feed reaches +5.50, so `funding_8h_bps > 1.0` fires there
+(7 of 200 bars) and nowhere else. Share of the 200 bars at or above each threshold,
+OMS-1:
 
 | symbol | >=0.25 | >=0.50 | >=0.75 | >=1.00 | <=-0.50 | <=-1.00 | min | max |
 |---|---|---|---|---|---|---|---|---|
@@ -182,12 +184,15 @@ threshold, OMS-1:
 | WIFUSDT | 75.5% | 61.0% | **0.0%** | **0.0%** | 3.5% | 0.0% | -0.92 | +0.50 |
 | BONKUSDT | 41.5% | 32.5% | **0.0%** | **0.0%** | 30.0% | 21.0% | -18.18 | +0.50 |
 
-Two consequences. `>= 0.75` never fires on WIF or BONK at all. And `>= 0.25` or
+Three consequences. `>= 0.75` never fires on WIF or BONK at all. `>= 0.25` or
 `>= 0.50` is satisfied on 40-75% of bars for most symbols, which is not selection:
 those entries are near-always-on exposure, so their mean return is the tape's, not
-the funding signal's. PEPE exceeds +1.00 on 40.5% of bars and reaches +5.50, so it
-is the one symbol where a genuinely selective high threshold exists on the long
-side. Always check the threshold against the symbol's own row before filing.
+the funding signal's. And a threshold is only a **comparison operator plus a number** -
+`> 1.0` and `>= 1.0` are different rules: `>= 1.0` fires on 13.5-40.5% of bars
+(near-always-on), while `> 1.0` fires on 7 bars of PEPE and zero bars of every other
+symbol. If you mean "at the cap", write `>=`; if you mean "above the cap", expect a
+one-symbol rule with a handful of trades. Always check the threshold against the
+symbol's own row before filing.
 
 **4. Two hundred daily bars put a hard ceiling on n.** With a 10-bar time stop and no
 overlap, the most a selective rule can produce is roughly 20-40 resolved trades. So a
