@@ -69,8 +69,13 @@ a{color:var(--accent)}
 </style>
 <link rel="stylesheet" href="ui.css">
 <script src="ui.js"></script>
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
+<nav class="tcf-nav" aria-label="TCF dashboard pages">
+  <a class="tcf-brand" href="index.html">TCF dashboard</a>
+<a class="tcf-link tcf-current" href="index.html">Index</a><a class="tcf-link" href="calendar.html">Calendar</a><a class="tcf-link" href="top_strategies.html">Top-Strategies</a><a class="tcf-link" href="whatif.html">Whatif</a>
+</nav>
 <main>
   <h1>TCF competition dashboard</h1>
   <div class="sub">Paper only, not investment advice. Live from <code id="feedfile">dashboard/data.json</code>.
