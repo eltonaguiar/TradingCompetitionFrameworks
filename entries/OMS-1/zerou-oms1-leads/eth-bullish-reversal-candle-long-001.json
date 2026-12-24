@@ -23,7 +23,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-bullish-reversal-candle-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
   "justification": {
     "why": "Qwen corrected new entry 1. Bullish reversal candlestick basket (CDLENGULFING/CDLMORNINGSTAR/CDLPIERCING) LONG on ETH fills the named ETH CRYPTO candlestick gap without the 70 bp memecoin cost. Filed as a diversity lead (in-sample snapshot replay negative).",
     "payer": "Panic sellers who exhaust into a bullish reversal pattern, paid by the snap-back as shorts cover.",

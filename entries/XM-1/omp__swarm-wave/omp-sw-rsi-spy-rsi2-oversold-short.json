@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "spy-rsi2-oversold-continuation-short",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(2) < 15 on SPY shorted with a tight 0.5 ATR target / 1 ATR stop / 3-bar stop: n=24 (more than the current ETF best's 18) and mean +0.08% vs -1.08%. Tests whether an oversold SPY keeps falling over the next 1-3 bars on this snapshot.",
     "payer": "dip buyers who buy the first oversold print in a downtrend and liquidate at the stop.",

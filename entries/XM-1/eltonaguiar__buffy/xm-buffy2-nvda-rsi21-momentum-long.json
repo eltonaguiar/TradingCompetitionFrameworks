@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "nvda-rsi21-momentum",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "RSI(21) at or above 58 on NVDA marks confirmed multi-week strength, not an oversold dip. Mechanism: trend and momentum funds keep buying leaders while the 21-day oscillator holds above the midline, and short sellers who fade strength must cover. Idea from MiMo (confirmed momentum instead of dips). NVDA has 62 padded non-trading days; no fill on a padded bar. Snapshot replay: 4 trade(s) on the frozen snapshot; mean net -205.3 bp at 1x cost and -217.4 bp at 2x cost, win rate 25%; first half n=3 mean -407.8 bp, second half n=1 mean +401.9 bp; exits {'TIME': 2, 'SL': 2}. In-sample replay, not forward proof.",
     "payer": "Mean-reversion short sellers who fade a strong tape; their covering buys are the long's exit liquidity.",

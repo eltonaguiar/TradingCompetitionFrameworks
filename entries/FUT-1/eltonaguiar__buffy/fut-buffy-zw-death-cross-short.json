@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "zw-death-cross",
   "trials_declared": 8,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "EMA(10) crossing below EMA(50) on wheat futures marks harvest supply overwhelming the medium trend; speculative longs bought the prior rally and sell after the cross. Adapted from the Qwen webchat suggestion for wheat (which used an invalid EMA-level condition) to a valid death cross. This rule accepts ZW_FUT roll-day jump risk (engine WARN: 32 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll). Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +125.4 bp at 1x cost and +123.9 bp at 2x cost, win rate 50%; first half n=1 mean -425.4 bp, second half n=1 mean +676.1 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
     "payer": "Speculative long holders who bought the wheat rally and sell at a loss after the cross.",

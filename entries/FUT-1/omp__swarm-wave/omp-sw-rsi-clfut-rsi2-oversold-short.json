@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "clfut-rsi2-oversold-continuation-short",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(2) < 15 on crude futures shorted with 2.5 ATR target / 2 ATR stop / 7-bar stop: n=13, mean +2.91%, PF 2.13. Tests oversold continuation in futures.",
     "payer": "crude dip buyers who buy the first oversold print.",

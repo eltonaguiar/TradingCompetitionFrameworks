@@ -22,6 +22,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "eth-bullish-engulfing-long",
   "trials_declared": 344,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A daily bullish engulfing bar on ETHUSDT is a full-range reversal of the prior session. ETH already has harami, hammer/dragonfly, and three-white-soldiers longs on main; engulfing is unused for this symbol.",
     "payer": "Shorts who sold the prior down bar and are forced to cover when the next bar fully engulfs that range.",

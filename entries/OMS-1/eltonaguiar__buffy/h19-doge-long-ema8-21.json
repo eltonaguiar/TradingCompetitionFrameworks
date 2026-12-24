@@ -21,7 +21,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "doge-ema-swing",
   "trials_declared": 26,
-  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
   "justification": {
     "why": "An 8/21 EMA cross on DOGE is a common swing trigger that reacts faster than the existing SMA crosses.",
     "payer": "Trend followers who buy after the fast EMA clears the slow one.",

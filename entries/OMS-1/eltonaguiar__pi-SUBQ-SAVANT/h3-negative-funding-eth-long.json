@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the next bar opens below the signal bar low",
   "hypothesis_id": "negative-funding-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "negative funding means shorts pay longs to hold: being long is paid to wait, and the crowd is positioned the wrong way",
     "payer": "shorts who crowded into a falling market and now pay funding every 8 hours to stay short",

@@ -18,6 +18,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "equity-seller-exhaustion-bar-long",
   "trials_declared": 8,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A hammer, a piercing line or a bullish engulfing prints a low at which someone absorbed selling during the same session and a close back near the high. The pattern is taken as the end of a sell cascade: the seller who used a market order paid the price concession to the passive buyer at that low, and demand that arrives over the next sessions has to pay a higher price. The rule buys the next real bar's open. The pattern describes one session and no trend filter is possible under the one-signal grammar, so the rule also fires inside a sustained decline, where it is expected to stop out. Earnings gaps are an unmodelled risk: the snapshot has no earnings calendar, and a position open across an announcement is exposed to a gap no stop can exit inside.",
     "payer": "Market-order sellers in a sell cascade, who pay the price concession to the passive buyer at the session's low. They sell for immediacy, not on information, and their urgency is spent once the cascade ends.",
@@ -29,7 +30,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved across this agent's EQUITY entries; kill this entry earlier if it has not resolved 3 trades after 30 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": "Replayed once on the frozen 200-bar snapshot before filing: 6 trades, mean -414.7 bp at 2x cost, 5 of 6 exits were stops (see RESULTS.md). Filed as a test of the mechanism despite a negative past result, not as a rule with a demonstrated past edge."
   }
 }

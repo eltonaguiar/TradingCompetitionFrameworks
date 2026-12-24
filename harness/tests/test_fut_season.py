@@ -84,7 +84,7 @@ def _load_feed():
 @pytest.mark.parametrize("symbol", FUT_UNIVERSE)
 def test_fut_symbol_validates_as_futures(symbol):
     assert engine.class_of(symbol) == "FUTURES"
-    assert engine.validate_entry(_entry(symbol), universe=FUT_UNIVERSE) == [], symbol
+    assert engine.errors(_entry(symbol), universe=FUT_UNIVERSE) == [], symbol
 
 
 def test_futures_cost_of_record_is_the_measured_median():
@@ -216,8 +216,10 @@ def test_breakout_on_a_roll_flagged_symbol_warns_and_still_validates():
 
 
 def test_indicator_entry_on_the_same_file_gets_no_warning():
+    """A roll notice is for the signals a roll bar can fake; an indicator gets none of it."""
     findings = engine.validate_entry(_entry(), universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
-    assert findings == []
+    assert not [x for x in findings if x.startswith(engine.WARN_PREFIX)]
+    assert not engine.errors(_entry(), universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
 
 
 def test_cross_warns_and_breakout_on_an_unflagged_file_does_not():
@@ -225,7 +227,7 @@ def test_cross_warns_and_breakout_on_an_unflagged_file_does_not():
     assert engine.validate_entry(_entry(signal=cross), universe=FUT_UNIVERSE, bars=_fut_bars()["ES_FUT"])
     clean = _bars()
     for entry in (_entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0}), _entry(signal=cross)):
-        assert engine.validate_entry(entry, universe=FUT_UNIVERSE, bars=clean) == []
+        assert engine.errors(entry, universe=FUT_UNIVERSE, bars=clean) == []
 
 
 def test_warning_never_hides_an_error():
@@ -259,7 +261,7 @@ def test_feed_builder_counts_a_warned_entry_as_accepted(tmp_path):
 
 
 def test_feed_builder_emits_the_futures_cost_of_record_for_fut1(tmp_path):
-    season, _, _ = _load_feed().build_competition(
+    season, _, _, _ = _load_feed().build_competition(
         {"season": SEASON, "name": "fut", "status": "OPEN", "opened": "2026-12-20T00:00Z",
          "closes": "2027-01-19T00:00Z", "classes": ["FUTURES"], "universe": FUT_UNIVERSE},
         argparse.Namespace(data_root=os.path.join(ROOT, "data"), entries_root=os.path.join(ROOT, "entries")))
@@ -273,9 +275,10 @@ def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
     folder, so the test keeps its meaning as agents and entries are added.
 
     A `breakout` or `cross` signal on a futures symbol is allowed to carry the
-    `WARN roll:` notice (the continuous contract has roll-day jumps); that notice
-    does not make an entry invalid, so a warned entry is accepted here. Any
-    other warning, and any rejection, fails.
+    `WARN roll:` notice (the continuous contract has roll-day jumps), and an
+    `indicator` or `carry` entry whose side contradicts its comparison may carry
+    the `WARN direction:` notice. Neither makes an entry invalid, so a warned
+    entry is accepted here. Any other warning, and any rejection, fails.
     """
     mod = _load_feed()
     entries_root = os.path.join(ROOT, "entries", SEASON)
@@ -286,7 +289,7 @@ def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
     assert len(out) == on_disk and on_disk > 0
     assert rejected == []
     for note in warned:
-        assert note["warnings"] and all(line.startswith("WARN roll:") for line in note["warnings"]), note
+        assert note["warnings"] and all(engine.is_warning(line) for line in note["warnings"]), note
 
 
 # ------------------------------------------------------------- shared calendar

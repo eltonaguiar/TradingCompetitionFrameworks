@@ -19,6 +19,7 @@
     "time_stop_bars": 3
   },
   "hypothesis_id": "funding-crowd-btc",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "funding above 0.5bp/8h on BTC means longs are paying a premium to hold, a crowding signal that usually mean-reverts within days",
     "payer": "late longs who chase into positive funding and get squeezed out when the carry stops being paid",

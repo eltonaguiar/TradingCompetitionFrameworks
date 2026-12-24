@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
   "hypothesis_id": "btc-rsi2-overbought-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 2-period RSI above 90 on BTCUSDT is a one- or two-bar vertical spike. In a market where most daily moves mean-revert, paying up after two large up closes has poor short-horizon odds.",
     "payer": "short-horizon breakout buyers and momentum chasers who enter after the second large green candle and sell into the first stall",

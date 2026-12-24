@@ -282,6 +282,7 @@ def build_calendar_feed(data_path, out_path, data_root="data"):
         "dates": {"min": dates[0] if dates else None, "max": dates[-1] if dates else None},
         "all": calendar_all,
         "seasons": seasons_out,
+        "exposure_fire_rate": scoring.EXPOSURE_FIRE_RATE,
     }
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
@@ -326,11 +327,14 @@ def _rule_key(t):
     return (t.get("season"), t.get("agent_id"), t.get("entry_id"))
 
 
-def _top_strategies(trades):
+def _top_strategies(trades, rule_meta=None):
     """Per-asset-class ranking of rules by snapshot n, then mean net return.
 
     A rule = (season, agent_id, entry_id); only rules with n >= 3 trades are
     rankable so a single lucky trade can never be "the top strategy" of a class.
+    ``rule_meta`` ({(season, agent_id, entry_id): {fire_rate, label}}) puts each
+    rule's measured fire rate and EXPOSURE/SIGNAL label on the row, so a rule
+    that fires on 70%+ of bars is shown as tracking the asset here too.
     """
     groups = {}
     for t in trades:
@@ -363,6 +367,9 @@ def _top_strategies(trades):
             "total_pct": round(sum(nets), 4),
             "wr": round(len(wins) / len(nets), 4),
             "pf": round(sum(wins) / gl, 4) if gl > 0 else None,
+            **(rule_meta.get((g["season"], g["agent_id"], g["entry_id"]),
+                             {"fire_rate": None, "label": None})
+               if rule_meta is not None else {}),
         })
     by_class = {}
     for r in rules:
@@ -426,7 +433,7 @@ def _sim_set(label, selected, trades, n_bars_by_season, bankroll):
     return row
 
 
-def build_top_simulations(trades, n_bars_by_season):
+def build_top_simulations(trades, n_bars_by_season, rule_meta=None):
     """The six line-ups asked for, for $1,000 and $5,000:
 
     - single_top1:  only the top-1 rule of each asset class (8 rules)
@@ -440,7 +447,7 @@ def build_top_simulations(trades, n_bars_by_season):
     - top3_crypto_futures: the top 3 rules of CRYPTO and FUTURES only (the two
       books with the most evidence / cheapest cost)
     """
-    ranked, _ = _top_strategies(trades)
+    ranked, _ = _top_strategies(trades, rule_meta)
     top1 = [rs[0] for rs in ranked.values() if rs]
     top3 = [r for rs in ranked.values() for r in rs[:3]]
     best_cls = max(ranked, key=lambda c: ranked[c][0]["n"] if ranked[c] else 0)
@@ -476,7 +483,9 @@ def build_top_simulations(trades, n_bars_by_season):
                                       "entry_id": r["entry_id"],
                                       "asset_class": r["asset_class"],
                                       "symbols": r["symbols"], "n": r["n"],
-                                      "mean_net_pct": r["mean_net_pct"]}
+                                      "mean_net_pct": r["mean_net_pct"],
+                                      "fire_rate": r.get("fire_rate"),
+                                      "label": r.get("label")}
                                      for r in uniq]
             rows.append(row)
     return rows
@@ -499,6 +508,7 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None, 
     entries_root = entries_root or os.path.join(ROOT, "entries")
     seasons = seasons or ("OMS-1", "XM-1", "FUT-1")
     raw_trades = []
+    rule_meta = {}
     for season in seasons:
         bars = scoring.load_scored_bars(data_root, season)
         n_bars_by_season[season] = max((len(b) for b in bars.values()), default=200)
@@ -521,6 +531,11 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None, 
             c = scoring.cost_for(e["asset_class"])
             if c is None:
                 continue
+            rate = engine.signal_fire_rate(e, ebars)
+            rule_meta[(season, e.get("agent_id"), e["entry_id"])] = {
+                "fire_rate": None if rate is None else round(rate, 4),
+                "label": scoring.fire_label(rate),
+            }
             for t in engine.replay(e, ebars, start_bar=0, cost_bps=c,
                                     market=bars):
                 t = dict(t)
@@ -546,8 +561,11 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None, 
         all_trades.append(t)
     shared_n = len(clock) or max(n_bars_by_season.values() or [200])
     n_bars_by_season = {season: shared_n for season in n_bars_by_season}
-    ranked, rules = _top_strategies(all_trades)
-    simulations = build_top_simulations(all_trades, n_bars_by_season)
+    # The same measured rate and label the dashboard row carries, on every rule
+    # this page lists: a rule firing on 70%+ of bars is EXPOSURE - the asset's
+    # drift - wherever it is shown, and the label never touches a trade's net.
+    ranked, rules = _top_strategies(all_trades, rule_meta)
+    simulations = build_top_simulations(all_trades, n_bars_by_season, rule_meta)
     out = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "currency_note": ("net_pct is the per-trade percentage return after class cost of "
@@ -559,6 +577,7 @@ def write_top_feed(out_path, data_root="data", entries_root=None, seasons=None, 
                        "last": clock[-1] if clock else None,
                        "note": "sorted union of all seasons' bar timestamps; trades are placed by entry_ts/exit_ts"},
         "rule_count": len(rules),
+        "exposure_fire_rate": scoring.EXPOSURE_FIRE_RATE,
         "ranked_by_class": ranked,
         "simulations": simulations,
     }

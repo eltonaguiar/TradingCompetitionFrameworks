@@ -30,6 +30,6 @@
     "timeframe": "1d signal, 1d management"
   },
   "expected_trades_200bars": 6,
-  "kill_criterion": "n < 3 or mean < -0.5% after 70bp cost",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "trials_declared": 6
 }

@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "qqq-rsi2-oversold-breadth-low-short",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "QQQ RSI(2) < 15 short gated on 20-bar breadth < 0.5 (most of the universe below its own SMA20): when the broad market is weak, the oversold QQQ print continues. Official replay: n=18, mean +0.55% (WR 0.72), PF 2.30 at 3 ATR target / 1.5 ATR stop / 10-bar stop. Same n as the current ETF best with a higher mean, and demonstrates the new breadth filter on an ETF.",
     "payer": "dip buyers in a weak-breadth tape who buy too early.",

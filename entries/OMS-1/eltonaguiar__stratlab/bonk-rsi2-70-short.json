@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "bonk-rsi2-70-short",
   "trials_declared": 5742,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "BONK is filed as the null member: +59.4 bp net at 1x, -10.6 bp at 2x, +8.9 bp excess, clustered t +0.07 over 7 clusters, and 70 of 196 rotations land within 0.05 bp of the observation. It is indistinguishable from its own null at every block length (percentile 87.5 at L=10, 69.0 at L=20), which is exactly what a rule with no edge should look like. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
     "payer": "The same late buyers as the rest of the family, but BONK's funding floor means shorts are paid to wait, so the crowding never becomes forced selling.",

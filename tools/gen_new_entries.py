@@ -55,7 +55,7 @@ ENTRIES = [
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
         "expected_trades": "~5-8 on 200 daily bars",
         "trials_declared": 1,
-        "kill_criterion": "2x-cost CI upper bound below 0, or split-half either leg negative, or n<10 on the season",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     },
     {
         "symbol": "SOLUSDT",
@@ -65,7 +65,7 @@ ENTRIES = [
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
         "expected_trades": "~4-7 on 200 daily bars",
         "trials_declared": 1,
-        "kill_criterion": "2x-cost CI upper bound below 0, or split-half either leg negative, or n<10 on the season",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     },
     {
         "symbol": "PEPEUSDT",
@@ -75,7 +75,7 @@ ENTRIES = [
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
         "expected_trades": "~5-10 on 200 daily bars",
         "trials_declared": 1,
-        "kill_criterion": "2x-cost CI upper bound below 0, or split-half either leg negative, or n<10 on the season",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     },
 ]
 

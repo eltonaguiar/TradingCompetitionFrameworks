@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 8},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "high-volatility-contraction",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Every ATR rule on file is LONG (ATR < threshold), capturing low-volatility mean-reversion. The inverse - ATR > 100 - captures high-volatility contraction phases where price tends to consolidate after explosive moves. This is a volatility-expansion short mechanism for ETH, different from the existing ATR< LONG rules.",
     "payer": "Overextended long position holders who chase high volatility breakouts and are forced to sell into the subsequent contraction phase.",

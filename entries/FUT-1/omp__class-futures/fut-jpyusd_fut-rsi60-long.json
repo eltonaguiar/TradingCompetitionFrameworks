@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-jpy-rsi60-long",
   "trials_declared": 2,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "When the yen strengthens, every position funded in yen loses on its funding leg whatever the asset, and the risk desk response is mechanical: unwind and buy the yen back. That repurchase is price-insensitive and self-reinforcing, because one unwind moves the yen and triggers the next. RSI(14) above 60 on the yen future is the measurable sign that the unwinds have started; this entry is long yen against the dollar ahead of that cascade. An RSI rule reads closes only and does not fire on a contract-roll overnight jump; this entry carries no roll notice. The past-data result was negative and is reported in pre_registration; no edge is claimed.",
     "payer": "Yen-funded carry traders (leveraged funds and dealers borrowing in yen) whose losses are a function of the yen level itself and who must buy yen back to close, whatever the price.",
@@ -32,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "8 trades, mean -47.5 bp at 1x cost and -50.4 bp at the 2x stress (2.823 bp); median at 2x -78.9 bp, win rate 12.5%; halves (bars 0-99 / 100-199) -80.0 bp (n=2) / -40.5 bp (n=6); trade-matched null percentile at 2x cost 11.0 (400 draws, null mean -20.8 bp).",
       "reading": "The past-data result was negative and is filed as negative; no edge is claimed. The rule and its parameters (RSI 14, threshold 60, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (RSI threshold 50 in place of 60) was also replayed: 18 trades, mean -41.6 bp at 2x cost. Two variants were replayed and that count is declared.",

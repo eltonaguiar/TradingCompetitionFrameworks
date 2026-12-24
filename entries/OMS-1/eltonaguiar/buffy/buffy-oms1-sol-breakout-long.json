@@ -17,6 +17,7 @@
   },
   "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
   "hypothesis_id": "donchian-breakout",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 20-bar high breakout with an ATR buffer signals trend continuation on SOL; riding the leg captures the edge.",
     "payer": "Late breakouts get stopped when the move fails; early entrants provide liquidity.",

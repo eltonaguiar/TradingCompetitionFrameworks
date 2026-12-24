@@ -19,7 +19,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "fut1-zw-breakdown-short",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with ZW_FUT buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with ZW_FUT buy-and-hold.",
   "justification": {
     "why": "DeepSeek FUT-1 R3 (ZW SHORT breakout 20). Fills FUT-1's no-SHORT-breakout gap but ZW_FUT is the worst execution vehicle (engine WARN: 32 roll_flag, 43 thin_flag bars) and the relay's ZW RSI test lost in-sample. Filed only for completeness; the rule accepts the roll/thin risk.",
     "payer": "Breakdown sellers pushing wheat below range support.",

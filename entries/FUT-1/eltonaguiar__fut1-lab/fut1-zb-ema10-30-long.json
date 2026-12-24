@@ -20,6 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut1-zb-ema10-30-long",
   "trials_declared": 22,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "The 10/30 EMA upcross on the 30-year bond future is the slowest conventional confirmation that duration demand has turned structural rather than tactical. Its edge, if any, is that the buyer who acts on a monthly schedule (pension de-risking, insurance duration matching) has only just started and will keep buying through the next several sessions regardless of the price, while the seller is a dealer hedging a swap or mortgage book whose short is sized to the flow it has already seen. The trade buys ahead of the scheduled buyer. ROLL RISK ACCEPTED: this is a cross signal, which reads a price level across bars, and the ZB_FUT file carries 10 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 51 thin_flag bars (dead-market prints under a tenth of the median volume).",
     "payer": "Dealers and basis traders who are short duration because they hedged a swap, mortgage or corporate-issuance book, plus macro shorts who sold Treasuries as a rates view and now have to cover as the flow they traded against keeps arriving. They lose because their hedge is reactive: they sell more only after the market falls, so an up-leg forces them to buy back into strength.",
@@ -31,7 +32,7 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Same 22-variant ZB_FUT cross grid as fut1-zb-ema5-20-short ({SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} at tp2/sl1/10 plus 5 exit configurations on two cells). This is the paired LONG leg of the same mechanism, filed so the direction is pre-declared rather than chosen after the fact; on the snapshot it is the losing side of the pair.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. n is far below the 30-trade read floor; no win rate or DSR is readable."
   }

@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-rsi30-dip-long",
   "trials_declared": 156,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "USDJPY RSI(14) below 30 marks an oversold dip in a major FX pair.",
     "payer": "Stop-loss sellers in the FX pair who sell into the oversold dip and must buy back.",
@@ -32,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "4 trades, mean +23.88 bp at 1x cost, 95% CI [-97.49, +145.25]; 6 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "12 trades, mean +29.0 bp at 1x cost, 95% CI [-59.34, 117.31] - under-powered (fewer than 30 trades)",

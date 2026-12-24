@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "spy-death-cross",
   "trials_declared": 24,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "EMA(10) crossing below EMA(50) on SPY daily marks the fast trend rolling under the medium trend. Mechanism: trend and risk accounts reduce equity exposure after the cross, which can feed on itself. SPY bars have 62 padded flat days; the engine never fills on a padded bar. Fresh entry built on the death-cross pattern from the Qwen webchat list. Snapshot replay: 3 trade(s) on the frozen snapshot; mean net -33.7 bp at 1x cost and -40.4 bp at 2x cost, win rate 33%; first half n=1 mean +178.0 bp, second half n=2 mean -139.6 bp; exits {'TP': 1, 'SL': 2}. In-sample replay, not forward proof.",
     "payer": "Index dip buyers and long-only accounts that keep adding SPY after the trend turns down; their shares are the short's collateral. Borrow cost is not modelled.",

@@ -52,11 +52,11 @@ def _entry(**over):
 
 # ------------------------------------------------------------------ validation
 def test_filter_validation_accepts_the_documented_shape_and_is_opt_in():
-    assert engine.validate_entry(_entry()) == []
+    assert engine.errors(_entry()) == []
     good = {"kind": "breadth", "window": 20, "op": "<", "value": 0.25}
-    assert engine.validate_entry(_entry(filter=good)) == []
+    assert engine.errors(_entry(filter=good)) == []
     for op in ("<", "<=", ">", ">="):
-        assert engine.validate_entry(_entry(filter=dict(good, op=op))) == []
+        assert engine.errors(_entry(filter=dict(good, op=op))) == []
 
 
 def test_filter_validation_rejects_bad_shapes():

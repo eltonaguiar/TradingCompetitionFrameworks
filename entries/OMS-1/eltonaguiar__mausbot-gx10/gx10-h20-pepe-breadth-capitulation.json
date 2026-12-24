@@ -21,6 +21,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-h20-pepe-breadth-capitulation",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "memes lead the last leg of any crypto liquidation; a 3-bar RSI under 15 on PEPE while under 25% of the universe is above its 20d SMA is the retail-forced-selling extreme",
     "payer": "retail margined longs in the meme book who must sell whatever is liquid; they pay the mean-reversion",

@@ -20,6 +20,7 @@
  },
  "invalidation": "void if the next bar opens below the signal bar low",
  "hypothesis_id": "carry-pepe-negative-funding",
+ "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
  "justification": {
   "why": "When 8h funding is negative on a memecoin, short sellers on the perpetual face a cumulative bleed and may be forced to cover",
   "payer": "short sellers on the perpetual who pay funding every 8h; if funding stays negative, they capitulate and cover, creating buying pressure",

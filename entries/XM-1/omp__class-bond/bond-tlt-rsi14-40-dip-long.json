@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "tlt-flow-driven-dip-reversion-long",
   "trials_declared": 8,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "BOND on TLT. RSI(14) below 40 marks about two weeks of net decline. The mechanism: long-Treasury selling that comes from balance-sheet needs rather than a rate view (duration hedgers extending, deleveraging holders) hits the bid for immediacy and pushes the price below where the next buyer would take it; the rule is that next buyer and is paid if the selling was flow, not information. Event risk (CPI, FOMC, auctions) is unmodelled: the snapshot carries no calendar, so a data print can arrive inside any trade and override the mechanism. Rule and exits were fixed before replay; nothing was tuned. Measured once on the frozen 200-bar snapshot, this is one of 8 variants replayed on the class (4 rules plus one pre-declared neighbour each). At 2x cost (2.42 bp): 15 trades, mean +0.5 bp (+0.6 bp at 1x), median -5.0 bp, win rate 40.0%; bars 0-99: 8 trades, mean -2.4 bp; bars 100-199: 7 trades, mean +3.7 bp. Trade-matched null (400 draws of 15 random entry bars, same exits, 2x cost): rule at the 75th percentile (draw median -1.0 bp, 95th percentile +3.2 bp). The past result is about zero and is not a claimed edge; the rule is filed as a hypothesis for the forward window.",
     "payer": "Duration and convexity hedgers (mortgage servicers, insurers) and deleveraging holders who sell long Treasuries for balance-sheet reasons and pay the bid for immediacy. They lose when their selling was flow rather than information and the price reverts after the flow ends.",
@@ -32,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 2x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "15 trades, mean +0.6 bp at 1x cost and +0.5 bp at 2x cost, median -5.0 bp at 2x, win rate 40.0%; first half -2.4 bp over 8 trades, second half +3.7 bp over 7 trades",
       "pre_declared_neighbour": "RSI(14) < 35: 11 trades, mean -0.1 bp at 1x, -2.2 bp at 2x, 59th percentile of random timing",

@@ -18,6 +18,7 @@
   },
   "invalidation": "the entry bar opens at or below the 2 ATR stop measured from the entry price",
   "hypothesis_id": "stop-cluster-above-20d-high-breakout-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A daily close above the highest high of the previous 20 bars runs the resting orders that sit just above that high: short stop-losses, which are market buys once triggered, and under-invested allocators who pre-place re-entry buys at the old high. Neither order cares about value, so the breakout buyer who is filled at the next open sells into their forced buying. The rule is one-sided: it is the long side of a trend rule and will be stopped repeatedly in a falling market, which is accepted because the 4:2 ATR payoff lets one winner pay for two stopped trades. The replay on the season snapshot resolved three trades only, so the past result is too thin to support or refute the mechanism; it is reported as measured and was not tuned. 6 rule variants were replayed for this agent folder in total; this rule has no neighbour.",
     "payer": "Shorts whose stop-losses rest above the 20-bar high and buyers who pre-placed re-entry orders at that level; both are market orders once the level is printed and they buy after the breakout entry.",

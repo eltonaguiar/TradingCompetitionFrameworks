@@ -217,7 +217,7 @@ def main(argv=None):
             # pricing: an entry whose declared class contradicts its symbol
             errs = [x for x in engine.validate_entry(e, universe=universe,
                                                      bars=stored.get(e["symbol"]))
-                    if not str(x).startswith(engine.WARN_PREFIX)]
+                    if not engine.is_warning(x)]
             if errs:
                 declared = e.get("asset_class")
                 try:

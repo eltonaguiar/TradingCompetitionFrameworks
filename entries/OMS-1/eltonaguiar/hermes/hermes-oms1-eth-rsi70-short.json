@@ -19,6 +19,7 @@
   },
   "hypothesis_id": "rsi-overbought-fade",
   "invalidation": "void if the entry bar breaches the 1.0 ATR stop before any take-profit touch",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Symmetric overbought fade: RSI(14)>70 on ETH is the mirror of the oversold entry and a separate hypothesis (fade, not follow).",
     "payer": "Late breakout buyers piling into an extended move; their exhaustion and profit-taking pay the fade.",

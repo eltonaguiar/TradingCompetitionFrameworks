@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 3},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "forensic-oversold-shib",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(3) < 15 on SHIB is a forensic extreme-oversold signal: three consecutive closes that low indicate a liquidity flush where all sell-side flow has exhausted. The exit forensics prompt (prompts/forensics/) identifies TIME exits as the primary loss bucket for loose exits; a 3-bar time stop forces resolution before the signal becomes stale.",
     "payer": "Panic-shorting SHIB traders whose liquidations have already occurred by the time RSI(3) hits 15; their forced covers pay the long.",

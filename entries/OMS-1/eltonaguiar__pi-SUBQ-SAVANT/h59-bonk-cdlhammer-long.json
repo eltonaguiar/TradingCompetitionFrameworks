@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 8},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "bonk-cdlhammer-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A hammer on BONK shows selling pressure exhausted at the low and buyers absorbed the intraday down move; the rejection wick signals sellers trapped below",
     "payer": "Traders who sold into the hammer low and are trapped when price reverses higher from the rejection zone",

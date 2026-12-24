@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens below the signal bar low",
   "hypothesis_id": "morningstar-multibar-reversal",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a morning star is a three-bar structure (capitulation, indecision, recovery) rather than one shape; on SOL it marks a completed shift in who is in control, and it is a multi-bar idea I have not submitted",
     "payer": "sellers who press the third bar into strength after a gap-down open and then cover above",

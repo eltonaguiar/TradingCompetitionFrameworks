@@ -19,7 +19,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.2×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-msft-breakout20-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with MSFT buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with MSFT buy-and-hold.",
   "justification": {
     "why": "MiMo site review #1/#8 + DeepSeek. MSFT 20-bar breakout LONG was XM-1-2 (n=6, 92.8% of null draws below, best XM-1 timing evidence) but EQUITY cost is 12.07 bp and the median is negative; filed with a 20-bar hold per the holding-horizon finding and declared as a lead.",
     "payer": "Late shorts and fade sellers trapped by a new 20-bar high in MSFT.",

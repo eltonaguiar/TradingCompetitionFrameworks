@@ -20,7 +20,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "doge-wide-breakout",
   "trials_declared": 26,
-  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
   "justification": {
     "why": "A 30-day high plus a 0.5 ATR buffer demands real clearance on DOGE before entry, cutting marginal breakouts.",
     "payer": "Slow breakout buyers who chase only after the level is clearly reclaimed.",

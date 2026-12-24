@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "carry-peak-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "BTC 8h funding has been persistently positive (>25 bps) for 3+ consecutive bars while price makes lower highs \u2014 classic elevated-carry/decoupling condition that historically inverts when funding peaks.",
     "payer": "long BTC holders who pay funding; short side captures the fade",

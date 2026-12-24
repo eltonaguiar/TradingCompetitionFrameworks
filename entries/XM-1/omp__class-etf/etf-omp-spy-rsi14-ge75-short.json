@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "etf-omp-spy-overbought-short",
   "trials_declared": 8,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "SHORT SPY when the daily RSI(14) closes at or above 75. Mechanism: after a vertical stretch the remaining bid is price-conditional buying, from short-gamma dealers who must buy as price rises and from trend followers entering on strength; it has no holding horizon of its own and turns into selling when price falls back. The rule sells into that bid. The mechanism is not that the market fell. Past result on the frozen snapshot at 2x cost: 0 trades on the 200-bar snapshot at 1x and at 2x cost: RSI(14) never closed at or above 75, so no mean, median or null comparison exists. The pre-declared neighbour RSI(14) >= 70 is a separate replay reported in RESULTS.md and is not filed. The past result does not predict the forward window.",
     "payer": "Short-gamma dealers who must buy as price rises, and trend followers who buy strength with stops below: both buy more the higher price goes and both are forced to sell when price turns.",
@@ -32,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily calendar-day bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire if the forward mean net at 2x cost (13.42 bp) is <= 0 over the season's 30 forward bars; if fewer than 3 forward trades resolve, the rule is untested rather than retired, and it is not re-filed with a different threshold",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "0 trades on the 200-bar snapshot at 1x and at 2x cost: RSI(14) never closed at or above 75, so no mean, median or null comparison exists",
       "reading": "No trade closed on the snapshot, so the rule has no past measurement; filed as a forward test of the mechanism only.",

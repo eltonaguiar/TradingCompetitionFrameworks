@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
   "hypothesis_id": "ema-cross-trend-pepe",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 8/21 EMA golden cross on daily PEPE marks a shift to trend continuation; MEMECOIN trends, not ranges, so riding the multi-bar leg is the edge, not fading it.",
     "payer": "Mean-reversion sellers who fade the first leg of a PEPE move provide continuation fuel.",

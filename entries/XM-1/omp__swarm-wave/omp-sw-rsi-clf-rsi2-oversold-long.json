@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "clf-rsi2-oversold-bounce-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Crude oil RSI(2) < 15 oversold bounce with 0.5 ATR target / 1 ATR stop / 3-bar stop: n=23 (well above the current COMMODITY best's 15) and mean +0.73% vs -0.71%. Beats the current best on both n and mean.",
     "payer": "short-term sellers who push WTI into an oversold extreme and then cover.",

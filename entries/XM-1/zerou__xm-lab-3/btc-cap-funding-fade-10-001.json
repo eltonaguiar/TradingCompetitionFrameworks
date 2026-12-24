@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-btc-cap-funding-fade",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with BTCUSDT buy-and-hold; kill if returns correlate > 0.8 with the >= 0.6 variant `btc-cap-funding-fade-001` (then it is the same rule).",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with BTCUSDT buy-and-hold; kill if returns correlate > 0.8 with the >= 0.6 variant `btc-cap-funding-fade-001` (then it is the same rule).",
   "justification": {
     "why": "Threshold variant of the XM-1 BTC carry fade: >= 1.0 targets only the funding cap, the maximal crowding print, as proposed by Qwen site-review #18 and DeepSeek's canonical XM-1 block. On XM-1's 66 funded bars BTC has 13 bars at >= 1.0 vs 20 at >= 0.8; this is the same hypothesis at a higher activation threshold and shares the hypothesis_id. Funding is a signal input only; no funding P&L accrual is assumed.",
     "payer": "Leveraged crypto longs paying the maximum funding cap; they are the crowded side and pay to maintain exposure.",

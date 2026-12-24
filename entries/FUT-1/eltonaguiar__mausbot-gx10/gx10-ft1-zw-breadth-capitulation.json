@@ -21,6 +21,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-ft1-zw-breadth-capitulation",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "when RSI(2)<10 in wheat and under a quarter of the whole futures tape holds above its 20d SMA, the selloff is a cross-market margin event, not a crop story",
     "payer": "cross-commodity leveraged longs meeting margin calls in the most liquid ag contract; forced sales at any price are the payer",

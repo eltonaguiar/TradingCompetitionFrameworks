@@ -18,7 +18,7 @@
   },
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "trials_declared": 40,
-  "kill_criterion": "Kill if the frozen 200-bar snapshot replay yields n = 0; kill if the signal fires fewer than 2 times; kill if live paper n >= 30 and the net mean at the 1.411 bp FUTURES cost of record is <= 0; kill if the rule's returns correlate > 0.8 with ES_FUT buy-and-hold; kill if the signal fires on more than 50% of bars (degenerate).",
+  "kill_criterion": "Kill if the frozen 200-bar snapshot replay yields n = 0; kill if the signal fires fewer than 2 times; kill if live paper n >= 30 and the net mean at the 1.411 bp FUTURES cost of record is <= 0, or at 2x cost is <= 0; kill if the rule's returns correlate > 0.8 with ES_FUT buy-and-hold; kill if the signal fires on more than 50% of bars (degenerate).",
   "justification": {
     "why": "Breakout is globally absent from FUT-1. ES is the most liquid contract and FUTURES cost is only 1.411 bp. This rule accepts the roll-day jump risk flagged by the engine, as the mechanism relies on macro trend continuation rather than intra-day precision.",
     "payer": "Late shorts and fade sellers trapped by a new 20-bar high; they must cover into strength and pay the continuation.",

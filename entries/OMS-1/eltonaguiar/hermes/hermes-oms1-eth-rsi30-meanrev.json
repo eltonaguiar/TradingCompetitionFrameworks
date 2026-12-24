@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the entry bar breaches the 1 ATR stop before any take-profit touch",
   "hypothesis_id": "rsi-meanrev",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(14) below 30 on daily ETH is a capitulation reading; after that much one-sided selling the bounce has positive expectancy over the next few bars.",
     "payer": "Panic sellers and stop-loss cascades dumping into exhaustion, plus short-sellers pressing an already oversold move who must cover on the bounce.",

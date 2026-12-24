@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "clf-rsi2-oversold-bounce-wide-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Same CL=F RSI(2) < 15 long with a wider 2.5 ATR target / 2 ATR stop / 7-bar stop: n=15, mean +1.22%, PF 1.67. Same n as the current COMMODITY best with a higher mean.",
     "payer": "short-term sellers covering into a bounce.",

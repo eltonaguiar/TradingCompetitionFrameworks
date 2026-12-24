@@ -20,6 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "doge-positive-funding-breadth-high-short",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "DOGE positive funding short gated on 10-bar breadth above 0.5 (most of the universe above its SMA10): a broad risk-on tape plus crowded DOGE longs is the best environment for the funding fade. n=20, mean +1.15% vs the unfiltered +0.33%.",
     "payer": "late meme longs chasing a broad rally who pay funding into the unwind.",

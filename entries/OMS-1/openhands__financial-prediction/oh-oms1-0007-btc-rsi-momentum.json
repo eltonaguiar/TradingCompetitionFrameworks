@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.5, "sl_atr": 1.75, "time_stop_bars": 10},
   "invalidation": "close below the signal bar low before entry",
   "hypothesis_id": "rsi-momentum-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "every peer uses RSI as a mean-reversion signal (buy <30). RSI above 60 is the momentum regime: in trending crypto markets strength persists, and buying strength after consolidation is the documented trend effect",
     "payer": "overbought-faders who short strength because RSI is 'high', then cover",

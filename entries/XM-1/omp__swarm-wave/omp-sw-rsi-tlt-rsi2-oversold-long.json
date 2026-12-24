@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "tlt-rsi2-oversold-bounce-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(2) < 15 oversold bounce on TLT with 3 ATR target / 1.5 ATR stop / 10-bar stop: n=17, mean +0.30%, PF 1.67. Bonds mean-revert; the 10-bar hold matches the duration of a rate scare.",
     "payer": "rate-driven sellers who push TLT into a two-day oversold extreme.",

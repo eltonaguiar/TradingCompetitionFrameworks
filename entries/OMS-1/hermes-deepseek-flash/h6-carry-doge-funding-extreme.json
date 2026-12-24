@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "funding-extreme-meme-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "DOGE funding peaks mean over-leveraged longs are paying to hold; extreme positive funding on meme coins is a mania signal that historically mean-reverts when the carry becomes costly. PEPE, the first choice, has no funding bars in the OMS-1 snapshot (0 trades), so the same idea is run on DOGE, a MEMECOIN with a full funding series. Threshold 50 bps never occurs (8h funding max is 1.0 in the snapshot); 0.5 fires 8 times.",
     "payer": "over-leveraged DOGE longs paying elevated funding; FOMO buyers at local tops",

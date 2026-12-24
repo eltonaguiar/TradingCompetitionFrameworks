@@ -20,6 +20,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-xm-1-memecoin-seed",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "DOGE trades chronically overbought; a 14-day RSI above 50 short fades every rally into a weak tape",
     "payer": "meme dip buyers who buy every rally",

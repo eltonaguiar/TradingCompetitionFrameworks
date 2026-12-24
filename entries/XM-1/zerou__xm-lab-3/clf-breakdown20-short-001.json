@@ -19,7 +19,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.2×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-clf-breakdown20-short",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the 6.32 bp COMMODITY cost of record is <= 0; kill if returns correlate > 0.8 with CL=F buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the 6.32 bp COMMODITY cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with CL=F buy-and-hold.",
   "justification": {
     "why": "Qwen Q3 new entry 2. CL=F SHORT 20-bar breakdown fills the COMMODITY SHORT breakdown gap (existing XM-1 CL=F rules are LONG breakout/RSI and SHORT RSI>75). It is filed as a diversity lead.",
     "payer": "Momentum longs trapped when oil support breaks, forced to cover into the breakdown.",

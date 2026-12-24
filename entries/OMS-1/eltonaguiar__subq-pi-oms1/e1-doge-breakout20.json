@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "hub-donchian20",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "the hub's donchian20 family is its second-best expressible candidate; DOGE is the liquid-high-beta major not used yet",
     "payer": "short sellers leaning on the prior 20-bar high",

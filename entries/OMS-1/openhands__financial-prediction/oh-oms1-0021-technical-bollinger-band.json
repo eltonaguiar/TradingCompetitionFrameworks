@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "sol-bollinger-band",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "The technical-analysis prompt (prompts/technical-analysis/) covers the candlestick-and-indicator library and TA library entries. ATR(20)>4.0 on SOL indicates rising volatility expansion. This is distinct from existing ATR< LONG rules (prohibited) and breakout LONG rules (also prohibited). The ATR signal measures vol expansion, not direction, making it a valid new mechanism.",
     "payer": "Traders who sold SOL into low vol and are now covering as vol expands; their buys pay the long at next bar open.",

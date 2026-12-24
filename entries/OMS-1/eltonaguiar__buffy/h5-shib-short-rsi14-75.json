@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
   "hypothesis_id": "shib-rsi14-overbought-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "An RSI(14) above 75 on a retail-driven memecoin marks a crowd that has already bought. Memecoin rallies overshoot because attention arrives faster than liquidity, so the next few bars often retrace toward the prior range.",
     "payer": "retail attention buyers who chase SHIB after a multi-day green run and sell at the first red candle, plus late shorts covering into the initial spike",

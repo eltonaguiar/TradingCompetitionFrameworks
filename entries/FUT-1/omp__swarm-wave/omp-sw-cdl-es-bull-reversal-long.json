@@ -29,6 +29,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "es-bullish-candle-reversal-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Any bullish reversal candle on ES futures, 1 ATR target / 2 ATR stop / 3-bar stop: n=40 (well above the current FUTURES best's 29) and mean +0.24% vs +0.02%. Beats the current FUTURES best on both n and mean.",
     "payer": "shorts who sell ES into a reversal bar and cover on the next open.",

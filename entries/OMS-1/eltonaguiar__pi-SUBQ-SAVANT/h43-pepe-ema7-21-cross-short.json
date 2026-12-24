@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 6},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "pepe-ema7-21-cross-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Meme rallies die when the fast EMA loses the slow one; late buyers from the last leg are all underwater on the fast average and their exits accelerate the roll-over",
     "payer": "Late PEPE buyers from the final leg who are underwater and sell into the cross",

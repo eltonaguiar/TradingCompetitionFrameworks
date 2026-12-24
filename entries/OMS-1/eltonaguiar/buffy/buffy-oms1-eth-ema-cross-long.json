@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar breaches the 1.2 ATR stop before any take-profit touch",
   "hypothesis_id": "ema-cross-trend",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 12/26 EMA golden cross on daily ETH marks a shift to trend continuation; riding the multi-bar leg captures the edge.",
     "payer": "Mean-reversion sellers fading a fresh trend leg provide continuation fuel.",

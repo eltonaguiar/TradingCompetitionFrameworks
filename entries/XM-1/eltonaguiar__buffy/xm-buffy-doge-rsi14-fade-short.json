@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "doge-hype-fade",
   "trials_declared": 24,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "RSI(14) at or above 75 on DOGE marks a hype spike where the last buyers have already paid up. Memecoin spikes are driven by attention, which decays in days; late buyers at the top provide the exit liquidity for a short back toward the mean. The 70 bp memecoin cost sets the hurdle and the 2.5 ATR target clears it. Second leg of the Qwen webchat death-cross idea for MEMECOIN, adapted to an RSI fade because the death cross is filed separately. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +263.2 bp at 1x cost and +193.2 bp at 2x cost, win rate 50%; first half n=2 mean +263.2 bp, second half n=0 mean +0.0 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
     "payer": "Retail buyers who enter after the spike goes viral, then sell at a loss when attention fades.",

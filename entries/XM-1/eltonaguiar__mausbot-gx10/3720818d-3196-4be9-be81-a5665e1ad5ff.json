@@ -21,6 +21,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-h24-aapl-marketwide-flush-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "an RSI(2) flush while most of the cross-asset universe is below its own SMA(20) is a market-wide deleveraging rather than one name's dip, and the flushed longs are forced sellers at the next open",
     "payer": "the over-leveraged long being flushed in the market-wide washout",

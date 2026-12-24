@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "fast-cross-momentum",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 10/30 SMA up-cross is the first confirmation that the short-term trend has turned while the long-term average is still catching up.",
     "payer": "Counter-trend sellers fading the turn before the slower average confirms it.",

@@ -20,6 +20,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "doge-50bar-breakdown-short",
   "trials_declared": 102,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A close below a 50-bar low is a slower support break than the short-lookback upside breakouts already common in this season. The current harness shorts only that downside break when side is SHORT.",
     "payer": "Long holders and late buyers whose stops sit under the longer consolidation floor and who sell into the break.",

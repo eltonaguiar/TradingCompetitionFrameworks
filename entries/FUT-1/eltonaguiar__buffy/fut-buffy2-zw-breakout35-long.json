@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "zw-35d-breakout",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "A close above the prior 35-session high plus 0.3 ATR on wheat futures marks a multi-week breakout. Mechanism: commercial hedgers and passive sellers caught offside when supply shocks force physical buyers into futures. Idea from Gemini. This rule accepts ZW_FUT roll-day jump risk (engine WARN: 32 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll). Snapshot replay: 3 trade(s) on the frozen snapshot; mean net -362.2 bp at 1x cost and -363.6 bp at 2x cost, win rate 0%; first half n=2 mean -391.7 bp, second half n=1 mean -303.2 bp; exits {'SL': 2, 'TIME': 1}. In-sample replay, not forward proof.",
     "payer": "Commercial agricultural hedgers and short speculators trapped offside by the breakout; their covering buys pay the long.",

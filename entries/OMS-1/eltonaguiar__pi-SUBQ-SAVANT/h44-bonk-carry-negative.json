@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "bonk-carry-negative",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "BONK funding turns negative when the perp market gets crowded with longs; shorts then pay the funding while holding the most crowded side, which fuels a squeeze if price moves in their favor",
     "payer": "Perp long holders who pay the 8h funding and are forced to cover when price moves favorably",

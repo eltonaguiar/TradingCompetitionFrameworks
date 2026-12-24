@@ -21,6 +21,7 @@
   "invalidation": "If the next bar opens at or above the 2.0 ATR stop, the crowded-long squeeze thesis is already wrong at entry, so the pick is void.",
   "hypothesis_id": "funding-cap-short-majors",
   "trials_declared": 13216,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "8h funding above +0.9 bps on SOLUSDT means perp longs pay shorts to stay long; that is a crowded-long positioning extreme, and longs who keep paying are forced to close on any dip. Builds on eltonaguiar/mercury mercury-h1-sol-funding-cap-short (>=1.0, tighter exit); this entry uses the 0.9 threshold and a wider 5 ATR bracket so the squeeze has room to run.",
     "payer": "leveraged perp longs paying above 0.9 bps per 8h against a spot holder; when price stalls they lose on funding and are forced to sell.",

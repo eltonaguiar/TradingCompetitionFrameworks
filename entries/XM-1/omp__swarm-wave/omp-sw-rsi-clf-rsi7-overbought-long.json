@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "clf-rsi7-overbought-momentum-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "The opposite regime: RSI(7) > 80 on crude is momentum, not exhaustion, in a trending commodity. n=10, mean +1.64%, PF 3.61 with a 1 ATR target/1 ATR stop/5-bar stop. Tests whether high-RSI WTI continues upward.",
     "payer": "shorts who fade a strong oil rally and get stopped.",

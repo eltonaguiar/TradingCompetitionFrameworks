@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "mut-reversal-candle-meme",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "single-pattern morning star instead of the 2-pattern cluster: the mutated child of c7 (parent mean -1.078%)",
     "payer": "momentum sellers dumping into the last leg",

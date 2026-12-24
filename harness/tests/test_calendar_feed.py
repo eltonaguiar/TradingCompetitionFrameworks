@@ -209,6 +209,29 @@ def test_top_feed_ranks_rules_per_class_from_snapshot_replay(site):
         assert keys == sorted(keys, reverse=True)
 
 
+def test_top_feed_labels_each_rule_and_the_label_agrees_with_the_ranking(site):
+    """The rule's measured fire rate reaches this page, and it is the feed's rate.
+
+    The site's rule fires on 46 of 60 bars (0.7667), so it is EXPOSURE here for
+    the same reason it is on the dashboard: the cut is ``scoring``'s single
+    threshold, applied by ``scoring.fire_label``. A line-up's constituent row
+    must show the same rate and label as the ranked row for the same rule.
+    """
+    top = _write_top(site)
+    assert top["exposure_fire_rate"] == scoring.EXPOSURE_FIRE_RATE
+    ranked = {}
+    for cls, rules in top["ranked_by_class"].items():
+        for r in rules:
+            assert r["fire_rate"] is not None, r["entry_id"]
+            assert r["label"] == scoring.fire_label(r["fire_rate"])
+            ranked[(r["season"], r["agent_id"], r["entry_id"])] = (r["fire_rate"], r["label"])
+    assert ranked and {lab for _, lab in ranked.values()} == {"EXPOSURE"}
+    for sim in top["simulations"]:
+        for r in sim["rules_detail"]:
+            key = (r["season"], r["agent_id"], r["entry_id"])
+            assert (r["fire_rate"], r["label"]) == ranked[key]
+
+
 def test_top_feed_simulations_cover_both_bankrolls_and_sets(site):
     top = _write_top(site)
     sims = top["simulations"]

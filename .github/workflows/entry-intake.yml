@@ -1,0 +1,64 @@
+name: entry-intake
+
+# Fails when an entry under entries/ would be REJECTED by the intake validator
+# (harness/engine.validate_entry via scripts/check_entry_intake.py), and when an
+# allow-list exemption has gone stale because its entry now validates.
+#
+# Why a workflow of its own rather than a step in pages.yml: pages.yml only
+# triggers on push to main, so a gate there would let a rejected entry merge
+# first and then break the nightly publish for everyone until someone fixed it.
+# Entry work lands through pull requests (see the merged "entries(...)" PRs), so
+# the gate has to run on the PR. pages.yml still enforces the same rule after
+# merge: harness/tests/test_entry_intake_gate.py is part of the harness self-test
+# it already runs, so main cannot drift from the allow-list either.
+#
+# Paths are the gate's own inputs: the entries, the validator, the gate script
+# and its allow-list, plus the competitions/manifests that decide each season's
+# universe.
+
+on:
+  pull_request:
+    paths:
+      - "entries/**"
+      - "harness/**"
+      - "scripts/check_entry_intake.py"
+      - "entry_intake_allowlist.json"
+      - "competitions.json"
+      - "data/**"
+      - ".github/workflows/entry-intake.yml"
+  push:
+    branches: [main]
+    paths:
+      - "entries/**"
+      - "harness/**"
+      - "scripts/check_entry_intake.py"
+      - "entry_intake_allowlist.json"
+      - "competitions.json"
+      - "data/**"
+      - ".github/workflows/entry-intake.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entry-intake-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Reject any entry the validator refuses
+        run: python scripts/check_entry_intake.py --print-rejections
+
+      - name: Gate unit tests
+        run: |
+          pip install --quiet pytest
+          python -m pytest harness/tests/test_entry_intake_gate.py -q

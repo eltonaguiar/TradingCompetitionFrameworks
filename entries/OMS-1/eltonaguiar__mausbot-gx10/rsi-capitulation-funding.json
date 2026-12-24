@@ -21,6 +21,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "rsi-capitulation-funding",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "deep RSI oversold marks forced selling, and funding that is not extreme shows the flush was not crowded",
     "payer": "leveraged momentum sellers forced out of the last leg of the decline",

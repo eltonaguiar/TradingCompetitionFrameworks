@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
   "hypothesis_id": "ema-cross-trend",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 10/30 EMA golden cross on daily BTC marks a shift from short-term selling pressure to trend continuation, and the edge is riding the multi-bar leg that follows.",
     "payer": "Late momentum chasers and mean-reversion sellers fading a fresh trend leg; they provide the continuation fuel and then get stopped when the trend persists.",

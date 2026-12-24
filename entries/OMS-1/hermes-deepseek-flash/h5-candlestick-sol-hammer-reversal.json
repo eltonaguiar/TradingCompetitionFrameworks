@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the next bar opens below sl_atr from the signal low",
   "hypothesis_id": "hammer-bullish-reversal-sol",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "SOL exhibits sharp V-shaped reversals after local dips; hammer candlestick at support with long lower wick indicates buyers absorbing sell pressure. Combined with prior downtrend, this signals exhaustion of sellers.",
     "payer": "short sellers over-extended at local lows; momentum sellers panic-covering",

@@ -20,6 +20,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-h24-sol-crowded-euphoria-funding-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "funding at or above 0.75 bps per 8h while the market is broadly extended means the crowded long is paying and the crowd is late; their exit into the next open is the fill",
     "payer": "the crowded long paying funding in a broadly extended market",

@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 1.5, "sl_atr": 1.0, "time_stop_bars": 4},
   "invalidation": "void if the next bar opens above the signal close by more than 1 ATR",
   "hypothesis_id": "rsi7-overbought-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(7) above 75 is a short-term overbought spike in a fast memecoin; fading it with a tight stop and a 4-bar cap asks for mean reversion, not a trend call",
     "payer": "late momentum buyers who chase the last leg of a spike and then sell into exhaustion",

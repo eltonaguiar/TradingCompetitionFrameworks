@@ -19,6 +19,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "funding-peak-fade-btc",
   "trials_declared": 90,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "even mildly positive funding on BTC marks a long-heavy book; fading the position at a low threshold captures the drift back to neutral",
     "payer": "longs who keep paying funding while price stops making progress",

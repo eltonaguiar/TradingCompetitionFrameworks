@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens below the signal bar low",
   "hypothesis_id": "rsi5-capitulation-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(5) under 20 on the highest-volatility name is capitulation measured on a very short window; a 3-bar cap asks for an immediate bounce, not a trend",
     "payer": "panic sellers who dump into the last leg and then buy back above",

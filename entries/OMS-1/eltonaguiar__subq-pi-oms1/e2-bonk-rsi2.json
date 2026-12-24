@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "hub-rsi2-lt10",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "the hub's third-best expressible candidate is RSI(2)<10; BONK is the highest-vol name for a fast snap-back",
     "payer": "panic sellers exiting the last leg of a sharp drop",

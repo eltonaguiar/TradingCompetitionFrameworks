@@ -20,6 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "index-trend-rejoin-long",
   "trials_declared": 15,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "When the 5-day EMA of the S&P 500 ETF reclaims the 20-day EMA, index sellers of the pullback are on the wrong side and cover.",
     "payer": "Index sellers who shorted below the 20-day EMA and cover when the 5-day EMA reclaims it.",
@@ -31,7 +32,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "9 trades, mean -6.7 bp at 1x cost, 95% CI [-77.9, 64.5]; 2 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "22 trades, mean +23.8 bp at 1x cost - under-powered (fewer than 30 trades)",

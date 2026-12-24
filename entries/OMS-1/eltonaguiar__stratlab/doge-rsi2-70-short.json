@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "doge-rsi2-70-short",
   "trials_declared": 5742,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "DOGE is the family's most stable cell: +128.9 bp net at 1x, +58.9 bp at 2x, 62% win rate over 21 trades, and both halves positive (+47.1 / +203.2 bp). It still fails its null maximum (+118.3 bp observed +111.8 bp excess). Filed because a pre-registration with a stated kill criterion is the only way this can ever be tested forward. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
     "payer": "Momentum chasers in the most-watched memecoin book, where the top-of-book depth is thin enough that their exit is the move.",

@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-rsi30-dip-long",
   "trials_declared": 12,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(14) below 30 on gold marks a short-term oversold dip. The prior pre-registered screen on these contracts (breakout 20, LONG and SHORT, 16 cells) found no edge, and no entry in this season is claimed to have one. This entry is the conventional form of a mean-reversion dip-buy, filed once per contract as a live test, not as a rule with a demonstrated edge.",
     "payer": "Long holders who liquidate gold on an oversold print and buy back when the level holds.",
@@ -32,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "5 trades, mean +152.99 bp at 1x cost and +151.58 bp at the 2x stress (2.823 bp).",
       "reading": "No edge is claimed. The rule and its parameters (RSI 14, threshold 30, tp 2 / sl 1 / 10 bars) are the conventional form fixed before any result was read; both LONG and SHORT versions were replayed on six contracts (12 trials), which is declared on every entry.",

@@ -19,6 +19,7 @@
   },
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "rsi-capitulation-reversion",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(14) under 30 on a memecoin marks exhaustion of forced sellers; the bounce is paid by late momentum sellers.",
     "payer": "Late momentum sellers pushing the last leg of a decline and covering into the bounce.",

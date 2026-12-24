@@ -20,6 +20,7 @@
   "invalidation": "If the entry bar opens below the 1.5 ATR stop level, the breakdown is already extended and the pick is void.",
   "hypothesis_id": "long-horizon-breakdown",
   "trials_declared": 13216,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A close below the prior 55-bar low marks a breakdown of the 2-month range, where trend sellers press and dip buyers who bought the range get trapped. Sibling of eltonaguiar/opencode oc-h1-breakout55-btc (same lookback, LONG); this entry is the opposite side, breakdown continuation.",
     "payer": "dip buyers who accumulated inside the 55-day range and must sell as the lower edge gives way.",

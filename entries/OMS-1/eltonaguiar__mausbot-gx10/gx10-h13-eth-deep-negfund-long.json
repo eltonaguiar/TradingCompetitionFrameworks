@@ -21,6 +21,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "negative-funding-long",
   "trials_declared": 102,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "ETH funding below -0.5 bp is a deeper short-crowding print than any negative funding. The long collects carry and looks for short covering. This shares the negative-funding-long family with gx10-h10 and with eltonaguiar/pi-SUBQ-SAVANT h3-negative-funding-eth-long, and differs by requiring funding < -0.5 rather than funding < 0.",
     "payer": "Overleveraged short sellers forced to close positions.",
