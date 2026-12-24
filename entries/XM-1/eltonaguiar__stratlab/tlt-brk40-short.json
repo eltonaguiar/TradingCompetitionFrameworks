@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "tlt-brk40-short",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 40,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "tlt-brk40-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A 40-day low in long Treasuries is a rate-regime event rather than a price pattern, and bonds are the season's cheapest class at 1.21 bp round trip, so this is the one asset class where a wide, slow rule can be tested without cost dominating the answer. It only fires 6 times in the season, so n is below the league's resolved floor and the entry is filed as untested: -0.8 bp net at 1x, +13.3 bp excess, percentile 93.9 with a null maximum of +28.6 bp. Nothing is claimed. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Duration longs who are wrong-footed by a fresh 40-day low in a regime where the Fed path, not the price, sets the level; their stop-outs are the persistence.",
+    "entry_trigger": "Close below the minimum low of the prior 40 bars, with no ATR buffer.",
+    "timing": "Evaluated on the closed bar's close against the prior 40 lows; the entry is the next open, so no part of the rule reads the fill bar.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 15-bar time stop. A regime break needs a quarter, not a week, to resolve, and the 15-bar leash is the longest in this set.",
+    "regime": "rate-regime breakdown in long duration",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "6 trade(s) on the frozen snapshot; mean net -0.8 bp at 1x cost and -2.0 bp at 2x cost, win rate 50%; mean excess vs buy-and-hold +13.3 bp; clustered t +1.83 over 4 clusters; exits {SL 3, TP 3}; first half -50.7 bp, second half +49.0 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +13.3 bp sits at percentile 93.9 of its own null, whose maximum is +28.6 bp. The observed value does NOT clear its own null maximum. 45 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 67.6 at L=10 and 69.5 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (17 XM-1 symbols x 2 sides x 3 exits, inside the XM-1 breakout family). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

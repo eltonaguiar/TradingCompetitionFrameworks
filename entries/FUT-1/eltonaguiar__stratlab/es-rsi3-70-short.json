@@ -1,0 +1,42 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "es-rsi3-70-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 70,
+    "window": 3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "es-rsi3-70-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "The sharpest illustration in this set of why a percentile is not evidence: RSI(3) above 70 on ES_FUT sits at percentile 99.5 of its own circular-shift null and the rule loses money (-12.6 bp at 1x, -14.0 bp at 2x over 23 trades, 43% win rate). The null maximum is +5.95 bp and the observation is +5.28 bp, a gap of 0.07 bp, and 54 of 196 rotations land within 0.05 bp of it. Filed as a pre-registration precisely because the honest description is 'a tie plateau that loses money', and the league should be able to see that in its own table. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Short-term index longs taking profits after a three-day push; on a futures contract at 1.411 bp round trip the cost is the smallest in the season, so this is the cleanest possible test of whether index overbought reverts at all.",
+    "entry_trigger": "RSI(3) on the closed daily bar above 70.",
+    "timing": "Three-day RSI is a fast signal read at the close; entry at the next open keeps the fill off the signal bar.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "1.5 ATR target, 1 ATR stop, 5-bar time stop - short leash because a three-day overbought reading decays within a week.",
+    "regime": "short-term index overbought",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "23 trade(s) on the frozen snapshot; mean net -12.6 bp at 1x cost and -14.0 bp at 2x cost, win rate 43%; mean excess vs buy-and-hold +5.3 bp; clustered t +0.59 over 8 clusters; exits {SL 10, TIME 8, TP 5}; first half -79.3 bp, second half +48.5 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +5.3 bp sits at percentile 99.5 of its own null, whose maximum is +5.9 bp. The observed value does NOT clear its own null maximum. 54 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 96.0 at L=10 and 88.5 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (8 contracts x 2 sides x 3 exits, inside the 148-cell FUT-1 indicator family). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "eth-carry-075-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.75
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "eth-carry-075-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "ETH's funding sits at or above 0.75 bp on a minority of days and is capped at 1.0 bp, so this fires only in genuine crowded-long conditions. A print that high means longs are paying every settlement to hold an asset whose marginal buyer has already bought; the fade is into that payment, not into a price forecast. It is a pre-registration: in-sample it earns +19.5 bp at 1x cost but its own circular-shift null reaches +190.0 bp, so the evidence is absent, not negative. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Leveraged longs paying the funding cap who must eventually close to stop paying; the short is paid the same funding while they do.",
+    "entry_trigger": "Daily `funding_8h_bps` on ETHUSDT at or above 0.75 bp on the closed bar.",
+    "timing": "Three 8h settlements land inside every daily bar, so the closed bar already reports the deepest of them; entry at the next open avoids acting on an intraday print the day can still reverse.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2 ATR target, 1 ATR stop, 8-bar time stop. The stop is the tight side because the mechanism (funding payment) decays rather than reverses; a trade that has not paid within eight bars is not working.",
+    "regime": "crowded-long perpetual, funding at or near its cap",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "18 trade(s) on the frozen snapshot; mean net +19.5 bp at 1x cost and +9.5 bp at 2x cost, win rate 39%; mean excess vs buy-and-hold +139.5 bp; clustered t +1.39 over 6 clusters; exits {SL 8, TIME 6, TP 4}; first half -268.3 bp, second half +307.2 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +139.5 bp sits at percentile 61.2 of its own null, whose maximum is +189.9 bp. The observed value does NOT clear its own null maximum. 22 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 98.5 at L=10 and 95.5 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (4 crypto symbols x 3 funding thresholds x 3 exits = 36 carry cells, plus a wider carry exit grid scanned while choosing the exit). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}
