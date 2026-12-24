@@ -15,6 +15,14 @@ The rule, fixed before the flip was run:
 
 The trade floor is 15 closed trades, also fixed in advance: below it one trade moves the mean by more than a fifteenth of it, which is wider than the margin between several of these rows and their own controls.
 
+## This round, against the decisions already on main
+
+`origin/main` carries `research/2026-12-25-arena-stage4-decisions.md` (PR #236), which decided these same eight rows as `CARRY` or `DROP` by running two falsifiers that round of Stage 3 produced: the per-trade mean excess must beat the row's own always-on twin (F1), and the same mean must still beat it once the single best trade is removed (F2). Both of those are measurements on the season's own bars, and this round does not recompute them - they stand.
+
+The two rounds reach the same partition and differ in the word, because they answer different questions. That round asks whether a row survives a falsifier, and its two drops are MEMECOIN and FUTURES. This round asks what the book does with the row, and files the same two out of the entry book - MEMECOIN dropped, FUTURES re-filed as the entry-geometry rule it measures as. `CARRY` does not separate a row that has earned an entry from one that is worth watching with a stated gap; the card does, so the six carried rows split here into one entry and five variations.
+
+What this round adds is the measurement neither earlier round made: the side flip. That round's F1 and F2 both vary the signal and the sample and never the side, so a row whose excess came from the tape - the same breakdown paying on whichever side was filed - would clear both and still not be the rule's. FOREX clearing the sample floor with an adverse flip, and CRYPTO and EQUITY showing the mirror, is what turns that from an unanswered complaint into a measured one.
+
 ## The decisions
 
 | class | entry_id | side | n | excess bp | control 1 bp | flipped side | flipped bp | Stage 2 | Stage 3 words | decision |
