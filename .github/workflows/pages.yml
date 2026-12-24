@@ -20,6 +20,9 @@ on:
       - "scripts/arena_verdicts.py"
       - "scripts/agent_cell_sweep.py"
       - "scripts/rank_entries_by_class.py"
+      - "scripts/digest_prompt.py"
+      - "scripts/build_digests.py"
+      - ".github/workflows/digest.yml"
       - "competitions.json"
       - "data/**"
       - "data/season-OMS-1-supplemental/**"
@@ -69,6 +72,18 @@ jobs:
           for r in d.get("carried_rules") or []:
               print("carried rule", r["rule_hash"], "across", ",".join(r["seasons"]), ":", " = ".join(r["files"]))
           PY
+
+      - name: Build the digest prompt for the published page
+        run: |
+          python scripts/build_digests.py --out-dir dashboard/digest --top 10 --min-n 3 --rank shrunk || {
+            echo 'DIGEST NOT BUILT' > dashboard/digest.md
+            echo "::warning::digest build failed; the page shows a not-built note"
+          }
+          if [ -f dashboard/digest/all.md ]; then
+            cp dashboard/digest/all.md dashboard/digest.md
+          elif [ ! -f dashboard/digest.md ]; then
+            echo 'DIGEST NOT BUILT' > dashboard/digest.md
+          fi
 
       - uses: actions/configure-pages@v5
 
