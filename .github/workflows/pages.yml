@@ -20,10 +20,13 @@ on:
       - "scripts/arena_verdicts.py"
       - "scripts/agent_cell_sweep.py"
       - "scripts/rank_entries_by_class.py"
+      - "scripts/digest_prompt.py"
+      - "scripts/build_digests.py"
       - "competitions.json"
       - "data/**"
       - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
+      - ".github/workflows/digest.yml"
 
 permissions:
   contents: read
@@ -69,6 +72,41 @@ jobs:
           for r in d.get("carried_rules") or []:
               print("carried rule", r["rule_hash"], "across", ",".join(r["seasons"]), ":", " = ".join(r["files"]))
           PY
+
+      # The page reads dashboard/digest.md: one file covering every active
+      # competition in competitions.json, so adding or ending a season needs no
+      # edit here. build_digests.py is the builder because digest_prompt.py takes
+      # one --season at a time (digest.yml keeps that per-season path for the
+      # artifact it uploads). A failure here must not stop the deploy: the step
+      # publishes a short message file instead, and the page shows it.
+      - name: Build the digest into the published folder
+        run: |
+          log="$RUNNER_TEMP/digest.log"
+          rm -f dashboard/digest.md
+          if python scripts/build_digests.py --out-dir "$RUNNER_TEMP/digests" --top 3 --min-n 3 \
+              > "$log" 2>&1 && [ -s "$RUNNER_TEMP/digests/all.md" ]; then
+            cp "$RUNNER_TEMP/digests/all.md" dashboard/digest.md
+          else
+            echo "digest build failed; publishing a placeholder so the page still deploys"
+            cat "$log"
+          fi
+          if [ ! -s dashboard/digest.md ]; then
+            {
+              echo "# Digest not built in this deploy"
+              echo
+              echo "The digest step failed, so this deploy has no digest."
+              echo "The page still works: its numbers come from dashboard/data.json."
+              echo
+              echo "Last lines of the error:"
+              echo
+              tail -10 "$log" | sed 's/^/    /'
+              echo
+              echo "Run it again at https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml"
+            } > dashboard/digest.md
+          fi
+          echo "dashboard/digest.md is $(wc -c < dashboard/digest.md) bytes"
+          echo "---- first 20 lines ----"
+          head -20 dashboard/digest.md
 
       - uses: actions/configure-pages@v5
 

@@ -7,5 +7,6 @@ dashboard/deploy_status.json
 dashboard/strategy_ranking.json
 
 digest_prompt.md
+dashboard/digest.md
 dashboard/calendar.json
 dashboard/top_strategies.json
