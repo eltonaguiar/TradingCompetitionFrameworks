@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "xm1-eurusd-dollar-breakout-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "EURUSD",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 30,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "fx-range-break-continuation-short",
+  "trials_declared": 6,
+  "trials_scope": "XM-1: 6 candidate configurations pre-registered and replayed exactly once each (6 in the first wave, in the second), every one counted here including the runs that produced 0 trades or a negative mean at 1x or 2x cost. Uniform kill rule fixed before any replay: n < 4, or mean(net) <= 0 at 1x, or mean(net) <= 0 at 2x, or mean(net - bh) <= 0 (bh = the direction-matched passive hold over the same window). Survivors (2 of 6) were kept by trade count and mechanism, not by the best snapshot mean. Nothing was re-tuned after its first replay.",
+  "kill_criterion": "Kill if the rule fires fewer than 4 times on the snapshot; kill if mean net at the FOREX cost of record (7.533 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold; kill if live paper n >= 25 and the mean excess over buy-and-hold is <= 0.",
+  "justification": {
+    "why": "A 30-day low in EURUSD is a level every stop-loss order can see. The break is a positioning event supplied by those stops and by barrier sellers defending the level until they cannot. The digest's FOREX rows are all EMA crosses and RSI mean reversion, so the mechanism here (visible-level breakdown) is not represented.",
+    "payer": "Stop-loss clusters parked just under the 30-day low, corporate hedgers who hedge reactively below the level, and option barrier sellers who must buy the break once the level gives way.",
+    "entry_trigger": "EURUSD closes below the lowest low of the prior 30 bars (breakout lookback 30, buffer_atr 0.0, ignored by the engine); the entry is filled at the next bar open.",
+    "timing": "Signal is read on the closed bar and filled at the next bar's open, so the fill is after the level is lost, not inside the bar that loses it.",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price, i.e. the break already snapped back before the trade existed.",
+    "exit_logic": "Take profit 2.0 x ATR(14), stop 1.5 x ATR(14), 10-bar time stop. FX ATR is about 0.44% of price, so a 2.0 ATR target is roughly 0.9% against a 7.533 bp cost.",
+    "regime": "trend (dollar strength)",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}

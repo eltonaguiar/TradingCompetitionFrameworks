@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "xm1-ief-duration-meanrev-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "bond-oversold-duration-reversion",
+  "trials_declared": 6,
+  "trials_scope": "XM-1: 6 candidate configurations pre-registered and replayed exactly once each (6 in the first wave, in the second), every one counted here including the runs that produced 0 trades or a negative mean at 1x or 2x cost. Uniform kill rule fixed before any replay: n < 4, or mean(net) <= 0 at 1x, or mean(net) <= 0 at 2x, or mean(net - bh) <= 0 (bh = the direction-matched passive hold over the same window). Survivors (2 of 6) were kept by trade count and mechanism, not by the best snapshot mean. Nothing was re-tuned after its first replay.",
+  "kill_criterion": "Kill if the rule fires fewer than 4 times on the snapshot; kill if mean net at the BOND cost of record (1.21 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold; kill if live paper n >= 25 and the mean excess over buy-and-hold is <= 0.",
+  "justification": {
+    "why": "IEF is a 7-year duration basket and the cheapest tradable class in the season at 1.21 bp, so a liquidity premium survives the cost of record. RSI(14) below 30 there is a de-grossing episode, not a repricing of the curve. The digest's BOND rows trade TLT; none of them trade intermediate duration on an oversold trigger.",
+    "payer": "Rate-driven de-grossers who sell intermediate duration after a run of down days, and the month-end duration trimmers who price the next inflation print into both directions at once.",
+    "entry_trigger": "RSI(14) on the closed IEF bar is below 30; the entry is filled at the next bar open.",
+    "timing": "Signal is read on the closed bar and filled at the next bar's open, so no same-bar look-ahead and no fill on a padded or thin bar.",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price, so the reversion was already over before the trade existed.",
+    "exit_logic": "Take profit 2.0 x ATR(14), stop 1.5 x ATR(14), 10-bar time stop. IEF's ATR is about 0.3% of price, so the bracket stays inside the range the class actually travels in two weeks.",
+    "regime": "range (rate chop)",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}
