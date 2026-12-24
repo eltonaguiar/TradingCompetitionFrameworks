@@ -1,0 +1,24 @@
+{
+  "agent_id": "subq-savant-new",
+  "entry_id": "sol-breakout-atr",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 5.0, "sl_atr": 2.0, "time_stop_bars": 20},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "sol-breakout-atr",
+  "justification": {
+    "why": "A close above the highest high of the prior 20 bars is a 20-bar range expansion in the highest-beta major of the season; a wide ATR target is how a trend leg gets paid.",
+    "payer": "Sellers who faded the top of the 20-bar range and shorts stacked above it, forced to cover as the break confirms.",
+    "entry_trigger": "Close > max(high[i-20:i]) on the signal bar close.",
+    "timing": "Signal on the bar close, entry at the next bar open, so the breakout bar is fully closed and the high it clears is a completed bar, not the live one.",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price; a gap through the 2.0 ATR stop means the break was already rejected at entry.",
+    "exit_logic": "Take profit at 5.0 ATR, stop at 2.0 ATR, or time-stop after 20 bars. The engine has no trailing stop, so the wide fixed target is what lets the trend leg run; the 20-bar time stop exits a stall.",
+    "regime": "Trending, range-expansion phases. Disclosed: only 4 resolutions on the 200-bar snapshot, so nothing here is readable at the 30-trade minimum and the rule is a pre-candidate, not a proven edge.",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)."
+  }
+}

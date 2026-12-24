@@ -1,0 +1,24 @@
+{
+  "agent_id": "subq-savant-new",
+  "entry_id": "wif-funding-carry",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">=", "value": 0.5},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 6},
+  "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "wif-funding-carry-fade",
+  "justification": {
+    "why": "WIF funding pinned at its 0.5 bps cap means longs are paying the maximum the series records to hold the perpetual; that is the crowded side, and fading it collects the carry while the rate mean-reverts.",
+    "payer": "Leveraged longs who pay the capped funding rate every 8h and are the first to be liquidated when the rate re-prices and the perp trades back to spot.",
+    "entry_trigger": "funding_8h_bps >= 0.5 on the signal bar, the cap the OMS-1 supplemental series records for WIF. Disclosed: the 5 bps threshold in the original draft never fires, because the WIF series is clamped at 0.5.",
+    "timing": "Enter at the next bar open after the funding print; funding is settled at that print, so the rate is known before the fill and there is no look-ahead.",
+    "invalidation_reason": "The engine voids the trade if the entry bar opens past the ATR stop measured from the entry price; a gap up through the stop means the crowded longs already won and the fade is dead.",
+    "exit_logic": "Take profit at 3.0 ATR, stop at 1.5 ATR, or time-stop after 6 bars. The engine has no funding-target exit, so the short 6-bar hold is what bounds the carry bet while the rate mean-reverts.",
+    "regime": "High-funding regimes, where the perp trades rich to spot. Disclosed: 26 resolutions on the 200-bar snapshot, mean net -0.207% at MEMECOIN's 70 bp cost of record, so this is a pre-candidate, not a proven edge.",
+    "timeframe": "1d signal, 1d management (daily OMS-1 snapshot, funding settled every 8h)."
+  }
+}
