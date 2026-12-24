@@ -17,7 +17,9 @@ on:
       - "scripts/build_dashboard_feed.py"
       - "scripts/build_calendar_feed.py"
       - "scripts/refresh_dashboard.py"
+      - "scripts/digest_prompt.py"
       - "competitions.json"
+      - ".github/workflows/digest.yml"
       - "data/**"
       - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
@@ -66,6 +68,50 @@ jobs:
           for r in d.get("carried_rules") or []:
               print("carried rule", r["rule_hash"], "across", ",".join(r["seasons"]), ":", " = ".join(r["files"]))
           PY
+
+      # The digest is the top rules per asset class with their reasoning. It is a
+      # build product, so it is written into the published folder here and never
+      # committed. A digest failure must not stop a deploy: on error the page gets a
+      # short "could not be built" file, plus the error, instead of a digest.
+      - name: Build the digest into the published folder
+        run: |
+          set -u
+          # One digest is published. The season is the first active competition in
+          # competitions.json, so a new season needs no edit here.
+          season="$(python - <<'PY' 2>/dev/null | tr -d '\r\n' || true
+          import json
+          acts = json.load(open("competitions.json")).get("active_competitions") or [{}]
+          print(acts[0].get("season") or "")
+          PY
+          )"
+          build() {
+            if [ -n "$season" ]; then
+              python scripts/digest_prompt.py --season "$season" --top 3 --min-n 3 --out dashboard/digest.md
+            else
+              python scripts/digest_prompt.py --top 3 --min-n 3 --out dashboard/digest.md
+            fi
+          }
+          mkdir -p dashboard
+          log="$(mktemp)"
+          if build 2>"$log"; then
+            echo "digest: built $(wc -l < dashboard/digest.md) lines for ${season:-the first active competition}"
+          else
+            echo "digest: build failed - writing a placeholder so the deploy continues"
+            {
+              echo "DIGEST NOT BUILT"
+              echo ""
+              echo "The digest could not be built in this deploy. The rest of the dashboard is current."
+              echo "Run the digest workflow to build one:"
+              echo "https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml"
+              echo ""
+              echo "command: python scripts/digest_prompt.py --season ${season:-<id>} --top 3 --min-n 3 --out dashboard/digest.md"
+              echo "error:"
+              tail -n 20 "$log"
+            } > dashboard/digest.md
+          fi
+          rm -f "$log"
+          echo "--- dashboard/digest.md, first 20 lines ---"
+          head -n 20 dashboard/digest.md
 
       - uses: actions/configure-pages@v5
 

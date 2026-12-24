@@ -83,6 +83,12 @@ a{color:var(--accent)}
 .strategy-detail dt{color:var(--muted);font-size:11.5px}
 .strategy-detail dd{margin:0;font-size:12.5px;word-break:break-word}
 .strategy-prompt{white-space:pre-wrap;font-size:11.5px;color:var(--fg);background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:8px;max-height:320px;overflow:auto}
+/* Digest: generated plain text. pre-wrap plus overflow:auto keeps a long rule
+   line from widening the page (the tables have that bug; this card must not). */
+#digest pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;max-height:440px;overflow:auto;
+  margin:0;background:#0d1117;border:1px solid var(--border);border-radius:6px;padding:8px;
+  font:11.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+#digest .digest-note{font-size:12.5px;margin:8px 0}
 </style>
 <link rel="stylesheet" href="ui.css">
 <script src="ui.js"></script>
@@ -109,7 +115,7 @@ a{color:var(--accent)}
     <a class="chip" href="calendar.html" title="P&L calendar and strategy analytics (by asset class, entrant, strategy set)" style="text-decoration:none">P&amp;L calendar &amp; analytics &nearr;</a>
     <a class="chip" href="top_strategies.html" title="Top strategies per asset class and $1,000 / $5,000 account scenarios" style="text-decoration:none">Top strategies &amp; $1k/$5k &nearr;</a>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
-    <button class="chip" id="digest-btn" title="rebuild the digest prompt (top strategies per class)">Build digest prompt</button>
+    <button class="chip" id="digest-btn" title="Local only: rebuilds digest_prompt.md through serve_dashboard.py. GitHub Pages is a static copy, so this does nothing there - use Run digest on GitHub, or read the digest card below.">Build digest prompt (local only)</button>
     <a class="chip" id="digest-run-link" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
     <span id="refresh-status" class="muted"></span></div>
 
@@ -381,6 +387,23 @@ window.renderLeader = function (data) {
     </div>
     <div id="strategies-body"></div>
     <div id="strategies-empty" class="empty" style="display:none">No strategies match.</div>
+  </div>
+
+  <div class="card" id="digest">
+    <h3>Digest &mdash; the top rules per asset class</h3>
+    <div class="legend">
+      The digest is the top rules per asset class with their reasoning, rebuilt on every deploy.
+      A rule with few trades is a lead, not proof.
+    </div>
+    <div class="row">
+      <button class="chip" id="digest-copy" title="copy the whole digest text to the clipboard">Copy digest</button>
+      <a class="chip" id="digest-raw" href="digest.md" target="_blank" rel="noopener" title="open the raw digest file">Open raw digest &nearr;</a>
+      <a class="chip" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
+      <span id="digest-status" class="muted" role="status"></span>
+    </div>
+    <div class="digest-note warn" id="digest-note" style="display:none"></div>
+    <div class="empty" id="digest-missing" style="display:none"></div>
+    <pre id="digest-text" style="display:none"></pre>
   </div>
 
   <footer>
@@ -1147,6 +1170,90 @@ function renderRejected() {
 
 load();
 setInterval(load, 30000);
+</script>
+<script>
+// ---- Digest: the build product published next to data.json ----
+// Its own block on purpose. When the file is missing (offline, file://, not
+// built yet) this shows a message and leaves the rest of the page alone.
+(function () {
+  const pre = document.getElementById("digest-text");
+  const st = document.getElementById("digest-status");
+  const miss = document.getElementById("digest-missing");
+  const note = document.getElementById("digest-note");
+  const btn = document.getElementById("digest-copy");
+  if (!pre || !btn) return;
+  let text = "";
+
+  function setStatus(msg, good) {
+    st.textContent = msg;
+    st.style.color = good ? "var(--good)" : "var(--bad)";
+  }
+
+  // Trade counts are read from the digest text ("n=7" on each rule line) and so
+  // is the readable minimum ("under 30 means..."). Nothing is hardcoded here.
+  function lowNNote(t) {
+    const counts = [...t.matchAll(/\bn=(\d+)/g)].map(m => Number(m[1]));
+    if (!counts.length) return "";
+    const limit = t.match(/under (\d+) means/);
+    const min = limit ? Number(limit[1]) : null;
+    const most = Math.max.apply(null, counts);
+    if (min != null && most >= min) return "";
+    return "Trade counts here top out at n=" + most + "."
+      + (min != null ? " Under " + min + " trades no win rate or DSR is readable." : "")
+      + " So this ranking is a lead, not proof.";
+  }
+
+  function selectText() {
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    setStatus("clipboard blocked - the text is selected, press Ctrl+C", false);
+  }
+
+  // Same order as the strategy card: clipboard API, then execCommand, then select.
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  btn.onclick = async () => {
+    if (!text) { setStatus("nothing to copy - the digest is not built here", false); return; }
+    if (await copyText(text)) setStatus("copied " + text.length + " characters", true);
+    else selectText();
+  };
+
+  fetch("digest.md", {cache: "no-store"})
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(t => {
+      if (!t.trim()) throw new Error("empty file");
+      text = t;
+      pre.textContent = t;
+      pre.style.display = "block";
+      const n = lowNNote(t);
+      if (n) {
+        note.textContent = n;
+        note.style.display = "block";
+      }
+    })
+    .catch(e => {
+      miss.textContent = "The digest is not built in this copy yet (" + (e && e.message ? e.message : "fetch failed")
+        + "): open the raw digest, or run the digest workflow. A deploy builds it.";
+      miss.style.display = "block";
+      btn.disabled = true;
+    });
+})();
 </script>
 </body>
 </html>
