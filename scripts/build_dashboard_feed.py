@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from harness import engine, scoring  # noqa: E402
+from scripts import arena_verdicts  # noqa: E402
 
 COMPETITIONS_FILE = "competitions.json"
 
@@ -161,8 +162,17 @@ def build_competition(comp, args):
         trades = scoring.replay_agent(es, bars, lambda e: 0)
         # Per-strategy drill-down rows: the full rule text plus that entry's
         # own replay, grouped from the same trades as the agent row above.
-        strategies.extend(scoring.strategy_rows(agent_id, pairs, trades, bars,
-                                                 fire_rates=rates))
+        strat = scoring.strategy_rows(agent_id, pairs, trades, bars,
+                                       fire_rates=rates)
+        # Attach the arena sweep decision (FORWARD-TEST / DROP + the deciding
+        # citation) to those entries the sweep covers. Entries it does not
+        # cover keep no arena fields at all, so a verdict is never invented.
+        for (path, e), srow in zip(pairs, strat):
+            att = arena_verdicts.verdict_for_entry(
+                dict(e, _path=path), season, bars)
+            if att:
+                srow.update(att)
+        strategies.extend(strat)
         row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
         row["symbols"] = sorted({e["symbol"] for e in es})
         row["classes"] = sorted({e["asset_class"] for e in es})

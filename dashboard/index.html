@@ -31,6 +31,8 @@ input[type=search],select{background:#0d1117;color:var(--fg);border:1px solid va
 .v-UNDER-POWERED{background:rgba(121,192,255,.13);color:var(--info)}
 .v-INSUFFICIENT_N{background:rgba(139,148,158,.16);color:var(--muted)}
 .v-KILLED{background:rgba(248,81,73,.16);color:var(--bad)}
+.a-FORWARD-TEST{background:rgba(63,185,80,.16);color:var(--good)}
+.a-DROP{background:rgba(248,81,73,.16);color:var(--bad)}
 .lbl-EXPOSURE{background:rgba(255,255,255,.10);color:var(--fg);border:1px dashed var(--muted)}
 .lbl-SIGNAL{background:rgba(121,192,255,.13);color:var(--info)}
 table.rules{margin-top:10px;font-size:12px}
@@ -374,6 +376,10 @@ window.renderLeader = function (data) {
       <b>How to read this:</b> one card per entry (a single trading rule), grouped by asset class. Click a
       card to open the full rule: the plain-English idea, the signal, the exits, the kill criterion and the
       numbers that rule produced on its own.
+      <br><b>Arena pill:</b> <code>FORWARD-TEST</code> or <code>DROP</code> from the arena cell sweep
+      (<code>scripts/agent_cell_sweep.py</code>, <code>research/2026-12-25-agent-cell-sweep.md</code>) with the
+      first failing clause and the external-evidence verdict. Cards without a pill are outside the five agent
+      ids the sweep covers.
     </div>
     <div class="row">
       <select id="strategy-class"><option value="">all classes</option></select>
@@ -819,6 +825,7 @@ function strategyPrompt(r) {
     ``,
     `Snapshot replay (in-sample on frozen bars, not forward performance): n=${r.n}, mean net ${r.mean_net_bps == null ? "NO_DATA" : r.mean_net_bps} bps at 1x cost, ${r.mean_net_bps_2x == null ? "NO_DATA" : r.mean_net_bps_2x} bps at 2x cost, WR ${r.WR == null ? "NO_DATA" : (100 * r.WR).toFixed(1) + "%"}, exits ${JSON.stringify(r.exits || {})}, verdict ${r.verdict}.`,
     `Fire rate: ${r.fire_rate == null ? "NO_DATA" : (100 * r.fire_rate).toFixed(1) + "%"} (${r.label || "NO_DATA"}). Trials declared: ${r.trials_declared ?? "-"}.`,
+    `Arena sweep verdict: ${r.arena_verdict ? `${r.arena_verdict} — ${r.arena_reason || ""} [mechanism: ${r.arena_family || "-"}; external evidence: ${r.arena_evidence_verdict || "NO EVIDENCE"}${r.arena_evidence_url ? " " + r.arena_evidence_url : ""}]` : "not swept (outside the five agent ids in scripts/agent_cell_sweep.py)"}.`,
     `Under 30 resolved trades no win rate, profit factor or DSR is readable (INSUFFICIENT_N).`,
     ``,
     `Please critique this rule: (1) does the mechanism have a real payer and does the trigger select bars? (2) is the exit/kill logic consistent with the hypothesis? (3) what is the weakest claim and what measurement would falsify it? Keep it concrete and do not claim forward performance.`,
@@ -854,6 +861,7 @@ function renderStrategies() {
           <div class="strategy-head">
             <b>${esc(r.entry_id)}</b>
             <span class="pill v-${esc(r.verdict)}">${esc(r.verdict)}</span>
+            ${r.arena_verdict ? `<span class="pill a-${esc(r.arena_verdict)}" title="${esc(r.arena_reason || "")}">arena: ${esc(r.arena_verdict)}</span>` : ""}
             <span class="muted">${esc(r.agent_id)}</span>
             <span class="muted">${esc(r.symbol)} ${esc(r.side || "")}</span>
             <span class="muted">n=${esc(r.n)}</span>
@@ -896,6 +904,13 @@ function renderStrategies() {
           <dt>exits</dt><dd>${esc(JSON.stringify(r.exits || {}))}</dd>
           <dt>fire rate / label</dt><dd>${r.fire_rate == null ? "NO_DATA" : esc((100 * r.fire_rate).toFixed(1) + "%")} / ${esc(r.label || "NO_DATA")}</dd>
           <dt>verdict</dt><dd>${esc(r.verdict)}</dd>
+          ${r.arena_verdict ? `
+          <dt>arena verdict</dt><dd>${esc(r.arena_verdict)}${r.arena_clause ? ` (first failing clause: ${esc(r.arena_clause)})` : ""}</dd>
+          <dt>arena mechanism</dt><dd>${esc(r.arena_family || "-")}</dd>
+          <dt>arena reason</dt><dd>${esc(r.arena_reason || "-")}</dd>
+          <dt>external evidence</dt><dd>${esc(r.arena_evidence_verdict || "NO EVIDENCE")}${r.arena_evidence_url ? ` - <a href="${esc(r.arena_evidence_url)}" target="_blank" rel="noopener">${esc(r.arena_evidence_url)}</a>` : ""}</dd>
+          <dt>evidence says</dt><dd>${esc(r.arena_evidence_says || "-")}</dd>` : `
+          <dt>arena verdict</dt><dd class="muted">not swept (the arena sweep covers only the five agent ids in scripts/agent_cell_sweep.py)</dd>`}
           <dt>file</dt><dd>${esc(r.file)}</dd>
         </dl>
         <div class="row">
