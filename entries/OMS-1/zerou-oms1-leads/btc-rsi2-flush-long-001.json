@@ -21,7 +21,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 2.0×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-rsi2-flush-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with BTCUSDT buy-and-hold.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if returns correlate > 0.8 with BTCUSDT buy-and-hold.",
   "justification": {
     "why": "MiMo/DeepSeek site-review E3. RSI(2) < 10 is a 2-day capitulation flush; the site's DSR-only screen puts ta_candle_rsi2_lt10_h5_eq at DSR 0.989 (n=3331), though its graveyard also says Connors RSI-2 is DEAD on payoff. Filed as a pre-registered lead with a short 5-bar hold and strict kills.",
     "payer": "Forced liquidations into a 2-day oversold extreme, paid by short-coverers on the snap-back.",

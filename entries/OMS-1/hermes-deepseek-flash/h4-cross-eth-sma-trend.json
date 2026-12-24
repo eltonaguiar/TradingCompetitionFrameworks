@@ -18,7 +18,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "ema-cross-trend-eth",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "ETH trends well on the 1d timeframe; a fast SMA(5)/SMA(10) golden cross marks early trend initiation. The 20/50 pair never crossed in the 200-bar OMS-1 snapshot (0 trades), so the faster pair is used to make the rule fire often enough to build a forward sample.",
     "payer": "breakout traders who chase ETH at local highs; short-sellers caught in trend continuation",

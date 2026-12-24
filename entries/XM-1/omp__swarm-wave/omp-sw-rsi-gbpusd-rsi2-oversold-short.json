@@ -21,7 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "gbpusd-rsi2-oversold-continuation-short",
   "trials_declared": 10491,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "GBPUSD RSI(2) < 15 short, 3 ATR target / 1.5 ATR stop / 10-bar stop: n=13, mean +0.31%, PF 2.31. Same oversold-continuation hypothesis on the current FOREX best's own symbol, opposite side - a direct test of whether the snapshot's best GBPUSD rule is just on the wrong side.",
     "payer": "GBPUSD dip buyers caught in a multi-day decline.",

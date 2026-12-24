@@ -19,7 +19,7 @@
   },
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot n < 3; kill if EMA 5/20 cross fires on >50% of bars (degenerate); kill if live paper n >= 30 and net mean at the 1.411 bp FUTURES cost of record <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with GC_FUT buy-and-hold or with the existing GC_FUT candlestick SHORT lead; the rule accepts GC_FUT roll/thin WARN (12 roll/3 thin).",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; kill if EMA 5/20 cross fires on >50% of bars (degenerate); kill if returns correlate > 0.8 with GC_FUT buy-and-hold or with the existing GC_FUT candlestick SHORT lead; the rule accepts GC_FUT roll/thin WARN (12 roll/3 thin).",
   "justification": {
     "why": "FUT-1 has no cross entry at all, and a SHORT cross also fills the short-side gap. GC_FUT has 12 roll/3 thin flags (WARN only) — cleaner than ZB 10/51 and ZW 32/43. The rule accepts the roll-flag risk.",
     "payer": "Late gold longs liquidating as the macro trend reverses; institutional momentum shorts pressing the move.",

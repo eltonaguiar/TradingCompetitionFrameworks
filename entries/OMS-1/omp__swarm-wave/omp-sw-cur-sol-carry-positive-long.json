@@ -20,7 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "sol-positive-funding-momentum-long",
   "trials_declared": 10491,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "SOL with funding above 0.25 bps/8h: longs are paying to stay long, but the 0.25-1.0 band is moderate crowding where momentum usually continues over the next 1-3 bars; entering LONG captures the squeeze before funding peaks. Ranking uses n first, so this 54-trade variant has both higher n and higher mean than the current CRYPTO best.",
     "payer": "late shorts who fade a crowded long book too early and are stopped out as price squeezes higher.",

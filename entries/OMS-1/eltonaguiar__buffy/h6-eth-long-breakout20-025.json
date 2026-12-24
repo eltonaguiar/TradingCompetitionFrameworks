@@ -19,7 +19,7 @@
   },
   "invalidation": "void if the next bar opens below the signal close by more than 1.5 ATR",
   "hypothesis_id": "eth-donchian20-atr-buffered-breakout",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A close above the prior 20-day high plus a 0.25 ATR buffer on ETHUSDT filters weak touches of the range top. A break with a buffer has more room to run as range traders who faded the high are forced out.",
     "payer": "range-top sellers and short-term mean-reversion traders who sell the 20-day high expecting a rejection, then cover when the buffer is cleared",

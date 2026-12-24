@@ -20,7 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "doge-positive-funding-fade-short",
   "trials_declared": 10491,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "DOGE funding above 0.5 bps/8h: meme longs pay to hold; shorting after the funding peak with a 1 ATR target/2 ATR stop/3-bar stop. n=40 and mean +0.33% both beat the current MEMECOIN best (n=27, -2.48%).",
     "payer": "retail meme longs who chase DOGE rallies and pay funding until the position unwinds.",

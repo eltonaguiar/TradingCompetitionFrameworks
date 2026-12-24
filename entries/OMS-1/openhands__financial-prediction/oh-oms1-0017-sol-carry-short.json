@@ -11,7 +11,7 @@
   "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "sol-carry-short-macro",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "The macro prompt (prompts/macro/) describes carry trades in forex where the short side pays funding to the long. Adapted to OMS-1: when SOL 8h funding exceeds +0.3 bps, longs are paying shorts, meaning the crowded side is long. The carry trade short fades the funding edge and collects the reversion. This is the macro carry-adapted entry for SOL, distinct from all existing carry rules on file (which are all LONG on negative funding or SHORT on DOGE).",
     "payer": "Crowded SOL perpetual longs who are paying +0.3 bps funding every 8 hours; when funding normalizes, their forced deleveraging pays the short.",

@@ -21,7 +21,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "shib-ema-impulse-flip",
   "trials_declared": 26,
-  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward win rate < 35% or mean net at 2x class cost < -0.5% over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A 3/10 EMA cross on SHIB catches short impulse flips because the token trends in fast bursts, not slow ramps.",
     "payer": "Late sellers who keep fading a new up-move after the fast EMA turns up.",

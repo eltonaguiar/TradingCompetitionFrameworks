@@ -20,7 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "xm-doge-positive-funding-fade-short",
   "trials_declared": 10491,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "XM-1 DOGEUSDT carry>0.5 SHORT with a 2 ATR target / 1.5 ATR stop / 10-bar stop: n=8, mean +3.48% in the multi-asset snapshot. Short history of funding on XM-1 (66 bars) is an honest limit.",
     "payer": "DOGE longs in the multi-asset season paying positive funding who unwind as the premium decays.",

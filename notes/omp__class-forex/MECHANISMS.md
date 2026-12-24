@@ -41,8 +41,10 @@ filed; the neighbours are reported in RESULTS.md and not filed.
   ends the trade if neither level is reached.
 - (e) Wrong if: longs entered on a bullish reversal bar have mean net at 2x cost
   at or below zero with a majority of time exits and no excess over a random
-  entry of the same side on the same symbol. Forward: kill at 30 forward trades
-  with mean net at 1x cost <= 0.
+  entry of the same side on the same symbol, or the rule resolving zero forward
+  trades at all. Forward: kill if the forward mean net at 1x cost is <= 0 over
+  the trades that do resolve; a per-entry sample below the engine's MIN_RESOLVED
+  gate of 30 is untested rather than retired.
 - Neighbour (pre-declared): same signal, entry `limit 0.25% below signal close
   GTC 3h` (buy the pullback after the bar rather than the open).
 

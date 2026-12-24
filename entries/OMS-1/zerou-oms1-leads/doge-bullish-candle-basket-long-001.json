@@ -23,7 +23,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 2.5×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-doge-bullish-candle-basket-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with DOGEUSDT buy-and-hold.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if returns correlate > 0.8 with DOGEUSDT buy-and-hold.",
   "justification": {
     "why": "MiMo OMS-1 Rule 2 / DeepSeek R2. DOGE LONG on a bullish reversal candlestick basket at 5x ATR TP to clear the 70 bp cost; both models flag the 70 bp cost.",
     "payer": "Panic sellers exhausting into a reversal candle.",

@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-gbpusd-shooting-star-hedge-shelf-short",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A shooting star on the daily bar is the day a shelf of hedging bids above the market was consumed and the price closed back near its low. The hedging buyer is finished for now and the dealer who sold to that buyer is short sterling into a thinning bid. GBPUSD fell from 1.343 to 1.279 over the snapshot, so this short traded with the past drift; the past result is reported against an unconditional short in RESULTS.md and is negative either way.",
     "payer": "Sterling hedgers (UK importers and acquirers of dollar assets) whose limit orders to buy GBP sit in a shelf under the recent high, and the dealers who warehouse their flow.",

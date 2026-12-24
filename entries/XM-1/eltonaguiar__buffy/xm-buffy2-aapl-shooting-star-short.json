@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "aapl-shooting-star-fade",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A shooting star on AAPL daily marks a failed rally where buyers pushed to a high and sellers closed the bar near the low. Mechanism: late buyers who chased the high are trapped and sell on the next bars. Adapted from the DeepSeek proposal for AAPL SHORT, which used CDLHARAMI; the harness classifies harami as a bullish pattern so a SHORT with it is rejected, and CDLSHOOTINGSTAR is the valid bearish pattern in the closed vocabulary. AAPL has 62 padded non-trading days; no fill on a padded bar. Snapshot replay: 5 trade(s) on the frozen snapshot; mean net +207.6 bp at 1x cost and +195.6 bp at 2x cost, win rate 80%; first half n=2 mean +327.0 bp, second half n=3 mean +128.1 bp; exits {'TP': 4, 'SL': 1}. In-sample replay, not forward proof.",
     "payer": "Weekly call-option buyers and retail chasers who bought the high of the bar; their exits at lower prices pay the short. Borrow cost is not modelled.",

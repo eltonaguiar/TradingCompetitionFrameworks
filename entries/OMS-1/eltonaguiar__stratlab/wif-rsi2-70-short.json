@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "wif-rsi2-70-short",
   "trials_declared": 5742,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "WIF is filed as the sign-reversal member of the family: -103.3 bp net at 1x and -98.4 bp excess over 19 trades, the only symbol in the five where the rule is negative on both measures. That is the point - the same one-parameter rule cannot be claimed as a memecoin effect when a fifth of the family runs the other way, and the pooled estimate is worthless. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
     "payer": "In WIF the buyers who chase a two-day spike are followed by more buyers rather than by liquidations, so the short is the one who is early.",

@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-eurusd-reversal-candle-stop-exhaustion-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A bullish engulfing, piercing, hammer or dragonfly doji daily bar after a sell-off marks the session in which the sell stops under the latest lows were absorbed in one day. This rule accepts the risk that a bullish reversal bar in a falling trend (EURUSD fell from 1.161 to 1.073 over the snapshot) is a bounce inside a decline: the 1 ATR stop pays for the failures and the rule is filed on the mechanism, not on a past score.",
     "payer": "Leveraged EURUSD range buyers whose protective sell stops sit just under the latest lows, the dealers who fill that stop-selling, and the dealer inventory that is left long after buying the stops and needs a higher price.",
