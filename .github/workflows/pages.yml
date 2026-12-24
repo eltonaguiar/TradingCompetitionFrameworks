@@ -78,7 +78,19 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
+      # The deploy is the one live failure mode observed on this workflow:
+      # run 51544955543 (2026-12-24 08:23Z) failed with
+      # `HttpError: other side closed` and left the published dashboard stale
+      # until the next nightly run. A transient error there must not leave the
+      # page a day old, so the deploy is retried once. The first attempt is
+      # marked continue-on-error so a failed attempt does not fail the job by
+      # itself; the retry decides the job result.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
