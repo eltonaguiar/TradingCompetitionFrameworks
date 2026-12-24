@@ -5,9 +5,11 @@ the cells) and `docs/tcf-mechanism-findings.md` (which verdicts the mechanisms);
 document asks the one question those two do not: **what does each cell's own rule do when
 the machine reads it, and does the number survive the rule being read that way?**
 
-Every number below is emitted by `/tmp/cell_audit.py` from `scripts/rank_entries_by_class.py
+Every number below is emitted by `scripts/cell_audit.py` from `scripts/rank_entries_by_class.py
 --json` on `main` at `ade98d9`, one replay per cell per column. Reproduce in-tree with the
-command in *Reproduce* at the end; no number here is transcribed by hand.
+commands in *Reproduce* at the end — both scripts are committed, and
+`harness/tests/test_cell_audit.py` pins the arithmetic that turns a replay into a verdict;
+no number here is transcribed by hand.
 
 `n` counts trades, not independent episodes, and `MIN_RESOLVED = 30` — the largest `n` in
 this table is 25. **No row is proof of anything.** What the table can prove is narrower and
@@ -120,7 +122,7 @@ Mechanism: **8 · trend / breakout continuation** — supported at the class lev
 
 ### 1. The GTC window is a bar count whatever its suffix, and two cells clear the gate only because of it
 
-`harness/engine.py:461` parses the window with `int(str(rest[gi+1]).rstrip("h"))` and `:814` uses it as `for j in range(i+1, min(i+1+gtc, n))` — a bar count. On a daily bar series `GTC 48h` therefore keeps the order live for up to **48 sessions**, not 48 hours, while the grammar comment one line up (`:429`) calls the unit `<bars>h`. Of the five GTC cells, only `oms1-m3-doge-cannot-rally-fade-short` discusses the window in its prose — "good for 3 bars" and "a bounce that takes more than three bars to appear is not this trade" — so its author read `3h` as three bars; the other four never mention it. There is no rejection and no notice either way, so nothing in the file says which reading was meant.
+`harness/engine.py:730` parses the window with `int(str(rest[gi+1]).rstrip("h"))` and `:1238` uses it as `for j in range(i + 1, min(i + 1 + gtc, n))` — a bar count. On a daily bar series `GTC 48h` therefore keeps the order live for up to **48 sessions**, not 48 hours, while the grammar comment at `:698` calls the unit `<bars>h`. Of the five GTC cells, only `oms1-m3-doge-cannot-rally-fade-short` discusses the window in its prose — "good for 3 bars" and "a bounce that takes more than three bars to appear is not this trade" — so its author read `3h` as three bars; the other four never mention it. There is no rejection and no notice either way, so nothing in the file says which reading was meant.
 
 Priced both ways, per cell:
 
@@ -225,7 +227,7 @@ Two of the four are NOISE on other grounds; the other two — `oms1-m3-pepe-carr
 
 ### 9. Excess is exactly zero on a time-stop exit of a market entry, which makes the gate pass a statement about the TP/SL trades only
 
-`replay()` marks `bh_pct` from the **entry bar open** to the **exit bar close** (`harness/engine.py:747`). A market entry fills at that open; a time stop exits at that close. So for a market entry the strategy return and the buy-and-hold return are the same number on every time stop and the excess is identically zero. Measured across the table: the 28 market-entry cells have 96 time stops and **96** trades at exactly zero excess; the 6 limit/stop cells have 19 time stops and **0** at zero, because their fill is away from the open. The identity holds trade for trade, not on average.
+`replay()` marks `bh_pct` from the **entry bar open** to the **exit bar close** (`harness/engine.py:1318`-`1320`). A market entry fills at that open; a time stop exits at that close. So for a market entry the strategy return and the buy-and-hold return are the same number on every time stop and the excess is identically zero. Measured across the table: the 28 market-entry cells have 96 time stops and **96** trades at exactly zero excess; the 6 limit/stop cells have 19 time stops and **0** at zero, because their fill is away from the open. The identity holds trade for trade, not on average.
 
 The rows where this is most of the sample:
 
@@ -240,7 +242,7 @@ The rows where this is most of the sample:
 | `eth-shootingstar-short` | 8 | 5 | +0.29 % |
 | `oms1-lab-sol-panic-continuation-short` | 9 | 5 | +0.24 % |
 
-The identity holds row for row: 28 of 28 market-entry rows have as many zero-excess trades as time stops, and 6 of 6 limit/stop rows have none. `oms1-buffy2-wif-shooting-star-short` is the extreme — ten of eleven trades are time stops, so its whole +0.13 % excess comes from the one stop-out — and `fut1-m3-zw-bullish-candle-basket-euphoria-long` is four of five. This is also why 3 rows report a half-season excess of exactly `0.000` in section 6: that half contains only time stops, and `rank_entries_by_class.py:109` keeps them because the filter is `>= 0`. On those rows the half-split confirms nothing — it records that the half held no decision at all.
+The identity holds row for row: 28 of 28 market-entry rows have as many zero-excess trades as time stops, and 6 of 6 limit/stop rows have none. `oms1-buffy2-wif-shooting-star-short` is the extreme — ten of eleven trades are time stops, so its whole +0.13 % excess comes from the one stop-out — and `fut1-m3-zw-bullish-candle-basket-euphoria-long` is four of five. This is also why 3 rows report a half-season excess of exactly `0.000` in section 6: that half contains only time stops, and `rank_entries_by_class.py:106`-`109` keeps them because all four half-season filters are `>= 0`. On those rows the half-split confirms nothing — it records that the half held no decision at all.
 
 ## Tally
 
@@ -275,7 +277,13 @@ KEEP means "worth forward observation with this exact rule", never "promotable".
 # ranking the gate leaves
 python3 scripts/rank_entries_by_class.py --top 15 --min-n 5 --json /tmp/rank_main.json
 # this table (reads /tmp/rank_main.json, replays every cell and every control)
-python3 /tmp/cell_audit.py . /tmp/rank_main.json
+python3 scripts/cell_audit.py /tmp/rank_main.json --json /tmp/cell_audit.json
+# the arithmetic behind the verdicts
+python3 -m pytest harness/tests/test_cell_audit.py -q
 ```
 
-`/tmp/cell_audit.py` is a working artifact and is not committed; it imports `harness.engine` and `harness.scoring` unmodified and writes `/tmp/cell_audit.json` with every row above.
+`scripts/cell_audit.py` imports `harness.engine` and `harness.scoring` unmodified and writes
+`/tmp/cell_audit.json` with every row above, plus the per-class tally the sections quote. It
+prints `cells audited: 34  MIN_RESOLVED=30 (largest n here: 25)` and the tally
+`KEEP 10  NOISE 17  KILL 7`; any other output means the book or the engine moved under this
+document.
