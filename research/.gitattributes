@@ -8,3 +8,10 @@ defects_2026-12-24.json     -text
 sweep_cells.py              -text
 sweep_*.json                -text
 asset-class-sweep-*.md      -text
+# The stage-3 audit hashes every capture and prompt with sha256 and prints the
+# digest in the document, so these bytes are the artifact. Without a rule,
+# core.autocrlf=true re-checks them out as CRLF: the printed digests stop
+# matching, `\n---\n` disappears from the capture header, and the review tests
+# fail on a clean Windows checkout while passing on Linux.
+arena-stage3-answers/*.md         -text
+arena-stage3-answers/prompts/*.txt -text

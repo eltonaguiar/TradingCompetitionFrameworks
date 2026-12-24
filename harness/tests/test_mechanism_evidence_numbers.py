@@ -57,12 +57,21 @@ def _book():
                     yield json.load(fh)
 
 
+def _season(path):
+    """The season segment of a ROWS path: `entries/<SEASON>/<agent>/<file>.json`.
+
+    ROWS spells these with forward slashes whatever the platform, so splitting on
+    ``os.sep`` yields one element on Windows and the lookup below raises.
+    """
+    return path.replace("\\", "/").split("/")[1]
+
+
 def _row(bars, entry_id):
     for candidate_id, path, *_ in ROWS:
         if candidate_id == entry_id:
             with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
                 entry = json.load(fh)
-            season = path.split(os.sep)[1]
+            season = _season(path)
             return entry, ranker.row_for(season, os.path.join(ROOT, path), entry, bars[season])
     raise AssertionError(entry_id)
 
@@ -98,7 +107,7 @@ def test_excess_charges_the_class_cost_to_both_legs(bars):
     for entry_id, old_cost, old_excess in (("fut1-m3-cl-reclaim-stop-entry-long", 1.411, -2.24833),
                                            ("oms1-m3-eth-reclaim-stop-entry-long", 9.97, -4.33750)):
         entry, row = _row(bars, entry_id)
-        season = next(p.split(os.sep)[1] for i, p, *_ in ROWS if i == entry_id)
+        season = next(_season(p) for i, p, *_ in ROWS if i == entry_id)
         cost = scoring.cost_for(entry["asset_class"])
         assert cost == pytest.approx(old_cost, abs=1e-9)
         trades = engine.replay(entry, bars[season][entry["symbol"]], cost_bps=cost,
@@ -113,7 +122,7 @@ def test_the_stop_entries_fire_the_same_bars_on_either_side(bars):
     for entry_id, n in (("fut1-m3-cl-reclaim-stop-entry-long", 39),
                         ("oms1-m3-eth-reclaim-stop-entry-long", 35)):
         entry, row = _row(bars, entry_id)
-        season = next(p.split(os.sep)[1] for i, p, *_ in ROWS if i == entry_id)
+        season = next(_season(p) for i, p, *_ in ROWS if i == entry_id)
         entry_bars = bars[season][entry["symbol"]]
         signal = entry["signal"]
         assert (signal["name"], signal["op"], signal["value"], signal["window"]) == \
