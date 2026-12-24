@@ -27,7 +27,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "cross-asset-margin-call-gold-bid",
   "trials_declared": 724,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 resolved trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "Gold RSI(14) below 30 is an oversold dip; it is taken only when 20-day breadth across all eight futures contracts is at or below 0.25, i.e. the whole tape is selling. Then the gold decline is a margin-call liquidation rather than a rates story, and gold is the contract cash is raised from first because it is the deepest liquid bid. Mechanism = cross-sectional forced deleveraging (the payer is another desk's margin call), not gold's own oversold level; breadth filter grid searched: windows {10,20,50} x ops {<=} x thresholds {0.125,0.25}, folded into trials_declared.",
     "payer": "Leveraged multi-asset funds meeting margin calls elsewhere who sell their gold position to raise cash, dumping gold at prices where the physical and safe-haven bid is unchanged.",
