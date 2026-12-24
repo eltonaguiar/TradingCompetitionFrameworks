@@ -150,10 +150,19 @@ def build_competition(comp, args):
         by_agent.setdefault(e["agent_id"], []).append((path, e))
 
     rows = []
+    strategies = []
     for agent_id, pairs in sorted(by_agent.items()):
         es = [e for _, e in pairs]
-        row = scoring.score_agent(agent_id, es, bars, lambda e: 0, with_entries=True)
+        # Fire rate is measured once per entry and shared by the agent row,
+        # its per-entry rows and the strategy drill-down rows.
+        rates = scoring.entry_fire_rates(es, bars)
+        row = scoring.score_agent(agent_id, es, bars, lambda e: 0, with_entries=True,
+                                   fire_rates=rates)
         trades = scoring.replay_agent(es, bars, lambda e: 0)
+        # Per-strategy drill-down rows: the full rule text plus that entry's
+        # own replay, grouped from the same trades as the agent row above.
+        strategies.extend(scoring.strategy_rows(agent_id, pairs, trades, bars,
+                                                 fire_rates=rates))
         row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
         row["symbols"] = sorted({e["symbol"] for e in es})
         row["classes"] = sorted({e["asset_class"] for e in es})
@@ -203,7 +212,16 @@ def build_competition(comp, args):
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),
+        "strategies": _sorted_strategies(
+            [dict(r, season=season) for r in strategies]),
     }, rejected, warned, by_rule
+
+
+def _sorted_strategies(rows):
+    """Strategy rows in a stable, readable order: class, then agent, then entry."""
+    return sorted(rows, key=lambda r: (str(r.get("asset_class") or ""),
+                                        str(r.get("agent_id") or ""),
+                                        str(r.get("entry_id") or "")))
 
 
 def main(argv=None):
@@ -256,6 +274,9 @@ def main(argv=None):
     # Every row carries its ``season`` so agents are never merged across
     # competitions.
     leaderboard = [dict(r, season=s["season"]) for s in seasons for r in s["leaderboard"]]
+    # Per-strategy drill-down rows, one item per accepted entry, flattened the
+    # same way. Each season keeps its own list so a reader can select one book.
+    strategies = [r for s in seasons for r in s.get("strategies", [])]
     activity = sorted(
         [{"ts": r["last_trade_ts"], "agent_id": r["agent_id"], "season": s["season"],
           "n": r["n"], "verdict": r["verdict"]}
@@ -266,6 +287,7 @@ def main(argv=None):
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seasons": seasons,
         "leaderboard": leaderboard,
+        "strategies": strategies,
         "rejected_entries": rejected,
         "warned_entries": warned,
         "duplicate_rules": duplicate_rules,
