@@ -1,0 +1,44 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "e4ace76e-f1b1-4453-b2ac-b70b3b2e2513",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLENGULFING",
+      "CDLHAMMER",
+      "CDLMORNINGSTAR",
+      "CDLPIERCING",
+      "CDL3WHITESOLDIERS",
+      "CDLHARAMI",
+      "CDLINVERTEDHAMMER",
+      "CDLDRAGONFLYDOJI",
+      "CDLTRISTAR"
+    ],
+    "min_count": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h23-pepe-dual-reversal-cluster",
+  "justification": {
+    "why": "one reversal candle can be noise; two independent TA-Lib reversal patterns confirming on the same bar after a decline is absorption evidence a single pattern is not",
+    "payer": "momentum shorts who pressed the last leg and must cover when the bar refuses to make new lows twice in one print",
+    "entry_trigger": "at least 2 of the 9 named bullish patterns fire on the same signal bar",
+    "timing": "next open: the dual print is only knowable at the close, so entry is the next open by design",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR / 2 ATR / 20-bar time stop; the cluster filter cuts trade count so the wide exit monetizes the surviving setups",
+    "regime": "post-decline stabilization; weak in sustained trends where patterns print into the void",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 104
+}

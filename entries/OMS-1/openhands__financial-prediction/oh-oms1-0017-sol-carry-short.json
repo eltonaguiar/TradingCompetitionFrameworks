@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0017-sol-carry-short",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 0.3},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "sol-carry-short-macro",
+  "justification": {
+    "why": "The macro prompt (prompts/macro/) describes carry trades in forex where the short side pays funding to the long. Adapted to OMS-1: when SOL 8h funding exceeds +0.3 bps, longs are paying shorts, meaning the crowded side is long. The carry trade short fades the funding edge and collects the reversion. This is the macro carry-adapted entry for SOL, distinct from all existing carry rules on file (which are all LONG on negative funding or SHORT on DOGE).",
+    "payer": "Crowded SOL perpetual longs who are paying +0.3 bps funding every 8 hours; when funding normalizes, their forced deleveraging pays the short.",
+    "entry_trigger": "funding_8h_bps > 0.3 on the current funding bar, indicating longs are paying shorts at a premium.",
+    "timing": "Carry state known at the funding stamp; entry at next open prices the reversion before funding normalizes.",
+    "invalidation_reason": "The entry bar opens past the 1.0 ATR stop measured from entry price, adverse to the short.",
+    "exit_logic": "TP at 2.0 ATR, SL at 1.0 ATR, time stop at 5 bars. Carry edges decay quickly once funding normalizes; the tight time stop from the exit forensics prompt prevents bleeding.",
+    "regime": "Crowded-long carry regime with positive funding; distribution turning to reversion.",
+    "timeframe": "8-hour funding metric on engine-native multi-hour bars matching the 200-bar OMS-1 snapshot."
+  }
+}

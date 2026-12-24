@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0014-pepe-short-cross",
+  "submitted_at": "2026-12-21T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "cross", "fast": 5, "slow": 20, "kind": "SMA"},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "death-cross-pepe",
+  "justification": {
+    "why": "Every cross rule for PEPE on file is LONG (5<20 SMA, 10<30 SMA). The death cross (5 SMA crossing below 20 SMA) is a bearish trend-following signal where late bulls are stopped out. PEPE is one of the largest memecoins, so a death cross captures significant downtrend momentum that LONG crosses cannot reach.",
+    "payer": "Trend-following longs who bought the SMA crossover, now facing a death cross that triggers their stops and forces liquidation.",
+    "entry_trigger": "5-bar SMA crosses below 20-bar SMA on the current bar, confirming the death cross bearish signal.",
+    "timing": "Signal evaluated on bar close; filled at next bar open with no look-ahead.",
+    "invalidation_reason": "The entry bar opens past the ATR stop (1.5 × ATR) measured from the entry price, adverse to the short position.",
+    "exit_logic": "Take profit at 3.0 ATR, stop loss at 1.5 ATR above the broken crossover level, and time stop at 10 bars. Wide bracket rides trends but caps time in chop.",
+    "regime": "Trend reversal or downtrend regime where momentum is bearish.",
+    "timeframe": "Engine-native multi-hour bars matching the 200-bar OMS-1 snapshot grid."
+  }
+}

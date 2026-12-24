@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "f1f32182-231d-42b3-81d6-ccf077325f69",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 10,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-ft1-zw-breadth-capitulation",
+  "justification": {
+    "why": "when RSI(2)<10 in wheat and under a quarter of the whole futures tape holds above its 20d SMA, the selloff is a cross-market margin event, not a crop story",
+    "payer": "cross-commodity leveraged longs meeting margin calls in the most liquid ag contract; forced sales at any price are the payer",
+    "entry_trigger": "RSI(2) < 10 AND breadth(20) < 0.25 at the signal close",
+    "timing": "next open: margin liquidation fills at the open",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop",
+    "regime": "cross-commodity capitulation",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "trials_declared": 88
+}

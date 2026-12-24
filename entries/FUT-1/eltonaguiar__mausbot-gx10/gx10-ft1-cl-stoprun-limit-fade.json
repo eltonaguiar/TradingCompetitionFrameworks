@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "a4f3b752-b6d0-4d16-8968-cc99e6ee2f13",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 65,
+    "window": 7
+  },
+  "entry_rule": "limit 1% above signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-ft1-cl-stoprun-limit-fade",
+  "justification": {
+    "why": "crude's RSI(7)>65 marks the inventory-scare spike top; resting offers 1% above the signal close collect the breakout buys of trend-chasers before the spike mean-reverts",
+    "payer": "CTAs and retail breakout buyers who buy the spike close; their market orders fill the resting limit at the top",
+    "entry_trigger": "RSI(7) > 65 then limit 1% above the signal close GTC 48h",
+    "timing": "limit-only: no chase, no fill; the spike must extend into the offer",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop at the FUTURES cost of record 1.411bp",
+    "regime": "commodity spike regime after news-driven squeezes",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 88
+}

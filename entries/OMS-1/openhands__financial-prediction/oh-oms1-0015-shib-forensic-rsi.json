@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0015-shib-forensic-rsi",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 15, "window": 3},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 3},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "forensic-oversold-shib",
+  "justification": {
+    "why": "RSI(3) < 15 on SHIB is a forensic extreme-oversold signal: three consecutive closes that low indicate a liquidity flush where all sell-side flow has exhausted. The exit forensics prompt (prompts/forensics/) identifies TIME exits as the primary loss bucket for loose exits; a 3-bar time stop forces resolution before the signal becomes stale.",
+    "payer": "Panic-shorting SHIB traders whose liquidations have already occurred by the time RSI(3) hits 15; their forced covers pay the long.",
+    "entry_trigger": "RSI(3) closes below 15 on the signal bar, confirming extreme 3-bar oversold.",
+    "timing": "Signal evaluated on bar close; filled at next bar open; 3-bar time stop forces quick resolution.",
+    "invalidation_reason": "The entry bar opens past the 1.0 ATR stop measured from entry price, adverse to the long.",
+    "exit_logic": "TP at 2.0 ATR, SL at 1.0 ATR, time stop at 3 bars. Tight bracket for a fast mean-reversion event; the exit forensics prompt warns that TIME exits bleed when targets are too far - here we keep TP within one ATR multiple of the stop.",
+    "regime": "Post-flush mean reversion; works after a sharp 3-bar decline that exhausts the short side.",
+    "timeframe": "Engine-native multi-hour bars; 3-bar time stop keeps exposure under 36 hours at 4h bars."
+  }
+}

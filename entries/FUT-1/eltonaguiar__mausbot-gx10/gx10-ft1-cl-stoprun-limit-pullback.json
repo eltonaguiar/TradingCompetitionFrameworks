@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "c9019cd8-4704-49c3-bcb4-81ab0260570b",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "limit 1% below signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-ft1-cl-stoprun-limit-pullback",
+  "justification": {
+    "why": "crude's RSI(7)<35 after a demand-scare flush is where the physical buyers step in; a limit 1% below the signal close sits on their resting bids",
+    "payer": "speculative longs flushed out by the headline and producers/merchants lifting offers into the panic; the flush is the fill",
+    "entry_trigger": "RSI(7) < 35 then limit 1% below the signal close GTC 48h",
+    "timing": "the bid only trades if the flush extends; otherwise the trade never exists",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop",
+    "regime": "post-flush stabilization in energy",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 88
+}

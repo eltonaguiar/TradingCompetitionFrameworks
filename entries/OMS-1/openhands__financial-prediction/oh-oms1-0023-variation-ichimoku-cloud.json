@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0023-variation-ichimoku-cloud",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 3.5, "window": 26},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "pepe-ichimoku-atr",
+  "justification": {
+    "why": "The variation prompt (prompts/variation/) explores indicator variations and edge cases. ATR(26)>3.5 on PEPE measures volatility expansion, which is a valid indicator mechanism distinct from single-parameter rules like RSI/ATR< entries. The variation here is the longer 26-period window vs the standard 14-period ATR used elsewhere, plus the cloud-confirmation concept from ichimoku (adapted as ATR threshold). This distinguishes it from existing ATR< LONG (prohibited) and ATR> entries with 14-period windows.",
+    "payer": "Traders who bought PEPE into low vol and are now covering as vol expands; their buys pay the long at next bar open.",
+    "entry_trigger": "ATR(26) closes above 3.5 on the signal bar, confirming volatility expansion with a longer lookback.",
+    "timing": "ATR evaluated at bar close; filled at next bar open; 10-bar time stop keeps exposure bounded.",
+    "invalidation_reason": "The entry bar opens past the 1.5 ATR stop measured from entry price, adverse to the long.",
+    "exit_logic": "TP at 3.0 ATR, SL at 1.5 ATR, time stop at 10 bars. Longer window ATR justifies slightly tighter bracket than the 20-period version.",
+    "regime": "Volatility expansion after a period of compression; longer-window ATR signals the regime shift.",
+    "timeframe": "Engine-native multi-hour bars; 26-period ATR is the variation window from the variation prompt."
+  }
+}

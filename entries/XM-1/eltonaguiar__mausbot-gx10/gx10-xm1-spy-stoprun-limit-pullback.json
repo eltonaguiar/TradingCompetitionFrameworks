@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "38cfcdf4-8a1d-404a-b63d-40399cedeebe",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "SPY",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "limit 1% below signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-spy-stoprun-limit-pullback",
+  "justification": {
+    "why": "SPY at RSI(7)<35 is the index-level dip that systematic buy-the-dip programs and short-vol desks both lean into; a limit 1% below the close sits exactly where their orders rest",
+    "payer": "intraday momentum shorts covering into the close plus vol-target sellers who over-delevered; both cross the spread against the resting bid",
+    "entry_trigger": "RSI(7) < 35 then limit 1% below the signal close GTC 48h",
+    "timing": "the resting bid only trades if the dip extends, so the worst fills are avoided by construction",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop at the ETF cost of record 6.71bp",
+    "regime": "index-level pullback within a regime that has repeatedly bought dips",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 234
+}

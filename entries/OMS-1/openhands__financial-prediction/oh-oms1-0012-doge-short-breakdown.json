@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0012-doge-short-breakdown",
+  "submitted_at": "2026-12-21T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {"type": "breakout", "lookback": 20, "buffer_atr": 0.0},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "donchian-breakdown-doge",
+  "justification": {
+    "why": "Every breakout rule on file is LONG (breakout above 20-bar high). The breakdown (close below 20-bar low) is the mirror continuation mechanism. DOGE has seen longs fade RSI overbought but has no breakdown SHORT mechanism. This captures liquidity cascade from averaged-down longs who must hit market stops on the downside.",
+    "payer": "Averaging-down DOGE longs whose stops sit under the 20-bar low; their forced sell flow pays the short via the liquidity cascade.",
+    "entry_trigger": "Close below the 20-bar low (Donchian breakdown with no ATR buffer), confirming a breakdown continuation.",
+    "timing": "Breakdown confirmed on bar close; filled at next bar open; captures the continuation leg without look-ahead.",
+    "invalidation_reason": "The entry bar opens past the ATR stop (1.5 × ATR) measured from the entry price, adverse to the short position.",
+    "exit_logic": "Take profit at 3.0 ATR, stop loss at 1.5 ATR above the broken low, and time stop at 10 bars. Wide bracket rides trends but caps time in chop.",
+    "regime": "Trend reversal or downtrend regime where momentum is bearish.",
+    "timeframe": "Engine-native multi-hour bars matching the 200-bar OMS-1 snapshot grid."
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "xm-buffy2-tlt-morningstar-breadth-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "TLT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLMORNINGSTAR",
+      "CDLENGULFING"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 7
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "tlt-flight-to-safety-breadth",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<=",
+    "value": 0.25
+  },
+  "justification": {
+    "why": "A bullish morning star or engulfing candle on TLT, only when 20-day breadth is at or below 0.25 (most of the XM-1 universe below its own 20-day SMA). Mechanism: broad risk-off is when portfolios sell equities and raise collateral, and long bonds catch the flight-to-quality bid. Idea from Gemini (breadth-filtered bond reversal). Breadth filter grid searched: windows {10,20,50,100} x ops {<=,>=} x thresholds {0.20,0.25,0.4,0.5,0.55,0.6,0.75}, folded into trials_declared. TLT has 62 padded non-trading days; no fill on a padded bar. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +47.9 bp at 1x cost and +46.7 bp at 2x cost, win rate 50%; first half n=1 mean -66.3 bp, second half n=1 mean +162.1 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
+    "payer": "Discretionary macro bond shorts and holders who keep selling duration into a risk-off tape; their covering bids lift TLT after the reversal candle.",
+    "entry_trigger": "CDLMORNINGSTAR or CDLENGULFING fires on the daily bar, with breadth(20) <= 0.25 at the signal bar.; filter read at the signal bar.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 7-bar time stop. A flight-to-quality bounce in bonds is short-lived, so the hold is one week.",
+    "regime": "range / risk-off",
+    "timeframe": "1d signal, 1d management on daily calendar bars"
+  },
+  "pre_registration": {
+    "snapshot_replay": "2 trade(s) on the frozen snapshot; mean net +47.9 bp at 1x cost and +46.7 bp at 2x cost, win rate 50%; first half n=1 mean -66.3 bp, second half n=1 mean +162.1 bp; exits {'SL': 1, 'TP': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "0000cc6d-f3f3-4203-8561-320486e0030a",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "limit 1% below signal close GTC 48h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm1-nvda-stoprun-limit-pullback",
+  "justification": {
+    "why": "NVDA's 7-bar RSI under 35 marks the post-extravagance shakeout; resting bids 1% below the signal close collect the stops of the latest momentum cohort",
+    "payer": "retail and levered momentum longs whose stops cluster just below the market; they pay the spread and the fill",
+    "entry_trigger": "RSI(7) < 35, limit 1% below the signal close GTC 48h",
+    "timing": "limit-only entry: if no cascade happens there is no fill, which is itself the filter",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR / 1 ATR / 10-bar time stop at the EQUITY cost of record 12.07bp",
+    "regime": "high-beta equity correction inside a larger uptrend",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 234
+}
