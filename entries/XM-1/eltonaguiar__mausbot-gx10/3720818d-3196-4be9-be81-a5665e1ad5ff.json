@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "3720818d-3196-4be9-be81-a5665e1ad5ff",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "AAPL",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h24-aapl-marketwide-flush-long",
+  "justification": {
+    "why": "an RSI(2) flush while most of the cross-asset universe is below its own SMA(20) is a market-wide deleveraging rather than one name's dip, and the flushed longs are forced sellers at the next open",
+    "payer": "the over-leveraged long being flushed in the market-wide washout",
+    "entry_trigger": "RSI(2) < 15 on the signal bar close while breadth(20) < 0.25",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop at the EQUITY cost of record 12.07 bp",
+    "regime": "a market-wide washout with most of the universe below its own SMA(20)",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "op": "<",
+    "value": 0.25,
+    "window": 20
+  },
+  "trials_declared": 363
+}
