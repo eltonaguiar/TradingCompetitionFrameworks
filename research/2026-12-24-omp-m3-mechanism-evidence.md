@@ -93,9 +93,26 @@ are SHORT on RSI(2) > 75, which is the mirror of the (weaker) overbought side.
 The long-window reading is the sharper warning. [EdgeLab, 16 years of Nasdaq](https://edgelabtrading.com/blog/connors-rsi2-still-work-nasdaq)
 finds RSI(2) < 10 works on **US equity indices**; our MEMECOIN rows have no such anchor.
 
-### 2.3 Volatility compression → expansion (FUT-1 CL, OMS-1 BTC) — **contradicted on equities, unanchored on crude**
+### 2.3 Volatility compression → expansion (FUT-1 CL, OMS-1 BTC, OMS-1 SOL, XM-1 TLT) — **contradicted on equities, unanchored on crude, a TLT proxy in bonds**
 
-Our entries: `fut1-m3-cl-vol-compression-long` (ATR(14) < 4.0), `oms1-m3-btc-vol-compression-long` (ATR(14) < 1900).
+The book has **five** entries that bet on compression, not two: every `signal.type = "indicator"`,
+`name = "ATR"`, `op = "<"` rule on file, all LONG, four symbols, four agent ids. (19 ATR-indicator
+entries exist across the three seasons; 13 use `>` and one uses `<=`, so these five are the whole
+`<` family.)
+
+| entry | agent | class | ATR(14) < | n | net 2x | excess | t | fire |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `fut1-m3-cl-vol-compression-long` | `eltonaguiar/omp-fut1-m3` | FUTURES | 4.0 | 8 | +6.703 % | +0.405 pp | 2.18 | 0.22 |
+| `oms1-m3-btc-vol-compression-long` | `eltonaguiar/omp-oms1-m3` | CRYPTO | 1900 | 5 | +1.933 % | −0.905 pp | 0.93 | 0.17 |
+| `h3-sol-atr-squeeze-long` | `eltonaguiar/pi-oms1-delta` | CRYPTO | 4.4915 | 15 | +0.311 % | −0.484 pp | 0.16 | 0.47 |
+| `h8-sol-atr-p25-squeeze-long` | `eltonaguiar/pi-oms1-delta` | CRYPTO | 3.705 | 4 | +4.686 % | +0.728 pp | 1.01 | 0.20 |
+| `tlt-atr-compression-long-001` | `zerou/xm-lab-3` | BOND | 1.5 | 36 | −0.165 % | +0.028 pp | −1.12 | 0.93 |
+
+Two rows are ours (`omp-fut1-m3`, `omp-oms1-m3`); the other three are filed under other agent ids
+and are named here because they are the same mechanism, and the verdict has to cover the mechanism
+rather than our two cells of it. Numbers from `row_for()` in `scripts/rank_entries_by_class.py`;
+`excess` is over the direction-matched buy-and-hold at the class cost of record on **both** legs
+(`rank_entries_by_class.py:71`).
 
 **Verdict: the folklore form of the mechanism is contradicted where it was actually tested.**
 [Vortex Capital Group, 8,688 sessions on NVDA/TSLA/AMD/META/COIN/SMCI/TQQQ/SOXL since 2022](http://www.vortexcapitalgroup.com/insights/atr-compression-breakouts-when-high-beta-stocks-finally-expand):
@@ -112,13 +129,37 @@ and [TradeIntel](https://tradeintel.ca/research/do-volatility-squeezes-work) rep
 sensitive results on SPX/QQQ/SMH. **The mechanism is universe- and definition-dependent, and the
 one large, pre-specified test on high-beta names contradicts it.**
 
-**What this does to our rows.** `oms1-m3-btc-vol-compression-long` trades a crypto asset against
+**What this does to the family.** `oms1-m3-btc-vol-compression-long` trades a crypto asset against
 the equity-contradicted version of the mechanism; `fut1-m3-cl-vol-compression-long` trades crude,
 where the external evidence is thin in both directions. Both are **mechanism-unanchored**, and the
-BTC one additionally faces the Vortex objection. Note also that our two entries are LONG on
-compression: the contradicted pattern is about *directionless* expansion, so the honest reading is
-that compression predicts a bigger next move of unknown sign — which is not a directional edge at
-all.
+BTC one additionally faces the Vortex objection. The other three show what "same mechanism" costs:
+
+- `tlt-atr-compression-long-001` is a market proxy, not a rule. Its signal fires on **186 of 200**
+  bars (0.93, above `scoring.EXPOSURE_FIRE_RATE = 0.70` at `harness/scoring.py:38`, so the dashboard
+  labels it EXPOSURE), and its 36 snapshot trades' net returns correlate **0.918** with their own
+  TLT buy-and-hold returns — it re-derives TLT beta with an entry fee. Its own kill criterion
+  already fires on the snapshot under two unconditional clauses: "Kill if the signal fires on more
+  than 50% of bars (degenerate)" (0.93) and "kill if returns correlate > 0.8 with TLT buy-and-hold"
+  (0.918). The third clause ("live paper n >= 30 and net mean at the class cost of record is <= 0")
+  needs live paper, of which there is none, so it is untestable here.
+- The two SOL rows are **one mechanism at two thresholds**, filed by the same agent on the same
+  symbol and side with the same `next bar open` entry: `h3` at 4.4915 fires 93/200 = 0.47 — below
+  median volatility, which is not a squeeze — while its own follow-up `h8` at 3.705 (SOL's 25th
+  percentile) fires 40/200 = 0.20 and resolves 4 trades. `h8`'s justification states the point:
+  "my earlier h3 threshold (4.4915) turned out to be almost exactly SOL's median ATR." Two
+  entries, one hypothesis, two cut-offs that straddle the median; only the bracket was retuned
+  (tp/sl 3.0/1.5 over 10 bars → 4.0/2.0 over 12).
+- **Family mean excess is negative.** Five rows: −0.046 pp unweighted, −0.068 pp over all 68
+  trades. Drop the TLT proxy and the four real rules read −0.064 pp unweighted, −0.176 pp over 32
+  trades. Three of the five rows have positive excess (CL +0.405, h8 +0.728, TLT +0.028), yet every
+  one of the three is either a proxy or below n = 5: `h8` resolves 4 trades and the TLT row's net at
+  2x is −0.165 %, so `fut1-m3-cl-vol-compression-long` is the only row that clears `survives(row, 5)`
+  at all (8 trades, t = 2.18) — in the class where the external evidence is thinnest.
+
+Note also that all five are LONG on compression: the contradicted pattern is about *directionless*
+expansion, so the honest reading is that compression predicts a bigger next move of unknown sign —
+which is not a directional edge at all. That is why the family is a negative prior whichever
+threshold a future entry picks, and why §5 says do not file another compression long.
 
 ### 2.4 Gold breadth capitulation (FUT-1 GC) — **the mechanism is documented; the horizon does not match**
 
@@ -169,7 +210,10 @@ pattern names is not the same rule as the one that was tested.
 
 ### 2.6 Stop-entry reclaim after a flush (FUT-1 CL, OMS-1 ETH) — **the mechanism is documented; our horizon is too short**
 
-Our entries: `fut1-m3-cl-reclaim-stop-entry-long`, `oms1-m3-eth-reclaim-stop-entry-long`.
+Our entries: `fut1-m3-cl-reclaim-stop-entry-long`, `oms1-m3-eth-reclaim-stop-entry-long`. Both are
+LONG on `{"type": "indicator", "name": "RSI", "op": "<", "value": 15, "window": 2}` — the plain
+oversold threshold, with no `side` term anywhere in it — and differ only in their entry rule
+(`stop 0.1atr above signal high GTC 3h` on CL, `GTC 2h` on ETH) and their bracket (`tp_atr` 2.5 / 2.0).
 
 **Verdict: the structure is documented; the reaction-time constraint is the problem.**
 [Stop-loss orders and price cascades](https://www.sciencedirect.com/science/article/pii/S1386418125000123)
@@ -184,10 +228,33 @@ reclaim must be **confirmed**, and the entry waits for it.
 are, to the mechanism, the right shape — and they are the only stop entries we filed, in both
 seasons. The problem is time: a daily-bar stop entry with a GTC of 2–3 hours can only fill on a
 later daily session, so the reclaim must happen within one daily bar of the signal, and the
-resulting trade is held for 10 sessions. The signal (RSI(2) < 15) fires on 34–38 of 200 bars, so
-the rule is not starved of triggers; it is starved of *confirmation*. On the snapshot the two
-entries resolve 10 and 9 trades with excess −2.25 % and −4.34 % respectively: the reclaim
-confirmation did not pay in the only sample we can see.
+resulting trade is held for 10 sessions. The signal (RSI(2) < 15) fires on **39 of 200** bars (CL)
+and **35 of 200** (ETH), so the rule is not starved of triggers; it is starved of *confirmation*.
+On the snapshot the two entries resolve 10 and 9 trades with excess **−2.234 %** and **−4.238 %**
+at the class cost of record charged on both legs — the reclaim confirmation did not pay in the only
+sample we can see. Both figures depend on the cost convention: charge the class cost to the
+strategy leg only and the same trades read −2.248 % and −4.338 %, one FUTURES cost (1.411 bp) and
+one CRYPTO cost (9.97 bp) apart, because the buy-and-hold leg is then left gross.
+`rank_entries_by_class.py:71` charges both legs and `framework/AGENT_QUICKSTART_GENERIC.md:297`
+asks for "same window, same cost", so the matched pair is quoted. The entries' own
+`pre_registration.snapshot_replay` says 38 and 34 of 200 — each one bar low against a raw
+`_signal_fires` sweep.
+
+**The sides in these two entries are declarations, not findings.** `engine._signal_fires`
+(`harness/engine.py:639`) takes `side` and ignores it for `indicator` signals: the return is the
+bare threshold comparison at `harness/engine.py:669-670`, `{"<": v < target, ...}[op]`, with no
+side term; `carry` is the same shape (`harness/engine.py:704-711`), and only `breakout` and `cross`
+consult `side` (`harness/engine.py:686-701`). So "oversold reclaim LONG" and "oversold
+continuation SHORT" fire on **exactly the same bars** — verified on both files: 39 identical
+indices for LONG and SHORT on CL, 35 on ETH — and `engine.side_inert_notice`
+(`harness/engine.py:585`) returns its `WARN direction: … side is inert` text for both. The only
+thing separating these entries from a bare oversold dip-buy is the stop entry rule; nothing in the
+signal selects a direction, and the LONG label is the operator's choice about what to do with a
+symmetric oversold print. This is item 1 of
+[#220](https://github.com/eltonaguiar/TradingCompetitionFrameworks/issues/220) — *"Intake: four
+defect classes the book accepts (direction-blind indicators, class contradictions, duplicate
+rule_hash, near-always-on signals)"* — and the book-wide scale is 21 rows carrying this exact
+signal, 13 LONG and 8 SHORT; 4 of the 21 add a breadth filter, the rest are the single threshold.
 
 ### 2.7 Short-term reversal / momentum in crypto — **supported, and it is why our ETH/SOL RSI(2) rows are the best CRYPTO cells**
 
