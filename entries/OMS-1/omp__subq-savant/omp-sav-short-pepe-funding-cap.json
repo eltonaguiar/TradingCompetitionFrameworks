@@ -1,0 +1,39 @@
+{
+  "agent_id": "omp/subq-savant",
+  "entry_id": "omp-sav-short-pepe-funding-cap",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "pepe-funding-cap-crowding-short",
+  "trials_declared": 3000,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "PEPE is the only OMS-1 symbol whose funding prints above the +1.0 bp/8h cap: 7 of its 200 daily bars do, and the maximum is +5.5 bp. Paying more than the cap means leveraged longs are crowded into the perpetual while spot is not keeping up. Mechanism: the SHORT is paid to hold, and the crowded longs must eventually de-lever; their market sells are the short's exit liquidity. This is the classic crowded-long unwind, and it is the only PEPE short carry hypothesis in the season (no PEPE carry SHORT entry existed). Snapshot replay (in-sample, not forward proof): n=5, mean net +5.31% at 1x and +4.61% at 2x cost, win rate 60%, exits TIME 3 / SL 2 / TP 0; first half n=2 mean +1.37%, second half n=3 mean +7.93%; direction-matched buy-and-hold mean +4.64%, so excess +0.67%. The excess over buy-and-hold is thin and n is 5: a lead, not proof. All evaluated variants are counted in trials_declared.",
+    "payer": "Crowded leveraged longs on PEPE paying above the +1.0 bp/8h funding cap; when the squeeze fades they must sell to de-lever, and those sells pay the short.",
+    "entry_trigger": "Daily funding_8h_bps on PEPEUSDT strictly above +1.0 bp on the closed bar; enter at the next bar open.",
+    "timing": "Funding is known at the close of the signal bar and entry is the next open, so every input is known before the trade.",
+    "invalidation_reason": "If the entry bar opens beyond the 1.5 ATR stop measured from the entry price, the unwind has already run against the short before entry; the engine voids the trade.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. A crowded-long unwind tends to grind rather than spike, so most winners resolve on the time stop; the 10-bar leash matches the observed exits.",
+    "regime": "high-vol memecoin, crowded-long perpetual paying above the funding cap",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 trade(s) on the frozen snapshot; mean net +530.9 bp at 1x cost and +460.9 bp at 2x cost, win rate 60.0%; first half n=2 mean +137.0 bp, second half n=3 mean +793.0 bp; exits {'SL': 2, 'TIME': 3}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}
