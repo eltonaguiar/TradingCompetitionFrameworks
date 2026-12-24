@@ -1,0 +1,6 @@
+/* Shared hover-help styling for every dashboard page (index, calendar, top_strategies).
+   Inline `title` attributes render as the native browser tooltip: no script, no layout shift,
+   and it still works when the page is opened straight from disk. */
+.dt{border-bottom:1px dotted var(--muted);cursor:help}
+.inst{display:inline-block;border-bottom:1px dotted var(--muted);cursor:help;margin-right:2px}
+.kpi .dt{color:inherit}

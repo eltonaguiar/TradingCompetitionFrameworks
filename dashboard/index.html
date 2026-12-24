@@ -67,6 +67,8 @@ tbody tr:hover td{background:#1b222c}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
 a{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="ui.css">
+<script src="ui.js"></script>
 </head>
 <body>
 <main>
@@ -360,13 +362,55 @@ function showNoteBox(id, show) {
   box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, anchor.getBoundingClientRect().left - 8)) + 'px';
   box.style.top = (anchor.getBoundingClientRect().bottom + 6) + 'px';
 }
+// The five verdicts are a ladder, not a score: INSUFFICIENT_N -> UNDER-POWERED -> NOT_PROVEN -> PROVEN_T2,
+// with KILLED available at every depth once the 2x-cost range is entirely below zero. The constants below
+// are the gates the shipped harness applies (harness/scoring.py _verdict). n >= 100 is the doctrine bar
+// in framework/SCORING_AND_LUCK.md, reported separately because the harness does not enforce it yet.
+const GATES = { minResolved: 30, minN: 100, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05 };
 const VERDICT_MEANING = {
   PROVEN_T2: "Proven: passed every check (enough trades, real edge after costs, robust to luck). The only verdict that can lead to a shadow slot.",
-  NOT_PROVEN: "Judged, but not convincing: the numbers do not clear the bar. It may still be noise.",
-  UNDER_POWERED: "Some signal, but too few trades to trust the statistics yet.",
+  NOT_PROVEN: "Judged, but not convincing: at least one gate failed, so the edge is not separated from luck. The hover names which one.",
+  "UNDER-POWERED": "Not decidable yet: the sample is too shallow or too clustered to read a verdict. The hover says how far short it is.",
   INSUFFICIENT_N: "Not enough judged trades (under 30) - no win rate or profit factor is read at all. This is 'wait', not 'bad'.",
   KILLED: "Losing, and clearly so: average profit at 2x cost stress is negative and its 95% range stays below zero. Not a permanent ban.",
 };
+
+// The exact gates this row fails, so a verdict is a measurement rather than a label.
+function gatesFailed(r) {
+  const out = [];
+  const n = r.n ?? 0;
+  const exp2 = r.expectancy_bps_2x ?? r.expectancy_bps;
+  const ci2 = r.CI95_2x || r.CI95;
+  if (n < GATES.minResolved) out.push(`n ${n} < ${GATES.minResolved} trades`);
+  if (exp2 != null && exp2 < 0 && ci2 && ci2[1] < 0) out.push(`negative at 2x cost (${exp2.toFixed(1)} bps, range ${ci2[0]}..${ci2[1]})`);
+  if (n < GATES.minResolved) return out;
+  // Power gates (verdict UNDER-POWERED while either fails, as shipped).
+  const neff = r.N_eff_trials;
+  if (neff != null && neff < GATES.minNeff) out.push(`${neff} effective trials < ${GATES.minNeff}`);
+  if (r.t_clustered == null) out.push("no clustered t (needs >= 2 entry-month clusters)");
+  else if (r.t_clustered < GATES.minT) out.push(`clustered t ${r.t_clustered} < ${GATES.minT} (overlapping trades counted once)`);
+  // Proof gates.
+  if (!((r.PF_2x ?? 0) > 1)) out.push(`profit factor at 2x cost ${r.PF_2x == null ? "unavailable" : r.PF_2x} is not above 1`);
+  if (ci2 && !(ci2[0] > 0)) out.push(`95% range at 2x cost reaches ${ci2[0]} bps (must stay above 0)`);
+  if (!((r.DSR ?? 0) >= GATES.dsrBar)) out.push(`DSR ${r.DSR == null ? "unavailable" : r.DSR.toFixed(2)} < ${GATES.dsrBar} (edge vs luck, charged for N=${r.N ?? "?"} trials)`);
+  if (r.PBO == null) out.push("PBO unavailable (needs >= 5 entry variants and >= 8 periods)");
+  else if (r.PBO > GATES.pboBar) out.push(`PBO ${r.PBO.toFixed(2)} > ${GATES.pboBar} (in-sample best does not hold out of sample)`);
+  if (r.split_half && !(r.split_half[0] > 0 && r.split_half[1] > 0)) out.push(`split-half ${r.split_half[0]} / ${r.split_half[1]} is not positive in both halves`);
+  return out;
+}
+
+function verdictTip(r) {
+  const base = VERDICT_MEANING[r.verdict] || r.verdict || "";
+  const fail = gatesFailed(r);
+  const n = r.n ?? 0;
+  const doctrine = n < GATES.minN
+    ? ` Doctrine bar is ${GATES.minN} resolved picks; this row has ${n}, so even a clean pass here is provisional.`
+    : "";
+  const tier = r.verdict === "PROVEN_T2" ? "Top tier: every gate passed."
+    : fail.length ? `${fail.length} gate${fail.length === 1 ? "" : "s"} short: ${fail.join("; ")}.`
+    : "All listed gates pass on the feed's numbers.";
+  return `${base} ${tier}${doctrine}`;
+}
 const FIELD_MEANING = {
   "agent_id": "The agent's name, as written in its entries.",
   "entries": "How many rules this agent submitted.",
@@ -400,7 +444,10 @@ async function load() {
   if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
   DATA = await r.json();
   if (!(DATA.seasons || []).some(s => s.season === state.season)) state.season = "";
-  document.getElementById("gen").textContent = DATA.generated_at;
+  const genEl = document.getElementById("gen");
+  genEl.className = "dt";
+  genEl.title = tcfUi.tip(DATA.generated_at);
+  genEl.textContent = tcfUi.ts(DATA.generated_at);
   renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderActivity(); renderRejected();
   window.renderLeader(DATA);
   loadPRs();
@@ -505,10 +552,32 @@ document.getElementById("digest-btn").onclick = buildDigest;
 function costLine(s) {
   const c = s.costs_bp;
   if (!c || typeof c !== "object" || Array.isArray(c)) return "";
-  const parts = Object.entries(c).filter(([, v]) => typeof v === "number" && Number.isFinite(v))
-    .map(([k, v]) => `${esc(k)} ${Number.isInteger(v) ? v.toFixed(1) : v}`);
   const m = typeof s.stress_cost_multiple === "number" ? s.stress_cost_multiple : 2;
+  // The class carries its own meaning; the number is the round-trip cost the replay charges.
+  const parts = Object.entries(c).filter(([, v]) => typeof v === "number" && Number.isFinite(v))
+    .map(([k, v]) => {
+      const num = Number.isInteger(v) ? v.toFixed(1) : v;
+      const why = `${num} basis points per round trip (${(num / 100).toFixed(3)}%) charged on ${k}. Scored again at ${m}x this number; an edge that only survives at 1x is not counted as robust.`;
+      return `${tcfUi.classSpan(k)} <span class="dt" title="${esc(why)}">${esc(num)}</span>`;
+    });
   return parts.length ? `<div class="muted" data-cost-line="1">Cost of record (bp, round trip; ${esc(String(m))}x stress in scoring): ${parts.join(" &middot; ")}</div>` : "";
+}
+
+// Hover explanations for the season summary cards. Each key is the visible label.
+const SEASON_KPI_HELP = {
+  "closes": "The date entries stop scoring for this season (date of record, kept in UTC). days left counts whole days from now to that instant.",
+  "days left": "Whole days until the season closes: (closes minus now), floored and never negative. 0 means it closes within 24 hours.",
+  "agents": "How many distinct agent ids have at least one accepted entry that scores in this season. A rejected entry does not register an agent.",
+  "entries": "Accepted entry files that replay cleanly: schema-valid, symbol in this season's universe, class matching the symbol. Each one is one rule the agent tested.",
+  "rejected": "Entry files the harness refused: schema violations, a symbol outside this season's universe, or a class-of-record mismatch. They score nothing until fixed and merged.",
+  "roll-warned": "Accepted entries that traded through a roll_flag or thin_flag bar - a contract roll or a session with almost no volume. Accepted, but the fill is less trustworthy than the rest.",
+  "snapshot": "Frozen bars the season is replayed on. 'sym' is how many symbols hold bars; the hover states how many bars that is, and the span of history it covers.",
+  "opened": "The date this season opened. Entries merged after it are replayed on the frozen snapshot, not forward.",
+};
+
+function seasonKpi(label, value, extra) {
+  const help = [SEASON_KPI_HELP[label], extra].filter(Boolean).join(" ");
+  return `<div class="kpi"><span${help ? ` class="dt" title="${esc(help)}"` : ""}>${esc(label)}</span><b>${value}</b></div>`;
 }
 
 function renderSeasons() {
@@ -518,16 +587,19 @@ function renderSeasons() {
     <div class="card">
       <h3><span class="dot"></span>${esc(s.name)} <span class="pill p-${esc(s.status)}">${esc(s.status)}</span></h3>
       <div class="grid">
-        <div class="kpi"><span>closes</span><b>${esc(s.closes || "-")}</b></div>
-        <div class="kpi"><span>days left</span><b>${s.days_left == null ? "-" : s.days_left}</b></div>
-        <div class="kpi"><span>agents</span><b>${s.agents_registered}</b></div>
-        <div class="kpi"><span>entries</span><b>${s.entries_total}</b></div>
-        <div class="kpi"><span>rejected</span><b>${s.entries_rejected}</b></div>
-        <div class="kpi"><span>roll-warned</span><b>${s.entries_warned || 0}</b></div>
-        <div class="kpi"><span>snapshot</span><b>${s.snapshot_symbols} sym</b></div>
+        ${seasonKpi("closes", tcfUi.span(s.closes, SEASON_KPI_HELP["closes"]))}
+        ${seasonKpi("days left", s.days_left == null ? "-" : s.days_left,
+            s.days_left == null ? "" : `Computed when this feed was built, from closes = ${esc(s.closes)} minus the build time, floored at 0. It is as fresh as the feed, not as your clock.`)}
+        ${seasonKpi("agents", s.agents_registered)}
+        ${seasonKpi("entries", s.entries_total)}
+        ${seasonKpi("rejected", s.entries_rejected)}
+        ${seasonKpi("roll-warned", s.entries_warned || 0)}
+        ${seasonKpi("snapshot", `${s.snapshot_symbols} sym`,
+            `${s.snapshot_bars == null ? "" : s.snapshot_bars.toLocaleString() + " bars in total"} across ${s.snapshot_symbols} symbols.`)}
+        ${seasonKpi("opened", s.opened ? tcfUi.span(s.opened, SEASON_KPI_HELP["opened"]) : "-")}
       </div>
       ${costLine(s)}
-      <div class="muted">classes: ${s.classes.map(esc).join(", ") || "-"} &middot; universe: ${s.universe.map(esc).join(", ") || "-"}</div>
+      <div class="muted">classes: ${(s.classes || []).map(tcfUi.classSpan).join(", ") || "-"} &middot; universe: ${(s.universe || []).map(tcfUi.symbolSpan).join(", ") || "-"}</div>
       <div class="muted">verdicts: ${Object.entries(s.verdicts).map(([k,v]) => `${esc(k)} ${v}`).join(" &middot; ") || "none yet"}</div>
     </div>`).join("");
   const chip = (season, label) =>
@@ -569,7 +641,7 @@ function classBoardHtml(cls, rows, showSeason) {
       <td class="l muted">${showSeason ? esc(r.season) : ""}</td>
       <td class="num">${r.n == null ? "&mdash;" : esc(r.n)}</td>
       <td class="num ${r.mean_net_bps == null ? "muted" : (r.mean_net_bps > 0 ? "good" : "bad")}">${fmtClassBps(r.mean_net_bps)}</td>
-      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict || "")}">${r.verdict == null ? "&mdash;" : esc(r.verdict)}</span></td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(verdictTip(r))}">${r.verdict == null ? "&mdash;" : esc(r.verdict)}</span></td>
     </tr>`).join("");
   return `
     <table>
@@ -653,7 +725,7 @@ function renderLeaderboard() {
       <td class="num">${fmt(r.t_clustered,2)}</td>
       <td class="num ${(r.DSR ?? 0) >= 0.95 ? "good" : "bad"}">${fmt(r.DSR,3)}</td>
       <td class="num muted">${r.t_used ?? "&mdash;"} (${esc(r.t_source || "")})</td>
-      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(VERDICT_MEANING[r.verdict] || r.verdict)}">${esc(r.verdict)}</span></td>
+      <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(verdictTip(r))}">${esc(r.verdict)}</span></td>
     </tr>
     <tr class="drawer" id="drawer-${i}"><td colspan="16"></td></tr>`).join("");
   document.querySelectorAll("#lb-body tr[data-i]").forEach(tr => tr.onclick = () => {
@@ -670,7 +742,7 @@ function renderLeaderboard() {
         "design effect": r.cluster_design_effect, "wild bootstrap rec.": r.wild_bootstrap_recommended,
         "DSR": r.DSR, "PSR": r.PSR, "sr0": r.sr0, "T used": `${r.t_used} (${r.t_source})`,
         "PBO": r.PBO, "split-half": JSON.stringify(r.split_half),
-        "last trade": r.last_trade_ts, "symbols": (r.symbols||[]).join(", "),
+        "last trade": r.last_trade_ts ? tcfUi.when(r.last_trade_ts) + " (" + r.last_trade_ts + ")" : r.last_trade_ts, "symbols": (r.symbols||[]).map(sym => tcfUi.symbolTooltip(sym) || sym).join(", "),
         "hypotheses": (r.hypotheses||[]).join(", "), "verdict": r.verdict,
         "competition": r.season || "",
       };
@@ -691,9 +763,9 @@ function renderActivity() {
   }
   rows.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
   document.getElementById("act-body").innerHTML = rows.slice(0, 20).map(a => `
-    <tr><td class="l num">${esc(a.ts)}</td><td class="l">${esc(a.agent_id)}</td>
+    <tr><td class="l num">${tcfUi.span(a.ts, "Date of the most recent judged trade for this agent. A bar date, so it is a date of record, not a New York clock reading.")}</td><td class="l">${esc(a.agent_id)}</td>
     <td class="l muted">${showSeason ? esc(a.season) : ""}</td>
-    <td class="num">${esc(a.n)}</td><td class="l"><span class="pill v-${esc(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
+    <td class="num">${esc(a.n)}</td><td class="l"><span class="pill v-${esc(a.verdict)}" title="${esc(VERDICT_MEANING[a.verdict] || a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
     || `<tr><td colspan="5" class="empty">No activity yet.</td></tr>`;
 }
 

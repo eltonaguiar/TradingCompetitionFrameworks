@@ -66,6 +66,8 @@ a{color:var(--accent)}
 #tip h4{margin:0 0 4px;font-size:12.5px;color:var(--accent)}
 #tip table th,#tip table td{padding:2px 6px;border-bottom:1px solid #1e293b}
 </style>
+<link rel="stylesheet" href="ui.css">
+<script src="ui.js"></script>
 </head>
 <body>
 <main>
@@ -528,7 +530,10 @@ async function load() {
     return;
   }
   CAL.data = await r.json();
-  document.getElementById('gen').textContent = CAL.data.generated_at;
+  const genEl = document.getElementById('gen');
+  genEl.className = 'dt';
+  genEl.title = tcfUi.tip(CAL.data.generated_at);
+  genEl.textContent = tcfUi.ts(CAL.data.generated_at);
   document.getElementById('refresh-cal-btn').href = issueUrl();
   populateFilters();
   renderAll();
@@ -576,7 +581,7 @@ function feedAgeMs() {
   return isFinite(t) ? (Date.now() - t) : Infinity;
 }
 function issueUrl() {
-  const title = encodeURIComponent('CALENDAR REFRESH: ' + new Date().toISOString().slice(0, 16) + 'Z');
+  const title = encodeURIComponent('CALENDAR REFRESH: ' + tcfUi.ts(new Date().toISOString()));
   const body = encodeURIComponent(
     'Requested from the public calendar page.\n\n' +
     'Feed generated_at: ' + ((CAL.data && CAL.data.generated_at) || 'unknown') + '\n\n' +
@@ -590,7 +595,7 @@ document.getElementById('refresh-cal-btn').addEventListener('click', async (ev) 
   const a = ev.currentTarget;
   if (feedAgeMs() < FRESH_MS) {
     ev.preventDefault();
-    st.textContent = 'already fresh (last feed ' + ((CAL.data && CAL.data.generated_at) || '?') + ') - nothing sent';
+    st.textContent = 'already fresh (last feed ' + (CAL.data && CAL.data.generated_at ? tcfUi.ts(CAL.data.generated_at) : '?') + ') - nothing sent';
     return;
   }
   // Static GitHub Pages has no POST endpoint. Decide that synchronously and let the
