@@ -58,6 +58,38 @@ tbody tr:hover td{background:#1b222c}
 .tip{border-bottom:1px dotted var(--muted);cursor:help}
 .legend{color:var(--muted);font-size:12px;line-height:1.7;margin:6px 0 2px}
 .legend b{color:var(--fg);font-weight:600}
+/* Strategies: one card per strategy, a drill-down panel, and an AI review prompt. */
+.sc-group{border:1px solid var(--border);border-radius:10px;background:#10161f;margin:12px 0;padding:0 12px 4px}
+.sc-group>summary{cursor:pointer;padding:10px 2px;font-size:13px;font-weight:600;list-style:none}
+.sc-group>summary::-webkit-details-marker{display:none}
+.sc-group>summary::before{content:"\25B8\00a0";color:var(--muted)}
+.sc-group[open]>summary::before{content:"\25BE\00a0"}
+.sc-item{border:1px solid var(--border);border-radius:9px;background:var(--card);margin:8px 0;padding:10px 12px;cursor:pointer}
+.sc-item:hover,.sc-item.open{border-color:var(--accent)}
+.sc-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sc-head .sc-toggle{font-size:11.5px;color:var(--muted);margin-left:auto}
+.sc-item.open .sc-toggle{color:var(--accent)}
+.sc-sig{color:var(--muted);font-size:12.5px;margin-top:4px}
+.sc-detail{display:none}
+.sc-detail.open{display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.sc-detail p{margin:6px 0}
+.sc-detail h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+.sc-detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin:0 0 6px}
+.sc-detail dt{color:var(--muted);font-size:11.5px}
+.sc-detail dd{margin:0 0 6px;font-size:12.5px;overflow-wrap:anywhere}
+.sc-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1117;border:1px solid var(--border);
+  border-radius:7px;padding:10px;font-size:12px;max-width:100%;max-height:340px;overflow:auto}
+.sc-ai{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sc-ai a.chip{text-decoration:none}
+.sc-copystat{font-size:12px}
+.prompt-ta{width:100%;min-height:160px;margin-top:8px;background:#0d1117;color:var(--fg);border:1px solid var(--border);
+  border-radius:7px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+button.chip:disabled{opacity:.5;cursor:not-allowed}
+/* Digest: generated plain text. pre-wrap keeps a long rule line from widening the page. */
+#digest pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#0d1117;
+  border:1px solid var(--border);border-radius:7px;padding:10px;margin:0;max-width:100%;max-height:440px;overflow:auto;
+  font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.digest-note{font-size:12.5px;margin:8px 0}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
 a{color:var(--accent)}
 </style>
@@ -77,7 +109,7 @@ a{color:var(--accent)}
   </div>
     Last feed: <span id="gen">loading...</span> <span id="live" class="muted"></span>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
-    <button class="chip" id="digest-btn" title="rebuild the digest prompt (top strategies per class)">Build digest prompt</button>
+    <button class="chip" id="digest-btn" title="Local only: this rebuilds digest_prompt.md through serve_dashboard.py. On GitHub Pages the page is static, so it does nothing there - use Run digest on GitHub.">Build digest (local only)</button>
     <a class="chip" id="digest-run-link" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
     <span id="refresh-status" class="muted"></span></div>
 
@@ -198,6 +230,36 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
 
   <div class="row" id="season-filter"></div>
 
+  <section class="card" id="strategies">
+    <h3>Strategies &mdash; drill into one <span class="muted" id="strat-count"></span></h3>
+    <div class="muted">Click a strategy to see what it is, the rules it trades, and a ready AI review prompt you can
+    send to ChatGPT, Claude or Perplexity.</div>
+    <div class="row" id="strat-controls">
+      <input type="search" id="strat-q" placeholder="filter agent, entry, symbol, hypothesis, signal...">
+      <select id="strat-sort">
+        <option value="class">sort: class</option>
+        <option value="expectancy">sort: expectancy</option>
+        <option value="n">sort: n</option>
+      </select>
+    </div>
+    <div id="strat-empty" class="empty" style="display:none"></div>
+    <div id="strat-groups"></div>
+  </section>
+
+  <section class="card" id="digest">
+    <h3>Digest &mdash; the top rules per asset class</h3>
+    <div class="muted">The digest is the top rules per asset class with their reasoning, rebuilt on every deploy.</div>
+    <div class="row">
+      <button class="chip" id="digest-copy" title="copy the whole digest text to the clipboard">copy digest</button>
+      <a class="chip" id="digest-raw" href="digest.md" target="_blank" rel="noopener" title="open the raw digest file">open raw digest &nearr;</a>
+      <a class="chip" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
+      <span class="sc-copystat muted" id="digest-status" role="status"></span>
+    </div>
+    <div class="digest-note warn" id="digest-note" style="display:none"></div>
+    <div class="empty" id="digest-missing" style="display:none"></div>
+    <pre id="digest-text" style="display:none"></pre>
+  </section>
+
   <div class="card">
     <h3>Leaderboard <span class="muted" id="lb-count"></span></h3>
     <div class="legend">
@@ -317,10 +379,10 @@ const FIELD_MEANING = {
 
 async function load() {
   const r = await fetch("data.json?ts=" + Date.now());
-  if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; return; }
+  if (!r.ok) { document.getElementById("gen").textContent = "no data.json - run build_dashboard_feed.py"; renderStrategies(); return; }
   DATA = await r.json();
   document.getElementById("gen").textContent = DATA.generated_at;
-  renderSeasons(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
+  renderSeasons(); renderStrategies(); renderFilters(); renderLeaderboard(); renderActivity(); renderRejected();
   loadPRs();
   loadIssues();
   loadDeploy();
@@ -528,8 +590,404 @@ function renderRejected() {
     <tr><td class="l muted">${esc(r.file)}</td><td class="l">${esc((r.errors||[]).join("; "))}</td></tr>`).join("");
 }
 
+// ---- Strategies: one card per strategy, a drill-down panel, and an AI review prompt ----
+// The feed's top-level `strategies` array is newer than some data.json files, so
+// every path here degrades to a one-line notice instead of throwing.
+const stratState = {q: "", sort: "class"};
+const STRAT_CLASS_ORDER = ["CRYPTO", "MEMECOIN"];
+
+function stratRows() {
+  return (DATA && Array.isArray(DATA.strategies))
+    ? DATA.strategies.filter(s => s && typeof s === "object") : null;
+}
+
+// Entries use the literal "__none__" for a field they did not fill in, and the
+// feed can omit fields entirely; both render as "not given", never as "__none__".
+function pick(v) {
+  if (v == null) return "";
+  const t = String(v).trim();
+  return (t === "" || t === "__none__") ? "" : t;
+}
+
+function stratClass(s) {
+  const c = pick(s.asset_class);
+  return c ? c.toUpperCase() : "UNKNOWN";
+}
+
+function stratSearchText(s) {
+  const j = s.justification || {};
+  return [s.agent_id, s.entry_id, s.symbol, s.hypothesis_id, s.signal_text, s.path, j.why]
+    .map(v => pick(v)).join(" ").toLowerCase();
+}
+
+function stratClassOrder(classes) {
+  const first = STRAT_CLASS_ORDER.filter(c => classes.includes(c));
+  const rest = classes.filter(c => !STRAT_CLASS_ORDER.includes(c)).sort((a, b) => a.localeCompare(b));
+  return first.concat(rest);
+}
+
+function stratSortCards(rows) {
+  const out = rows.slice();
+  if (stratState.sort === "expectancy") {
+    out.sort((a, b) => (b.expectancy_bps ?? -1e9) - (a.expectancy_bps ?? -1e9));
+  } else if (stratState.sort === "n") {
+    out.sort((a, b) => (b.n ?? -1) - (a.n ?? -1));
+  } else {
+    out.sort((a, b) => String(a.entry_id || "").localeCompare(String(b.entry_id || "")));
+  }
+  return out;
+}
+
+function stratGithubUrl(s) {
+  return "https://github.com/eltonaguiar/TradingCompetitionFrameworks/blob/main/"
+    + String(s.path || "").replace(/^\/+/, "");
+}
+
+// The brief is built only from this strategy's own row plus the season snapshot
+// universe, and is capped at PROMPT_MAX characters: the context is what gets cut
+// when an entry is verbose, never the asks, so the reviewer always gets told what
+// to answer.
+const PROMPT_MAX = 2500;
+
+function stratPrompt(s) {
+  const season = (DATA.seasons && DATA.seasons[0]) || {};
+  const j = s.justification && typeof s.justification === "object" ? s.justification : {};
+  const flat = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  const cut = (v, n) => {
+    const t = flat(v);
+    if (t.length <= n) return t;
+    const head = t.slice(0, Math.max(1, n - 1));
+    const sp = head.lastIndexOf(" ");
+    return (sp > n * 0.6 ? head.slice(0, sp) : head).replace(/[\s,;:.]+$/, "") + "\u2026";
+  };
+  const fx = (x, d) => x == null || !isFinite(x) ? "n/a" : Number(x).toFixed(d);
+  const wr = s.WR == null || !isFinite(s.WR) ? "n/a" : (100 * s.WR).toFixed(1) + "%";
+  const n = s.n;
+  const sample = "SAMPLE, HONESTLY: n = " + (n == null ? "unknown" : n) + " judged trades"
+    + ", win rate " + wr
+    + ", PF 1x " + fx(s.PF_1x, 2) + ", PF 2x " + fx(s.PF_2x, 2)
+    + ", expectancy " + fx(s.expectancy_bps, 1) + " bps/trade"
+    + ", last trade " + (pick(s.last_trade_ts) || "unknown") + ". "
+    + (n == null || n === 0
+        ? "No judged trades yet, so none of this is evidence."
+        : (n < 30
+            ? "That is under 30 judged trades, so treat every conclusion here as provisional."
+            : "Even at this n, one regime does not prove an edge - keep it provisional until independent samples agree."));
+  const universe = "UNIVERSE (season snapshot): " + (pick(season.name) || "current season")
+    + ", " + (season.snapshot_symbols != null ? season.snapshot_symbols + " symbols" : "size unknown")
+    + (Array.isArray(season.universe) && season.universe.length
+        ? ": " + season.universe.slice(0, 25).map(String).join(", ") : "") + ".";
+  // Which entry this is, up front. Identity, the numbers and the asks are fixed
+  // text; only the MECHANISM/RULES block between them is ever shortened.
+  const fixedTop = "STRATEGY: "
+    + cut([pick(s.agent_id), pick(s.entry_id)].filter(Boolean).join(" / ") || "unnamed entry", 200)
+    + " | " + cut([pick(s.asset_class), pick(s.symbol), pick(s.side)].filter(Boolean).join(" "), 200)
+    + " | hypothesis " + (pick(s.hypothesis_id) || "n/a")
+    + " | verdict " + (pick(s.verdict) || "n/a")
+    + (s.pre_registration ? " | pre-registered before trades" : " | not documented as pre-registered")
+    + "\n\n";
+  const tailText = [
+    "",
+    sample,
+    universe,
+    "",
+    "Answer as a skeptical quant reviewer, in four numbered parts, in plain English:",
+    "1) Restate the mechanism: what has to happen in the market for this to make money, and who is on the other side of the trade.",
+    "2) What could make it lose money? Be specific about regime dependence, overfitting to this sample, cost sensitivity (compare PF 1x with PF 2x), and survivorship or selection inside the sample.",
+    "3) Three concrete, testable improvements, each naming the exact parameter or rule to change and the measurement that would show it worked.",
+    "4) The single weakest link in this strategy, and the one test that would settle whether it holds.",
+    "",
+    "Close with one line: is this sample large enough to believe any of it? If not, say so plainly.",
+  ].join("\n");
+  const head = "You are a skeptical quant reviewer. Peer-review the paper-trading strategy below and say plainly where it is weak. If the sample is too small to support a claim, say so instead of hedging.\n\n";
+  // Every free-text slot is clipped to the same per-slot budget, so the space left
+  // after the fixed text is shared out instead of one long field eating it all.
+  const body = per => {
+    const w = Math.max(1, per);
+    return [
+      "MECHANISM: " + cut(pick(j.why) || "not written", w),
+      pick(j.payer) ? "WHO PAYS FOR THE EDGE: " + cut(pick(j.payer), w) : "",
+      "REGIME: " + cut(pick(j.regime) || "not stated", w) + " | TIMEFRAME: " + cut(pick(j.timeframe) || "not stated", w),
+      pick(j.entry_trigger) ? "ENTRY TRIGGER: " + cut(pick(j.entry_trigger), w) : "",
+      pick(j.invalidation_reason) ? "WHEN IT IS WRONG: " + cut(pick(j.invalidation_reason), w) : "",
+      pick(j.exit_logic) ? "EXIT LOGIC: " + cut(pick(j.exit_logic), w) : "",
+      "RULES: entry " + cut(pick(s.signal_text) || pick(s.entry_rule) || "not written", w)
+        + "; exits " + cut(pick(s.exit_text) || "not written", w)
+        + "; invalidation " + cut(pick(s.invalidation) || "none stated", w)
+        + "; kill criterion " + cut(pick(s.kill_criterion) || "none stated", w) + ".",
+    ].filter(Boolean).join("\n");
+  };
+  const compose = per => head + fixedTop + body(per) + tailText;
+  // Fixed text first: if even the labels and asks do not fit, they are all that ships.
+  let best = compose(0);
+  if (best.length > PROMPT_MAX) return fixedTop + tailText;
+  // Length grows with the per-field budget, so binary-search the largest budget that
+  // still fits instead of guessing caps and hoping they add up.
+  let lo = 1, hi = 2000;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const p = compose(mid);
+    if (p.length <= PROMPT_MAX) { best = p; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  return best;
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* fall through to the legacy path */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (ok) return true;
+  } catch (e) { /* both paths failed */ }
+  return false;
+}
+
+async function copyStrategyPrompt(panel, prompt) {
+  const stat = panel.querySelector(".sc-copystat");
+  if (await copyToClipboard(prompt)) {
+    if (stat) { stat.textContent = "copied"; stat.style.color = "var(--good)"; }
+    return;
+  }
+  if (stat) { stat.textContent = "clipboard blocked - select the box below and copy"; stat.style.color = "var(--bad)"; }
+  const prev = panel.querySelector(".sc-prev");
+  if (prev) prev.open = true;
+  const ta = panel.querySelector(".prompt-ta");
+  if (ta) { ta.hidden = false; ta.focus(); ta.select(); }
+}
+
+function stratDetailHtml(s, prompt) {
+  const j = s.justification || {};
+  const v = s.verdict || "UNKNOWN";
+  const num = (x, d) => (x == null || !isFinite(x)) ? "&mdash;" : Number(x).toFixed(d);
+  const wr = s.WR == null ? "&mdash;" : (100 * s.WR).toFixed(1) + "%";
+  const exp = (s.expectancy_bps == null || !isFinite(s.expectancy_bps)) ? "&mdash;"
+    : (s.expectancy_bps > 0 ? "+" : "") + Number(s.expectancy_bps).toFixed(1) + " bps";
+  const raw = JSON.stringify({signal: s.signal === undefined ? null : s.signal,
+                              exit_rule: s.exit_rule === undefined ? null : s.exit_rule}, null, 2);
+  const enc = encodeURIComponent(prompt);
+  const why = pick(j.why) || pick(s.signal_text);
+  const text = (key, empty) => esc(pick(key) || empty);
+  return `
+    <div class="sc-detail-body">
+      <p><b>What it is.</b> ${esc(why || "No written justification for this entry yet.")}</p>
+      <p><b>Who pays for this edge.</b> ${text(j.payer, "Not stated in the entry.")}</p>
+      <p><b>When it works.</b> Regime: ${text(j.regime, "not stated")}. Timeframe: ${text(j.timeframe, "not stated")}.</p>
+      <h4>Rules</h4>
+      <dl>
+        <dt>entry</dt><dd>${text(s.signal_text, "not written")}${pick(s.entry_rule) ? " &mdash; " + esc(pick(s.entry_rule)) : ""}</dd>
+        <dt>exits</dt><dd>${text(s.exit_text, "not written")}</dd>
+        <dt>invalidation</dt><dd>${text(s.invalidation, "none stated")}</dd>
+        <dt>kill criterion</dt><dd>${text(s.kill_criterion, "none stated")}</dd>
+        <dt>pre-registered</dt><dd>${s.pre_registration ? "yes, before any trades" : "not documented"}</dd>
+      </dl>
+      <details class="sc-raw"><summary>raw rules</summary><pre>${esc(raw)}</pre></details>
+      <h4>The numbers for this one strategy</h4>
+      <div class="grid">
+        <div class="kpi"><span>trades judged (n)</span><b>${s.n == null ? "&mdash;" : esc(s.n)}</b></div>
+        <div class="kpi"><span>win rate</span><b>${wr}</b></div>
+        <div class="kpi"><span>PF 1x</span><b>${num(s.PF_1x, 2)}</b></div>
+        <div class="kpi"><span>PF 2x</span><b>${num(s.PF_2x, 2)}</b></div>
+        <div class="kpi"><span>expectancy</span><b>${exp}</b></div>
+        <div class="kpi"><span>last trade</span><b>${s.last_trade_ts && pick(s.last_trade_ts) ? esc(s.last_trade_ts) : "&mdash;"}</b></div>
+      </div>
+      <p><span class="pill v-${esc(v)}">${esc(v)}</span>
+        <span class="muted">${esc(VERDICT_MEANING[v] || "No plain-English meaning is defined for this verdict.")}</span></p>
+      <p class="muted">Entry file on GitHub:
+        <a href="${esc(stratGithubUrl(s))}" target="_blank" rel="noopener">${text(s.path, "path missing")} &nearr;</a></p>
+      <h4>Ask an AI to review it</h4>
+      <div class="sc-ai">
+        <button class="chip sc-copy" type="button">Copy review prompt</button>
+        <a class="chip" href="https://chatgpt.com/?q=${esc(enc)}" target="_blank" rel="noopener">Open in ChatGPT &nearr;</a>
+        <a class="chip" href="https://claude.ai/new?q=${esc(enc)}" target="_blank" rel="noopener">Claude &nearr;</a>
+        <a class="chip" href="https://www.perplexity.ai/search?q=${esc(enc)}" target="_blank" rel="noopener">Perplexity &nearr;</a>
+        <span class="sc-copystat muted" role="status"></span>
+      </div>
+      <details class="sc-prev"><summary>preview prompt (${prompt.length} characters)</summary>
+        <pre>${esc(prompt)}</pre>
+        <textarea class="prompt-ta" readonly hidden>${esc(prompt)}</textarea>
+      </details>
+    </div>`;
+}
+
+function stratCardHtml(s, i) {
+  const v = pick(s.verdict) || "UNKNOWN";
+  return `
+    <div class="sc-item" data-i="${i}">
+      <div class="sc-head">
+        <b>${esc(pick(s.entry_id) || "(no entry id)")}</b>
+        <span>${esc(pick(s.symbol) || "?")}</span>
+        <span class="muted">${esc(pick(s.side))}</span>
+        <span class="pill v-${esc(v)}" title="${esc(VERDICT_MEANING[v] || v)}">${esc(v)}</span>
+        <span class="muted">${esc(pick(s.agent_id) || "?")}</span>
+        <span class="sc-toggle">details</span>
+      </div>
+      <div class="sc-sig">${esc(pick(s.signal_text) || "No signal text in this entry.")}</div>
+      <div class="sc-detail"></div>
+    </div>`;
+}
+
+function renderStrategies() {
+  const wrap = document.getElementById("strat-groups");
+  if (!wrap) return;
+  const count = document.getElementById("strat-count");
+  const empty = document.getElementById("strat-empty");
+  const controls = document.getElementById("strat-controls");
+  const all = stratRows();
+  if (!all) {   // older feed: say so once, do not throw, leave the rest of the page alone
+    if (controls) controls.style.display = "none";
+    if (count) count.textContent = "";
+    if (empty) empty.style.display = "none";
+    wrap.innerHTML = `<div class="empty">strategy feed not in this data.json yet</div>`;
+    return;
+  }
+  if (controls) controls.style.display = "";
+  if (!all.length) {
+    if (count) count.textContent = "(0)";
+    if (empty) empty.style.display = "none";
+    wrap.innerHTML = `<div class="empty">No strategies in this feed yet.</div>`;
+    return;
+  }
+  const q = stratState.q;
+  const shown = all.filter(s => !q || stratSearchText(s).includes(q));
+  if (count) count.textContent = q ? `(${shown.length} of ${all.length})` : `(${all.length})`;
+  if (!shown.length) {
+    wrap.innerHTML = "";
+    if (empty) { empty.textContent = "No strategies match that filter."; empty.style.display = ""; }
+    return;
+  }
+  if (empty) empty.style.display = "none";
+
+  const byClass = new Map();
+  shown.forEach(s => {
+    const c = stratClass(s);
+    if (!byClass.has(c)) byClass.set(c, []);
+    byClass.get(c).push(s);
+  });
+  const classes = stratClassOrder([...byClass.keys()]);
+  const flat = [];
+  wrap.innerHTML = classes.map((c, gi) => {
+    const rows = stratSortCards(byClass.get(c));
+    return `
+      <details class="sc-group"${gi === 0 ? " open" : ""}>
+        <summary>${esc(c)} <span class="muted">(${rows.length})</span></summary>
+        ${rows.map(s => stratCardHtml(s, flat.push(s) - 1)).join("")}
+      </details>`;
+  }).join("");
+
+  wrap.querySelectorAll(".sc-item").forEach(item => {
+    item.onclick = ev => {
+      if (ev.target.closest(".sc-detail")) return;   // clicks inside the panel are not toggles
+      const s = flat[Number(item.dataset.i)];
+      if (!s) return;
+      const panel = item.querySelector(".sc-detail");
+      const open = panel.classList.toggle("open");
+      item.classList.toggle("open", open);
+      if (open && !panel.dataset.built) {
+        const prompt = stratPrompt(s);
+        panel.innerHTML = stratDetailHtml(s, prompt);
+        panel.dataset.built = "1";
+        panel.querySelector(".sc-copy").onclick = () => copyStrategyPrompt(panel, prompt);
+      }
+    };
+  });
+}
+
+document.getElementById("strat-q").oninput = e => {
+  stratState.q = e.target.value.trim().toLowerCase();
+  renderStrategies();
+};
+document.getElementById("strat-sort").onchange = e => {
+  stratState.sort = e.target.value;
+  renderStrategies();
+};
+
 load();
 setInterval(load, 30000);
+</script>
+<script>
+// ---- Digest: the generated prompt, published next to data.json ----
+// Its own block on purpose. If the file is missing (offline, file://, not built
+// yet) this must show a message and leave the rest of the page alone.
+(function () {
+  const pre = document.getElementById("digest-text");
+  const st = document.getElementById("digest-status");
+  const miss = document.getElementById("digest-missing");
+  const note = document.getElementById("digest-note");
+  const btn = document.getElementById("digest-copy");
+  if (!pre || !btn) return;
+  let text = "";
+
+  function setStatus(msg, good) {
+    if (!st) return;
+    st.textContent = msg;
+    st.style.color = good ? "var(--good)" : "var(--bad)";
+  }
+
+  // Trade counts come from the digest text ("n=7" on each rule line), never invented.
+  // Under 30 trades no win rate or DSR is readable, so the ranking is only a lead.
+  function lowNNote(t) {
+    const ns = [];
+    const re = /(?:^|[\s|])n=(\d+)/g;
+    let m;
+    while ((m = re.exec(t))) ns.push(Number(m[1]));
+    if (!ns.length) return "";
+    const top = Math.max.apply(null, ns);
+    if (top >= 30) return "";
+    return "Low trade count: the largest count here is n=" + top
+      + ". Under 30 trades no win rate or DSR is readable, so this ranking is a lead, not proof.";
+  }
+
+  function selectText() {
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    setStatus("clipboard blocked - the text is selected, press Ctrl+C", false);
+  }
+
+  btn.onclick = async () => {
+    if (!text) return;
+    if (typeof copyToClipboard === "function" && await copyToClipboard(text)) {
+      setStatus("copied", true);
+      return;
+    }
+    selectText();
+  };
+
+  fetch("digest.md", {cache: "no-store"})
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(t => {
+      text = t;
+      pre.textContent = t;
+      pre.style.display = "block";
+      const n = lowNNote(t);
+      if (n) {
+        note.textContent = n;
+        note.style.display = "block";
+      }
+    })
+    .catch(() => {
+      miss.textContent = "Digest not built in this copy yet: open the raw digest, or run the digest workflow."
+        + " A deploy builds it.";
+      miss.style.display = "block";
+      btn.disabled = true;
+    });
+})();
 </script>
 </body>
 </html>

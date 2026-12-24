@@ -16,6 +16,8 @@ on:
       - "entries/**"
       - "scripts/build_dashboard_feed.py"
       - "scripts/refresh_dashboard.py"
+      - "scripts/digest_prompt.py"
+      - ".github/workflows/digest.yml"
       - "data/season-OMS-1/**"
       - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
@@ -58,6 +60,24 @@ jobs:
           print("agents:", len(d["leaderboard"]), "entries:", sum(a["entries"] for a in d["leaderboard"]),
                 "rejected:", len(d.get("rejected_entries") or []))
           PY
+
+      # The digest is published as dashboard/digest.md. It fails soft: a digest
+      # error must never keep the page from deploying, because the page itself
+      # can also show "digest not built yet".
+      - name: Build the digest for the published page
+        run: |
+          if python scripts/digest_prompt.py --top 3 --min-n 3 --out dashboard/digest.md > /tmp/digest-build.log 2>&1; then
+            echo "digest built"
+          else
+            echo "digest build failed; publishing a placeholder so the page still deploys"
+            {
+              printf 'DIGEST NOT BUILT\n\nThe digest could not be built on this deploy.\n\nError:\n\n'
+              tail -20 /tmp/digest-build.log
+              printf '\nRegenerate with:\n  python scripts/digest_prompt.py --top 3 --min-n 3 --out dashboard/digest.md\n'
+            } > dashboard/digest.md
+          fi
+          test -s dashboard/digest.md || printf 'DIGEST NOT BUILT\n\nThe digest file is empty.\n' > dashboard/digest.md
+          head -20 dashboard/digest.md
 
       - uses: actions/configure-pages@v5
 
