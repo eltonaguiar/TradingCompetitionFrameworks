@@ -128,21 +128,25 @@ def fetch_funding_map(symbol, start_day, now):
     which the funding gate cannot tell apart from "this symbol has no perp" - so
     a blocked region would read as a missing print and refuse the append with a
     data verdict. Here a regional block raises ``FundingUnavailable`` and the
-    season fails as a source outage, which is what it is: the funding endpoint
-    has no data-only mirror.
+    season fails as a source outage, which is what it is.
+
+    A block is retried on Binance's main host, which serves the same venue's
+    funding prints; only when every host refuses does the season report an
+    outage, naming the status each host gave.
     """
     since = _day_start_ms(start_day) - 86400_000
     until = int(now.timestamp() * 1000)
-    url = freeze_snapshot.funding_url(symbol, 1000, since, until)
-    try:
-        raw = freeze_snapshot._get(url)
-    except urllib.error.HTTPError as exc:
-        if exc.code in freeze_snapshot.MIRROR_STATUS_CODES:
-            raise FundingUnavailable(
-                "funding endpoint refused this region (HTTP %d) for %s" % (exc.code, symbol)
-            ) from None
-        raise
-    return freeze_snapshot.parse_funding(raw)
+    refused = []
+    for base in freeze_snapshot.BINANCE_FUNDING_HOSTS:
+        url = freeze_snapshot.funding_url(symbol, 1000, since, until, base=base)
+        try:
+            return freeze_snapshot.parse_funding(freeze_snapshot._get(url))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in freeze_snapshot.MIRROR_STATUS_CODES:
+                raise
+            refused.append("%s HTTP %d" % (base.split("/")[2], exc.code))
+    raise FundingUnavailable("funding endpoint refused this region for %s (%s)"
+                             % (symbol, ", ".join(refused)))
 
 
 def fetch_yahoo_bars(ticker, start_day, now):
@@ -636,8 +640,8 @@ def main(argv=None):
             print("REFUSED %s: %s" % (season, exc), file=sys.stderr)
             failures += 1
         except FundingUnavailable as exc:
-            print("UNAVAILABLE %s: %s - nothing appended, the source refused this "
-                  "region" % (season, exc), file=sys.stderr)
+            print("UNAVAILABLE %s: %s - nothing appended for this season"
+                  % (season, exc), file=sys.stderr)
             failures += 1
         except (OSError, ValueError) as exc:
             print("FAILED  %s: %s: %s" % (season, type(exc).__name__, exc), file=sys.stderr)

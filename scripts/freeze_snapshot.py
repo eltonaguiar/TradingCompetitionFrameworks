@@ -24,6 +24,10 @@ import urllib.request
 
 BINANCE = "https://api.binance.com/api/v3/klines"
 BINANCE_FUNDING = "https://fapi.binance.com/fapi/v1/fundingRate"
+# The same funding endpoint served by the same venue on its main host: fapi is
+# the one Binance API without a data-only mirror, and a runner in a restricted
+# region gets 451 from fapi while www answers the identical prints.
+BINANCE_FUNDING_HOSTS = (BINANCE_FUNDING, "https://www.binance.com/fapi/v1/fundingRate")
 # Same spot endpoint, same payload, served from Binance's data-only host: the
 # main API answers 403/451 to a restricted region's runner, the vision host
 # answers the same rows. Used only as a fallback (forward append + funding).
@@ -88,9 +92,9 @@ def _shape_klines(raw):
     return bars
 
 
-def funding_url(symbol, limit=200, since_ms=None, until_ms=None):
+def funding_url(symbol, limit=200, since_ms=None, until_ms=None, base=None):
     """The funding request ``fetch_funding`` makes. No perp, no data."""
-    url = "%s?symbol=%s&limit=%d" % (BINANCE_FUNDING, symbol, limit)
+    url = "%s?symbol=%s&limit=%d" % (base or BINANCE_FUNDING, symbol, limit)
     if since_ms:
         url += "&startTime=%d" % since_ms
     if until_ms:

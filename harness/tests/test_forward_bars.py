@@ -374,11 +374,43 @@ class SourceFallbackTests(unittest.TestCase):
     def test_a_blocked_funding_endpoint_is_an_outage_not_a_missing_print(self):
         # fetch_funding() would swallow this into {} and the funding gate would
         # then refuse OMS-1 with "no 00:00 funding print", blaming the data.
-        freezer._get = lambda *a, **k: (_ for _ in ()).throw(self._http_error(451))
+        hits = []
+
+        def blocked(url, timeout=30):
+            hits.append(url)
+            raise self._http_error(451)
+
+        freezer._get = blocked
         self.assertEqual(freezer.fetch_funding("BTCUSDT"), {})
+        hits.clear()  # the outage claim is about the append's own request
         with self.assertRaises(appender.FundingUnavailable) as ctx:
             appender.fetch_funding_map("BTCUSDT", "2026-12-21", self.now)
         self.assertIn("HTTP 451", str(ctx.exception))
+        # every same-venue host was tried before the season was declared out
+        self.assertEqual([u.split("/")[2] for u in hits],
+                         ["fapi.binance.com", "www.binance.com"])
+
+    def test_a_block_on_one_host_still_yields_the_prints_from_the_next(self):
+        def first_blocked(url, timeout=30):
+            if "fapi.binance.com" in url:
+                raise self._http_error(451)
+            return [{"fundingTime": 1797897600000, "fundingRate": "0.00005"}]
+
+        freezer._get = first_blocked
+        got = appender.fetch_funding_map("BTCUSDT", "2026-12-21", self.now)
+        self.assertEqual(got, {"2026-12-22T00:00:00Z": 0.5})
+
+    def test_a_bad_request_is_not_retried_on_the_next_host(self):
+        hits = []
+
+        def bad(url, timeout=30):
+            hits.append(url)
+            raise self._http_error(400)
+
+        freezer._get = bad
+        with self.assertRaises(appender.urllib.error.HTTPError):
+            appender.fetch_funding_map("NOPE", "2026-12-21", self.now)
+        self.assertEqual(len(hits), 1)
 
     def test_the_funding_map_is_parsed_into_bps(self):
         freezer._get = lambda *a, **k: [{"fundingTime": 1798099200001,
