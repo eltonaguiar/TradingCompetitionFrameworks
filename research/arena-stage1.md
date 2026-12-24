@@ -6,6 +6,10 @@ issue [#220](https://github.com/eltonaguiar/TradingCompetitionFrameworks/issues/
 `research/2026-12-25-arena-stage0-shortlist.md`; Stage 1 argues each of those rows against
 measured evidence only.
 
+`harness/engine.py` line numbers are as of `eb5d7c1` (the tree the rows were replayed on); the
+cited functions are unchanged on `main`, but their line numbers are not, so `git show
+eb5d7c1:harness/engine.py` is the reference for a number in this document.
+
 Every row carries five bullets — `mechanism` (what the rule actually fires on, read from
 `harness/engine.py`, not from the entry name), `measured` (a replay on the season's own bars at
 the class cost of record), `cost drag`, `weakest link`, and `fix` — carried by every REFRAME,
@@ -19,7 +23,8 @@ Two measurements decided more rows than any other. First, `excess` is not a timi
 market-entry row — it decomposes into a fill term and an exit-marking term, and for `next bar
 open` entries the fill term is exactly zero, so a positive `excess` there is the bracket's TP/SL
 geometry showing through. Second, indicator and `carry` signals are direction-blind:
-`_signal_fires` takes `side` and ignores it (`harness/engine.py:669-670`, `:704-711`), so a LONG
+`_signal_fires` takes `side` and ignores it for `indicator` (`harness/engine.py:648-665`) and
+`carry` (`:700-707`) — only `breakout` (`:681-684`) and `cross` (`:695-698`) consult it — so a LONG
 and a SHORT on the same threshold fire on identical bars and the side is the operator's choice.
 A row whose entire edge is a limit-price premium, or whose side is inert, cannot be forward-tested
 as a *directional* claim.
