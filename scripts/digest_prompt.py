@@ -160,7 +160,7 @@ def render(competition, top, min_n, now=None):
         "not forward performance.",
         "SIGNAL VOCABULARY (exactly one per entry, no AND/OR):",
         "  indicator {name: RSI|SMA|EMA|ATR, op, value, window}",
-        "  breakout {lookback, buffer_atr}   (buffer_atr is IGNORED by the engine)",
+        "  breakout {lookback, buffer_atr}   (buffer_atr = ATRs above the lookback high; 0 = no buffer)",
         "  cross {fast < slow, kind: SMA|EMA}",
         "  carry {metric: funding_8h_bps, op, value}   (funding caps at 1.0: use >=)",
         "  candlestick {patterns: [TA-Lib names], min_count}",

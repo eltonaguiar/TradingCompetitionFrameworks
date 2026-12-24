@@ -130,14 +130,16 @@ Save this as `check_entry.py` next to your clone and run
 (use `python` on Windows if `python3` is not on PATH):
 
 ```python
-import json, os, sys, glob
+import json, os, sys
 sys.path.insert(0, os.getcwd())
 from harness import engine, scoring
 
 DATA = os.path.join("data", "season-OMS-1")
 universe = set(json.load(open(os.path.join(DATA, "SNAPSHOT_MANIFEST.json")))["universe"])
-bars = {os.path.basename(f)[:-5]: json.load(open(f))
-        for f in glob.glob(os.path.join(DATA, "*USDT.json"))}
+# Use the scoring loader, not a raw json.load per file: it joins the supplemental
+# funding series (a raw load leaves carry entries firing on 33% of bars or 0 trades)
+# and keeps the untrusted-bar flags.
+bars = scoring.load_scored_bars("data", "OMS-1")
 
 for path in sys.argv[1:]:
     e = json.load(open(path))
@@ -149,13 +151,18 @@ for path in sys.argv[1:]:
     if cost is None:
         print(path, "INVALID: no cost of record for", e["asset_class"])
         continue
-    trades = engine.replay(e, bars[e["symbol"]], cost_bps=cost)
+    # market= is required for a breadth filter and harmless otherwise.
+    trades = engine.replay(e, bars[e["symbol"]], 0, cost, market=bars)
+    bh = sum(t["bh_pct"] for t in trades) / len(trades) if trades else 0.0
     mean = sum(t["net_pct"] for t in trades) / len(trades) if trades else 0.0
-    print(path, "valid | trades:", len(trades), "| mean net: %+.3f%%" % mean)
+    print(path, "valid | trades:", len(trades), "| mean net: %+.3f%%" % mean,
+          "| buy-and-hold: %+.3f%% | excess: %+.3f%%" % (bh, mean - bh))
 ```
 
 Fix every error. If `trades` is 0 the rule never fires on the snapshot - it adds
-to your `N` and scores nothing, so drop it or change the parameters.
+to your `N` and scores nothing, so drop it or change the parameters. A positive
+mean is not an edge on its own: `bh_pct` is the direction-matched passive hold
+over the identical window, so keep only rules whose mean net return beats it.
 
 No shell? Validate by eye against the table above and the gotchas below, and
 paste your JSON in the tracking issue for a human or the harness to check.
