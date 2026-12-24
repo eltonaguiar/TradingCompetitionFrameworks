@@ -2,29 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OMS-1 What-If: Avatar Portfolios vs Passive</title>
 <style>
-  body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:linear-gradient(180deg,#f5f7fb 0%,#eef1f6 100%);color:#1a1a1a}
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e;
+    --good:#3fb950; --bad:#f85149; --warn:#d29922;
+    --avatar:#dc2626; --avatar2:#7c3aed; --avatar3:#0f766e; --avatar4:#4f46e5; --grid-gap:1rem; --card-pad:1rem 1.1rem;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
   .wrap{max-width:1200px;margin:0 auto;padding:1.5rem}
   h1{font-size:1.7rem;margin:0 0 .25rem}
-  .subtitle{color:#555;margin-bottom:1.25rem}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0 1.5rem}
-  .card{background:#fff;border-radius:14px;padding:1rem 1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.05);border:1px solid #eef0f3}
+  .subtitle{color:var(--muted);margin-bottom:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--grid-gap);margin:1rem 0 1.5rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:var(--card-pad);box-shadow:0 6px 18px rgba(0,0,0,.15)}
   .avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;font-weight:700}
   .name{font-weight:700;font-size:1.1rem;margin-top:.5rem}
-  .tag{font-size:.78rem;color:#666;margin-top:.1rem}
-  .style{margin-top:.5rem;font-size:.86rem;line-height:1.45;color:#333;background:#f7f8fa;border-radius:8px;padding:.5rem .6rem}
-  .stat{margin-top:.6rem;font-size:.88rem}
+  .tag{color:var(--muted);font-size:.85rem;margin-top:.1rem}
+  .style{margin-top:.5rem;font-size:.9rem;line-height:1.5;color:var(--fg);background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem}
+  .stat{margin-top:.6rem;font-size:.92rem}
   .stat b{font-variant-numeric:tabular-nums}
-  .good{color:#15803d}
-  .bad{color:#b91c1c}
-  .warn{color:#b45309}
-  canvas{background:#fff;border:1px solid #e5e5e5;border-radius:12px;margin-top:.5rem}
-  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.9rem}
-  th,td{border:1px solid #e0e0e0;padding:.4rem .6rem;text-align:left}
-  th{background:#f4f5f7}
-  .note{background:#fff7e6;border:1px solid #f0c060;padding:.75rem 1rem;border-radius:8px;font-size:.88rem;margin:1rem 0}
-  .foot{font-size:.82rem;color:#666;margin-top:1rem}
+  .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  canvas{background:#0d1117;border:1px solid var(--border);border-radius:12px;margin-top:.5rem;display:block;width:100%}
+  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left}
+  th{background:#0d1117;color:var(--muted);font-weight:600}
+  .note{background:#1c1300;border:1px solid var(--warn);color:#f3e8c0;padding:.75rem 1rem;border-radius:8px;font-size:.9rem;margin:1rem 0}
+  .foot{font-size:.82rem;color:var(--muted);margin-top:1rem}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -36,7 +41,7 @@
   <div class="note">
     <b>What this is:</b> a toy simulator over the frozen OMS-1 snapshot (daily bars, frozen 2026-12-20).
     Each active avatar runs the same filed picks with a different risk personality. The passive retirement line is a
-    50/50 cash + equal-weight rebalanced coin hold, normalized to $1,000 at the start.
+    50/50 cash + equal-weight rebalanced coin hold, normalized to $1,000 at the start.<br>
     <b>What this is not:</b> proof, advice, or a real fund. No money was used. No orders were placed.
     The active picks are small-sample, partly dead on this window, and memecoin cost in this model is 70 bp per round trip.
   </div>
@@ -93,7 +98,6 @@
     const retCls = found.final_ret >= 0 ? 'good' : 'bad';
     const ddCls = found.max_dd > 30 ? 'bad' : (found.max_dd > 10 ? 'warn' : 'good');
     const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
-    const init = a.short.split(' ').slice(0,2).map(w=>w[0]).join('');
     cardEl.innerHTML += `
       <div class="card">
         <div class="avatar" style="background:${a.color}">${a.emoji}</div>
@@ -124,9 +128,10 @@
           label: colorMap[r.label] ? avatars.find(a=>a.label===r.label).short : r.label,
           data: padded,
           borderColor: colorMap[r.label],
-          backgroundColor: colorMap[r.label]+'22',
+          backgroundColor: colorMap[r.label]+'33',
           fill:true, tension:0.18, pointRadius:0,
-          borderWidth: r.label.includes('passive') ? 2.4 : 1.8
+          borderWidth: r.label.includes('passive') ? 2.4 : 1.8,
+          borderRadius:4
         };
       })
     },
@@ -134,11 +139,12 @@
       responsive:true,
       interaction:{mode:'index',intersect:false},
       scales:{
-        x:{title:{display:true,text:'bar index (from first signal-ready bar)'}},
-        y:{title:{display:true,text:'account value ($)'},beginAtZero:true}
+        x:{title:{display:true,text:'bar index (from first signal-ready bar)',color:'#8b949e'},grid:{color:'#21262d'}},
+        y:{title:{display:true,text:'account value ($)',color:'#8b949e'},beginAtZero:true,grid:{color:'#21262d'}}
       },
       plugins:{
         tooltip:{
+          backgroundColor:'#161b22',titleColor:'#e6edf3',bodyColor:'#e6edf3',borderColor:'#30363d',borderWidth:1,
           callbacks:{
             label: ctx => {
               const r=data[ctx.datasetIndex];
@@ -147,7 +153,7 @@
             }
           }
         },
-        legend:{position:'bottom'}
+        legend:{position:'bottom',labels:{color:'#8b949e'}}
       }
     }
   });
