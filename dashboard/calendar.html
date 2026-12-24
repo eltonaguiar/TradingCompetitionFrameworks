@@ -69,6 +69,7 @@ a{color:var(--accent)}
 <link rel="stylesheet" href="ui.css">
 <script src="ui.js"></script>
 <link rel="stylesheet" href="nav.css">
+<script src="table_utils.js"></script>
 </head>
 <body>
 <nav class="tcf-nav" aria-label="TCF dashboard pages">
@@ -95,6 +96,9 @@ a{color:var(--accent)}
       trades (percent, after each class's cost of record). <b>W/L</b> = trades that closed up / down. Hover a day for
       its per-agent, per-asset-class and per-strategy breakdown. Click a day to pin the breakdown below the calendar.
       <b>Sharpe</b> and <b>max drawdown</b> are computed over the filtered closed trades (see footer for the formula).
+    </div>
+    <div class="legend">
+      <b>Plain-English glossary:</b> <b>net return</b> = what the trade made after costs. <b>additive</b> = profits added up as if each trade started from the same size; <b>compounded</b> = profits reinvested into the next trade, so a bad streak hurts more. <b>Sharpe</b> here is a stability score, not an annual rate: higher means steadier trade-by-trade results. <b>max drawdown</b> = the biggest drop from a peak. <b>in-sample / snapshot replay</b> = the result is read from past frozen data, like a written exam, not a live money test.&nbsp; <b>n &lt; 30</b> means too few trades to read anything reliable.&nbsp; <b>Paper only, not investment advice.</b>
     </div>
     <div class="row">
       <select id="classsel"><option value="">all asset classes</option></select>
@@ -628,6 +632,25 @@ document.getElementById('refresh-cal-btn').addEventListener('click', async (ev) 
 });
 
 load();
+
+
+// ---- TCF table helpers: sort headers, numeric drilldown, TL;DR -----
+(function(){
+  "use strict";
+  const root = document.querySelector("main") || document.body;
+  if(!root) return;
+
+  const tbl = root.querySelector("table");
+  if(tbl && !tbl.classList.contains("tcf-sorted")){ window.tcf.makeSortable(tbl); }
+
+  window.tcf.addTLDR(root, [
+    "<b>What this page is:</b> a P&amp;L calendar and strategy analytics view. It shows where trades landed on the calendar and breaks results down by asset class, entrant, and strategy set.",
+    "<b>How to read it:</b> click any column header to sort the table. Numbers are paper only, from the frozen feed, not live money.",
+    "<b>Bottom line:</b> use the search box to narrow the view, sort by the column that matters to you, and read the per-row notes before you read the number as a fact.",
+    "<b>Caveat:</b> paper only. Not investment advice."
+  ]);
+})();
+
 </script>
 </body>
 </html>

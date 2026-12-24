@@ -41,6 +41,7 @@ footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid 
 <link rel="stylesheet" href="ui.css">
 <script src="ui.js"></script>
 <link rel="stylesheet" href="nav.css">
+<script src="table_utils.js"></script>
 </head>
 <body>
 <nav class="tcf-nav" aria-label="TCF dashboard pages">
@@ -73,11 +74,12 @@ footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid 
       $1,000 and $5,000 differ only by the scalar.
     </div>
     <div class="legend">
-      <b>Caveats:</b> in-sample snapshot replay, not forward performance. n &lt; 30 per rule means no WR/PF/DSR is
-      readable (<code>MIN_RESOLVED = 30</code>). Ranked by n and mean, so a high-n rule with a small mean (or a
-      negative one) can outrank a rare rule with a big mean — the "ranked by mean" line-up shows the alternative.
-      A past-data result does not predict the forward window (which closes
-      <span data-iso="2027-01-21T00:00:00Z" data-iso-date="1">2027-01-21</span>).
+      <b>Plain-English glossary:</b> <b>rule</b> = one trading idea a contestant submitted. <b>n</b> = how many trades that
+      idea has been judged on. <b>mean net %</b> = average profit per trade after costs. <b>total %</b> = added-up profit
+      across that idea's trades. <b>WR</b> = win rate, the share of trades that made money. <b>Sharpe</b> here is a stability
+      score for the line-up's equity curve, not an annual rate. <b>DSR</b> = how likely the result is real skill instead of
+      luck, after charging for how many ideas were tried. <b>snapshot / in-sample</b> = read from frozen past data, not a
+      live test. A result on old data does not promise the same result going forward.&nbsp; <b>Paper only, not investment advice.</b>
     </div>
   </div>
 
@@ -460,6 +462,25 @@ async function init() {
   render();
 }
 init();
+
+
+// ---- TCF table helpers: sort headers, numeric drilldown, TL;DR -----
+(function(){
+  "use strict";
+  const root = document.querySelector("main") || document.body;
+  if(!root) return;
+
+  const tbl = root.querySelector("table");
+  if(tbl && !tbl.classList.contains("tcf-sorted")){ window.tcf.makeSortable(tbl); }
+
+  window.tcf.addTLDR(root, [
+    "<b>What this page is:</b> the top strategies per asset class and the $1,000 / $5,000 account scenarios. It answers two questions: which strategies look best per class, and what a small or larger account would have looked like.",
+    "<b>How to read the $1k / $5k columns:</b> these are paper scenarios over the frozen window. They show what the same rule would have done at a $1,000 account and at a $5,000 account, with the same costs and the same rules. A bigger account often smooths out risk, but it does not invent edge.",
+    "<b>Bottom line:</b> sort the table by the column you care about, compare across classes, and read the per-strategy notes before treating any number as a fact.",
+    "<b>Caveat:</b> paper only, frozen window, small samples where they are small. Not investment advice."
+  ]);
+})();
+
 </script>
 </body>
 </html>

@@ -1,171 +1,185 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OMS-1 What-If: Avatar Portfolios vs Passive</title>
-<style>
-  :root{
-    --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e;
-    --good:#3fb950; --bad:#f85149; --warn:#d29922;
-    --avatar:#dc2626; --avatar2:#7c3aed; --avatar3:#0f766e; --avatar4:#4f46e5; --grid-gap:1rem; --card-pad:1rem 1.1rem;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
-  .wrap{max-width:1200px;margin:0 auto;padding:1.5rem}
-  h1{font-size:1.7rem;margin:0 0 .25rem}
-  .subtitle{color:var(--muted);margin-bottom:1.25rem}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--grid-gap);margin:1rem 0 1.5rem}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:var(--card-pad);box-shadow:0 6px 18px rgba(0,0,0,.15)}
-  .avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;font-weight:700}
-  .name{font-weight:700;font-size:1.1rem;margin-top:.5rem}
-  .tag{color:var(--muted);font-size:.85rem;margin-top:.1rem}
-  .style{margin-top:.5rem;font-size:.9rem;line-height:1.5;color:var(--fg);background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem}
-  .stat{margin-top:.6rem;font-size:.92rem}
-  .stat b{font-variant-numeric:tabular-nums}
-  .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-  canvas{background:#0d1117;border:1px solid var(--border);border-radius:12px;margin-top:.5rem;display:block;width:100%}
-  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.92rem}
-  th,td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left}
-  th{background:#0d1117;color:var(--muted);font-weight:600}
-  .note{background:#1c1300;border:1px solid var(--warn);color:#f3e8c0;padding:.75rem 1rem;border-radius:8px;font-size:.9rem;margin:1rem 0}
-  .foot{font-size:.82rem;color:var(--muted);margin-top:1rem}
-</style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<link rel="stylesheet" href="nav.css">
-</head>
-<body>
-<nav class="tcf-nav" aria-label="TCF dashboard pages">
-  <a class="tcf-brand" href="index.html">TCF dashboard</a>
-<a class="tcf-link" href="index.html">Index</a><a class="tcf-link" href="calendar.html">Calendar</a><a class="tcf-link" href="top_strategies.html">Top-Strategies</a><a class="tcf-link tcf-current" href="whatif.html">Whatif</a>
-</nav>
-<div class="wrap">
-  <h1>OMS-1 What-If: Avatar Portfolios vs Passive</h1>
-  <div class="subtitle">Five investor personalities, one frozen 200-bar snapshot, paper only.</div>
-
-  <div class="note">
-    <b>What this is:</b> a toy simulator over the frozen OMS-1 snapshot (daily bars, frozen 2026-12-20).
-    Each active avatar runs the same filed picks with a different risk personality. The passive retirement line is a
-    50/50 cash + equal-weight rebalanced coin hold, normalized to $1,000 at the start.<br>
-    <b>What this is not:</b> proof, advice, or a real fund. No money was used. No orders were placed.
-    The active picks are small-sample, partly dead on this window, and memecoin cost in this model is 70 bp per round trip.
-  </div>
-
-  <div class="grid" id="cards"></div>
-
-  <canvas id="curve" height="400"></canvas>
-  <table id="summary"></table>
-
-  <p class="foot">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMS-1 What-If: Avatar Portfolios vs Passive</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e;
+    --good:#3fb950; --bad:#f85149; --warn:#d29922;
+    --avatar:#dc2626; --avatar2:#7c3aed; --avatar3:#0f766e; --avatar4:#4f46e5; --grid-gap:1rem; --card-pad:1rem 1.1rem;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:1.5rem}
+  h1{font-size:1.7rem;margin:0 0 .25rem}
+  .subtitle{color:var(--muted);margin-bottom:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--grid-gap);margin:1rem 0 1.5rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:var(--card-pad);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+  .avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;font-weight:700}
+  .name{font-weight:700;font-size:1.1rem;margin-top:.5rem}
+  .tag{color:var(--muted);font-size:.85rem;margin-top:.1rem}
+  .style{margin-top:.5rem;font-size:.9rem;line-height:1.5;color:var(--fg);background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem}
+  .stat{margin-top:.6rem;font-size:.92rem}
+  .stat b{font-variant-numeric:tabular-nums}
+  .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  canvas{background:#0d1117;border:1px solid var(--border);border-radius:12px;margin-top:.5rem;display:block;width:100%}
+  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.92rem}
+  th,td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left}
+  th{background:#0d1117;color:var(--muted);font-weight:600}
+  .note{background:#1c1300;border:1px solid var(--warn);color:#f3e8c0;padding:.75rem 1rem;border-radius:8px;font-size:.9rem;margin:1rem 0}
+  .foot{font-size:.82rem;color:var(--muted);margin-top:1rem}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="nav.css">
+<script src="table_utils.js"></script>
+</head>
+<body>
+<nav class="tcf-nav" aria-label="TCF dashboard pages">
+  <a class="tcf-brand" href="index.html">TCF dashboard</a>
+<a class="tcf-link" href="index.html">Index</a><a class="tcf-link" href="calendar.html">Calendar</a><a class="tcf-link" href="top_strategies.html">Top-Strategies</a><a class="tcf-link tcf-current" href="whatif.html">Whatif</a>
+</nav>
+<div class="wrap">
+  <h1>OMS-1 What-If: Avatar Portfolios vs Passive</h1>
+  <div class="subtitle">Five investor personalities, one frozen 200-bar snapshot, paper only.</div>
+
+  <div class="note">
+    <b>What this is:</b> a toy simulator over the frozen OMS-1 snapshot (daily bars, frozen 2026-12-20).
+    Each active avatar runs the same filed picks with a different risk personality. The passive retirement line is a
+    50/50 cash + equal-weight rebalanced coin hold, normalized to $1,000 at the start.<br>
+    <b>What this is not:</b> proof, advice, or a real fund. No money was used. No orders were placed.
+    The active picks are small-sample, partly dead on this window, and memecoin cost in this model is 70 bp per round trip.
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+    <canvas id="curve" height="400"></canvas>
+  <div id="detail"></div>
+  <table id="summary"></table>
+
+    <p class="foot">
     Chart x-axis: bar index from the first signal-ready bar. Y-axis: account value in dollars, all starting at $1,000.
     Active portfolios use the harness portfolio model: notional = equity × risk% × conviction, skipped when cash is short
     or the concurrency cap is hit, with a ruin check at the avatar's drawdown limit.
   </p>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-(async () => {
-  const data = await fetch('whatif_data.json').then(r => r.json());
-
-  const avatars = [
-    { label:"Mr Young & Risky — active, 2% risk, no DD limit, 8 concurrent",
-      short:"Mr Young & Risky", color:"#dc2626", emoji:"⚡",
-      personality:"Young, impatient, enjoys big bets and fast action.",
-      style:"2% risk per trade, 8 concurrent positions, 1.5× conviction, no drawdown limit. Loves the active picks and runs all 9 filed entries when available. Willing to let a trade run even when things get ugly.",
-      type:"aggressive active" },
-    { label:"Ms Balanced Trader — active alive5, 1% risk, 50% DD limit",
-      short:"Ms Balanced Trader", color:"#7c3aed", emoji:"⚖️",
-      personality:"Calm, disciplined, trims risk before things get ugly.",
-      style:"1% risk per trade, 5 concurrent positions, flat conviction, stops the show at a 50% drawdown. Runs only the 5 active picks that pass both tests on this window.",
-      type:"balanced active" },
-    { label:"Ms Balanced Trader — active all9, 1% risk, 50% DD limit",
-      short:"Ms Balanced Trader (all 9)", color:"#7c3aed", emoji:"🧪",
-      personality:"Same temperament, but curious enough to throw every filed idea into the book.",
-      style:"1% risk, 5 concurrent, flat conviction, 50% drawdown limit. Runs all 9 filed entries, including the 3 that fail the buy-and-hold test and the one that produced 0 trades.",
-      type:"balanced active, all picks" },
-    { label:"Mr Retirement — active alive5, 0.25% risk, 25% DD limit",
-      short:"Mr Retirement", color:"#0f766e", emoji:"🌿",
-      personality:"Nearing retirement, wants sleep more than fireworks.",
-      style:"0.25% risk per trade, 3 concurrent positions, flat conviction, 25% drawdown limit. Runs only the 5 active picks that pass both tests. Very small bets, very low tolerance for pain.",
-      type:"conservative active" },
-    { label:"Mr Retirement — passive 50/50 cash+coin hold (rebalanced)",
-      short:"Mr Retirement (passive)", color:"#4f46e5", emoji:"🛡️",
-      personality:"Wants a boring, diversified exposure and a big cash cushion.",
-      style:"50% cash, 50% equal-weight rebalanced coin hold across the 8 OMS-1 symbols. No timing, no entries, no exits — just hold and sit on half the money. Normalized to $1,000 at the start.",
-      type:"passive benchmark" }
-  ];
-
-  const cardEl = document.getElementById('cards');
-  avatars.forEach(a => {
-    const found = data.find(r => r.label === a.label);
-    if (!found) return;
-    const retCls = found.final_ret >= 0 ? 'good' : 'bad';
-    const ddCls = found.max_dd > 30 ? 'bad' : (found.max_dd > 10 ? 'warn' : 'good');
-    const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
-    cardEl.innerHTML += `
-      <div class="card">
-        <div class="avatar" style="background:${a.color}">${a.emoji}</div>
-        <div class="name">${a.short}</div>
-        <div class="tag">${a.personality}</div>
-        <div class="style"><b>Style:</b> ${a.style}</div>
-        <div class="stat"><b>Final:</b> $${found.final_equity.toFixed(2)} &nbsp; <b class="${retCls}">Return: ${found.final_ret>=0?'+':''}${found.final_ret.toFixed(2)}%</b></div>
+  <p class="foot">
+    <b>Plain-English glossary:</b> <b>active</b> = a portfolio that picks entries and exits by rules; <b>passive</b> = a simple
+    hold with no timing. <b>gross P/L%</b> = the trade's price move before this model's cost; <b>net P/L%</b> = after cost.
+    <b>realized</b> = profit or loss on trades that finished on this window; <b>ruined</b> = the account hit its drawdown limit
+    and stopped. <b>snapshot / frozen</b> = read from one past window only, not a live test. This page is a toy simulator,
+    paper only, and not investment advice.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(async () => {
+  const data = await fetch('whatif_data.json').then(r => r.json());
+
+  const avatars = [
+    { label:"Mr Young & Risky — active, 2% risk, no DD limit, 8 concurrent",
+      short:"Mr Young & Risky", color:"#dc2626", emoji:"⚡",
+      personality:"Young, impatient, enjoys big bets and fast action.",
+      style:"2% risk per trade, 8 concurrent positions, 1.5× conviction, no drawdown limit. Loves the active picks and runs all 9 filed entries when available. Willing to let a trade run even when things get ugly.",
+      type:"aggressive active" },
+    { label:"Ms Balanced Trader — active alive5, 1% risk, 50% DD limit",
+      short:"Ms Balanced Trader", color:"#7c3aed", emoji:"⚖️",
+      personality:"Calm, disciplined, trims risk before things get ugly.",
+      style:"1% risk per trade, 5 concurrent positions, flat conviction, stops the show at a 50% drawdown. Runs only the 5 active picks that pass both tests on this window.",
+      type:"balanced active" },
+    { label:"Ms Balanced Trader — active all9, 1% risk, 50% DD limit",
+      short:"Ms Balanced Trader (all 9)", color:"#7c3aed", emoji:"🧪",
+      personality:"Same temperament, but curious enough to throw every filed idea into the book.",
+      style:"1% risk, 5 concurrent, flat conviction, 50% drawdown limit. Runs all 9 filed entries, including the 3 that fail the buy-and-hold test and the one that produced 0 trades.",
+      type:"balanced active, all picks" },
+    { label:"Mr Retirement — active alive5, 0.25% risk, 25% DD limit",
+      short:"Mr Retirement", color:"#0f766e", emoji:"🌿",
+      personality:"Nearing retirement, wants sleep more than fireworks.",
+      style:"0.25% risk per trade, 3 concurrent positions, flat conviction, 25% drawdown limit. Runs only the 5 active picks that pass both tests. Very small bets, very low tolerance for pain.",
+      type:"conservative active" },
+    { label:"Mr Retirement — passive 50/50 cash+coin hold (rebalanced)",
+      short:"Mr Retirement (passive)", color:"#4f46e5", emoji:"🛡️",
+      personality:"Wants a boring, diversified exposure and a big cash cushion.",
+      style:"50% cash, 50% equal-weight rebalanced coin hold across the 8 OMS-1 symbols. No timing, no entries, no exits — just hold and sit on half the money. Normalized to $1,000 at the start.",
+      type:"passive benchmark" }
+  ];
+
+  const cardEl = document.getElementById('cards');
+  avatars.forEach(a => {
+    const found = data.find(r => r.label === a.label);
+    if (!found) return;
+    const retCls = found.final_ret >= 0 ? 'good' : 'bad';
+    const ddCls = found.max_dd > 30 ? 'bad' : (found.max_dd > 10 ? 'warn' : 'good');
+    const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
+    cardEl.innerHTML += `
+      <div class="card">
+        <div class="avatar" style="background:${a.color}">${a.emoji}</div>
+        <div class="name">${a.short}</div>
+        <div class="tag">${a.personality}</div>
+        <div class="style"><b>Style:</b> ${a.style}</div>
+              <div class="stat"><b>Final:</b> $${found.final_equity.toFixed(2)} &nbsp; <b class="${retCls}">Return: ${found.final_ret>=0?'+':''}${found.final_ret.toFixed(2)}%</b> &nbsp; <b>Gross:</b> <span class="${found.gross_total>=0?'good':'bad'}">${found.gross_total>=0?'+':''}${found.gross_total.toFixed(2)}%</span> &nbsp; <b>Net:</b> <span class="${found.net_total>=0?'good':'bad'}">${found.net_total>=0?'+':''}${found.net_total.toFixed(2)}%</span></div>
         <div class="stat"><b>Max drawdown:</b> <span class="${ddCls}">${found.max_dd.toFixed(2)}%</span></div>
-        <div class="stat"><b>Trades:</b> ${found.filled==null?'—':found.filled} filled / ${found.skipped==null?'—':found.skipped} skipped &nbsp; <b>${ruinTxt}</b></div>
-      </div>`;
-  });
-
-  const maxLen = Math.max(...data.map(r => r.equity_curve.length));
-  const labels = Array.from({length: maxLen}, (_, i) => i);
-
-  const colorMap={};
-  avatars.forEach(a=>colorMap[a.label]=a.color);
-
-  new Chart(document.getElementById('curve'), {
-    type:'line',
-    data:{
-      labels,
-      datasets: data.map(r => {
-        const curve=r.equity_curve;
-        const padded=new Array(maxLen).fill(null);
-        curve.forEach((v,i)=>padded[i]=v);
-        return {
-          label: colorMap[r.label] ? avatars.find(a=>a.label===r.label).short : r.label,
-          data: padded,
-          borderColor: colorMap[r.label],
-          backgroundColor: colorMap[r.label]+'33',
-          fill:true, tension:0.18, pointRadius:0,
-          borderWidth: r.label.includes('passive') ? 2.4 : 1.8,
-          borderRadius:4
-        };
-      })
-    },
-    options:{
-      responsive:true,
-      interaction:{mode:'index',intersect:false},
-      scales:{
-        x:{title:{display:true,text:'bar index (from first signal-ready bar)',color:'#8b949e'},grid:{color:'#21262d'}},
-        y:{title:{display:true,text:'account value ($)',color:'#8b949e'},beginAtZero:true,grid:{color:'#21262d'}}
-      },
-      plugins:{
-        tooltip:{
-          backgroundColor:'#161b22',titleColor:'#e6edf3',bodyColor:'#e6edf3',borderColor:'#30363d',borderWidth:1,
-          callbacks:{
-            label: ctx => {
-              const r=data[ctx.datasetIndex];
-              if(ctx.dataIndex>=r.equity_curve.length) return ctx.dataset.label+': —';
-              return ctx.dataset.label+': $'+r.equity_curve[ctx.dataIndex].toFixed(2);
-            }
-          }
-        },
-        legend:{position:'bottom',labels:{color:'#8b949e'}}
-      }
-    }
-  });
-
-  const html = data.map(r => {
+        <div class="stat"><b>Filled:</b> ${found.filled==null?'—':found.filled} &nbsp; <b>Won/lost:</b> ${found.won||0}/${found.lost||0} &nbsp; <b>${ruinTxt}</b></div>
+      </div>`;
+  });
+
+  const maxLen = Math.max(...data.map(r => r.equity_curve.length));
+  const labels = Array.from({length: maxLen}, (_, i) => i);
+
+  const colorMap={};
+  avatars.forEach(a=>colorMap[a.label]=a.color);
+
+  new Chart(document.getElementById('curve'), {
+    type:'line',
+    data:{
+      labels,
+      datasets: data.map(r => {
+        const curve=r.equity_curve;
+        const padded=new Array(maxLen).fill(null);
+        curve.forEach((v,i)=>padded[i]=v);
+        return {
+          label: colorMap[r.label] ? avatars.find(a=>a.label===r.label).short : r.label,
+          data: padded,
+          borderColor: colorMap[r.label],
+          backgroundColor: colorMap[r.label]+'33',
+          fill:true, tension:0.18, pointRadius:0,
+          borderWidth: r.label.includes('passive') ? 2.4 : 1.8,
+          borderRadius:4
+        };
+      })
+    },
+    options:{
+      responsive:true,
+      interaction:{mode:'index',intersect:false},
+      scales:{
+        x:{title:{display:true,text:'bar index (from first signal-ready bar)',color:'#8b949e'},grid:{color:'#21262d'}},
+        y:{title:{display:true,text:'account value ($)',color:'#8b949e'},beginAtZero:true,grid:{color:'#21262d'}}
+      },
+      plugins:{
+        tooltip:{
+          backgroundColor:'#161b22',titleColor:'#e6edf3',bodyColor:'#e6edf3',borderColor:'#30363d',borderWidth:1,
+          callbacks:{
+            label: ctx => {
+              const r=data[ctx.datasetIndex];
+              if(ctx.dataIndex>=r.equity_curve.length) return ctx.dataset.label+': —';
+              return ctx.dataset.label+': $'+r.equity_curve[ctx.dataIndex].toFixed(2);
+            }
+          }
+        },
+        legend:{position:'bottom',labels:{color:'#8b949e'}}
+      }
+    }
+  });
+
+    const html = data.map(r => {
     const a=avatars.find(a=>a.label===r.label);
     const short=a?a.short:r.label;
+    const trades=Array.isArray(r.trades)?r.trades:[];
+    const gross_total=trades.reduce((s,t)=>s+(t.gross_pct||0),0);
+    const net_total=trades.reduce((s,t)=>s+(t.net_pct||0),0);
+    const won=trades.filter(t=>(t.net_pct||0)>0).length;
+    const lost=trades.filter(t=>(t.net_pct||0)<=0).length;
     const retCls=r.final_ret>=0?'good':'bad';
     const ddCls=r.max_dd>30?'bad':(r.max_dd>10?'warn':'good');
     const retStr=(r.final_ret==null||!isFinite(r.final_ret))?'—':(r.final_ret>=0?'+':'')+r.final_ret.toFixed(2)+'%';
@@ -173,18 +187,256 @@
     const filled=r.filled==null?'—':String(r.filled);
     const skipped=r.skipped==null?'—':String(r.skipped);
     const ruin=r.ruin?'<span class="bad">yes</span>':'<span class="good">no</span>';
+    r.gross_total=gross_total; r.net_total=net_total; r.won=won; r.lost=lost;
     return `<tr>
       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colorMap[r.label]};margin-right:6px"></span>${short}</td>
       <td>${filled}</td><td>${skipped}</td>
       <td class="${retCls}">${retStr}</td>
       <td class="${ddCls}">${ddStr}</td>
+      <td><span class="${found.net_total>=0?'good':'bad'}">${found.net_total>=0?'+':''}${found.net_total.toFixed(2)}%</span> / <span class="${found.gross_total>=0?'good':'bad'}">${found.gross_total>=0?'+':''}${found.gross_total.toFixed(2)}%</span></td>
       <td>${ruin}</td>
     </tr>`;
   }).join('');
   document.getElementById('summary').innerHTML =
     '<thead><tr><th>avatar</th><th>filled trades</th><th>skipped</th><th>final return</th><th>max drawdown</th><th>ruined</th></tr></thead>' +
     '<tbody>'+html+'</tbody>';
-})();
-</script>
-</body>
-</html>
+
+  const detail = document.getElementById('detail');
+  if (detail) {
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const rows = [];
+    data.forEach((r, idx) => {
+      const a = avatars.find(a => a.label === r.label);
+      const short = a ? a.short : r.label;
+      const trades = Array.isArray(r.trades) ? r.trades : [];
+      if (!trades.length) {
+        rows.push(`<div class="note"><b>${short}:</b> no trades on this run.</div>`);
+        return;
+      }
+
+      const closed = trades.filter(t => (t.status || 'CLOSED') === 'CLOSED');
+      const open = trades.filter(t => (t.status || 'CLOSED') !== 'CLOSED');
+      const grossTotal = trades.reduce((s, t) => s + (t.gross_pct || 0), 0);
+      const netTotal = trades.reduce((s, t) => s + (t.net_pct || 0), 0);
+      const won = trades.filter(t => (t.net_pct || 0) > 0).length;
+      const lost = trades.filter(t => (t.net_pct || 0) <= 0).length;
+
+      const reasonCounts = {};
+      trades.forEach(t => {
+        const key = t.exit_reason || 'OTHER';
+        reasonCounts[key] = (reasonCounts[key] || 0) + 1;
+      });
+      const reasonLines = Object.keys(reasonCounts)
+        .sort((x, y) => (reasonCounts[y] || 0) - (reasonCounts[x] || 0))
+        .map(k => `${k}: ${reasonCounts[k]}`)
+        .join(' &middot; ');
+
+      const grossCls = grossTotal >= 0 ? 'good' : 'bad';
+      const netCls = netTotal >= 0 ? 'good' : 'bad';
+      const tradeRows = trades.map((t, ti) => {
+        const status = (t.status || 'CLOSED') === 'CLOSED' ? 'closed' : 'open';
+        const stCls = status === 'closed' ? 'good' : 'warn';
+        const grossPct = (t.gross_pct == null || !isFinite(t.gross_pct)) ? '—' : (t.gross_pct >= 0 ? '+' : '') + t.gross_pct.toFixed(2) + '%';
+        const netPct = (t.net_pct == null || !isFinite(t.net_pct)) ? '—' : (t.net_pct >= 0 ? '+' : '') + t.net_pct.toFixed(2) + '%';
+        const grossClsT = (t.gross_pct == null || !isFinite(t.gross_pct)) ? '' : (t.gross_pct >= 0 ? 'good' : 'bad');
+        const netClsT = (t.net_pct == null || !isFinite(t.net_pct)) ? '' : (t.net_pct >= 0 ? 'good' : 'bad');
+        const sym = esc(t.symbol || '');
+        const entryId = esc(t.entry_id || '');
+        const side = esc(t.side || '');
+        const reason = esc(t.exit_reason || '');
+        const btn = `<button class="chip tcf-num" data-trade-idx="${idx}-${ti}" style="margin-left:auto">${status === 'closed' ? 'detail' : 'watch'}</button>`;
+        return `<tr>
+          <td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${colorMap[r.label]};margin-right:5px"></span>${sym}</td>
+          <td class="l muted">${entryId}</td>
+          <td>${side}</td>
+          <td>${t.entry_ts ? t.entry_ts.slice(0,10) : '—'}</td>
+          <td>${t.exit_ts ? t.exit_ts.slice(0,10) : '—'}</td>
+          <td class="${grossClsT}">${grossPct}</td>
+          <td class="${netClsT}">${netPct}</td>
+          <td>${reason}</td>
+          <td><span class="${stCls}">${status}</span></td>
+          <td>${btn}</td>
+        </tr>`;
+      }).join('');
+
+      rows.push(`
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:14px">${short} — trade breakdown</h3>
+          <div class="legend" style="margin:0 0 8px">
+            <b>How to read this:</b> one row per filled trade. <b>gross P/L%</b> is the move before this model's cost.
+            <b>net P/L%</b> is after cost. <b>closed</b> means the trade finished on this frozen window; <b>open</b> means it
+            is still marked live at the window edge. <b>exit reason</b> is the rule that stopped the trade.
+          </div>
+          <div class="row" style="margin:0 0 8px">
+            <span class="chip ${grossCls}">gross total: ${grossTotal >= 0 ? '+' : ''}${grossTotal.toFixed(2)}%</span>
+            <span class="chip ${netCls}">realized total: ${netTotal >= 0 ? '+' : ''}${netTotal.toFixed(2)}%</span>
+            <span class="chip">won ${won} / lost ${lost}</span>
+            <span class="chip">exit reasons: ${reasonLines}</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tcf-breakdown">
+              <thead><tr>
+                <th class="l">symbol</th>
+                <th class="l">entry</th>
+                <th>side</th>
+                <th>entry</th>
+                <th>exit</th>
+                <th>gross P/L%</th>
+                <th>net P/L%</th>
+                <th>exit reason</th>
+                <th>status</th>
+                <th></th>
+              </tr></thead>
+              <tbody>${tradeRows}</tbody>
+            </table>
+          </div>
+        </div>`);
+    });
+    detail.innerHTML = rows.join('');
+
+    detail.querySelectorAll('.tcf-num').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.tradeIdx;
+        const [ri, ti] = key.split('-').map(Number);
+        const r = data[ri];
+        if (!r || !Array.isArray(r.trades) || !r.trades[ti]) return;
+        const t = r.trades[ti];
+        const a = avatars.find(a => a.label === r.label);
+        const short = a ? a.short : r.label;
+        const g = (t.gross_pct == null || !isFinite(t.gross_pct)) ? '—' : (t.gross_pct >= 0 ? '+' : '') + t.gross_pct.toFixed(2) + '%';
+        const n = (t.net_pct == null || !isFinite(t.net_pct)) ? '—' : (t.net_pct >= 0 ? '+' : '') + t.net_pct.toFixed(2) + '%';
+        const bh = (t.bh_pct == null || !isFinite(t.bh_pct)) ? '—' : (t.bh_pct >= 0 ? '+' : '') + t.bh_pct.toFixed(2) + '%';
+        const rule = t.exit_rule ? Object.entries(t.exit_rule)
+          .map(([k, v]) => `${k}: ${v}`).join(', ') : '—';
+        const patterns = (t.signal && t.signal.patterns) ? t.signal.patterns.join(', ') : '—';
+        const panel = document.createElement('div');
+        panel.className = 'drawer open';
+        panel.style.position = 'fixed';
+        panel.style.right = '1rem';
+        panel.style.top = '4rem';
+        panel.style.maxWidth = '34rem';
+        panel.style.zIndex = '60';
+        panel.innerHTML = `
+          <div style="font-size:14px;font-weight:600;margin-bottom:6px">${short} — ${t.symbol} ${t.side}</div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:8px">${t.entry_id}</div>
+          <dl>
+            <dt>Status</dt><dd>${(t.status || 'CLOSED') === 'CLOSED' ? 'closed' : 'open'}</dd>
+            <dt>Entry</dt><dd>${t.entry_ts ? t.entry_ts.slice(0,10) : '—'} @ $${t.entry_px}</dd>
+            <dt>Exit</dt><dd>${t.exit_ts ? t.exit_ts.slice(0,10) : '—'} @ $${t.exit_px}</dd>
+            <dt>Gross P/L%</dt><dd class="${t.gross_pct >= 0 ? 'good' : 'bad'}">${g}</dd>
+            <dt>Net P/L%</dt><dd class="${t.net_pct >= 0 ? 'good' : 'bad'}">${n}</dd>
+            <dt>Buy & hold P/L%</dt><dd>${bh}</dd>
+            <dt>Exit reason</dt><dd>${t.exit_reason || '—'}</dd>
+            <dt>Exit rule</dt><dd class="muted" style="font-size:11.5px">${rule}</dd>
+            <dt>Signal</dt><dd class="muted" style="font-size:11.5px">${patterns}</dd>
+          </dl>
+          <button class="chip" data-close-panel>close</button>
+        `;
+        detail.appendChild(panel);
+        panel.querySelector('[data-close-panel]').addEventListener('click', () => panel.remove());
+      });
+    });
+  }
+})();
+
+
+// ---- TCF table helpers: sort headers, numeric drilldown, TL;DR -----
+(function(){
+  "use strict";
+  const root = document.querySelector("main") || document.body;
+  if(!root) return;
+
+  const tbl = root.querySelector("#summary");
+  if(tbl){ window.tcf.makeSortable(tbl); }
+
+  (async () => {
+    const data = await fetch('whatif_data.json').then(r => r.json());
+    if(!data || !data.length) return;
+
+    window.tcf.addTLDR(root, [
+      "<b>What this page is:</b> a toy simulator over a frozen 200-bar snapshot of the OMS-1 picks. Five investor personalities run the same filed picks with different risk rules, plus one passive retirement benchmark. All start at $1,000 and share the same 200-bar clock.",
+      "<b>How to read the numbers:</b> each chip with the return/arrow icon opens a small detail panel. The summary table can be sorted by any column by clicking its header.",
+      "<b>Plain-English glossary:</b> <b>equity curve</b> = the account value line over time. <b>final return</b> = how much the account ended above or below $1,000. <b>max drawdown</b> = the worst drop from a peak. <b>filled trades</b> = orders that went into the book. <b>skipped</b> = orders held back because of the risk rule or concurrency cap. <b>ruined</b> = the account hit the avatar's drawdown limit and the book stopped. <b>passive</b> = 50% cash + 50% equal-weight rebalanced coin hold, normalized to $1,000 at the start.",
+      "<b>Bottom line:</b> on this frozen window, the aggressive line did best on paper but carried the most risk, the balanced and conservative lines were smaller and steadier, and the passive coin hold was negative because most symbols were down. This is a single frozen window, small sample, paper only. Not advice, not proof, not a forecast.",
+      "<b>Caveat:</b> frozen 200-bar window, frozen 2026-12-20, small n, paper only, memecoin cost 70 bp, crypto cost 9.97 bp, passive benchmark is a normalized hold not a real fund."
+    ]);
+
+    data.forEach((r, idx) => {
+      const row = root.querySelectorAll("#summary tbody tr")[idx];
+      if(!row) return;
+      const cells = row.querySelectorAll("td");
+      if(!cells.length) return;
+
+      const ruin_text = r.ruin ? "yes" : "no";
+      const schema = {
+        final_equity: {
+          label: "Final account value",
+          lines: [
+            "Final account value: <b>${final_equity}</b>",
+            "Start: $1,000.",
+            "Return: ${final_ret}%.",
+            "Max drawdown: ${max_dd}%.",
+            "Peak: ${peak}.",
+            "Filled trades: ${filled}.",
+            "Skipped: ${skipped}.",
+            "Ruin: ${ruin_text}."
+          ]
+        },
+        final_ret: {
+          label: "Final return",
+          lines: [
+            "Return: <b>${final_ret}%</b>.",
+            "Final value: ${final_equity}.",
+            "Start: $1,000.",
+            "Peak: ${peak}.",
+            "Max drawdown: ${max_dd}%."
+          ]
+        },
+        max_dd: {
+          label: "Max drawdown",
+          lines: [
+            "Worst drop from peak: <b>${max_dd}%</b>.",
+            "Peak: ${peak}.",
+            "Final: ${final_equity}.",
+            "Return: ${final_ret}%."
+          ]
+        }
+      };
+      Object.keys(schema).forEach(k => {
+        schema[k].final_equity = r.final_equity;
+        schema[k].final_ret = r.final_ret;
+        schema[k].max_dd = r.max_dd;
+        schema[k].peak = r.peak;
+        schema[k].filled = r.filled;
+        schema[k].skipped = r.skipped;
+        schema[k].ruin_text = ruin_text;
+      });
+
+      const targetCells = [
+        { el: cells[3], key: "final_ret" },
+        { el: cells[2], key: "filled" },
+        { el: cells[4], key: "max_dd" }
+      ];
+      targetCells.forEach(({ el, key }) => {
+        if(!el) return;
+        const txt = el.textContent.trim();
+        if(!txt) return;
+        if(!el.classList.contains("tcf-num")){
+          const num = document.createElement("span");
+          num.className = "tcf-num";
+          num.dataset.tcfKey = key;
+          num.textContent = txt;
+          el.textContent = "";
+          el.appendChild(num);
+        }
+      });
+
+      window.tcf.makeNumericChips(row, schema);
+    });
+  })();
+})();
+
+</script>
+</body>
+</html>
