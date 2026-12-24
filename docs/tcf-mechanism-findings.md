@@ -276,7 +276,8 @@ from the entry's prose; both are visible from the file.
 
 `bo-bond-r1-tlt-mean-reversion-long` has two independent defects in four keys. Its signal is
 `{"type": "indicator", "name": "ATR", "period": 20, "op": "<=", "value": 0}`. The engine reads `window`
-(`harness/engine.py:649`, `int(signal.get("window", 14))`), so the declared 20 is discarded and ATR(14) is
+(`harness/engine.py:1073`, `int(signal.get("window", 14))`, with the ATR series itself hardcoded
+`indicators.atr(bars, 14)` at `:1198`), so the declared `period: 20` is discarded and ATR(14) is
 computed; and a true range never falls to `<= 0`, so the comparison cannot hold on any bar of any symbol. It is a
 TLT *mean-reversion* rule wearing an ATR threshold, so the misfire is not the mechanism's fault — but it is
 exactly what a mechanism table exists to surface: an entry whose stated mechanism and stated signal disagree, and
@@ -352,7 +353,7 @@ rows, 5–10 for the rest) — the same direction with a longer exposure to the 
 effect to, on venues where the study's cost assumption is not the cost we pay.
 
 **What this does to our 12 limit rows and 4 stop rows.** Read the engine before blaming the literature:
-`harness/engine.py:806-833` prices a limit at the first bar *after* the signal bar whose range touches the level,
+`harness/engine.py:1244`-`1252` prices a limit at the first bar *after* the signal bar whose range touches the level,
 filling at `min(target, open)` for a buy and `max(target, open)` for a sell — so no same-bar fill, no look-ahead,
 and a gap through the level fills at the gap, which is what a real resting order does. The remaining optimism is
 narrower and worth stating exactly: touch equals fill (no queue position, no partial fill, no adverse selection
