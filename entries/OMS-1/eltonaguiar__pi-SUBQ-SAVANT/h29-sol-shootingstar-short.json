@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "sol-shootingstar-rejection-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A shooting star shows buyers pushed the price up and got rejected at the high; longs that bought the wick are trapped and may sell, making a short entry a trap-fade",
     "payer": "Long holders who bought near the wick high and are trapped when the candle closes back down",

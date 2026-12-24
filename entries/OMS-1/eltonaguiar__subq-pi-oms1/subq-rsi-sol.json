@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "rsi21-oversold-sol",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "SOL is the highest-beta liquid major in the universe; an RSI(21) below 25 is a stretched oversold reading with room to snap back",
     "payer": "late momentum sellers chasing a decline into exhaustion who cover on the bounce",

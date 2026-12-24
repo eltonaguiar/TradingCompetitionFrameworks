@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management"
   },
   "trials_declared": 5742,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "filter": {
     "kind": "breadth",
     "window": 20,

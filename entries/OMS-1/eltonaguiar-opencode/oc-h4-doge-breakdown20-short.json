@@ -18,6 +18,7 @@
   },
   "invalidation": "Void only if the entry bar opens past the 1.5 ATR stop measured from the entry price.",
   "hypothesis_id": "doge-range-breakdown-cascade-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A daily close below the prior 20-bar low on DOGEUSDT breaks the range that leveraged dip-buyers defend; forced selling into a thin memecoin book can produce a downside air pocket.",
     "payer": "Leveraged long holders and range dip-buyers whose stops cluster below the 20-day low; their liquidations hit bids into thin memecoin liquidity.",

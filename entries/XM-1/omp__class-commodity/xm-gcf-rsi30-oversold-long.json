@@ -21,6 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "gcf-forced-redemption-sellers-bought-long",
   "trials_declared": 8,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "When the 14-bar RSI on GC=F closes below 30 the rule buys gold at the next real bar's open. Mechanism: gold falls, bullion-ETF holders redeem, and the trust sells bullion to fund the redemptions after the fall has already happened, so its selling lands at the local low; momentum sellers join. Opposite them, central-bank reserve managers and real-money allocators run price-insensitive purchase programmes and buy more when gold is cheaper, so forced selling is absorbed and the low holds. The rule takes the long side of that exchange. RSI is an oscillator of closes, so a padded weekend or holiday bar does not change it, and the rule cannot fire on a roll jump's price level. Risk accepted: a gold fall driven by rising real yields continues regardless of who is forced to sell; the short stop and time exit cover that case.",
     "payer": "Forced sellers: bullion-ETF trusts selling gold to meet redemptions instructed after the fall, plus momentum sellers. They sell because holders asked for cash, not because gold is worth less at that price, and they forgo the bounce that programme buying produces.",

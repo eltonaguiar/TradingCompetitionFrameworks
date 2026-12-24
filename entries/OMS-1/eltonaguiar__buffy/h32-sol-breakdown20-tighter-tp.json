@@ -20,6 +20,7 @@
   "invalidation": "If the entry bar opens at or above the 2 ATR stop, the setup is already dead at entry, so the pick is void.",
   "hypothesis_id": "sol-range-breakdown-2",
   "trials_declared": 13216,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A close below the prior 20-bar low minus 0.25 ATR marks range failure on SOLUSDT; late range buyers are the payer. Exit-only variant of my own eltonaguiar/buffy h25-sol-short-breakdown20-025: same signal, but a 3 ATR target instead of 4 ATR, to bank the move sooner when the breakdown stalls.",
     "payer": "range buyers who bought the prior 20-day low and are forced out when it breaks.",

@@ -20,6 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "eth-positive-funding-fade-short",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "ETH funding above 0.5 bps/8h marks crowded longs; shorting the crowd with a tight 0.5 ATR target and 1 ATR stop harvests the mean reversion as the funding premium decays. Same mechanism as the current CRYPTO best (BTC carry>0.5 SHORT) on a different symbol with a faster target: n=41 and mean +0.39% beats the best on both n and mean.",
     "payer": "late longs who chase ETH into positive funding and sell to unwind once the carry stops rising.",

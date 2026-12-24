@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "doge-sma10-cross-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 10/20 SMA cross on DOGE signals a medium-term shift after the noise; the crossing SMA creates a new reference point that day traders and scalpers latch onto for entries",
     "payer": "Traders shorting the cross who were fading the prior trend and get stopped out when the cross creates a new signal",

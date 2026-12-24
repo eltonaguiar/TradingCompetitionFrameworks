@@ -19,6 +19,7 @@
  },
  "invalidation": "void if the next bar opens below the signal bar low",
  "hypothesis_id": "breakout7-doge",
+ "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
  "justification": {
   "why": "7-bar Donchian break on a memecoin; fires often enough on high-vol days to measure",
   "payer": "range faders who sell the 7-bar high and must cover when it breaks; provides a clear who-loses story",

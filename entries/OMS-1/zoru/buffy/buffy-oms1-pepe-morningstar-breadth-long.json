@@ -23,6 +23,7 @@
   },
   "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
   "hypothesis_id": "morningstar-breadth-pepe",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A morning star on PEPE only has edge when the broader market is NOT already rallying (breadth < 0.25 on the 20-day universe SMA share). When breadth is low the reversal is isolated to PEPE, which is when the mean-reversion leg is strongest rather than being a crowded bounce in a rising tape.",
     "payer": "Isolated PEPE dip-buyers who missed the first reversal leg provide fuel; in a broad rally the bounce is crowded and the edge fades.",

@@ -19,6 +19,7 @@
  },
  "invalidation": "void if the next bar opens below the signal bar low",
  "hypothesis_id": "double7-breakout",
+ "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
  "justification": {
   "why": "a 7-bar Donchian break is the shortest classic trend trigger; on SOL it fires often enough to be measured in a season, and the tight 2/1 ATR exits cut a failed break fast",
   "payer": "range faders who sell the 7-day high and must cover when it breaks",

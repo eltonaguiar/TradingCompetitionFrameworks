@@ -16,6 +16,7 @@
   },
   "hypothesis_id": "breakout-momentum",
   "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 20-bar range breakout on SOL catches expansions in the highest-beta large cap in the universe; separate family from the cross entries.",
     "payer": "Short sellers trapped above the range and momentum buyers who chase the break - their stops are the fuel.",

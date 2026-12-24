@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-usdjpy-cross-ema21-55-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with USDJPY buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with USDJPY buy-and-hold.",
   "justification": {
     "why": "MiMo site review #12. USDJPY trend-following EMA 21/55 cross LONG follows the site's FOREX finding that trend-contrarian entries carry ~3/4 of the class's losses, but the site's audit3 also KILLS the FOREX class, so this is a record-keeping lead with a strict kill.",
     "payer": "Rate-differential trend flows; late trend-followers entering after macro confirmation.",

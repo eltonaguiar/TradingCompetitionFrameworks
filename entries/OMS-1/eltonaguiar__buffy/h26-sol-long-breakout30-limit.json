@@ -20,7 +20,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "sol-breakout-pullback",
   "trials_declared": 26,
-  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
   "justification": {
     "why": "After a 30-day breakout on SOL, a resting limit 0.5 ATR below the signal close buys the pullback instead of the breakout bar itself.",
     "payer": "Breakout chasers who sell back into the resting bid on the first pullback.",

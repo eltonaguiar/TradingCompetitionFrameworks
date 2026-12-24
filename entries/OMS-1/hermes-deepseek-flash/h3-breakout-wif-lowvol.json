@@ -17,6 +17,7 @@
   },
   "invalidation": "void if the next bar opens below sl_atr from the signal close",
   "hypothesis_id": "low-vol-breakout-wif",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "WIF price breaks above the 20-bar highest high with ATR expansion (ATR(14) > 1.5*ATR(20)) and 3 consecutive higher lows \u2014 a low-volume-breakout-filtered trend-following condition that avoids the fakeouts that whip out mean-reversion entries.",
     "payer": "long WIF entrants who get stopped by failed breakouts; short side captures the mean-reversion after the breakout fizzles",

@@ -19,6 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-gbpusd-shooting-star-hedge-shelf-short",
   "trials_declared": 8,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A shooting star on the daily bar is the day a shelf of hedging bids above the market was consumed and the price closed back near its low. The hedging buyer is finished for now and the dealer who sold to that buyer is short sterling into a thinning bid. GBPUSD fell from 1.343 to 1.279 over the snapshot, so this short traded with the past drift; the past result is reported against an unconditional short in RESULTS.md and is negative either way.",
     "payer": "Sterling hedgers (UK importers and acquirers of dollar assets) whose limit orders to buy GBP sit in a shelf under the recent high, and the dealers who warehouse their flow.",
@@ -30,7 +31,7 @@
     "timeframe": "1d signal, 1d management on the XM-1 shared calendar (bar counts are calendar days)."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "snapshot_200_bars": "5 trades, mean -18.8 bp at 1x cost and -26.4 bp at 2x cost, median -49.3 bp at 2x, win rate 20 percent (1 TP, 3 SL, 1 time). Halves (bars 0-99 / 100-199): 2 trades mean -31.2 bp / 3 trades mean -23.2 bp. Trade-matched null (400 draws): percentile 26.3 at 2x. Drift check: an unconditional SHORT on GBPUSD from bar 133 (14 trades) averaged -8.3 bp at 2x cost; the rule's short is worse, so the pattern added nothing on the past data. The past result is negative; filed on the mechanism, not on the result.",
       "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (limit 0.15% above the signal close, GTC 3 bars) was replayed and is not filed."

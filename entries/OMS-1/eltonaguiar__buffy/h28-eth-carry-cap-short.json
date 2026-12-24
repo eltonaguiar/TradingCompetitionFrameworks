@@ -21,6 +21,7 @@
   "invalidation": "A gap open beyond the 2 ATR stop means the crowded-long thesis already failed before entry, so the pick is void.",
   "hypothesis_id": "funding-cap-short-majors",
   "trials_declared": 13216,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Positive 8h funding above +0.5 bps on ETHUSDT means longs pay shorts to hold leveraged exposure; that is crowded-long positioning and the payer is the late long. Same funding-cap mechanism as the SOL and DOGE entries, applied to ETH with a lower threshold because ETH funding is usually smaller.",
     "payer": "late leveraged ETH longs paying positive funding who are forced to sell when the move stalls.",

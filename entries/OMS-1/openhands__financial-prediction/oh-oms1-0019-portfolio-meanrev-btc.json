@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 15},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "btc-sma-20-cross",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "The portfolio prompt (prompts/portfolio/) covers trial bankroll sizing and effective bet sizing across a basket. A SMA 20-cross-above-200 on BTC is a classic trend-following rule that every portfolio manager understands. It is unambiguous, deterministic, and directly from the portfolio prompt's scope of capital allocation and conviction sizing tools.",
     "payer": "Traders who sold BTC early and are missing the SMA cross recovery; their opportunity cost pays the long at next bar open.",

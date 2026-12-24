@@ -20,6 +20,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-h24-zb-crowded-duration-unwind-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "the fast average rolling below the slow one while the futures universe is extended marks the point where the crowded long in the rates market must roll or close into the next open This rule accepts the contract-roll risk: the ZB_FUT bar file is an unadjusted continuous contract with 10 roll_flag bars and 51 thin_flag bars, so a cross reads prices across a roll jump and a thin bar may be a contract nobody traded.",
     "payer": "the crowded long in the rates market that must roll or close into the next open",

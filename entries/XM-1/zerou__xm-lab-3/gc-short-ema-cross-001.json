@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.2×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-gc-cross-short",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with GC=F buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with GC=F buy-and-hold.",
   "justification": {
     "why": "Qwen corrected new entry 2 (DeepSeek R3). GC=F SHORT EMA 10/30 cross is class-new in COMMODITY (existing COMMODITY rules are breakout/RSI LONG) and uses the 10/30 speed because 10/50 fires 0-2 times. Filed as a diversity lead (snapshot n=1).",
     "payer": "Late gold longs liquidating as the fast EMA breaks below the slower one.",

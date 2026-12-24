@@ -22,6 +22,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "pepe-harami-reversal-long",
   "trials_declared": 344,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A daily harami on PEPEUSDT marks a pause after a down bar, which can be the first sign that meme selling has stalled. PEPE already has hammer, inverted-hammer, and morning-star longs on main; harami is a different closed-vocabulary pattern and is not filed for this symbol.",
     "payer": "Late shorts who keep pressing after the prior down bar and cover when the next session fails to extend the decline.",

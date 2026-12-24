@@ -18,6 +18,7 @@
     "time_stop_bars": 5
   },
   "hypothesis_id": "wif-10bar-breakout",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a 10-bar high breakout on WIF with a small ATR buffer catches the start of meme momentum runs",
     "payer": "short sellers fading the breakout who have to cover as it extends",

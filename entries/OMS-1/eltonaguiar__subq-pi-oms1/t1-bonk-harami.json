@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "candle-harami-bonk",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "harami is the most frequent implemented pattern (48 on BONK); it marks an inside-bar pause after a push",
     "payer": "late sellers who chased the prior bar and get trapped when the range contracts",

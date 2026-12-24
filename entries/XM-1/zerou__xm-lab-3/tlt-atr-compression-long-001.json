@@ -21,7 +21,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-tlt-atr-compression-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with TLT buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with TLT buy-and-hold.",
   "justification": {
     "why": "Qwen Plan-B strategy 2 / MiMo E7. ATR(14) < 1.5 on TLT is a volatility-compression long in the cheapest XM-1 class (BOND 1.21 bp) and uses the unused ATR primitive. The threshold is an absolute price constant pre-declared; the in-sample snapshot replay has n=36 and negative mean, which is declared here honestly.",
     "payer": "Volatility sellers and range algorithms caught on the wrong side of a quiet bond snap-back.",

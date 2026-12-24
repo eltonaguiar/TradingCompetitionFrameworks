@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "pepe-rsi-oversold-bounce",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "PEPE mean-reversion: an RSI(14) print under 30 marks a stretched sell-off in the most reflexive memecoin, and the bounce off that exhaustion is worth a bounded long.",
     "payer": "Late sellers and momentum shorts who pressed the oversold print and are forced to cover as RSI lifts back off 30.",

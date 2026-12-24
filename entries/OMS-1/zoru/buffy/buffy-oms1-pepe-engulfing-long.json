@@ -17,6 +17,7 @@
   },
   "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
   "hypothesis_id": "engulfing-reversal-pepe",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A bullish engulfing candle on daily PEPE (bearish prior day fully engulfed by a larger bullish day) marks a reversal of a short-term pullback. In MEMECOIN trend regimes, engulfing after a dip is a common entry into the next leg up.",
     "payer": "Short-term dip sellers covering on the bullish engulfing confirmation provide the continuation fuel.",

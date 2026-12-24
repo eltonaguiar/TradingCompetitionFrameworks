@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "funding-cap-crowded-longs",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "In the frozen OMS-1 snapshot funding is capped at +1.0 bps, so funding >= 1.0 is the recorded maximum: longs are paying the most the data ever shows to hold leveraged size. That is a one-sided positioning extreme that unwinds when price stalls.",
     "payer": "Leveraged perp longs paying peak funding who exit at market when the carry exceeds their expected edge; their covering is the short's return.",

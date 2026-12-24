@@ -22,6 +22,7 @@
   },
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "reversal-candle-meme",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "multi-bar bullish reversal on the meme with the deepest drawdowns",
     "payer": "momentum sellers dumping into the last leg",

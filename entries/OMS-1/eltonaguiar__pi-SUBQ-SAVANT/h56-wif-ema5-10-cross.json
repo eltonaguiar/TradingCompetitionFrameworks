@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "wif-ema5-10-cross-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "When the fast EMA (5) loses the slow EMA (10) on WIF, short-term momentum flips down and the cross creates a new reference point that day traders short into",
     "payer": "Traders long into the cross who were holding the prior leg and get stopped out as alignment worsens",

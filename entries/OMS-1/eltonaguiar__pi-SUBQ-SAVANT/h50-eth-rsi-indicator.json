@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "eth-rsi35-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "ETH at RSI(14)<35 is oversold relative to its recent history; mean-reversion bounces in ETH tend to retrace at least one prior leg, and disciplined buyers step in at oversold levels",
     "payer": "Panic sellers who exited ETH into the washout and chase the bounce higher",

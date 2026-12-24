@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "gld-rsi9-fade",
   "trials_declared": 24,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "RSI(9) above 65 on GLD daily marks a short-term overbought gold rally. Mechanism: fast momentum buyers chase gold after a run, then profit-taking and yield-sensitive sellers cap it, giving a mean-reversion fade. Gold ETF cost is 6.71 bp, so a modest pullback clears costs. Padded non-trading days are flat bars that never fill. Idea from the Qwen webchat list. Snapshot replay: 5 trade(s) on the frozen snapshot; mean net +46.3 bp at 1x cost and +39.6 bp at 2x cost, win rate 60%; first half n=3 mean -104.5 bp, second half n=2 mean +272.5 bp; exits {'SL': 2, 'TP': 3}. In-sample replay, not forward proof.",
     "payer": "Fast momentum buyers who buy GLD after the run and sell at a loss when the bounce fades; the short also borrows shares, a cost not modelled by the harness.",

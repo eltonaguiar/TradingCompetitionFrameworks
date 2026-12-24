@@ -21,6 +21,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-xm1-btc-breadth-capitulation",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "the XM-1 tape spans 18 symbols; when under a quarter of them hold above their 20d SMA and BTC's 3-bar RSI is under 15, the drawdown is a cross-asset deleveraging event",
     "payer": "cross-asset leveraged longs (crypto, equities, commodities) meeting margin calls simultaneously; their forced sales are the entry's fuel",

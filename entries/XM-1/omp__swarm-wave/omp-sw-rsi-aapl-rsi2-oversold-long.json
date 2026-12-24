@@ -21,6 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "aapl-rsi2-oversold-bounce-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(2) < 15 oversold bounce on AAPL, 2 ATR target / 1 ATR stop / 5-bar stop. Official replay: n=15, mean -0.28% (WR 0.33). It beats the current EQUITY best (n=14, mean -0.66%) only because its mean is less negative at a higher n; it is a lead, not a proven edge.",
     "payer": "short-term sellers who push AAPL into a two-day oversold extreme and then exit short.",

@@ -9,6 +9,7 @@
   "exit_rule": {"tp_atr": 8.0, "sl_atr": 2.5, "time_stop_bars": 30},
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "donchian-55-continuation",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a close above the prior 55-day high marks sustained trend continuation - the Donchian-55 variant that scored best in my own pre-registered equity hardening (h-13)",
     "payer": "late trend followers and breakout buyers who chase after the level is reclaimed",

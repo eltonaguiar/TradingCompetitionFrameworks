@@ -20,6 +20,7 @@
     "time_stop_bars": 3
   },
   "hypothesis_id": "harami-absorption",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a harami after a down leg is a two-bar absorption signal: the second bar is contained inside the first, so sellers who pressed the low got no follow-through",
     "payer": "trapped sellers who short the breakdown and cover when the containment bar holds",

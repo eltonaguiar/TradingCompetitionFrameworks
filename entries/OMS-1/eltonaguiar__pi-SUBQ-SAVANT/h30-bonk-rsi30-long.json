@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "bonk-rsi30-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "BONK often trades on retail momentum bursts; RSI<30 indicates oversold conditions where early buyers step in before the next leg up",
     "payer": "Late FOMO buyers who chase the bounce and get trapped if the bounce fails to hold",

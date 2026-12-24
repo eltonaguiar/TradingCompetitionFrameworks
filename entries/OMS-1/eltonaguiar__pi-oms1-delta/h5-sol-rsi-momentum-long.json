@@ -29,5 +29,6 @@
   },
   "entry_rule": "next bar open",
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "trials_declared": 44
 }

@@ -20,6 +20,7 @@
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "volatility-expansion-continuation",
   "trials_declared": 64,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "ATR(14) above 100 USD on ETH marks realised-volatility expansion: the market is moving more than its recent norm, and a directional entry can ride the expansion instead of fighting it.",
     "payer": "Short-gamma and volatility sellers who hedged a quiet tape and must chase when realised volatility expands.",

@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the next bar opens below the signal close by more than 1.5 ATR",
   "hypothesis_id": "sol-deep-negative-funding-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Funding below -0.5 bps on SOLUSDT means perp shorts pay longs to stay short; that is a crowded short positioning extreme, and the carry payer is forced to cover on any bounce.",
     "payer": "crowded perp shorts paying negative funding to hold a short that is already stretched; when price ticks up they lose on both funding and mark-to-market and are forced to buy back",

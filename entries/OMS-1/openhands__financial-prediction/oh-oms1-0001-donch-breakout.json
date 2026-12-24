@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 4.0, "sl_atr": 2.0, "time_stop_bars": 15},
   "invalidation": "close back inside the prior 20-bar range before entry",
   "hypothesis_id": "trend-continuation-breakout",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a close beyond the 20-bar high after a consolidation marks demand overwhelming supply; continuation is the base-rate outcome in trending crypto regimes",
     "payer": "short sellers fading the breakout and late buyers who chase the retest, both forced to cover into strength",

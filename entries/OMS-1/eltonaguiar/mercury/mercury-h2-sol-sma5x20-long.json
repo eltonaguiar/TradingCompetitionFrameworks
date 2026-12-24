@@ -18,6 +18,7 @@
   },
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "fast-cross-momentum",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A fast SMA cross is the highest-frequency trend signal in the snapshot: waiting for a 20/50 cross resolves almost never on 200 daily bars, while 5/20 prints several times and rides the first leg of a turn.",
     "payer": "Counter-trend sellers and late shorts who fade the turn while the faster average is still catching up.",

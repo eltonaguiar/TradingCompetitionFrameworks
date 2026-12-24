@@ -9,5 +9,6 @@
   "exit_rule": {"tp_atr": 4.0, "sl_atr": 1.5, "time_stop_bars": 12},
   "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
   "hypothesis_id": "donchian-breakout",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {"why": "15-bar high breakout on daily WIF signals trend continuation.", "payer": "Late breakouts get stopped.", "entry_trigger": "Close above 15-bar high plus 0.3 ATR.", "timing": "Signal on close, entry next open.", "invalidation_reason": "Gap through stop means setup dead.", "exit_logic": "4 ATR target, 1.5 ATR stop, 12-bar time stop.", "regime": "trend", "timeframe": "1d signal, 1d management"}
 }

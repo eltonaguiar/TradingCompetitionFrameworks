@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "sol-sma10-30-cross-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 10/30 SMA cross on SOL confirms a momentum shift after a base; breakout traders and CTA-lite accounts use exactly this pair, so the cross creates a self-fulfilling bid",
     "payer": "Short-term traders still positioned for the prior downtrend who cover as the medium-term average turns up",

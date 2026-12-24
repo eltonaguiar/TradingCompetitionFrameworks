@@ -10,6 +10,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "rsi-exhaustion-fade",
   "trials_declared": 13,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(14) above 70 on a daily close marks an overextended up-leg where late buyers are paying up; the mean-reversion leg is the higher-probability side.",
     "payer": "Momentum buyers who chase the breakout near exhaustion and are forced out on the first pullback; their stops are the liquidity the fade earns.",

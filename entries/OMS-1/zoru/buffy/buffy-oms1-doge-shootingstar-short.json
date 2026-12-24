@@ -17,6 +17,7 @@
   },
   "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
   "hypothesis_id": "shootingstar-retail-doge",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A shooting star on daily DOGE (long upper shadow, small lower body) at the top of a local pump marks a bearish reversal. DOGE is a retail-driven memecoin where pumps fatigue quickly, so the bearish reversal is an entry into the fade rather than a counter-trend long.",
     "payer": "Late retail longs trapped in the pump provide the fuel when they exit on the bearish confirmation.",

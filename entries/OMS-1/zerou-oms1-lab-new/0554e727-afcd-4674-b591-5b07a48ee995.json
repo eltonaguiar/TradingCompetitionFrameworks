@@ -20,6 +20,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "price-action-reversal",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "a hammer after a decline marks buyer absorption at support; the long lower shadow shows sellers failed to hold lower prices",
     "payer": "short sellers who sold into the hammer and must cover as buyers step in",

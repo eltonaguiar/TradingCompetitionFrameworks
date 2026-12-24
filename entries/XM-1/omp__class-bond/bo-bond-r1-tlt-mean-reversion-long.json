@@ -21,6 +21,7 @@
   },
   "invalidation": "void if the next bar closes beyond 3 ATR from the signal close price",
   "hypothesis_id": "tlt-mean-rev-long",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A significant deviation from the 20-day rolling mean in TLT's price presents a mean-reversion opportunity; going long bets the bond ETF will snap back toward its average.",
     "payer": "impulse sellers who pushed TLT away from its mean and now fade the move, plus range-bound buyers who step in near the mean level",

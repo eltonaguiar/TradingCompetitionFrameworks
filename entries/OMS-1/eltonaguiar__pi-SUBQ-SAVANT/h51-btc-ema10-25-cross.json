@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "btc-ema10-25-cross-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "When the fast EMA (10) loses the slow EMA (25) on BTC, medium-term momentum flips down and breakout traders enter short; the roll-over creates fresh supply as trend followers add",
     "payer": "Traders long into the cross who were fading the downtrend and get stopped out as EMA alignment worsens",

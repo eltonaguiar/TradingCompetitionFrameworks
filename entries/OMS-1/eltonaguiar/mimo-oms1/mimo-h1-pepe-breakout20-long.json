@@ -18,6 +18,7 @@
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "meme-range-expansion",
   "trials_declared": 64,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 20-bar range break on a high-ATR memecoin marks expansion after compression, and the 3 ATR target dwarfs the 140 bp stressed round trip.",
     "payer": "Range sellers fading the break and trapped shorts forced to cover as price expands.",

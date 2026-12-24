@@ -19,6 +19,7 @@
   },
   "invalidation": "close back inside the signal range before entry",
   "hypothesis_id": "cross-10-20",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "SMA(10) crossing above SMA(20) indicates short-term momentum overtaking the slower trend, a classic trend-following entry",
     "payer": "counter-trend scalpers and mean-reversion sellers caught in the trend leg",

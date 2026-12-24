@@ -21,6 +21,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "negative-funding-long",
   "trials_declared": 102,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Negative 8-hour funding means shorts pay longs. This is the opposite side of the crowded-long funding fades already filed, and it is an exit variant of the existing ETH negative-funding long eltonaguiar/pi-SUBQ-SAVANT h3-negative-funding-eth-long: same symbol, side, and funding < 0 trigger, with a tighter 2 ATR / 1 ATR / 5-bar exit.",
     "payer": "Overleveraged shorts paying negative funding who are forced to buy back as the crowded short book covers.",

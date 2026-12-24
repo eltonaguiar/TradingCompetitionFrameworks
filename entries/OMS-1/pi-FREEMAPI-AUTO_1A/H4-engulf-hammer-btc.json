@@ -21,6 +21,7 @@
  },
  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
  "hypothesis_id": "reversal-candle",
+ "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
  "justification": {
   "why": "Bullish reversal candles after a decline show absorption: sellers hit bids and the close rejects the low.",
   "payer": "Breakdown chasers who short the new low and are trapped when the bar closes back up.",

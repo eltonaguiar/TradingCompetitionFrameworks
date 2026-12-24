@@ -19,7 +19,7 @@
   },
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "trials_declared": 40,
-  "kill_criterion": "Kill if the frozen 200-bar snapshot replay yields n = 0; kill if funding_8h_bps >= 0.6 fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and the net mean at the 9.97 bp CRYPTO cost of record is <= 0; kill if the rule's returns correlate > 0.8 with BTCUSDT buy-and-hold.",
+  "kill_criterion": "Kill if the frozen 200-bar snapshot replay yields n = 0; kill if funding_8h_bps >= 0.6 fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and the net mean at the 9.97 bp CRYPTO cost of record is <= 0, or at 2x cost is <= 0; kill if the rule's returns correlate > 0.8 with BTCUSDT buy-and-hold.",
   "justification": {
     "why": "Carry is the only mechanism globally absent from XM-1. The threshold is set to >= 0.6 to ensure sufficient activation within the 66-bar funding window, while still targeting crowded long regimes. This threshold variant is included in the trials_declared count.",
     "payer": "Leveraged crypto longs paying elevated funding; they are the crowded side and pay to maintain exposure.",

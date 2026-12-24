@@ -20,7 +20,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "sol-range-breakdown",
   "trials_declared": 26,
-  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
   "justification": {
     "why": "A close 0.25 ATR below the 20-day low on SOL confirms a range break on the short side, which the existing SOL breakout entries do not cover.",
     "payer": "Range-support buyers who defend the 20-day low and then sell the break.",

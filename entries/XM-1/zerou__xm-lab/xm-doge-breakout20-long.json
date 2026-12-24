@@ -19,6 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "meme-breakout-continuation-long",
   "trials_declared": 15,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A DOGE close above its 20-day high shows buyers who have absorbed every seller in the range; the breakout tends to continue for a few days.",
     "payer": "Range sellers who sold the 20-day high and have to buy back when the close leaves the range.",
@@ -30,7 +31,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "3 trades, mean -175.38 bp at 1x cost, 95% CI [-871.8, 521.1]; 0 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "36 trades, mean +3.03% at 1x cost, 95% CI [-0.91%, +6.97%] - did NOT clear the bar",

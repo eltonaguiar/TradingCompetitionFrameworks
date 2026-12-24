@@ -20,6 +20,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "sol-positive-funding-breadth-low-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Same SOL positive-funding long, gated on 10-bar breadth below 0.25 (most of the universe below its own SMA10). Weak breadth plus positive SOL funding means the crowd is long one name while the rest of the universe is weak - a squeeze confined to the strong name. Filtered entries are separate hypotheses and count separately in N.",
     "payer": "momentum longs elsewhere in the universe who are being stopped out while SOL carries; their selling raises SOL funding without raising SOL price, and the SOL long book squeezes into the rotation.",

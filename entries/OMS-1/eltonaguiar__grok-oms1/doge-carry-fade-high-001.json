@@ -20,6 +20,7 @@
   },
   "invalidation": "funding falls below 1.0 before entry",
   "hypothesis_id": "doge-high-funding-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Memecoins frequently show extreme positive funding during speculative spikes; fading the crowded long side has shown leads",
     "payer": "retail longs paying extreme funding into a blow-off",

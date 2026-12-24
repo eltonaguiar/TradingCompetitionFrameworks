@@ -19,7 +19,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-eth-breakdown20-short",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
   "justification": {
     "why": "Qwen site-review #10. ETH 20-bar breakdown SHORT is a trend-breakdown mechanism on the major, distinct from the ETH candlestick and carry SHORT leads. Filed as a diversity lead.",
     "payer": "Stop cascades below range support and systematic de-grossing into a break.",

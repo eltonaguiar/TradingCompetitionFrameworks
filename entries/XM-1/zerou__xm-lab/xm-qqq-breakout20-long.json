@@ -19,6 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "etf-donchian-breakout-long",
   "trials_declared": 156,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 20-bar Donchian high breakout on QQQ captures trend initiation in the broad growth index.",
     "payer": "Shorts and late sellers who fade the breakout and must cover as it extends.",
@@ -30,7 +31,7 @@
     "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "3 trades, mean -141.20 bp at 1x cost, 95% CI [-190.91, -91.49]; 0 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "54 trades, mean +41.7 bp at 1x cost, 95% CI [-19.31, 102.76] - did NOT clear the bar",

@@ -18,6 +18,7 @@
  },
  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
  "hypothesis_id": "funding-clamp-fade",
+ "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
  "justification": {
   "why": "Same funding-clamp fade on ETH, where perp open interest sits at the clamp more often than BTC.",
   "payer": "Leveraged ETH longs paying the clamped funding rate.",

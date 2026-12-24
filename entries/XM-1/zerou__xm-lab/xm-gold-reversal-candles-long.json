@@ -23,6 +23,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "gold-reversal-candle-long",
   "trials_declared": 15,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A hammer, a bull engulfing line or an inside bar after a gold decline marks sellers who have exhausted themselves; the next bars are bought back.",
     "payer": "Sellers who exhausted their selling into a low and pay the reversal buyer when the reversal bar forms.",
@@ -34,7 +35,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "17 trades, mean -65.3 bp at 1x cost, 95% CI [-152.9, 22.3]; 0 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "106 trades, mean +70.1 bp at 1x cost, 95% CI [+24.4, +115.8] - cleared the bar, but the same rule lost on the 200 in-sample bars while gold nearly tripled over the longer window",

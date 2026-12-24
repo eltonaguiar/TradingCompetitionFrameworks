@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "eth-carry-075-short",
   "trials_declared": 5742,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "ETH's funding sits at or above 0.75 bp on a minority of days and is capped at 1.0 bp, so this fires only in genuine crowded-long conditions. A print that high means longs are paying every settlement to hold an asset whose marginal buyer has already bought; the fade is into that payment, not into a price forecast. It is a pre-registration: in-sample it earns +19.5 bp at 1x cost but its own circular-shift null reaches +190.0 bp, so the evidence is absent, not negative. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
     "payer": "Leveraged longs paying the funding cap who must eventually close to stop paying; the short is paid the same funding while they do.",

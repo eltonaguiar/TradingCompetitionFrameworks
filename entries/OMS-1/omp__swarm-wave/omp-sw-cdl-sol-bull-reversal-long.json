@@ -29,6 +29,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "sol-bullish-candle-reversal-long",
   "trials_declared": 10491,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A bullish reversal candle (hammer, engulfing, piercing, morning star, three white soldiers, harami, inverted hammer, dragonfly doji or tristar) on SOL marks seller exhaustion; buying the next open with a tight 1 ATR target / 2 ATR stop / 3-bar stop captures the bounce. Union of 9 patterns gives n=41, mean +0.50% (WR 0.46), beating the current CRYPTO best (n=40, +0.32%).",
     "payer": "momentum shorts who sell into the reversal bar and are forced to cover into the next bars.",

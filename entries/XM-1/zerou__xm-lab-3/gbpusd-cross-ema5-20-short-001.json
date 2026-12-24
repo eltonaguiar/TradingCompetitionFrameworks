@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
   "hypothesis_id": "xm1-gbpusd-cross-ema5-20-short",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0; kill if returns correlate > 0.8 with GBPUSD buy-and-hold.",
+  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with GBPUSD buy-and-hold.",
   "justification": {
     "why": "MiMo site review #13. GBPUSD SHORT EMA 5/20 cross follows confirmed downtrend continuation (never a fade, per the site's FOREX evidence), while the FOREX class is currently KILLED on audit3. Filed as a diversity lead only.",
     "payer": "Late longs liquidating once the fast cross confirms a downtrend in GBPUSD.",

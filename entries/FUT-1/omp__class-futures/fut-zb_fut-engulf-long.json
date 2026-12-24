@@ -19,6 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-zb-engulf-long",
   "trials_declared": 2,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A red session in the 30-year Treasury future fully swallowed by the next green one, with a larger body, is the print that a cash bid took forced duration selling. Mortgage servicers, insurers and leveraged basis-trade holders hedge duration mechanically: when yields jump, mortgage convexity extends and they must sell the long bond whatever the price. Their flow lands after the yield move and is price-insensitive, so the contract goes below where a cash buyer clears it. The engulfing bar is that flow being absorbed; this entry buys from the mandated sellers. This is a candlestick signal, not a breakout or cross, so it does not fire on a contract-roll overnight jump and carries no roll notice. The past-data result is reported in pre_registration and no edge is claimed.",
     "payer": "Mortgage-convexity and leveraged-duration hedgers (mortgage servicers, insurers, basis-trade holders) who must sell the 30-year future when yields rise, whatever the price; their forced selling is taken by the cash bid that the engulfing bar prints.",
@@ -30,7 +31,7 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "kill if the forward mean net at 1x cost is <= 0 once 30 forward trades have resolved; kill earlier if fewer than 3 trades have resolved after 60 forward daily bars",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "8 trades, mean +11.8 bp at 1x cost and +8.9 bp at the 2x stress (2.823 bp); median at 2x -81.8 bp, win rate 37.5%; halves (bars 0-99 / 100-199) +7.3 bp (n=5) / +11.7 bp (n=3); trade-matched null percentile at 2x cost 79.8 (400 draws, null mean -27.9 bp).",
       "reading": "No edge is claimed; 8 trades with a negative median are not evidence either way. The rule and its parameters (engulfing, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (CDLHAMMER in place of CDLENGULFING) was also replayed: 8 trades, mean -21.4 bp at 2x cost. Two variants were replayed and that count is declared.",

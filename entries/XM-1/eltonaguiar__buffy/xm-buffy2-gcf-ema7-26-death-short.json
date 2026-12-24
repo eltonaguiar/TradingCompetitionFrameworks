@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "gcf-7-26-death-cross",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "EMA(7) crossing below EMA(26) on gold daily marks a fast trend break inside the medium trend. Mechanism: fast momentum longs who bought the prior run exit when the fast average breaks, and safe-haven flows unwinding add supply. Idea from DeepSeek. GC=F has 62 padded non-trading days; no fill on a padded bar. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +6.7 bp at 1x cost and +0.4 bp at 2x cost, win rate 50%; first half n=1 mean -188.9 bp, second half n=1 mean +202.4 bp; exits {'SL': 1, 'TIME': 1}. In-sample replay, not forward proof.",
     "payer": "Gold momentum longs who hold through the fast EMA down-cross as safe-haven flows reverse; their selling pays the short.",

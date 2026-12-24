@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 5},
   "invalidation": "void if the next bar opens above the signal close by more than 1.5 ATR",
   "hypothesis_id": "bonk-rsi3-overbought-fade",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A 3-period RSI above 85 on a low-liquidity memecoin means two or three explosive up bars in a row; the buyers paying those bars are chasing, and the fastest mean reversion happens on the highest-volatility names within a few bars.",
     "payer": "short-horizon momentum chasers who buy the third green candle in a row on BONK and then exit at any stall, pushing price back toward the prior close",

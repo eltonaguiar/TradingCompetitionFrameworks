@@ -22,7 +22,7 @@
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "shib-rsi2-capitulation",
   "trials_declared": 26,
-  "kill_criterion": "dropped after 20 resolved trades if win rate < 35% or mean net < -0.5%",
+  "kill_criterion": "retired after 30 resolved trades if win rate < 35% or mean net at 2x class cost < -0.5%",
   "justification": {
     "why": "Two-day RSI below 10 marks a short-term flush on SHIB where sellers are exhausted and fast mean reversion follows.",
     "payer": "Short-term sellers and late flushers who sell into a thin book near the low.",

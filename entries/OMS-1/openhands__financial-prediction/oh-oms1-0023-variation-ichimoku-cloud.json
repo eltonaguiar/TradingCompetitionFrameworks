@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "entry bar opens past the ATR stop measured from entry price",
   "hypothesis_id": "pepe-ichimoku-atr",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "The variation prompt (prompts/variation/) explores indicator variations and edge cases. ATR(26)>3.5 on PEPE measures volatility expansion, which is a valid indicator mechanism distinct from single-parameter rules like RSI/ATR< entries. The variation here is the longer 26-period window vs the standard 14-period ATR used elsewhere, plus the cloud-confirmation concept from ichimoku (adapted as ATR threshold). This distinguishes it from existing ATR< LONG (prohibited) and ATR> entries with 14-period windows.",
     "payer": "Traders who bought PEPE into low vol and are now covering as vol expands; their buys pay the long at next bar open.",

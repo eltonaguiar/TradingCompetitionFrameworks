@@ -10,6 +10,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "bullish-reversal-candle",
   "trials_declared": 13,
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "Hammer/dragonfly doji on a daily bar show sellers pushing down and being absorbed within the bar; the next open is the reversal entry.",
     "payer": "Short sellers who pressed the low and now cover above the bar's close; stops of trapped longs below the wick are the liquidity.",

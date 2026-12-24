@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8},
   "invalidation": "close below the pattern bar low before entry",
   "hypothesis_id": "candle-reversal-meme",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "memecoins are retail-flow dominated, so classic reversal candles at local lows often mark the moment panic selling exhausts",
     "payer": "retail chasers who sell capitulation lows and later re-buy higher",

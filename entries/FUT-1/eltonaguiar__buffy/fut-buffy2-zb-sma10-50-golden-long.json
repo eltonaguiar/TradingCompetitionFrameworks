@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "zb-10-50-golden-cross",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
   "justification": {
     "why": "SMA(10) crossing above SMA(50) on 30-year Treasury bond futures marks the medium trend turning up. Mechanism: duration-sensitive institutions rebalance into bonds when the slow average turns, and bond shorts cover. Idea from Qwen. This rule accepts ZB_FUT roll-day jump risk (engine WARN: 10 roll_flag bars: large overnight jumps of an unadjusted continuous contract at contract roll). Snapshot replay: 2 trade(s) on the frozen snapshot; mean net -6.1 bp at 1x cost and -7.5 bp at 2x cost, win rate 50%; first half n=1 mean +149.1 bp, second half n=1 mean -161.2 bp; exits {'TP': 1, 'SL': 1}. In-sample replay, not forward proof.",
     "payer": "Bond futures shorts pressing the long end who cover as the slow moving average turns up; their stop buys pay the long.",

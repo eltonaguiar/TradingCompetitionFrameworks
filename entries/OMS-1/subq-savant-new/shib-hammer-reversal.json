@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 10},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "shib-hammer-reversal",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "A hammer on SHIB prints a session where sellers drove price down and buyers absorbed the whole move by the close; that exhaustion low is a bounded place to be long.",
     "payer": "Sellers who sold the intraday flush into the hammer low and are trapped below the new support when price turns up.",

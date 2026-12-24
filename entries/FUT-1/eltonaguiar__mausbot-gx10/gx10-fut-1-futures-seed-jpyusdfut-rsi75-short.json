@@ -20,6 +20,7 @@
   },
   "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "gx10-fut-1-futures-seed",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "RSI(2) > 75 on JPYUSD marks a yen-carry momentum spike; the fade catches the snap-back",
     "payer": "yen carry momentum chasers",

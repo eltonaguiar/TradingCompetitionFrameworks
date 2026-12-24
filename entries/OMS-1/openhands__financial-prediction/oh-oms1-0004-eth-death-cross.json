@@ -11,6 +11,7 @@
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "close above the signal bar high before entry",
   "hypothesis_id": "trend-down-short",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "justification": {
     "why": "the fast SMA crossing BELOW the slow SMA on ETH marks a regime shift from up to down; in a down-regime the drift is negative so shorts have the base rate",
     "payer": "late longs who bought the top and average down on the way down",
