@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-xm1-m3",
+  "entry_id": "xm1-m3-clf-one-bar-repricing-ignition-long",
+  "season": "XM-1",
+  "asset_class": "COMMODITY",
+  "symbol": "CL=F",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 90,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "crude-one-bar-repricing-continuation",
+  "trials_declared": 1246,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A two-bar RSI above 90 on crude is one bar of vertical repricing - a supply headline or a positioning squeeze - not a trend. The mechanism claimed is continuation of that repricing over the following days, because the desks that were short into the shock need more than one session to cover and the physical market re-prices with a lag. It is a LONG on an overbought reading, which is the opposite of the fade logic used elsewhere in this file and in the estate; the closest estate rule is a 7-bar RSI>80 on the same symbol, which measures multi-day momentum and is a different condition, and the estate's other crude shorts are trend and breakout fades. Excess over buy-and-hold is +18 bp, so what is measured here is almost entirely crude's own drift in this window plus a better exit; filed as a lead.",
+    "payer": "The short who was positioned for a range and is stopped or squeezed by the repricing bar, and the hedger who must buy back exposure after the shock; both pay up over the following days.",
+    "entry_trigger": "On CL=F, daily RSI(2) > 90 on the closed bar.",
+    "timing": "Signal on the closed bar, market entry at the next open; a one-bar repricing is only confirmed once that bar has closed.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Five targets against four stops is close to a coin flip on direction, which is why the rule is not claimed as an edge; the time stop caps the exposure when the shock is fully absorbed on day one.",
+    "regime": "supply-shock repricing inside a range",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "11 trades on the frozen snapshot; mean net +285.8 bp at 1x cost and +279.5 bp at 2x cost, win rate 64%, bootstrap 95% CI on the 1x mean [-0.91, +6.62] ATR-units; buy-and-hold base +267.9 bp so excess +17.9 bp; exits {'TP': 5, 'SL': 4, 'TIME': 2}; halves n=5 +556.0 bp and n=6 +60.0 bp; entries 2026-07-08 to 2026-12-18.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry, and the snapshot bar precedes submission, so none of these trades can score. It is not forward proof."
+  },
+  "submitted_at": null
+}

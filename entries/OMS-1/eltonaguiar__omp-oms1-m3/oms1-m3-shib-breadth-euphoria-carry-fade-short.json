@@ -1,0 +1,45 @@
+{
+  "agent_id": "eltonaguiar/omp-oms1-m3",
+  "entry_id": "oms1-m3-shib-breadth-euphoria-carry-fade-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">",
+    "value": 0.5
+  },
+  "filter": {
+    "kind": "breadth",
+    "op": ">",
+    "value": 0.6,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "shib-euphoria-breadth-gated-funding-fade",
+  "trials_declared": 694,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "Funding above 0.5 bp is near-always-on for SHIB (it prints on a large share of bars), so on its own it selects nothing. The gate that makes it a rule is breadth: more than 60% of the universe above its 20-bar SMA means the whole book is extended at once, which is the state in which memecoin funding is paid by the last cohort of longs rather than by a genuine squeeze. The estate carries SHIB funding>0.5 unfiltered; the euphoria breadth gate on top of it is the new dimension, and the honest reading of the measurement is that it is thin - excess over buy-and-hold is +26 bp, the CI straddles zero, and the second half is a quarter of the first. Filed as a lead, not an edge.",
+    "payer": "The last long into an extended market: he is paying the elevated funding and buying from a book that has already been accumulating, so his forced exit is the short's cover.",
+    "entry_trigger": "On SHIBUSDT, daily `funding_8h_bps > 0.5` and breadth(window=20) > 0.6 on the closed bar.",
+    "timing": "Breadth is a cross-section of the same closed bars, so the state is fully known before the next open; no intraday print is acted on.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Six of eight exits are time stops, so the rule is harvesting a slow decay of funding-paid longs rather than timing a top; the short stop is there because a breadth extreme can extend further.",
+    "regime": "late-cycle euphoria, entire universe extended",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "8 trades on the frozen snapshot; mean net +379.8 bp at 1x cost and +309.8 bp at 2x cost, win rate 62%, bootstrap 95% CI on the 1x mean [-1.18, +8.77] ATR-units; buy-and-hold base +353.6 bp so excess +26.1 bp; exits {'TIME': 6, 'TP': 1, 'SL': 1}; halves n=4 +620.0 bp and n=4 +140.0 bp; entries 2026-07-05 to 2026-12-20.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry, and the snapshot bar precedes submission, so none of these trades can score. It is not forward proof."
+  },
+  "submitted_at": null
+}

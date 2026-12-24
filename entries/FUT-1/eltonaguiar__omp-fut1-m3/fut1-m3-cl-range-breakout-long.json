@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/omp-fut1-m3",
+  "entry_id": "fut1-m3-cl-range-breakout-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "crude-ten-bar-range-breakout-continuation",
+  "trials_declared": 598,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "The estate's crude breakouts are short-side (a 5-bar breakdown and a 20-bar breakdown with a buffer) or buffered long entries; an unbuffered 10-bar upside break is new. The mechanism is that a 10-session range in crude is a physical market waiting on a decision, and the first close above it is the positioning leg of that decision rather than a stop-run, so it continues for a few sessions. Accepted risk, stated plainly: CL_FUT's frozen bar file holds 9 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 1 thin_flag bar (volume under a tenth of the median), and a breakout reads a price across bars, so some of these signals are roll artifacts rather than real range edges. I accept that risk: the rule is filed with the roll bars included, no exclusion is applied, and the halves disagree in sign (-88 bp then +302 bp) - it is a lead, and the excess of +35 bp is not separable from the roll noise on this sample.",
+    "payer": "The range seller who has been fading the top of the range and is stopped out by the break, plus the short who is caught on the wrong side of the physical decision.",
+    "entry_trigger": "On CL_FUT, a close above the highest high of the prior 10 bars, no buffer.",
+    "timing": "Signal on the closed bar, market entry at the next open; the buffer is zero so the close itself must clear the range.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Four stops against three targets is the honest description of an unbuffered breakout - most attempts fail - and the 2x cost expectancy stays positive only because the winners run to the target.",
+    "regime": "coiling range resolving upward",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "8 trades on the frozen snapshot; mean net +106.8 bp at 1x cost and +105.4 bp at 2x cost, win rate 50%, bootstrap 95% CI on the 1x mean [-6.71, +8.85] ATR-units; buy-and-hold base +72.0 bp so excess +34.9 bp; exits {'SL': 4, 'TIME': 1, 'TP': 3}; halves n=4 -88.0 bp and n=4 +302.0 bp; entries 2026-03-31 to 2026-10-16.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry, and the snapshot bar precedes submission, so none of these trades can score. It is not forward proof."
+  },
+  "submitted_at": null
+}
