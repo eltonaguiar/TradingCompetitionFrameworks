@@ -21,7 +21,7 @@
   "invalidation": "If the entry bar opens at or above the 2 ATR stop, the setup is already invalid and the pick is void.",
   "hypothesis_id": "funding-cap-short-majors",
   "trials_declared": 13216,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "When BTCUSDT 8h funding is above +0.5 bps, perp longs are paying shorts to stay long, which marks crowded leverage. The late long is the payer; a stall forces de-leveraging. Same mechanism as the other funding-cap entries in this batch, on BTC.",
     "payer": "over-leveraged BTC longs paying funding above 0.5 bps who must close on a stall.",

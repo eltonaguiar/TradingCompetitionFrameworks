@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "nvda-rsi7-fade-long",
   "trials_declared": 24,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "EQUITY on NVDA. A short-window RSI fade: RSI(7) below 25 marks a sharp multi-day drop, and the rule buys it. Selection was by measured result, not by prior belief: this is one of 24 rule cells replayed on this class (136 across all seven classes) and was chosen for its closed-trade count and then its random-timing percentile, because a scored verdict needs 30 closed trades. Measured on the frozen 200-bar snapshot at 2x cost (24.140 bp): n = 14, mean -78.4 bp (-66.3 bp at 1x cost), median -282.9 bp, first 100 bars +416.4 bp over 3 trades, second 100 bars -213.3 bp over 11 trades. It does NOT clear the filing checks (at least 8 trades, a positive mean in both halves at 2x cost, a median above zero at 2x cost); it was filed because it closed at least 8 trades and no rule in this class cleared all three. A random-timing control replayed 400 sets of 14 random entry bars with this exit rule at 2x cost: the rule's 2x mean of -78.4 bp is above 61.8% of them, below the 95th percentile, so its timing is not distinguishable from random. This entry is a hypothesis filed to be measured on forward bars; no edge is claimed.",
     "payer": "Holders who are selling a sharp multi-day drop and have to buy back if the bounce holds.",
@@ -33,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "14 trades, mean -66.3 bp at 1x cost, 95% CI [-361.1, +228.5]; 2 of the signals fired on a padded non-trading day",
       "random_timing_control": "400 draws of 14 random entry bars, same exit, 2x cost: rule mean -78.4 bp, 61.8% of draws below it; draw median -105.5 bp, draw 95th percentile +56.7 bp.",

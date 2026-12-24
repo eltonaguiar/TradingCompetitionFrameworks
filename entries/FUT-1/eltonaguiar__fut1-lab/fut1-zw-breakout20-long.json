@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut1-zw-breakout20-long",
   "trials_declared": 11,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "Chicago wheat is a supply-shock contract: nothing in the price matters until a crop, logistics or export-licence story forces the market to reprice the next harvest, and that repricing shows up as a close above the prior month of highs. A 20-session-high close on daily bars is the first public print that the shock is bigger than the trade that was already positioned for it. The continuation edge is that price-insensitive buyers still have to come. ROLL RISK ACCEPTED: breakout reads a price level across bars, and the ZW_FUT file carries 32 roll_flag bars (unadjusted continuous contract, splice jumps) and 43 thin_flag bars including a 10-session run with volume as low as 16 contracts against a ~65,000 median. On those sessions the breakout level is read off prices almost nobody traded, which is the main way this rule can be wrong.",
     "payer": "Commercial shorts who deferred coverage: millers, feed compounders and importers who waited for a cheaper wheat price and are now chasing, plus trend followers entering late on the same print. The commercials lose because their buying is demand inelastic and calendar-bound — they must cover crush and feed needs whatever the price — so their stops and their coverage adds both land above the breakout level.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "search_declared": "Breakout lookback {10,20,40,55} LONG and {20,55} SHORT = 6 cells on ZW_FUT at tp2/sl1/10, plus 5 exit configurations on the lookback-20 cell: 11 complete entry variants for this symbol. Lookback 20 is the conventional month-of-sessions level declared before the sweep, not the best cell (lookback 55 showed a larger positive mean on 2 trades).",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The one large positive trade behind the mean is in the second half of the snapshot; the first half of the sample is negative. n is far below the 30-trade read floor."
   }

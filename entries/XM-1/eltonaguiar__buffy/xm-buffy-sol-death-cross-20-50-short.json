@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "sol-death-cross-momentum-down",
   "trials_declared": 24,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "EMA(20) crossing below EMA(50) on SOL daily marks the fast trend rolling under the medium trend. Mechanism: leveraged longs on high-beta crypto cut exposure once the slower cross confirms, and the unwind takes days. The 20/50 pair is slower than 10/50, so it fires less often. This rule is a fresh variant of the Qwen webchat suggestion (a 10/50 death cross on DOGE, filed here for MEMECOIN); SOL is the liquid major leg of the same idea. Snapshot replay: 1 trade(s) on the frozen snapshot; mean net +1245.1 bp at 1x cost and +1235.1 bp at 2x cost, win rate 100%; first half n=0 mean +0.0 bp, second half n=1 mean +1245.1 bp; exits {'TP': 1}. In-sample replay, not forward proof.",
     "payer": "Late leveraged longs who bought the dip and keep holding as the medium-term average turns down; they sell into the decline to cut margin.",

@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-usdjpy-breakdown-yen-short-unwind-short",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A daily close below the lowest low of the prior 20 bars minus a 0.25 ATR buffer breaks the level under which leveraged yen-shorts keep their stop-losses. The break forces their selling, and the dealers who hold the other side of their knock-out structures sell USDJPY as well. This rule accepts that it traded against the past drift (USDJPY rose over the snapshot) and that its past result is one losing trade; the drift check against an unconditional short is in RESULTS.md.",
     "payer": "Leveraged funds short yen (long USDJPY) on the rate gap, whose stops sit under the recent range lows, and the dealers who must sell USDJPY to re-hedge knock-out structures when a low goes.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management on the XM-1 shared calendar (lookback and time stop are calendar days)."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "snapshot_200_bars": "1 trade, stopped out: -86.5 bp at 1x cost and -94.1 bp at 2x cost. Halves (bars 0-99 / 100-199): 1 trade mean -94.1 bp / no trades. Trade-matched null (400 draws): percentile 3.3 at 2x. Drift check: an unconditional SHORT on USDJPY from bar 133 (9 trades) averaged -18.7 bp at 2x cost. The past result is negative; filed on the mechanism, not on the result.",
       "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (lookback 40) was replayed and gave the same single trade; it is not filed."

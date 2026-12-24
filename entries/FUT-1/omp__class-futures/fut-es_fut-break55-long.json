@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-es-break55-long",
   "trials_declared": 2,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A close above the highest high of the prior 55 sessions plus a quarter ATR is the print that dealer hedging flow has started. Options dealers who sold calls and collars to overwriting and insured funds are short the index's convexity: as the index makes new highs they must buy futures to hedge the delta they are short. Their buying is mandated, arrives as price rises, and is largest at highs, so this entry buys ahead of it. The dealer is on the other side by mandate, not by view. ROLL RISK ACCEPTED: this is a breakout signal, which reads a price level across bars, and the ES_FUT file carries 10 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and no thin_flag bars. A jump that was a roll and not a move can print a false high and therefore a false breakout; this rule accepts that risk. The past-data result is reported in pre_registration and no edge is claimed.",
     "payer": "Equity-index options dealers short gamma (sellers of calls and collars to overwriting and insured funds) who must buy futures as the index makes new highs, by hedge mandate rather than by view.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "2 trades, mean -87.4 bp at 1x cost and -90.2 bp at the 2x stress (2.823 bp); median at 2x -90.2 bp, win rate 0%; halves (bars 0-99 / 100-199) no trades / -90.2 bp (n=2); trade-matched null percentile at 2x cost 35.8 (400 draws, null mean +10.4 bp).",
       "reading": "The past-data result was negative and is filed as negative; no edge is claimed. The season README records that a pre-registered breakout-20 screen found no edge on these contracts. The rule and its parameters (lookback 55, buffer 0.25 ATR, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (lookback 20 in place of 55) was also replayed: 5 trades, mean +30.7 bp at 2x cost. Two variants were replayed and that count is declared.",

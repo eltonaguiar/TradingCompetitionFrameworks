@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut1-gc-bullreversal-long",
   "trials_declared": 21,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "The bullish mirror of the exhaustion logic: after a multi-session decline in gold, a hammer (long lower shadow, small body, no upper shadow), a piercing line (a bearish bar followed by a bullish bar closing above the midpoint of its body) or a morning star (bearish bar, small body, bullish bar closing above the first body's midpoint) is a session in which sellers pushed to a new low and were absorbed before the close. Three named patterns are used because one alone is too rare on 200 sessions; each is canonically bullish, so the direction and the pattern set agree.",
     "payer": "Momentum and trend shorts who sold the breakdown of the prior low, plus systematic sellers whose stop is the level they broke. They lose because gold's dip bid is not a valuation bid - it is allocation money re-entering on a schedule and central-bank-style reserve buying that does not watch a two-week chart - so a failed breakdown forces the shorts to cover into their own stops.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal on daily session bars, 1d management; 8 bars are eight weekday sessions. Candlestick triggers do not read a level across bars, so GC_FUT's 12 roll_flag and 3 thin_flag bars are not a trigger risk."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "search_declared": "Same 21-variant GC_FUT sweep as fut1-gc-shootingstar-short: five pattern variants, 5 exits on the short cell, a 3-exit sweep on both directions. The three-pattern bullish set was fixed as the mirror of the bearish single-pattern rule, not chosen from the library sweep (the full nine-pattern library was worse on the snapshot, so the narrower set is not the best cell either).",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The snapshot result is negative and is filed as negative: on these 200 sessions gold's bullish reversal bars were followed by more downside than the 1.5 ATR stop could absorb, which is exactly what a 12-16 trade sample of a no-edge rule looks like."
   }

@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-usdjpy-breakout-barrier-rehedge-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A daily close above the highest high of the prior 20 bars plus a 0.25 ATR buffer takes out the option barriers and stop levels the market can see above the range. The break is given a buffer so a close exactly at the old high does not count. This rule accepts that a 20-bar lookback is 20 calendar days (about 14 sessions) on the XM-1 shared calendar, and that in a falling USDJPY it fires rarely and loses its 1 ATR stop when it does.",
     "payer": "Dealers who sold knock-out and digital USDJPY structures with barriers above the range and must buy USDJPY back to re-hedge when the level goes, plus the funds short USDJPY whose stop-losses sit above the same highs.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management on the XM-1 shared calendar (lookback and time stop are calendar days)."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "snapshot_200_bars": "2 trades, mean +1.9 bp at 1x cost and -5.6 bp at 2x cost, median -5.6 bp at 2x, win rate 50 percent (1 SL, 1 time). Halves (bars 0-99 / 100-199): 1 trade mean -43.4 bp / 1 trade mean +32.1 bp. Trade-matched null (400 draws): percentile 43.5 at 2x. Two trades are not evidence either way; the past result is negative at 2x cost.",
       "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (lookback 10) was replayed and gave the same two trades; it is not filed."

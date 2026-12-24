@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "etf-omp-gld-outflow-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "LONG GLD when the daily RSI(14) closes at or below 35. Mechanism: GLD's yield-sensitive Western holders redeem after gold has already fallen, because ETF gold flows chase recent performance; central-bank and jewellery demand takes weeks to respond. Redemptions therefore arrive at the bottom, at whatever price the NAV prints, and push GLD below where the slower demand clears it. The rule buys from the redeemers. One-sided LONG; a redemption run that persists loses. Past result on the frozen snapshot at 2x cost: 9 trades, mean -65.7 bp at 1x cost and -72.4 bp at 2x cost (13.42 bp), median -214.6 bp at 2x, win rate 33%; first 100 bars: 3 trades, mean -161.0 bp; second 100 bars: 6 trades, mean -28.2 bp; 95% CI at 1x cost [-259.4 bp, +128.0 bp]; 4 of the signals fired on a padded non-trading day. The pre-declared neighbour RSI(14) <= 25 is a separate replay reported in RESULTS.md and is not filed. The past result does not predict the forward window.",
     "payer": "Yield-sensitive Western ETF holders who redeem GLD after the fall, and sell at the NAV print because their decision is driven by recent performance rather than by the price of gold.",
@@ -33,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily calendar-day bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "9 trades, mean -65.7 bp at 1x cost and -72.4 bp at 2x cost (13.42 bp), median -214.6 bp at 2x, win rate 33%; first 100 bars: 3 trades, mean -161.0 bp; second 100 bars: 6 trades, mean -28.2 bp; 95% CI at 1x cost [-259.4 bp, +128.0 bp]; 4 of the signals fired on a padded non-trading day",
       "reading": "Negative on the snapshot in both halves and no better than random timing; filed as a live test of the mechanism with no claimed edge.",

@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "btc-quiet-tape-vol-mean-reversion",
   "trials_declared": 792,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired; retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "ATR(14) below 1900 on BTC is the bottom third of the snapshot's realized range: a compressed tape paying little for movement. The claim is range mean reversion upward over the next 10 sessions. Mechanism = realized-volatility level signal; the estate uses ATR only on ETH, SOL and PEPE, never a compression long on BTC.",
     "payer": "Short-premium and range-fade accounts that sold the quiet tape and must buy back or hedge when the range expands; their buying pays the long.",

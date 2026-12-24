@@ -18,7 +18,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "tlt-close-forced-seller-absorption-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "BOND on TLT. A bullish reversal candle (any one of engulfing, piercing, hammer, morning star) marks the session where selling into the close was absorbed by another buyer. The mechanism: holders who must raise cash by the close (variation-margin calls, redemptions settled at the close) accept the day's low, and the rule joins the side that absorbed them. Event risk (CPI, FOMC) is unmodelled: the snapshot carries no calendar, so a data print can arrive inside any trade and override the mechanism. Rule and exits were fixed before replay; nothing was tuned. Measured once on the frozen 200-bar snapshot, this is one of 8 variants replayed on the class (4 rules plus one pre-declared neighbour each). The past result is NEGATIVE: at 2x cost (2.42 bp), 9 trades, mean -47.6 bp (-46.4 bp at 1x), median -83.3 bp, win rate 22.2% (2 take-profits, 7 stops); bars 0-99: 5 trades, mean -49.0 bp; bars 100-199: 4 trades, mean -45.8 bp. Trade-matched null (400 draws of 9 random entry bars, same exits, 2x cost): rule at the 16th percentile (draw median -14.1 bp, 95th percentile +44.4 bp), so the pattern timed entries worse than random in this snapshot. It is filed because the mechanism was stated before the replay and the owner's instruction is to report the past result whatever it is; it carries no claimed edge.",
     "payer": "End-of-day forced sellers (variation-margin calls, redemptions settled at the close) who dump into the close and accept the day's low. They lose because they sold for cash needs at the session's weakest price and the bond recovers.",
@@ -30,7 +30,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "9 trades, mean -46.4 bp at 1x cost and -47.6 bp at 2x cost, median -83.3 bp at 2x, win rate 22.2%; first half -49.0 bp over 5 trades, second half -45.8 bp over 4 trades",
       "pre_declared_neighbour": "Same rule with a 15-bar time stop: identical trades and result (no trade reached the 10-bar time exit), 17.5th percentile of random timing",

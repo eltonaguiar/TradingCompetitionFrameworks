@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "equity-shallow-pullback-long",
   "trials_declared": 15,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A shallow pullback on a large-cap stock is sold by de-risking holders, not by sellers who have finished; RSI(14) below 45 marks a dip that is not yet extreme.",
     "payer": "Stop-loss and de-risking sellers who sell into a shallow pullback and have to buy back when the dip holds.",
@@ -33,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "11 trades, mean +81.0 bp at 1x cost, 95% CI [-86.3, 248.3]; 3 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "79 trades, mean +18.4 bp at 1x cost, 95% CI [-77.7, +114.6] - did NOT clear the bar",

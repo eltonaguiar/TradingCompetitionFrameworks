@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-cl-hammer-long",
   "trials_declared": 2,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A hammer in WTI crude (small body at the top of the range, lower wick at least twice the body) is the print of forced selling being taken by the storage bid. Crude is storable: when the front contract falls far enough the curve goes into contango and traders with tanks and blending capacity buy and warehouse barrels, price-insensitively, because their profit is the storage spread. On the other side are leveraged holders and money managers whose stops and margin calls force them to sell into a breakdown. A hammer prints their last forced sale being absorbed at the low, with the close back near the high. This entry buys what they are forced to give up. A candlestick signal does not fire on a contract-roll overnight jump; this entry carries no roll notice. The past-data result is reported in pre_registration and no edge is claimed.",
     "payer": "Leveraged longs and money managers in crude who must sell at the bottom because their stop-losses and margin calls fire; their forced sale is taken by the price-insensitive storage bid (traders with tank and blend capacity).",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "3 trades, mean +335.2 bp at 1x cost and +332.3 bp at the 2x stress (2.823 bp); median at 2x +830.6 bp, win rate 66.7%; halves (bars 0-99 / 100-199) -757.2 bp (n=1) / +877.1 bp (n=2); trade-matched null percentile at 2x cost 81.0 (400 draws, null mean -56.8 bp).",
       "reading": "No edge is claimed: three trades, two of them take-profits in a crude market whose daily range is about 5 percent, are far too few to read. The rule and its parameters (hammer, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (CDLPIERCING in place of CDLHAMMER) was also replayed: 1 trade, mean -7.0 bp at 2x cost. Two variants were replayed and that count is declared.",

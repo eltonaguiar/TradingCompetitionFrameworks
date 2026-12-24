@@ -11,7 +11,7 @@
   "exit_rule": {"tp_atr": 5.0, "sl_atr": 2.0, "time_stop_bars": 20},
   "invalidation": "void if the entry bar opens past the ATR stop measured from the entry price",
   "hypothesis_id": "sol-breakout-atr",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A close above the highest high of the prior 20 bars is a 20-bar range expansion in the highest-beta major of the season; a wide ATR target is how a trend leg gets paid.",
     "payer": "Sellers who faded the top of the 20-bar range and shorts stacked above it, forced to cover as the break confirms.",

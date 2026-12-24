@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut1-hg-rsi2-20-long",
   "trials_declared": 21,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "Copper's physical buyers are on schedules and its financial sellers are not. A two-session RSI under 20 means the last two sessions were close-to-close down, i.e. a one-sided auction run by people who trade the chart, while wire mills, rod fabricators and their traders buy on price triggers that do not care about momentum. The rule buys the end of a financial flush and lets the scheduled industrial bid carry it back. It is a mean reversion in time (a couple of sessions), not a level bet on copper's fair value.",
     "payer": "Discretionary and CTA shorts who sell a support break on a demand headline and expect continuation, and macro shorts expressing a China-growth view through the most liquid base metal. They lose because their exit is a fixed stop above their entry in a market whose physical bid is price-elastic: the deeper they push it, the more tonnage the fabricators take, so the flush exhausts before their target.",
@@ -33,7 +33,7 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions. An indicator signal reads the series rather than a level across bars, so this entry carries no roll notice."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "search_declared": "RSI window {2,3} x LONG thresholds {5,10,15,20} and SHORT thresholds {80,85,90,95} = 16 cells on HG_FUT at tp2/sl1/10, plus 5 exit configurations on the RSI(2)<20 LONG cell: 21 complete entry variants for this symbol (1x cost only while searching). Threshold 20 is the least extreme cell of the grid and was chosen as the widest one that still needs a real flush; it is not the best cell by mean.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. This is the largest sample in the lab and still short of the 30-trade read floor; nothing here is a win rate."
   }

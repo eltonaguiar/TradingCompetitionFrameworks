@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "ief-auction-concession-reversion-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "BOND on IEF. RSI(14) below 40 marks about two weeks of net decline in the 7-10 year sector. The mechanism: the belly carries the largest auction supply, and dealers left holding new-issue inventory mark it down to clear it by a reporting date; that concession is a price of immediacy, not a yield view, and the rule buys it. Event risk (CPI, FOMC, Treasury auctions) is unmodelled: the snapshot carries no calendar, so a data print can arrive inside any trade and override the mechanism. Rule and exits were fixed before replay; nothing was tuned. Measured once on the frozen 200-bar snapshot, this is one of 8 variants replayed on the class (4 rules plus one pre-declared neighbour each). At 2x cost (2.42 bp): 12 trades, mean +14.8 bp (+16.0 bp at 1x), median +4.9 bp, win rate 58.3%; bars 0-99: 6 trades, mean -0.7 bp; bars 100-199: 6 trades, mean +3.6 bp. Trade-matched null (400 draws of 12 random entry bars, same exits, 2x cost): rule at the 81st percentile (draw median -0.4 bp, 95th percentile +2.7 bp). Nine trades and a mean under one daily move do not establish an edge; the rule is filed as a hypothesis for the forward window.",
     "payer": "Dealers holding tailed new-issue inventory in the 7-10 year sector who sell at a concession to get it off the book by a reporting date. They lose when the concession is larger than the yield change that justified it and the bond recovers.",
@@ -33,7 +33,7 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "in_sample_200_bars": "12 trades, mean +16.0 bp at 1x cost and +14.8 bp at 2x cost, median +4.9 bp at 2x, win rate 58.3%; first half -0.7 bp over 6 trades, second half +3.6 bp over 6 trades",
       "pre_declared_neighbour": "Same signal with entry 'limit 0.5atr below signal low GTC 5h': 9 trades, mean +3.6 bp at 1x, +2.4 bp at 2x, 62.5th percentile of random timing",

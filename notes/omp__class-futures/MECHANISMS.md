@@ -59,8 +59,10 @@ price units far above cost.
   two weeks is a repricing, not a dislocation.
 - (e) **Proven wrong by.** Forward trades entered after an engulfing in a
   rising-yield regime (entry after a multi-week decline) losing on average
-  at 2x cost while the unconditional long does not; or the entry firing with
-  no subsequent recovery at all (mean net <= 0 over 30 forward trades).
+  at 2x cost while the unconditional long does not; or the entry resolving zero
+  forward trades at all. A forward mean net at 2x cost of <= 0 over the trades
+  that do resolve also kills it; a per-entry sample below the engine's
+  MIN_RESOLVED gate of 30 is untested rather than retired.
 - **Pre-declared neighbour.** `CDLHAMMER` in place of `CDLENGULFING` (same
   rejection-of-lows idea, single-bar instead of two-bar print).
 

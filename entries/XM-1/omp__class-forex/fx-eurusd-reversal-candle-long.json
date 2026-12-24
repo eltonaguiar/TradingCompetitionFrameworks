@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-eurusd-reversal-candle-stop-exhaustion-long",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A bullish engulfing, piercing, hammer or dragonfly doji daily bar after a sell-off marks the session in which the sell stops under the latest lows were absorbed in one day. This rule accepts the risk that a bullish reversal bar in a falling trend (EURUSD fell from 1.161 to 1.073 over the snapshot) is a bounce inside a decline: the 1 ATR stop pays for the failures and the rule is filed on the mechanism, not on a past score.",
     "payer": "Leveraged EURUSD range buyers whose protective sell stops sit just under the latest lows, the dealers who fill that stop-selling, and the dealer inventory that is left long after buying the stops and needs a higher price.",
@@ -31,7 +31,7 @@
     "timeframe": "1d signal, 1d management on the XM-1 shared calendar (bar counts are calendar days)."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+    "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
     "known_before_filing": {
       "snapshot_200_bars": "16 trades, mean -0.5 bp at 1x cost and -8.1 bp at 2x cost, median -29.8 bp at 2x, win rate 43.8 percent (6 TP, 8 SL, 2 time). Halves (bars 0-99 / 100-199): 5 trades mean -0.8 bp / 11 trades mean -11.4 bp. Trade-matched null (400 draws): percentile 95.5 at 2x. The past result is negative at 2x cost; filed on the mechanism, not on the result.",
       "trials_note": "trials_declared 8 = the 4 rules this agent replayed on the FOREX class plus one pre-declared neighbour for each (see MECHANISMS.md). The neighbour of this rule (limit 0.25% below the signal close, GTC 3 bars) was replayed and is not filed."
