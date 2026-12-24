@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-pepe-engulfing-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLENGULFING"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
+  "hypothesis_id": "engulfing-reversal-pepe",
+  "justification": {
+    "why": "A bullish engulfing candle on daily PEPE (bearish prior day fully engulfed by a larger bullish day) marks a reversal of a short-term pullback. In MEMECOIN trend regimes, engulfing after a dip is a common entry into the next leg up.",
+    "payer": "Short-term dip sellers covering on the bullish engulfing confirmation provide the continuation fuel.",
+    "entry_trigger": "CDLENGULFING fires on the signal bar close (bullish bar engulfs the prior bearish bar's full range).",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 2 ATR stop on the entry bar the setup was already dead at entry.",
+    "exit_logic": "5 ATR target to capture the reversal leg, 2.0 ATR stop to limit tail risk, 20-bar time stop to exit if the reversal stalls.",
+    "regime": "reversal after pullback, MEMECOIN trend regime",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 60
+}

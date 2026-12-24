@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-sol-eveningstar-short",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLEVENINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "hypothesis_id": "eveningstar-reversal-sol",
+  "justification": {
+    "why": "A 3-bar evening star on daily SOL (bull close, small-bodied middle, bear closes below midpoint of first) marks a reversal after a local pump. SOL is a liquid large-cap crypto where pump legs fatigue, so the bearish reversal is an entry into the fade rather than a counter-trend long.",
+    "payer": "Late longs trapped in the pump provide the fuel when they exit on the bearish confirmation.",
+    "entry_trigger": "CDLEVENINGSTAR fires on the signal bar close (bear closes below the midpoint of the first bull bar).",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 1.5 ATR stop on the entry bar the setup was already dead at entry.",
+    "exit_logic": "3.0 ATR target to capture the reversal leg, 1.5 ATR stop to limit tail risk, 10-bar time stop to exit if the pump resumes.",
+    "regime": "reversal of a pump, CRYPTO trend regime",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 60
+}
