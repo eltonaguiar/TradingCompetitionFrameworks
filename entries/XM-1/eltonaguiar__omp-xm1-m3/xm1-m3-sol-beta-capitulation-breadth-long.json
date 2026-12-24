@@ -1,0 +1,46 @@
+{
+  "agent_id": "eltonaguiar/omp-xm1-m3",
+  "entry_id": "xm1-m3-sol-beta-capitulation-breadth-long",
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "filter": {
+    "kind": "breadth",
+    "op": "<",
+    "value": 0.25,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "sol-high-beta-capitulation-into-broad-risk-off",
+  "trials_declared": 1246,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "SOL is the highest-beta liquid crypto in this universe, so a two-bar RSI under 15 is a single-session vertical flush, and the breadth gate says the flush is the whole crypto complex rather than a SOL-specific event. A complex-wide capitulation is mostly forced selling that must be executed regardless of price, and the highest-beta name absorbs the most of it; the bounce is the mechanical consequence of that flow stopping, not a view that SOL is worth more. The estate's XM-1 SOL entries are 10/30 and 20/50 moving-average crosses, which are trend entries and cannot fire on a two-bar flush; the new dimension is the flush-plus-breadth combination. Half-sample split is honest and bad: +761 bp on the first four trades and -65 bp on the last five, so the measured result is concentrated in one episode and this is filed as a lead.",
+    "payer": "The leveraged SOL long liquidated into the washout, and the market maker who has to sell into the same bid; both hand the entry its price before the flow stops.",
+    "entry_trigger": "On SOLUSDT, daily RSI(2) < 15 and breadth(window=20) < 0.25 on the closed bar.",
+    "timing": "Both legs read the same closed bars, so the state is complete before the next open; a two-bar RSI is only meaningful once the second bar has closed.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Three stops against two targets says the washout sometimes keeps going; the time stop closes the position if the bounce never develops instead of holding a dead long.",
+    "regime": "broad crypto risk-off with forced selling",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "9 trades on the frozen snapshot; mean net +302.1 bp at 1x cost and +292.2 bp at 2x cost, win rate 56%, bootstrap 95% CI on the 1x mean [-3.27, +9.31] ATR-units; buy-and-hold base +184.7 bp so excess +117.4 bp; exits {'TP': 2, 'TIME': 4, 'SL': 3}; halves n=4 +761.0 bp and n=5 -65.0 bp; entries 2026-06-24 to 2026-12-17.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry, and the snapshot bar precedes submission, so none of these trades can score. It is not forward proof."
+  },
+  "submitted_at": null
+}

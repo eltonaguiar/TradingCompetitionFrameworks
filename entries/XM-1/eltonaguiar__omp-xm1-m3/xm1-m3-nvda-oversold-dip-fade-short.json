@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/omp-xm1-m3",
+  "entry_id": "xm1-m3-nvda-oversold-dip-fade-short",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "nvda-reflex-dip-buy-fade-in-broken-leadership",
+  "trials_declared": 1246,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "The reflex trade on an oversold mega-cap is to buy the dip. The mechanical reason that loses during a leadership break is that the dip buyers are the same cohort that was long into the decline, so a 14-bar RSI below 30 marks them as trapped and under water rather than as a discount; each bounce is their exit liquidity and is sold. The estate's NVDA shorts are a 10-bar breakout under a breadth gate and an RSI<10@2 single-bar flush, both of which need the break to already be visible; RSI<30@14 is the slower condition that fires while the tape is still being defended. This is the strongest measured rule in the file (excess +251 bp, both halves within 120 bp of each other) and it is also the smallest sample (n=6), so it is a lead with a stable split, not a demonstrated edge.",
+    "payer": "The retail and momentum dip buyer who treats a sub-30 RSI on NVDA as a sale and provides the bid this short sells into; behind him the trapped longs use the same bounce to get out.",
+    "entry_trigger": "On NVDA, daily RSI(14) < 30 on the closed bar.",
+    "timing": "Signal on the closed bar, market entry at the next open; no intraday reading.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Four of six exits are target hits, so the measured outcome is bounces that roll over within the window; the time stop matters because a short in a name that can gap up on earnings must be abandoned rather than averaged.",
+    "regime": "broken leadership, oversold but not capitulating",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "6 trades on the frozen snapshot; mean net +696.1 bp at 1x cost and +684.1 bp at 2x cost, win rate 67%, bootstrap 95% CI on the 1x mean [-0.55, +14.48] ATR-units; buy-and-hold base +445.0 bp so excess +251.1 bp; exits {'TP': 4, 'TIME': 1, 'SL': 1}; halves n=3 +637.0 bp and n=3 +755.0 bp; entries 2026-06-26 to 2026-12-16.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry, and the snapshot bar precedes submission, so none of these trades can score. It is not forward proof."
+  },
+  "submitted_at": null
+}
