@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-pepe-ema-cross-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 8,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
+  "hypothesis_id": "ema-cross-trend-pepe",
+  "justification": {
+    "why": "A 8/21 EMA golden cross on daily PEPE marks a shift to trend continuation; MEMECOIN trends, not ranges, so riding the multi-bar leg is the edge, not fading it.",
+    "payer": "Mean-reversion sellers who fade the first leg of a PEPE move provide continuation fuel.",
+    "entry_trigger": "EMA(8) crosses above EMA(21) on the close of the signal bar.",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the stop on the entry bar the setup was already dead.",
+    "exit_logic": "5 ATR target, 2.0 ATR stop, 20-bar time stop.",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 4
+}

@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-shib-funding-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "SHIBUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the entry bar breaches the 1.5 ATR stop before any take-profit touch",
+  "hypothesis_id": "funding-carry-long-shib",
+  "justification": {
+    "why": "When 8h funding is positive, longs pay shorts; a LONG entry on SHIB captures both the carry and the mean-reversion of an overheated funding spike back toward neutral.",
+    "payer": "Overleveraged longs paying funding and chasing the move; they unwind when funding normalizes and price drifts back.",
+    "entry_trigger": "funding_8h_bps >= 0.5 on the signal bar close.",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the stop on the entry bar the setup was already dead.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop.",
+    "regime": "high-funding, crowded long",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2
+}
