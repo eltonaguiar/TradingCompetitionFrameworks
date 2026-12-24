@@ -19,6 +19,12 @@ Read that literally. A model can veto a row's *mechanism* — say the signal doe
 
 Transport, so a reader can judge how live this is: BrowserOS neo (`browseros-neo` `0.0.104`) on the Windows host, reached through the SSH tunnel to its loopback MCP port; each answer came from a fresh tab on the model's own signed-in surface, and the page it came from is recorded beside it. Answers are the page's own text: a reasoning block the page rendered is kept where it rendered it, and the site's chrome (send-state labels, model badges, follow-up buttons, the composer's own draft) is cut from both ends of what the page holds. Three of the four surfaces echo the whole prompt above the reply, so on those the reply starts after the prompt's closing marker; on the fourth the reply sits outside the body's text flow, so the block that carries the answer is taken whole.
 
+## This round, against the round already on main
+
+`origin/main` carries `research/2026-12-25-arena-stage3-external-review.md` (PR #237), which put 6 of the same 8 carried rows to two models - `chat.deepseek.com` and `chat.qwen.ai` - as one sealed question: what single observation would make you stop believing this rule. Two falsifier families came back and nothing else, and MEMECOIN and FUTURES were never prompted. That round asks what would falsify a row; this one asks what a model makes of a row it did not produce, with the three replays and the exit grid in front of it, and takes one of three words back. Same season bars and class costs, a different question, two more models: 24 answers over 6 classes here against 14 captures over the same 6 there.
+
+The two rounds are not comparable and neither supersedes the other, which is why both are on the tree. Their capture windows do not overlap - the merged round's last capture is 13:46Z and this round's first is 14:50Z - and this round was run without sight of it, so no answer here was shaped by a reading the other round recorded. Where they meet is downstream: Stage 4 answers both, the falsifiers as measurements and these readings as claims.
+
 ## Provenance
 
 | model | surface | rows answered | capture window UTC | answer chars |

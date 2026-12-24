@@ -414,6 +414,23 @@ def render(rows, answers):
         "fourth the reply sits outside the body's text flow, so the block that carries the "
         "answer is taken whole.\n")
 
+    add("## This round, against the round already on main\n")
+    add("`origin/main` carries `research/2026-12-25-arena-stage3-external-review.md` (PR #237), "
+        "which put 6 of the same 8 carried rows to two models - `chat.deepseek.com` and "
+        "`chat.qwen.ai` - as one sealed question: what single observation would make you stop "
+        "believing this rule. Two falsifier families came back and nothing else, and MEMECOIN "
+        "and FUTURES were never prompted. That round asks what would falsify a row; this one "
+        "asks what a model makes of a row it did not produce, with the three replays and the "
+        "exit grid in front of it, and takes one of three words back. Same season bars and "
+        "class costs, a different question, two more models: 24 answers over 6 classes here "
+        "against 14 captures over the same 6 there.\n")
+    add("The two rounds are not comparable and neither supersedes the other, which is why both "
+        "are on the tree. Their capture windows do not overlap - the merged round's last "
+        "capture is 13:46Z and this round's first is 14:50Z - and this round was run without "
+        "sight of it, so no answer here was shaped by a reading the other round recorded. Where "
+        "they meet is downstream: Stage 4 answers both, the falsifiers as measurements and these "
+        "readings as claims.\n")
+
     add("## Provenance\n")
     out.extend(provenance_table(rows, answers))
     add("")
