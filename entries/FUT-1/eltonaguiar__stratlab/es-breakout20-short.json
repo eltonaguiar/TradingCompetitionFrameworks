@@ -1,0 +1,40 @@
+{
+  "entry_id": "es-breakout20-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "A failed-breakout mechanism, which is the inverse payer story to the momentum leaders: instead of buying a 20-bar high that holds, it sells one that has only just cleared its prior extreme by a quarter ATR, on the theory that a marginal break in the index is stop-hunting flow rather than demand. The buffer_atr is honoured by the engine, so the signal is a real marginal breakout and not the bare lookback. Measured: 4 trades, mean net +68 bp at 1x and +67 bp at 2x, win rate 50%, exits {TP 2, SL 2, TIME 0}; percentile 17.3 of its own null whose maximum is +115 bp. It does not clear the null. It DOES accept the ES_FUT roll risk: the bar file holds 10 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 0 thin_flag bars, so a short breakout can be triggered by a contract roll rather than by a market move. That risk is accepted deliberately and it is the main reason to distrust the cell.",
+    "payer": "Index buyers who lift a marginal 20-bar high on stop-triggered flow rather than on new demand - they buy the break and provide the exit liquidity the rule sells into.",
+    "entry_trigger": "ES_FUT closes above the prior 20-bar high by at least 0.25 ATR(14) on the closed bar.",
+    "timing": "Breakout measured on the closed bar, entry at the next open.",
+    "invalidation_reason": "a gap through the stop means the breakout extended before the position existed, so the trade is void rather than filled at an unattainable price",
+    "exit_logic": "2.0 ATR target, 1.5 ATR stop, 10-bar time stop - a failed breakout either fails immediately or turns into the trend it looked like, so the time stop is a hard exit rather than a hope.",
+    "regime": "index at a marginal 20-bar high",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "4 trade(s) on the frozen snapshot; mean net +68 bp at 1x cost and +67 bp at 2x cost, win rate 50%; exits {TP 2, SL 2, TIME 0}; largest win +402 bp, largest loss -197 bp; first half -180 bp, second half +316 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +68 bp sits at percentile 17.3 of its own null, whose maximum is +115 bp, so the observed value does NOT clear it. 50 of 197 rotations land within 5 bp - a tie plateau.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. This entry carries a WARN roll notice from validate_entry (10 roll_flag bars on ES_FUT) and the risk is stated above rather than waved off; a rule that reads a price across an unadjusted contract roll can fire on an artifact. n=4 is far below MIN_RESOLVED=30.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "es-breakout20-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

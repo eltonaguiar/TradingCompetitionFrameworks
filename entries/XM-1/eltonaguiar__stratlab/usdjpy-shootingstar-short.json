@@ -1,0 +1,42 @@
+{
+  "entry_id": "usdjpy-shootingstar-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "USDJPY",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "A trend-exhaustion mechanism on the season's most trend-persistent symbol. USDJPY's moves are driven by rate differentials rather than by retail flow, so a rejection candle should mean something different here than it does on a crypto pair - that is the hypothesis, and on this snapshot it is wrong. Measured: 7 trades, mean net -57 bp at 1x and -64 bp at 2x, win rate 14%, exits {TP 0, SL 3, TIME 4}. Not one trade reached its target. It sits at percentile 88.8 of its own null, and the null maximum is -26 bp, so the rule is worse than every random rotation of its own signal - which also means it 'beats' a null that is itself negative, and beating a negative null is worthless. Filed as a measured negative, not as a finding.",
+    "payer": "Late yen sellers who fade a rally at its high - on this sample they are the ones who were right, which is the point: the rule is on the wrong side of them.",
+    "entry_trigger": "A CDLSHOOTINGSTAR pattern on the closed daily USDJPY bar (min_count 1).",
+    "timing": "Pattern confirmed on the closed bar, entry at the next open.",
+    "invalidation_reason": "a gap through the stop means the rejection was already overrun, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2.5 ATR target, 2.0 ATR stop, 10-bar time stop - a carry-driven pair trends through its noise, so the leash is longer than the crypto equivalent; on this snapshot that patience is exactly what cost the trades.",
+    "regime": "rate-differential trend, dollar strength",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "7 trade(s) on the frozen snapshot; mean net -57 bp at 1x cost and -64 bp at 2x cost, win rate 14%; exits {TP 0, SL 3, TIME 4}; largest win +6 bp, largest loss -158 bp; first half -37 bp, second half -71 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net -57 bp sits at percentile 88.8, and the null maximum is -26 bp. The observed value is worse than 197 out of 197 rotations' best. Beating a null whose maximum is negative is not evidence of anything, and this rule does not even do that.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. A cell that was measured and lost is still charged to N; it is filed to make the search auditable.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "usdjpy-shootingstar-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

@@ -1,0 +1,42 @@
+{
+  "entry_id": "zb-rsi75-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZB_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "FUT-1's published leaders are equity-index and energy rules; this one trades 30-year Treasury futures, a contract nothing else in the season's best-3 touches, and its mechanism is a rates-repricing fade rather than a trend or a breakout. Two-day RSI above 75 on ZB is a bond rally that has run ahead of the auction cycle, and the rule sells it. Measured: 15 trades, mean net +24 bp at 1x and +23 bp at 2x, win rate 53%, exits {TP 4, SL 7, TIME 4}. This is the closest of the nine to clearing its null - percentile 1.0 with a null maximum of +33 bp against the observed +24 bp - and it still does not clear it. The first half is positive (+75 bp) and the second is not (-20 bp), so there is no stability claim to make either.",
+    "payer": "Duration buyers who chase a Treasury rally late in the move - they are buying convexity they no longer get, and the rule sells them the last of it.",
+    "entry_trigger": "ZB_FUT RSI(2) above 75 on the closed bar.",
+    "timing": "Read on the closed bar, entry at the next open.",
+    "invalidation_reason": "a gap through the stop means the auction repriced before the position existed, so the trade is void rather than filled at a price the market never set",
+    "exit_logic": "2.0 ATR target against a 1.0 ATR stop, 10-bar time stop - a rates fade has to be paid for by a bounce twice the size of the adverse move, so the first target is the only one that matters.",
+    "regime": "late-cycle Treasury rally",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "15 trade(s) on the frozen snapshot; mean net +24 bp at 1x cost and +23 bp at 2x cost, win rate 53%; exits {TP 4, SL 7, TIME 4}; largest win +177 bp, largest loss -116 bp; first half +75 bp, second half -20 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +24 bp sits at percentile 1.0 of its own null - only 2 of 197 rotations beat it - but the null maximum is +33 bp, so the observed value does NOT clear it. 18 of 197 rotations land within 5 bp, so the percentile is a genuine tail. A tail below the null maximum is still not edge.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. This cell replaced an earlier ZB cross-rule candidate whose rule_hash collided with an already-filed entry, which is why the mechanism is RSI here.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "zb-rsi75-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}
