@@ -117,9 +117,16 @@ and day range in the message, `git push`. Not `[skip ci]`: `pages.yml` must rebu
 to publish the new numbers. Concurrency group `forward-bars` with
 `cancel-in-progress: false`, so a slow run is never cancelled mid-append.
 
+`pages.yml` and `forward-bars.yml` both check out with `fetch-depth: 0`. The receipt is the
+first commit that added an entry file, and `actions/checkout` defaults to depth 1 - on a
+shallow clone `harness/receipts.py` finds nothing, every entry reads as unsubmitted, and the
+published forward book would be empty for a reason that has nothing to do with the entries.
+The feed now also says so in `forward.note` when the receipt map comes back empty, so a
+shallow clone is visible instead of silent.
+
 ## Verification
 
-- **Focused tests:** `python -m pytest harness/tests/test_forward_bars.py -q` - 37 passed.
+- **Focused tests:** `python -m pytest harness/tests/test_forward_bars.py -q` - 39 passed.
   They cover the manifest recipe (agreeing with `freeze_snapshot.combine_hash`), tamper
   detection (moved byte, reordered append, missing snapshot manifest, non-increasing ts),
   the overlap gate, forming-bar drops on both providers, the pad rules (real session,
@@ -133,14 +140,24 @@ to publish the new numbers. Concurrency group `forward-bars` with
 - **Real run:** one append per season (`20261224T195008Z`, window
   `2026-12-22..2026-12-23`); `--verify` reports `OK (1 append(s))` for all three; a second
   `--all` run writes nothing (`no new complete bars since ...`).
-- **Workflow:** `actionlint .github/workflows/forward-bars.yml` exits 0; the inline
-  `python - <<'PY'` summary block parses as Python after YAML dedent.
-- **Feed:** `python scripts/build_dashboard_feed.py` - `forward: OMS-1 1 append(s), 309
-  entries scored, 0 without a receipt, 72 with no bar left`, `XM-1 1 / 138 / 0 / 39`,
-  `FUT-1 1 / 65 / 0 / 33`. The 72/39/33 are entries committed after the last appended
-  bar opened - honest, and they will score once tomorrow's bar is appended.
+- **Workflow:** `actionlint` exits 0 on `.github/workflows/forward-bars.yml` and the edited
+  `pages.yml`; the inline `python - <<'PY'` summary block parses as Python after YAML dedent.
+- **Dashboard surface:** loaded in a browser against the real feed - the `#forward-book`
+  card renders one block per season (`OMS-1 1 append(s), 2 session(s)`), 60 forward agent
+  rows, no console errors, the leaderboard drawer shows `book=SNAPSHOT` with its hover
+  meaning, and the season chip narrows the card to one season.
+- **Feed:** `python scripts/build_dashboard_feed.py` - `forward: OMS-1 1 append(s), 237
+  entries scored, 0 without a receipt, 72 with no bar left`, `XM-1 1 / 99 / 0 / 39`,
+  `FUT-1 1 / 32 / 0 / 33`. The 72/39/33 are entries committed after the last appended
+  bar opened, so there is no forward bar they could have traded; they are counted and
+  excluded, and they will score once tomorrow's bar is appended. Scored + unsubmitted +
+  no-bar equals `entries_total` exactly for all three seasons (309/138/65).
 - **Dashboard:** `#forward-book` renders three season blocks from the real feed; no console
   errors; the leaderboard drawer shows `book: SNAPSHOT` and a receipt.
+- **Shallow-clone guard:** the feed prepends a plain-language line to `forward.note` when the
+  receipt map comes back empty, so a depth-1 checkout reads as "no receipt could be read",
+  not as "no entry was filed in time". Both workflows that build or append now check out with
+  `fetch-depth: 0`, and a test pins the note.
 
 ## What this does not claim
 

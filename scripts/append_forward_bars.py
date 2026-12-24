@@ -40,6 +40,7 @@ import json
 import os
 import statistics
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -84,18 +85,68 @@ def _weekday(day):
 # ---------------------------------------------------------------- live sources
 
 def fetch_crypto_bars(symbol, start_day, now):
-    """Binance daily bars from ``start_day``, the forming day removed."""
+    """Binance daily bars from ``start_day``, the forming day removed.
+
+    Binance's main API answers 451 "restricted location" to a GitHub runner in
+    some regions; the same klines endpoint on its data-only host answers the
+    same rows there, so that host is the fallback. Any other HTTP status is a
+    real error and is raised instead of switched away from.
+    """
     start_ms = _day_start_ms(start_day)
-    bars = freeze_snapshot.fetch_klines(symbol, "1d", 500, start_time_ms=start_ms)
+    bars = _klines(symbol, start_ms)
     today = now.strftime("%Y-%m-%d")
     return [b for b in bars if b["ts"][:10] < today]
 
 
+def _klines(symbol, start_ms):
+    """Daily klines, falling back to Binance's data-only host on a region block.
+
+    The main API answers 451/403 "restricted location" to a runner in some
+    regions; ``data-api.binance.vision`` serves the same spot endpoint with the
+    same rows there. Any other HTTP status is a real error and is re-raised
+    rather than switched away from.
+    """
+    kw = {"interval": "1d", "limit": 500, "start_time_ms": start_ms}
+    try:
+        return freeze_snapshot.fetch_klines(symbol, **kw)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in freeze_snapshot.MIRROR_STATUS_CODES:
+            raise
+        print("  %s: spot API answered HTTP %d, retrying the data-only host"
+              % (symbol, exc.code), file=sys.stderr)
+        return freeze_snapshot.fetch_klines(symbol, base=freeze_snapshot.BINANCE_SPOT_MIRROR, **kw)
+
+
+class FundingUnavailable(Exception):
+    """Binance's funding endpoint refused this region: a source outage, not data."""
+
+
 def fetch_funding_map(symbol, start_day, now):
-    """``{ts: bps}`` of the 8h funding prints covering ``start_day``..now."""
+    """``{ts: bps}`` of the 8h funding prints covering ``start_day``..now.
+
+    ``freeze_snapshot.fetch_funding`` swallows every error and returns ``{}``,
+    which the funding gate cannot tell apart from "this symbol has no perp" - so
+    a blocked region would read as a missing print and refuse the append with a
+    data verdict. Here a regional block raises ``FundingUnavailable`` and the
+    season fails as a source outage, which is what it is.
+
+    A block is retried on Binance's main host, which serves the same venue's
+    funding prints; only when every host refuses does the season report an
+    outage, naming the status each host gave.
+    """
     since = _day_start_ms(start_day) - 86400_000
     until = int(now.timestamp() * 1000)
-    return freeze_snapshot.fetch_funding(symbol, 1000, since_ms=since, until_ms=until)
+    refused = []
+    for base in freeze_snapshot.BINANCE_FUNDING_HOSTS:
+        url = freeze_snapshot.funding_url(symbol, 1000, since, until, base=base)
+        try:
+            return freeze_snapshot.parse_funding(freeze_snapshot._get(url))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in freeze_snapshot.MIRROR_STATUS_CODES:
+                raise
+            refused.append("%s HTTP %d" % (base.split("/")[2], exc.code))
+    raise FundingUnavailable("funding endpoint refused this region for %s (%s)"
+                             % (symbol, ", ".join(refused)))
 
 
 def fetch_yahoo_bars(ticker, start_day, now):
@@ -587,6 +638,10 @@ def main(argv=None):
             run_season(windows[season], data_root, now, args.dry_run, fetchers)
         except Refusal as exc:
             print("REFUSED %s: %s" % (season, exc), file=sys.stderr)
+            failures += 1
+        except FundingUnavailable as exc:
+            print("UNAVAILABLE %s: %s - nothing appended for this season"
+                  % (season, exc), file=sys.stderr)
             failures += 1
         except (OSError, ValueError) as exc:
             print("FAILED  %s: %s: %s" % (season, type(exc).__name__, exc), file=sys.stderr)

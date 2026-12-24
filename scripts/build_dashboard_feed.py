@@ -360,15 +360,24 @@ def build_forward_book(comp, args, snapshot_bars, items):
         bars = combined.get(symbol) or []
         idx = forward.submission_bar_index(bars, stamp)
         if idx is None or idx >= len(bars):
+            # The entry was filed after the last appended bar opened: there is
+            # no forward bar it could have traded yet. Counted, not scored - a
+            # row of zeroes would read as "traded and did nothing".
             block["entries_no_bars"] += 1
-            starts[id(e)] = len(bars)
-        else:
-            starts[id(e)] = max(offsets.get(symbol, 0), idx)
+            continue
+        starts[id(e)] = max(offsets.get(symbol, 0), idx)
         if symbol not in views and bars:
             views[symbol] = bars[max(0, offsets.get(symbol, 0) - 15):]
         by_agent.setdefault(e["agent_id"], []).append((path, e, stamp))
     block["receipt_source"] = receipt_source
+    # Disjoint accounting: scored + unsubmitted + no-bar = every accepted entry.
     block["entries_scored"] = sum(len(v) for v in by_agent.values())
+    if not receipts and block["entries_unsubmitted"]:
+        # Fail loud: an empty receipt map means git history was unavailable (a
+        # shallow clone, or git missing), not that every entry arrived too late.
+        block["note"] = ("No submission receipt could be read for any entry (git history "
+                         "unavailable - e.g. a shallow clone), so nothing is scored in the "
+                         "forward book. ") + block["note"]
 
     rows, strategies = [], []
     for agent_id, triples in sorted(by_agent.items()):

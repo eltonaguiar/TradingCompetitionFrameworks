@@ -19,10 +19,19 @@ import hashlib
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 
 BINANCE = "https://api.binance.com/api/v3/klines"
 BINANCE_FUNDING = "https://fapi.binance.com/fapi/v1/fundingRate"
+# The same funding endpoint served by the same venue on its main host: fapi is
+# the one Binance API without a data-only mirror, and a runner in a restricted
+# region gets 451 from fapi while www answers the identical prints.
+BINANCE_FUNDING_HOSTS = (BINANCE_FUNDING, "https://www.binance.com/fapi/v1/fundingRate")
+# Same spot endpoint, same payload, served from Binance's data-only host: the
+# main API answers 403/451 to a restricted region's runner, the vision host
+# answers the same rows. Used only as a fallback (forward append + funding).
+BINANCE_SPOT_MIRROR = "https://data-api.binance.vision/api/v3/klines"
 
 DEFAULT_UNIVERSE = [
     "BTCUSDT", "ETHUSDT", "SOLUSDT",            # majors
@@ -31,6 +40,9 @@ DEFAULT_UNIVERSE = [
 ]
 
 INTERVALS = {"1h", "4h", "1d"}
+# 451 = "unavailable for legal reasons" (Binance's regional block), 403 = the
+# same block served as a bare refusal. Only these justify trying the mirror.
+MIRROR_STATUS_CODES = (403, 451)
 
 
 def _get(url, timeout=30):
@@ -40,21 +52,26 @@ def _get(url, timeout=30):
 
 
 def fetch_klines(symbol, interval="1d", limit=500, end_time_ms=None,
-                 start_time_ms=None):
+                 start_time_ms=None, base=None):
     """Fetch real OHLCV bars from Binance's public endpoint.
 
     ``start_time_ms`` is optional and used only by the forward-bar append
     (scripts/append_forward_bars.py), which asks for the window it does not hold
     yet; the snapshot builders pass no window and get the same request as before.
+    ``base`` swaps the host (the data-only mirror) without changing the request.
     """
     if interval not in INTERVALS:
         raise ValueError("interval must be one of %s" % sorted(INTERVALS))
-    url = "%s?symbol=%s&interval=%s&limit=%d" % (BINANCE, symbol, interval, limit)
+    url = "%s?symbol=%s&interval=%s&limit=%d" % (base or BINANCE, symbol, interval, limit)
     if end_time_ms:
         url += "&endTime=%d" % end_time_ms
     if start_time_ms:
         url += "&startTime=%d" % start_time_ms
-    raw = _get(url)
+    return _shape_klines(_get(url))
+
+
+def _shape_klines(raw):
+    """Kline rows -> bars, with the close-to-close return the simulator reads."""
     bars = []
     for k in raw:
         # [open_time, open, high, low, close, volume, close_time, ...]
@@ -75,6 +92,26 @@ def fetch_klines(symbol, interval="1d", limit=500, end_time_ms=None,
     return bars
 
 
+def funding_url(symbol, limit=200, since_ms=None, until_ms=None, base=None):
+    """The funding request ``fetch_funding`` makes. No perp, no data."""
+    url = "%s?symbol=%s&limit=%d" % (base or BINANCE_FUNDING, symbol, limit)
+    if since_ms:
+        url += "&startTime=%d" % since_ms
+    if until_ms:
+        url += "&endTime=%d" % until_ms
+    return url
+
+
+def parse_funding(raw):
+    """``{ts: bps}`` from a fundingRate payload."""
+    out = {}
+    for r in raw:
+        ts = dt.datetime.fromtimestamp(int(r["fundingTime"]) / 1000,
+                                       dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out[ts] = float(r["fundingRate"]) * 10000.0
+    return out
+
+
 def fetch_funding(symbol, limit=200, since_ms=None, until_ms=None):
     """Perp funding rates (bps per 8h), when the symbol has a perp market.
 
@@ -83,18 +120,7 @@ def fetch_funding(symbol, limit=200, since_ms=None, until_ms=None):
     Without them the request is the one the snapshot builders always made.
     """
     try:
-        url = "%s?symbol=%s&limit=%d" % (BINANCE_FUNDING, symbol, limit)
-        if since_ms:
-            url += "&startTime=%d" % since_ms
-        if until_ms:
-            url += "&endTime=%d" % until_ms
-        raw = _get(url)
-        out = {}
-        for r in raw:
-            ts = dt.datetime.fromtimestamp(int(r["fundingTime"]) / 1000,
-                                           dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            out[ts] = float(r["fundingRate"]) * 10000.0
-        return out
+        return parse_funding(_get(funding_url(symbol, limit, since_ms, until_ms)))
     except Exception:
         return {}
 
@@ -145,8 +171,8 @@ def main(argv=None):
 
     if os.path.exists(manifest_path):
         print("REFUSING: %s already exists - a snapshot is immutable." % manifest_path)
-        print("Use --verify to check it, or a new --season id to take a new snapshot.")
-        return 1
+    print("Use --verify to check it, or a new --season id to take a new snapshot.")
+    return 1
 
     universe = [s.strip().upper() for s in args.universe.split(",") if s.strip()]
     os.makedirs(season_dir, exist_ok=True)

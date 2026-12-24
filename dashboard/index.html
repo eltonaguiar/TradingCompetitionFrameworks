@@ -833,7 +833,7 @@ function forwardSeasonHtml(s) {
     <b>${esc(f.book)}</b> book &middot; sessions ${span} &middot; latest append
     ${f.appended_at ? esc(tcfUi.when(f.appended_at)) : "&mdash;"} &middot;
     ${esc(f.entries_scored)} entry(s) scored, ${esc(f.entries_unsubmitted)} without a receipt,
-    ${esc(f.entries_no_bars)} with no bar left after their receipt &middot;
+    ${esc(f.entries_no_bars)} filed after the last appended bar opened (not scored yet) &middot;
     ${pads ? `${pads} padded day(s) on the shared axis (no trade fills on one)` : "no padded days"} &middot;
     at most ${esc(f.max_possible_bars)} bar(s) per symbol, ${esc(f.required_resolved)} needed for a verdict
   </div>
@@ -842,7 +842,6 @@ function forwardSeasonHtml(s) {
   if (!rows.length) {
     return head + meta + `<div class="empty">No entry has both a receipt and a bar after it yet.</div>`;
   }
-  const showSeason = false;
   return head + meta + `
     <table>
       <thead><tr><th class="l">agent</th><th>n</th><th>exp bps</th><th class="l">verdict</th>

@@ -322,6 +322,104 @@ class PlanTests(unittest.TestCase):
         self.assertIn("has not opened", str(ctx.exception))
 
 
+class SourceFallbackTests(unittest.TestCase):
+    """A regional block on Binance's API must not read as a data defect.
+
+    The 2026-12-24 dispatch of forward-bars.yml failed with
+    ``HTTPError: HTTP Error 451`` for OMS-1 and XM-1 on the GitHub runner while
+    the same request answered from this host, so the fallback and the failure
+    mode are pinned here: a block retries the data-only host for bars, and a
+    block on funding is reported as a source outage, never as a missing print.
+    """
+
+    def setUp(self):
+        self.now = appender._utc_now("2026-12-24T12:00:00Z")
+        self.real = (freezer.fetch_klines, freezer._get)
+
+    def tearDown(self):
+        freezer.fetch_klines, freezer._get = self.real
+
+    @staticmethod
+    def _http_error(code):
+        return appender.urllib.error.HTTPError("https://example", code, "x", {}, None)
+
+    def test_a_region_block_retries_the_data_only_host_for_the_bars(self):
+        hosts = []
+
+        def fake_klines(symbol, interval="1d", limit=500, end_time_ms=None,
+                        start_time_ms=None, base=None):
+            hosts.append(base or freezer.BINANCE)
+            if base is None:
+                raise self._http_error(451)
+            return [dict(BAR)]
+
+        freezer.fetch_klines = fake_klines
+        bars = appender.fetch_crypto_bars("BTCUSDT", "2026-12-21", self.now)
+        self.assertEqual(hosts, [freezer.BINANCE, freezer.BINANCE_SPOT_MIRROR])
+        self.assertEqual([b["ts"] for b in bars], [BAR["ts"]])
+
+    def test_a_real_http_error_is_not_hidden_by_the_mirror(self):
+        hosts = []
+
+        def fake_klines(symbol, **kw):
+            hosts.append(kw.get("base") or freezer.BINANCE)
+            raise self._http_error(400)
+
+        freezer.fetch_klines = fake_klines
+        with self.assertRaises(appender.urllib.error.HTTPError) as ctx:
+            appender.fetch_crypto_bars("NOPE", "2026-12-21", self.now)
+        self.assertEqual(ctx.exception.code, 400)
+        self.assertEqual(hosts, [freezer.BINANCE])
+
+    def test_a_blocked_funding_endpoint_is_an_outage_not_a_missing_print(self):
+        # fetch_funding() would swallow this into {} and the funding gate would
+        # then refuse OMS-1 with "no 00:00 funding print", blaming the data.
+        hits = []
+
+        def blocked(url, timeout=30):
+            hits.append(url)
+            raise self._http_error(451)
+
+        freezer._get = blocked
+        self.assertEqual(freezer.fetch_funding("BTCUSDT"), {})
+        hits.clear()  # the outage claim is about the append's own request
+        with self.assertRaises(appender.FundingUnavailable) as ctx:
+            appender.fetch_funding_map("BTCUSDT", "2026-12-21", self.now)
+        self.assertIn("HTTP 451", str(ctx.exception))
+        # every same-venue host was tried before the season was declared out
+        self.assertEqual([u.split("/")[2] for u in hits],
+                         ["fapi.binance.com", "www.binance.com"])
+
+    def test_a_block_on_one_host_still_yields_the_prints_from_the_next(self):
+        def first_blocked(url, timeout=30):
+            if "fapi.binance.com" in url:
+                raise self._http_error(451)
+            return [{"fundingTime": 1797897600000, "fundingRate": "0.00005"}]
+
+        freezer._get = first_blocked
+        got = appender.fetch_funding_map("BTCUSDT", "2026-12-21", self.now)
+        self.assertEqual(got, {"2026-12-22T00:00:00Z": 0.5})
+
+    def test_a_bad_request_is_not_retried_on_the_next_host(self):
+        hits = []
+
+        def bad(url, timeout=30):
+            hits.append(url)
+            raise self._http_error(400)
+
+        freezer._get = bad
+        with self.assertRaises(appender.urllib.error.HTTPError):
+            appender.fetch_funding_map("NOPE", "2026-12-21", self.now)
+        self.assertEqual(len(hits), 1)
+
+    def test_the_funding_map_is_parsed_into_bps(self):
+        freezer._get = lambda *a, **k: [{"fundingTime": 1798099200001,
+                                         "fundingRate": "0.0001"}]
+        got = appender.fetch_funding_map("BTCUSDT", "2026-12-21", self.now)
+        # 1798099200001 ms -> 2026-12-24T08:00:00Z, and 0.0001 -> 1 bps.
+        self.assertEqual(got, {"2026-12-24T08:00:00Z": 1.0})
+
+
 class CalendarPadTests(unittest.TestCase):
     """The pad rule for a non-crypto season: a weekend or a market holiday only.
 
@@ -475,7 +573,9 @@ class AppendThenFeedTests(unittest.TestCase):
              "exit_rule": {"tp_pct": 50.0, "sl_pct": 50.0, "time_stop_bars": 5}}
 
     def test_the_feed_keeps_the_two_books_apart_and_refuses_to_promote(self):
-        entry = dict(self.ENTRY, submitted_at="2026-12-23T06:00:00Z")
+        # Filed mid-day on 12-22: the 12-23 bar opened after the receipt, so the
+        # entry is in the book even though one forward bar yields no closed trade.
+        entry = dict(self.ENTRY, submitted_at="2026-12-22T12:00:00Z")
         block = self._forward_block([("entries/OMS-1/a/e1.json", entry)])
         self.assertTrue(block["available"])
         self.assertEqual(block["book"], "FORWARD")
@@ -488,12 +588,41 @@ class AppendThenFeedTests(unittest.TestCase):
         for row in block["leaderboard"]:
             self.assertEqual(row["book"], "FORWARD")
 
+    def test_an_entry_filed_after_the_last_bar_is_counted_not_scored(self):
+        # Nothing has printed since the receipt, so the entry cannot have traded
+        # forward yet. It must not appear as a row of zeroes, and the three
+        # forward counts must add up to the entries handed in.
+        entry = dict(self.ENTRY, submitted_at="2026-12-24T06:00:00Z")
+        block = self._forward_block([("entries/OMS-1/a/e1.json", entry)])
+        self.assertEqual(block["entries_no_bars"], 1)
+        self.assertEqual(block["entries_scored"], 0)
+        self.assertEqual(block["leaderboard"], [])
+        self.assertEqual(block["entries_scored"] + block["entries_unsubmitted"]
+                         + block["entries_no_bars"], 1)
+
     def test_an_entry_without_a_receipt_is_counted_and_not_scored(self):
         block = self._forward_block([("entries/nope/never/committed.json",
                                       dict(self.ENTRY))])
         self.assertEqual(block["entries_unsubmitted"], 1)
         self.assertEqual(block["entries_scored"], 0)
         self.assertEqual(block["leaderboard"], [])
+
+    def test_an_unreadable_git_history_says_so_instead_of_blaming_the_entries(self):
+        # A shallow clone yields no receipts at all. Every entry then looks
+        # unsubmitted, which would read as "nobody filed before the bars" - the
+        # note has to name the real cause.
+        self._append()
+        real = feed.receipt_ledger.submitted_at_map
+        feed.receipt_ledger.submitted_at_map = lambda *a, **k: {}
+        self.addCleanup(setattr, feed.receipt_ledger, "submitted_at_map", real)
+        args = type("A", (), {"data_root": self.tmp, "entries_root": "entries"})()
+        comp = {"season": "OMS-1", "opened": "2026-12-22T00:00:00Z",
+                "closes": "2027-01-21T00:00:00Z", "universe": ["BTCUSDT"]}
+        block = feed.build_forward_book(comp, args, self.frozen,
+                                       [("entries/OMS-1/a/e1.json", dict(self.ENTRY))])
+        self.assertEqual(block["entries_unsubmitted"], 1)
+        self.assertTrue(block["note"].startswith("No submission receipt could be read"),
+                        block["note"])
 
     def test_a_missing_manifest_reports_unavailable_without_raising(self):
         args = type("A", (), {"data_root": self.tmp, "entries_root": "entries"})()
