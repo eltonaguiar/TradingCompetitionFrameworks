@@ -1,0 +1,41 @@
+{
+  "entry_id": "sol-carry-cap-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "The three published OMS-1 leaders are all price-based: bullish PEPE mean-reversion and BTC/SOL breakout shorts. This rule is a different payer story entirely - it never looks at price to decide, only at what longs are paying to stay long. SOL's funding print is selective rather than saturated: >=1.0 bp fires on 20.5% of its 200 bars, against 40.5% on PEPEUSDT and 0.0% on WIFUSDT and BONKUSDT, so a reading at the cap is an actual crowding event on this symbol and not a permanent state of the feed. Measured on the snapshot: 21 trades, mean net +36 bp at 1x cost and +26 bp at 2x, win rate 62%, exits {TP 11, SL 7, TIME 3}. The two halves disagree in sign (first -255 bp, second +301 bp), so the whole result rests on the back half and a retirement is a live possibility rather than a formality. It does not clear its own null: the matched-signal null's maximum is +42 bp against the observed +36 bp.",
+    "payer": "Leveraged SOL longs who are paying the venue's funding cap to hold a crowded position - they are the ones handing over carry every eight hours, and the rule sells to them while they are still willing to pay.",
+    "entry_trigger": "Daily `funding_8h_bps` on SOLUSDT at or above 1.0 bp on the closed bar.",
+    "timing": "Signal read on the closed daily bar, entry at the next open, so the funding print used has already been paid at least once and is not a number the rule can front-run.",
+    "invalidation_reason": "a gap through the stop means the crowding already unwound overnight, so the trade is void rather than filled at a price nobody could have got",
+    "exit_logic": "1 ATR target against a 1.5 ATR stop - deliberately asymmetric and tight on the target, because a funding cap is a mean-reverting condition that resolves quickly or not at all; 10-bar time stop to avoid holding a position after the premium has normalised.",
+    "regime": "crowded-long perpetual at the venue funding cap",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "21 trade(s) on the frozen snapshot; mean net +36 bp at 1x cost and +26 bp at 2x cost, win rate 62%; exits {TP 11, SL 7, TIME 3}; largest win +587 bp, largest loss -950 bp; first half -255 bp, second half +301 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +36 bp sits at percentile 4.1 of its own null, whose maximum is +42 bp. The observed value does NOT clear its own null maximum. Only 8 of 197 rotations land within 5 bp of it, so the percentile is a real tail rather than a tie plateau - but a tail that still sits below the null's best rotation is not evidence of edge.",
+    "multiple_testing": "trials_declared=5790 is the whole legal-vocabulary sweep this entry was selected out of: 5742 cells from prior filings plus 48 cells measured this session (29 in an earlier audit pass, 19 more while replacing candidates that fired zero trades). Declaring the sweep rather than this single cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. K=5790 implies an expected maximum |Z| near 3.75, and nothing measured anywhere in that search approaches it. This file claims no edge of any size.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "sol-carry-cap-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

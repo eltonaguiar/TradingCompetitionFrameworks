@@ -1,0 +1,48 @@
+{
+  "entry_id": "btc-breadth-capitulation-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 15,
+    "window": 2
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "The third mechanism is cross-sectional rather than single-name: it buys BTC only when the whole season universe has broken down, using the optional breadth filter to gate an RSI(2) dip. The published leaders trade one symbol in isolation; this one's trigger is a property of the market, and the filter is part of the rule_hash so it cannot be silently dropped. Measured: 12 trades, mean net -91 bp at 1x and -101 bp at 2x, win rate 42%, exits {TP 1, SL 6, TIME 5}. It loses money on the snapshot, sits at percentile 89.8 of its own null whose maximum is +237 bp, and 179 of 197 rotations beat it. This file registers that null result explicitly rather than dropping the cell: a rule that fires 12 times and loses is information, and hiding it would leave the season's breadth hypothesis untested.",
+    "payer": "Panic sellers who liquidate into a market-wide drawdown - the rule is the buyer on the other side of their forced exit, and it pays only if the capitulation is closer to its end than its middle.",
+    "entry_trigger": "BTCUSDT RSI(2) below 15 on the closed bar, AND season breadth (share of the universe trading above its own 20-bar SMA) below 0.25 on the same bar.",
+    "timing": "Both the RSI and the breadth reading are taken from the closed bar and the entry is the next open, so the filter cannot be evaluated with information the bar does not contain.",
+    "invalidation_reason": "a gap through the stop means the drawdown continued before the position existed, so the trade is void rather than filled at a price the market never offered",
+    "exit_logic": "3.0 ATR target against a 1.5 ATR stop - a 2:1 reward:risk is required here because a capitulation bounce has to be caught early to pay for the times it fails; 10-bar time stop because breadth mean-reverts within roughly two weeks in this sample.",
+    "regime": "market-wide risk-off with breadth below 0.25",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "12 trade(s) on the frozen snapshot; mean net -91 bp at 1x cost and -101 bp at 2x cost, win rate 42%; exits {TP 1, SL 6, TIME 5}; largest win +642 bp, largest loss -738 bp; first half +109 bp, second half -292 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net -91 bp sits at percentile 89.8, i.e. worse than 89.8% of random shifts of the same signal, and the null maximum is +237 bp. 179 of 197 rotations beat the observed value. This is a measured negative, reported as one.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. A negative cell still charges N - it is filed because it was evaluated, not because it is expected to pay.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-breadth-capitulation-long",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

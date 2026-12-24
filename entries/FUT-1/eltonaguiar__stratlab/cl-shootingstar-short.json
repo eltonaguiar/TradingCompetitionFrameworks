@@ -1,0 +1,42 @@
+{
+  "entry_id": "cl-shootingstar-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 2.0,
+    "time_stop_bars": 7
+  },
+  "justification": {
+    "why": "An exhaustion-candle mechanism on crude, which no published FUT-1 leader uses. The payer story is distinct from both a breakout continuation and a rates fade: a session that closes far off its high in crude is usually a supply headline that has already been absorbed, and the rule sells the absorption. Measured: 5 trades, mean net +169 bp at 1x and +167 bp at 2x, win rate 40%, exits {TP 2, SL 0, TIME 3}. Five trades cannot resolve anything, and the spread is extreme - largest win +1541 bp against largest loss -1007 bp. It sits at percentile 40.6 of its own null whose maximum is +460 bp, so it does not clear the null either.",
+    "payer": "Headline-driven crude buyers who chase a supply scare to the session high - the rule sells into the last of their bid.",
+    "entry_trigger": "A CDLSHOOTINGSTAR pattern on the closed daily CL_FUT bar (min_count 1).",
+    "timing": "Pattern confirmed on the closed bar, entry at the next open.",
+    "invalidation_reason": "a gap through the stop means the headline flow continued overnight, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2.5 ATR target, 2.0 ATR stop, 7-bar time stop - a headline candle's information decays within days, so a short leash and a wide target is the only shape that pays.",
+    "regime": "post-headline crude volatility",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 trade(s) on the frozen snapshot; mean net +169 bp at 1x cost and +167 bp at 2x cost, win rate 40%; exits {TP 2, SL 0, TIME 3}; largest win +1541 bp, largest loss -1007 bp; first half +267 bp, second half +103 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +169 bp sits at percentile 40.6 of its own null, above the median, and the null maximum is +460 bp, so the observed value does NOT clear it. 114 of 197 rotations land within 5 bp - a tie plateau around the observed value.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. n=5 is far below MIN_RESOLVED=30; the honest state of this entry is INSUFFICIENT_N, and the 2x-cost column is reported because a 1.411 bp round trip is small next to the measured spread but the spread is the risk, not the cost.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "cl-shootingstar-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

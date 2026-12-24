@@ -1,0 +1,41 @@
+{
+  "entry_id": "doge-carry-cap-short",
+  "season": "XM-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "justification": {
+    "why": "XM-1 mixes bonds, ETFs, forex, equities and one memecoin, and the published leaders are all price-pattern rules on the majors. This one is a pure carry mechanism on the single memecoin in the universe, and it is selective rather than saturated: DOGEUSDT's XM-1 funding series covers 66 bars, >=1.0 bp fires on 18.2% of them and the series maximum is exactly 1.0, so a reading at or above 1.0 means the print is pinned at the venue cap. Measured: 5 trades, mean net +773 bp at 1x and +703 bp at 2x, win rate 80%, exits {TP 4, SL 0, TIME 1}. Five trades is far too few to resolve, and the null maximum is +1031 bp - larger than the observed value - so this does not clear its own null either. It is the season's strongest measured cell and it is still only a hypothesis.",
+    "payer": "Leveraged DOGE longs paying the funding cap to hold a memecoin position - the most expensive carry in the season and the least price-anchored holder base, so the premium is the whole reason to be short.",
+    "entry_trigger": "Daily `funding_8h_bps` on DOGEUSDT at or above 1.0 bp on the closed bar.",
+    "timing": "Read on the closed bar, entry at the next open; the cap is a state that persists for hours, so a one-bar delay costs little and removes the look-ahead.",
+    "invalidation_reason": "a gap through the stop means the memecoin rallied through the level overnight, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2.0 ATR target, 1.5 ATR stop, 10-bar time stop - wide enough to survive a memecoin's noise, short enough that the position is not held after funding normalises.",
+    "regime": "memecoin perpetual pinned at the venue funding cap",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "5 trade(s) on the frozen snapshot; mean net +773 bp at 1x cost and +703 bp at 2x cost, win rate 80%; exits {TP 4, SL 0, TIME 1}; largest win +1244 bp, largest loss -258 bp; first half +935 bp, second half +666 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +773 bp sits at percentile 7.6 of its own null, whose maximum is +1031 bp. The observed value does NOT clear its own null maximum - a random shift of the same signal, with no carry information, beat it. 15 of 197 rotations land within 5 bp of it.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 measured this session (including a 4-cell XM-1 probe that found this rule and a 4-cell probe that rejected a GLD overbought short at the 100.0th percentile). K=5790 implies an expected maximum |Z| near 3.75; nothing measured here reaches it. n=5 is far below the scorer's MIN_RESOLVED of 30, so this entry is honestly INSUFFICIENT_N.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "doge-carry-cap-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

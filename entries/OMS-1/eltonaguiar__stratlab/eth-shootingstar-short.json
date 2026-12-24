@@ -1,0 +1,42 @@
+{
+  "entry_id": "eth-shootingstar-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLSHOOTINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 2.0,
+    "time_stop_bars": 7
+  },
+  "justification": {
+    "why": "A second, unrelated payer story: not carry, not a breakout, but the exhaustion of a single session's buying. The published leaders never use a candlestick pattern, so this mechanism is not a parameter variant of any of them. Measured: 8 trades, mean net +180 bp at 1x and +170 bp at 2x, win rate 62%, exits {TP 2, SL 1, TIME 5}. The count is the weakness - 8 trades is well below the 30 the scorer needs to resolve, and the distribution is dominated by one trade: the largest win is +1418 bp against a largest loss of -860 bp, so removing a single observation reverses the sign. It sits at percentile 62.4 of its own null whose maximum is +332 bp, i.e. slightly worse than the median random rotation. Filed as a registered hypothesis, not as a finding.",
+    "payer": "Late momentum buyers who chase a session that closes far off its high - they bought the push and are now holding a position whose immediate reason to exist has gone.",
+    "entry_trigger": "A CDLSHOOTINGSTAR pattern on the closed daily ETHUSDT bar (min_count 1).",
+    "timing": "Pattern confirmed only on the closed bar, entry at the next open; intrabar confirmation would use a bar the rule cannot actually see.",
+    "invalidation_reason": "a stop gap means the rejection candle was already invalidated by the next session's flow, so the trade is void rather than filled at an unattainable price",
+    "exit_logic": "2.5 ATR target, 2.0 ATR stop, 7-bar time stop - a pattern signal decays fast, so the leash is short and the win must come from the immediate follow-through rather than a slow trend.",
+    "regime": "single-session exhaustion inside a crypto uptrend",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "8 trade(s) on the frozen snapshot; mean net +180 bp at 1x cost and +170 bp at 2x cost, win rate 62%; exits {TP 2, SL 1, TIME 5}; largest win +1418 bp, largest loss -860 bp; first half +15 bp, second half +346 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +180 bp sits at percentile 62.4, above the null median, and the null maximum is +332 bp, so the observed value does NOT clear it. 124 of 197 rotations land within 5 bp, which is a tie plateau: this cell is indistinguishable from a random shift of the same pattern.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 measured this session. Nothing in the search clears the K=5790 deflated-Sharpe bar (expected max |Z| near 3.75). n=8 is below the scorer's MIN_RESOLVED of 30, so the honest read of this entry is INSUFFICIENT_N.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "eth-shootingstar-short",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}

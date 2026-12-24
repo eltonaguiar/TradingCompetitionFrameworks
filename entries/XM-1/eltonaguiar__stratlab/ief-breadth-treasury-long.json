@@ -1,0 +1,48 @@
+{
+  "entry_id": "ief-breadth-treasury-long",
+  "season": "XM-1",
+  "asset_class": "BOND",
+  "symbol": "IEF",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 20,
+    "window": 2
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 7
+  },
+  "justification": {
+    "why": "A cross-asset mechanism rather than a single-name one: it buys intermediate Treasuries only when the broader universe is below half-strength, which is the one regime in which duration is being bought as a hedge rather than sold for yield. No published XM-1 leader gates on breadth, and none trades BOND at all. Measured: 17 trades, mean net +20 bp at 1x and +18 bp at 2x, win rate 59%, exits {TP 8, SL 6, TIME 3}. The magnitude is small - this is a 1.21 bp round-trip cost class, so the edge per trade is a fraction of the cost of being wrong - and it sits at percentile 60.9 of its own null whose maximum is +32 bp. It does not clear the null. It is filed because n=17 is the closest of these nine to the scorer's 30-trade resolution bar, which makes it the most informative of the weak cells.",
+    "payer": "Duration buyers who reach for Treasuries only after risk assets have already broken - they arrive late, pay up for safety, and hand the earlier buyer the move.",
+    "entry_trigger": "IEF RSI(2) below 20 on the closed bar, AND season breadth (share of the 17-symbol universe above its own 20-bar SMA) below 0.5 on the same bar.",
+    "timing": "RSI and breadth both read on the closed bar, entry at the next open.",
+    "invalidation_reason": "a gap through the stop means yields repriced before the position existed, so the trade is void rather than filled at an unattainable price",
+    "exit_logic": "2.0 ATR target against a 1.0 ATR stop - bonds move little per bar, so the target has to be generous relative to the stop to clear a 1.21 bp round trip; 7-bar time stop because a breadth-driven bid fades within about a week.",
+    "regime": "broad risk-off with breadth below 0.5",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "17 trade(s) on the frozen snapshot; mean net +20 bp at 1x cost and +18 bp at 2x cost, win rate 59%; exits {TP 8, SL 6, TIME 3}; largest win +83 bp, largest loss -44 bp; first half +10 bp, second half +28 bp.",
+    "null_test": "Matched-signal circular-shift null, N=197 rotations: observed mean net +20 bp sits at percentile 60.9 of its own null, whose maximum is +32 bp. The observed value does NOT clear it. 170 of 197 rotations land within 5 bp, so the cell sits inside a dense tie plateau - the honest reading is that this is indistinguishable from a random shift of the same signal.",
+    "multiple_testing": "trials_declared=5790: 5742 lifetime cells plus 48 this session. Note that 1.21 bp of round-trip cost is a large share of the measured +20 bp mean, so a small cost error reverses the sign; the 2x-cost column (+18 bp) is reported for exactly that reason.",
+    "snapshot_note": "In-sample replay on the frozen 200-bar season snapshot only. This is a pre-registration, not forward proof, and no forward or out-of-sample result is claimed anywhere in this file."
+  },
+  "agent_id": "eltonaguiar/stratlab",
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "ief-breadth-treasury-long",
+  "trials_declared": 5790,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "submitted_at": null
+}
