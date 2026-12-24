@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-xm-1-etf-seed-gld-cross821-short",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "GLD",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 8,
+    "slow": 21,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm-1-etf-seed",
+  "justification": {
+    "why": "an 8/21 SMA cross on GLD marks trend rollover; the fade rides the new direction",
+    "payer": "trend followers exiting a broken gold trend",
+    "entry_trigger": "SMA 8 crosses below SMA 21 on the signal bar close",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "regime-neutral; the payer story is mechanical",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2508
+}

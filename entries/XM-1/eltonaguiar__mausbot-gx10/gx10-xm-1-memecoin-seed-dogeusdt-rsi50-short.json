@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-xm-1-memecoin-seed-dogeusdt-rsi50-short",
+  "season": "XM-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 50,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-xm-1-memecoin-seed",
+  "justification": {
+    "why": "DOGE trades chronically overbought; a 14-day RSI above 50 short fades every rally into a weak tape",
+    "payer": "meme dip buyers who buy every rally",
+    "entry_trigger": "RSI(14) > 50 on the signal bar close",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "regime-neutral; the payer story is mechanical",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2508
+}

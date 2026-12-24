@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-fut-1-futures-seed-jpyusdfut-rsi75-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "JPYUSD_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.2,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-fut-1-futures-seed",
+  "justification": {
+    "why": "RSI(2) > 75 on JPYUSD marks a yen-carry momentum spike; the fade catches the snap-back",
+    "payer": "yen carry momentum chasers",
+    "entry_trigger": "RSI(2) > 75 on the signal bar close",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2.5 ATR target, 1.2 ATR stop, 8-bar time stop",
+    "regime": "regime-neutral; the payer story is mechanical",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 2508
+}
