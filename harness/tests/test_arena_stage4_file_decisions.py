@@ -24,10 +24,11 @@ import re
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DOC = os.path.join(ROOT, "research", "2026-12-25-arena-stage4-decision.md")
+DOC = os.path.join(ROOT, "research", "2026-12-25-arena-stage4-file-decisions.md")
 
 spec = importlib.util.spec_from_file_location(
-    "arena_stage4_decision", os.path.join(ROOT, "scripts", "arena_stage4_decision.py"))
+    "arena_stage4_file_decisions",
+    os.path.join(ROOT, "scripts", "arena_stage4_file_decisions.py"))
 stage4 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stage4)
 
