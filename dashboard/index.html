@@ -85,11 +85,6 @@ tbody tr:hover td{background:#1b222c}
 .prompt-ta{width:100%;min-height:160px;margin-top:8px;background:#0d1117;color:var(--fg);border:1px solid var(--border);
   border-radius:7px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 button.chip:disabled{opacity:.5;cursor:not-allowed}
-/* Digest: generated plain text. pre-wrap keeps a long rule line from widening the page. */
-#digest pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#0d1117;
-  border:1px solid var(--border);border-radius:7px;padding:10px;margin:0;max-width:100%;max-height:440px;overflow:auto;
-  font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
-.digest-note{font-size:12.5px;margin:8px 0}
 footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);padding-top:10px}
 a{color:var(--accent)}
 </style>
@@ -246,19 +241,6 @@ document.getElementById('refresh-btn').addEventListener('click', () => {
     <div id="strat-groups"></div>
   </section>
 
-  <section class="card" id="digest">
-    <h3>Digest &mdash; the top rules per asset class</h3>
-    <div class="muted">The digest is the top rules per asset class with their reasoning, rebuilt on every deploy.</div>
-    <div class="row">
-      <button class="chip" id="digest-copy" title="copy the whole digest text to the clipboard">copy digest</button>
-      <a class="chip" id="digest-raw" href="digest.md" target="_blank" rel="noopener" title="open the raw digest file">open raw digest &nearr;</a>
-      <a class="chip" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
-      <span class="sc-copystat muted" id="digest-status" role="status"></span>
-    </div>
-    <div class="digest-note warn" id="digest-note" style="display:none"></div>
-    <div class="empty" id="digest-missing" style="display:none"></div>
-    <pre id="digest-text" style="display:none"></pre>
-  </section>
 
   <div class="card">
     <h3>Leaderboard <span class="muted" id="lb-count"></span></h3>
@@ -914,80 +896,6 @@ document.getElementById("strat-sort").onchange = e => {
 
 load();
 setInterval(load, 30000);
-</script>
-<script>
-// ---- Digest: the generated prompt, published next to data.json ----
-// Its own block on purpose. If the file is missing (offline, file://, not built
-// yet) this must show a message and leave the rest of the page alone.
-(function () {
-  const pre = document.getElementById("digest-text");
-  const st = document.getElementById("digest-status");
-  const miss = document.getElementById("digest-missing");
-  const note = document.getElementById("digest-note");
-  const btn = document.getElementById("digest-copy");
-  if (!pre || !btn) return;
-  let text = "";
-
-  function setStatus(msg, good) {
-    if (!st) return;
-    st.textContent = msg;
-    st.style.color = good ? "var(--good)" : "var(--bad)";
-  }
-
-  // Trade counts come from the digest text ("n=7" on each rule line), never invented.
-  // Under 30 trades no win rate or DSR is readable, so the ranking is only a lead.
-  function lowNNote(t) {
-    const ns = [];
-    const re = /(?:^|[\s|])n=(\d+)/g;
-    let m;
-    while ((m = re.exec(t))) ns.push(Number(m[1]));
-    if (!ns.length) return "";
-    const top = Math.max.apply(null, ns);
-    if (top >= 30) return "";
-    return "Low trade count: the largest count here is n=" + top
-      + ". Under 30 trades no win rate or DSR is readable, so this ranking is a lead, not proof.";
-  }
-
-  function selectText() {
-    const range = document.createRange();
-    range.selectNodeContents(pre);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    setStatus("clipboard blocked - the text is selected, press Ctrl+C", false);
-  }
-
-  btn.onclick = async () => {
-    if (!text) return;
-    if (typeof copyToClipboard === "function" && await copyToClipboard(text)) {
-      setStatus("copied", true);
-      return;
-    }
-    selectText();
-  };
-
-  fetch("digest.md", {cache: "no-store"})
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.text();
-    })
-    .then(t => {
-      text = t;
-      pre.textContent = t;
-      pre.style.display = "block";
-      const n = lowNNote(t);
-      if (n) {
-        note.textContent = n;
-        note.style.display = "block";
-      }
-    })
-    .catch(() => {
-      miss.textContent = "Digest not built in this copy yet: open the raw digest, or run the digest workflow."
-        + " A deploy builds it.";
-      miss.style.display = "block";
-      btn.disabled = true;
-    });
-})();
 </script>
 </body>
 </html>

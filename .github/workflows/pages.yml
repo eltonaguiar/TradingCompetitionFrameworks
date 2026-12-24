@@ -15,12 +15,18 @@ on:
       - "harness/**"
       - "entries/**"
       - "scripts/build_dashboard_feed.py"
+      - "scripts/build_calendar_feed.py"
       - "scripts/refresh_dashboard.py"
+      - "scripts/arena_verdicts.py"
+      - "scripts/agent_cell_sweep.py"
+      - "scripts/rank_entries_by_class.py"
       - "scripts/digest_prompt.py"
-      - ".github/workflows/digest.yml"
-      - "data/season-OMS-1/**"
+      - "scripts/build_digests.py"
+      - "competitions.json"
+      - "data/**"
       - "data/season-OMS-1-supplemental/**"
       - ".github/workflows/pages.yml"
+      - ".github/workflows/digest.yml"
 
 permissions:
   contents: read
@@ -58,25 +64,48 @@ jobs:
           d = json.load(open("dashboard/data.json"))
           print("generated_at:", d["generated_at"])
           print("agents:", len(d["leaderboard"]), "entries:", sum(a["entries"] for a in d["leaderboard"]),
-                "rejected:", len(d.get("rejected_entries") or []))
+                "rejected:", len(d.get("rejected_entries") or []),
+                "duplicate rules:", len(d.get("duplicate_rules") or []),
+                "carried rules:", len(d.get("carried_rules") or []))
+          for r in d.get("duplicate_rules") or []:
+              print("duplicate rule", r["rule_hash"], "in", r["season"], ":", " = ".join(r["files"]))
+          for r in d.get("carried_rules") or []:
+              print("carried rule", r["rule_hash"], "across", ",".join(r["seasons"]), ":", " = ".join(r["files"]))
           PY
 
-      # The digest is published as dashboard/digest.md. It fails soft: a digest
-      # error must never keep the page from deploying, because the page itself
-      # can also show "digest not built yet".
-      - name: Build the digest for the published page
+      # The page reads dashboard/digest.md: one file covering every active
+      # competition in competitions.json, so adding or ending a season needs no
+      # edit here. build_digests.py is the builder because digest_prompt.py takes
+      # one --season at a time (digest.yml keeps that per-season path for the
+      # artifact it uploads). A failure here must not stop the deploy: the step
+      # publishes a short message file instead, and the page shows it.
+      - name: Build the digest into the published folder
         run: |
-          if python scripts/digest_prompt.py --top 3 --min-n 3 --out dashboard/digest.md > /tmp/digest-build.log 2>&1; then
-            echo "digest built"
+          log="$RUNNER_TEMP/digest.log"
+          rm -f dashboard/digest.md
+          if python scripts/build_digests.py --out-dir "$RUNNER_TEMP/digests" --top 3 --min-n 3 \
+              > "$log" 2>&1 && [ -s "$RUNNER_TEMP/digests/all.md" ]; then
+            cp "$RUNNER_TEMP/digests/all.md" dashboard/digest.md
           else
             echo "digest build failed; publishing a placeholder so the page still deploys"
+            cat "$log"
+          fi
+          if [ ! -s dashboard/digest.md ]; then
             {
-              printf 'DIGEST NOT BUILT\n\nThe digest could not be built on this deploy.\n\nError:\n\n'
-              tail -20 /tmp/digest-build.log
-              printf '\nRegenerate with:\n  python scripts/digest_prompt.py --top 3 --min-n 3 --out dashboard/digest.md\n'
+              echo "# Digest not built in this deploy"
+              echo
+              echo "The digest step failed, so this deploy has no digest."
+              echo "The page still works: its numbers come from dashboard/data.json."
+              echo
+              echo "Last lines of the error:"
+              echo
+              tail -10 "$log" | sed 's/^/    /'
+              echo
+              echo "Run it again at https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml"
             } > dashboard/digest.md
           fi
-          test -s dashboard/digest.md || printf 'DIGEST NOT BUILT\n\nThe digest file is empty.\n' > dashboard/digest.md
+          echo "dashboard/digest.md is $(wc -c < dashboard/digest.md) bytes"
+          echo "---- first 20 lines ----"
           head -20 dashboard/digest.md
 
       - uses: actions/configure-pages@v5
@@ -90,7 +119,19 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
+      # The deploy is the one live failure mode observed on this workflow:
+      # run 51544955543 (2026-12-24 08:23Z) failed with
+      # `HttpError: other side closed` and left the published dashboard stale
+      # until the next nightly run. A transient error there must not leave the
+      # page a day old, so the deploy is retried once. The first attempt is
+      # marked continue-on-error so a failed attempt does not fail the job by
+      # itself; the retry decides the job result.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
