@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "cl-brk5-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 5,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 6
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "cl-brk5-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A five-day low on crude is a supply-shock break, and the cheapest test of whether crude continues or snaps back: +126.0 bp net at 1x cost over 13 trades, 54% win rate, and both halves positive (+209.4 / +54.5 bp). It fails its null maximum (+122.4 bp against an observed +37.6 bp excess) and sits at percentile 14.3, so the honest label is 'not tested', but the net at 2x cost (+124.6 bp) survives the cost stress, which almost nothing else in this set does. The rule accepts CRUDE's contract-roll risk: the CL_FUT bar file holds 9 roll_flag bars and 1 thin_flag bar, and a 5-day-low signal reads high/low across them. Accepted deliberately - the intake check raises it as a warning and the roll jumps are part of what a crude breakout has to survive. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Producers hedging into a break and managed-money longs stopped out below a one-week low; on a thin roll day that flow has no natural buyer.",
+    "entry_trigger": "Close below the minimum low of the prior 5 bars, with no ATR buffer.",
+    "timing": "A breakout is evaluated on the closed bar's close against the prior highs/lows, so the fill can only be the next open.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "1.5 ATR target, 1 ATR stop, 6-bar time stop. Crude breaks either follow through within days or revert, so the leash is short and the stop tight.",
+    "regime": "supply-shock breakdown in crude",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "13 trade(s) on the frozen snapshot; mean net +126.0 bp at 1x cost and +124.6 bp at 2x cost, win rate 54%; mean excess vs buy-and-hold +37.6 bp; clustered t +0.72 over 8 clusters; exits {SL 4, TIME 4, TP 5}; first half +209.4 bp, second half +54.5 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +37.6 bp sits at percentile 14.3 of its own null, whose maximum is +122.4 bp. The observed value does NOT clear its own null maximum. 40 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 89.5 at L=10 and 88.0 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (8 contracts x 2 sides x 3 exits, inside the FUT-1 breakout family). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

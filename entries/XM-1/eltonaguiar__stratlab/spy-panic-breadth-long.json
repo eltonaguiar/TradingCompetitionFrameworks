@@ -1,0 +1,49 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "spy-panic-breadth-long",
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "SPY",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 25,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "spy-panic-breadth-long",
+  "justification": {
+    "why": "The only rule in this set built on the cross-symbol breadth filter, and the only one whose premise is that SPY's own RSI is not the signal - the participation behind the index is. It fires once: SPY RSI(14) is below 25 on three consecutive bars (2026-11-20 to 11-22) and breadth is below 25 percent on all three, so the filter is non-binding here - it removes no bar the RSI alone would not have taken. The single trade enters 2026-11-23 and exits on SL for -298.4 bp net at 1x cost (-305.1 bp at 2x). That is a pre-registration with essentially no measurement behind it, filed as untested rather than withheld: the league's INSUFFICIENT_N state exists for exactly this case, and the honest record of a filter that changes nothing on this season's snapshot is more useful than its absence.",
+    "payer": "Index longs forced out by a broad, correlated drawdown, where the marginal seller is a risk-managed fund cutting exposure on a mandate rather than a discretionary trader choosing a price.",
+    "entry_trigger": "RSI(14) on SPY below 25 on a bar where fewer than 25 percent of the season universe trades above its own 20-day SMA (breadth filter: window 20, op '<', value 0.25).",
+    "timing": "Both the RSI and the breadth reading are taken on the closed signal bar, and entry is the next open. The universe's SMAs are aligned to the target bar by timestamp, never by list index, so a symbol with a shorter history cannot shift breadth or leak a future bar.",
+    "invalidation_reason": "A gap through the stop means the panic had already resolved against the position at the open, so the trade is void rather than filled at a price nobody could get.",
+    "exit_logic": "2.5 ATR target, 1.5 ATR stop, 10-bar time stop. The premise is a panic that mean-reverts inside two weeks; if it has not reverted in ten bars the premise failed, not the timing.",
+    "regime": "broad, correlated drawdown with thin participation",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "pre_registration": {
+    "snapshot_replay": "1 trade on the frozen snapshot: enter 2026-11-23, exit SL, net -298.4 bp at 1x cost and -305.1 bp at 2x cost. With n=1 no clustered t-statistic exists, no first-half/second-half split is meaningful, and the trade is below the league's MIN_RESOLVED=30 floor, so the row displays INSUFFICIENT_N. In-sample replay, not forward proof.",
+    "null_test": "Not computable: the matched-signal circular-shift null guard requires at least 3 trades per rotation and this rule produces 1. No percentile is reported, because a percentile over rotations that mostly produce zero trades would be an artefact of the guard, not a test.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (24 SPY indicator cells). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "filter_binding": "The breadth filter is non-binding on this snapshot: SPY's RSI(14)<25 bars and the universe's breadth<0.25 bars coincide exactly, so the filtered and unfiltered replays produce the identical single trade.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

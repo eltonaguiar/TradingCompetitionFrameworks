@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "btc-carry-050-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-carry-050-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "BTC is the one crypto in this season whose funding print is widely covered and rarely pinned at the cap, so a 0.5 bp reading is a real mid-range crowding signal rather than a saturated one. The rule asks whether a modest, repeated funding premium is enough to sell into; n=22 at 1x cost gives +55.6 bp, but the null maximum is +86.6 bp, so the answer is 'not yet'. It is filed as a pre-registration with an honest bar. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Longs paying a persistent funding premium on the deepest book in the season - they hold because the carry is cheap to them, so the exit pressure is gradual and the fade must survive a slow unwind.",
+    "entry_trigger": "Daily `funding_8h_bps` on BTCUSDT at or above 0.5 bp on the closed bar.",
+    "timing": "Signal read on the closed daily bar, entry at the next open, so the funding print used is one the day has already fully absorbed.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 10-bar time stop - the widest leash in this set, because a mid-range funding premium unwinds slower than a capped one.",
+    "regime": "mild crowded-long perpetual",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "22 trade(s) on the frozen snapshot; mean net +55.6 bp at 1x cost and +45.6 bp at 2x cost, win rate 50%; mean excess vs buy-and-hold +46.6 bp; clustered t +0.95 over 7 clusters; exits {SL 7, TIME 8, TP 7}; first half -154.6 bp, second half +265.7 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +46.6 bp sits at percentile 46.4 of its own null, whose maximum is +86.6 bp. The observed value does NOT clear its own null maximum. 38 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 100.0 at L=10 and 96.0 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (4 crypto symbols x 3 funding thresholds x 3 exits = 36 carry cells, plus a wider carry exit grid scanned while choosing the exit). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

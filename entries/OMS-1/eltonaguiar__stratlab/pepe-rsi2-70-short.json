@@ -1,0 +1,42 @@
+{
+  "agent_id": "eltonaguiar/stratlab",
+  "entry_id": "pepe-rsi2-70-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 70,
+    "window": 2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "pepe-rsi2-70-short",
+  "trials_declared": 5742,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 10 trades in the season window; if fewer than 10 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "PEPE is filed as the family's control on the excess/net disagreement: it has the highest clustered t in the whole five-symbol family (+2.83 over 6 clusters) and a null percentile of 98.5, and it loses money (-99.8 bp at 1x, -169.8 bp at 2x, second half -245.1 bp). Its excess of +102.6 bp is stop placement inside the exit bar, not entry information. Filing it makes that failure visible in the league's own numbers instead of only in this analysis. The measured mean excess and the measured mean net do not agree in sign here: with entry_rule 'next bar open' the entry price cancels algebraically out of excess, so excess measures only stop/target placement against the exit bar's own range and is identically zero for every time-stop exit. Net is the number that pays, and it is the one the kill criterion reads.",
+    "payer": "Chasers of a two-day memecoin spike; in this symbol the volatility is wide enough that a 1 ATR stop sits inside ordinary noise and is hit before any edge can express itself.",
+    "entry_trigger": "RSI(2) on the closed daily bar above 70.",
+    "timing": "A 2-period RSI turns on the last two closes only, so the signal is available on the bar close and the entry is the next open; nothing in the rule reads the entry bar.",
+    "invalidation_reason": "a gap through the stop means the setup was already dead at entry, so the trade is void rather than filled at a price nobody could get",
+    "exit_logic": "1.5 ATR target, 1 ATR stop, 5-bar time stop. Deliberately short-lived: a two-day overbought reading is a two-day event, and memecoin cost (70 bp round trip) makes any longer leash a bet on drift rather than on the signal.",
+    "regime": "short-term overbought memecoin, highest volatility in the family",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "25 trade(s) on the frozen snapshot; mean net -99.8 bp at 1x cost and -169.8 bp at 2x cost, win rate 44%; mean excess vs buy-and-hold +102.6 bp; clustered t +2.83 over 6 clusters; exits {SL 10, TIME 10, TP 5}; first half +57.7 bp, second half -245.1 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, N=196 rotations: observed excess +102.6 bp sits at percentile 98.5 of its own null, whose maximum is +104.3 bp. The observed value does NOT clear its own null maximum. 4 of 196 rotations land within 0.05 bp of it, so the percentile is read as a tie plateau, not a tail. Moving-block bootstrap (R=200, seed 20261224) puts it at percentile 99.0 at L=10 and 95.5 at L=20.",
+    "multiple_testing": "trials_declared=5742 is the whole legal-vocabulary sweep this entry was selected out of, not the entry's own cell count (5 symbols x 3 exits = 15 cells for this exact rule shape, inside the 104-cell memecoin indicator family). Declaring the sweep rather than the cell sets the deflated-Sharpe bar from the search that was actually run, and a declaration can only raise the bar. Nothing measured anywhere in that search reaches it: K=5742 implies an expected maximum |Z| near 3.75 and the best t-statistic found in the entire search is +2.83, most of it attached to a rule that loses money. This file therefore claims no edge of any size; it registers a hypothesis to be settled by forward trades.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}
