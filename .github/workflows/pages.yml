@@ -78,7 +78,21 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
-      - id: deployment
+      # One bounded retry. actions/deploy-pages fails transiently with
+      # "HttpError: other side closed" (run 51544955543, 08:23Z 2026-12-24) and
+      # has no retry of its own, so a blip left the published dashboard stale for
+      # a day. deploy1 may fail without failing the job; deploy2 is the retry and
+      # is the only attempt whose failure turns the run red.
+      - id: deploy1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Settle before the retry
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
