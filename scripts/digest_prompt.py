@@ -18,8 +18,8 @@ rule that differs from "every rule above":
     a 3-trade fluke cannot outrank a 50-trade rule. ``--rank mean`` restores the old
     order.
   - Rules are deduplicated by mechanism: one slot per (symbol, side, mechanism
-    family, time_stop_bars) and one per (agent, hypothesis_id), so a parameter
-    variant does not consume a slot that a different payer story could use.
+    family) and one per (agent, hypothesis_id), so a parameter variant does not
+    consume a slot that a different payer story could use.
   - When a class holds no rule at the proof gate (scoring.MIN_RESOLVED), its leads
     are listed and the class line states how many rules replay and which mechanism
     families they use, instead of "no rule qualified".
@@ -195,7 +195,8 @@ def select_rows(rows, top, min_n, rank="shrunk"):
     a parameter twin of a listed rule never displaces a different mechanism.
 
     PROOF is n >= scoring.MIN_RESOLVED (a win rate or DSR is readable there); LEAD
-    is min_n <= n < MIN_RESOLVED. Each tier is capped at ``top`` rules per call.
+    is min_n <= n < MIN_RESOLVED. ``top`` caps each tier of each class separately,
+    so one busy class cannot spend the whole budget.
     """
     from harness import scoring
     proof_floor = max(min_n, scoring.MIN_RESOLVED)
@@ -473,6 +474,50 @@ def vocabulary_lines(bars=None):
     return lines
 
 
+def funding_line(bars):
+    """Which symbols carry a funding print, read from the bars that replay the rules.
+
+    A carry signal on a symbol whose bars carry no print never fires, so the symbols
+    are listed, not described: competitions.json's prose is not the authority, and
+    quoting it beside the measurement only said the same sentence twice.
+    """
+    carried, unfunded = funding_symbols(bars)
+    if not carried:
+        return "FUNDING: no symbol of this snapshot carries a funding print, so carry never fires."
+    if not unfunded:
+        return "FUNDING: every symbol of this snapshot carries a funding print."
+    return "FUNDING: funding prints on %s; carry never fires on %s." % (
+        " ".join(carried), " ".join(unfunded))
+
+
+def coverage_line(cls, block, min_n):
+    """What a class holds, at the cut the caller asked for.
+
+    A class with 22 replaying rules printed "no rule qualified" when none reached the
+    listing cut, which read as a claim about the class rather than about the cut. The
+    counts come from the replay rows, so the reader can see the size of the book and
+    whether the cut or the season is what emptied the section.
+    """
+    from harness import scoring
+    proof = sum(1 for r in block if r["n"] >= scoring.MIN_RESOLVED)
+    band = sum(1 for r in block if min_n <= r["n"] < scoring.MIN_RESOLVED)
+    text = "%s: %d entries replay here (any n>=1); %d reach PROOF (n>=%d)" % (
+        cls, len(block), proof, scoring.MIN_RESOLVED)
+    if min_n >= scoring.MIN_RESOLVED:
+        # No LEAD band at this cut; still report the band below the gate, or the line
+        # reads as "this class has nothing" when in fact it has plenty under 30 trades.
+        short = sum(1 for r in block if r["n"] >= 3 and r["n"] < scoring.MIN_RESOLVED)
+        if short:
+            return text + "; %d more replay at n>=3, below the gate and not listed here." % short
+        return text + "."
+    return text + " and %d more reach LEAD (n>=%d)." % (band, min_n)
+
+
+def _clause(text):
+    """A kill clause reduced to its words, so punctuation does not defeat a match."""
+    return text.strip().strip(".;,").lower()
+
+
 def _row_block(row, common_kill=None):
     """The lines of one listed rule: the rule, then its logic.
 
@@ -497,7 +542,18 @@ def _row_block(row, common_kill=None):
     if row["payer"]:
         lines.append("      payer: %s" % _short(row["payer"]))
     kill = " ".join(row["kill"].split()) if isinstance(row["kill"], str) else ""
-    if kill and kill != common_kill:
+    # The file-level line already quoted the shared boilerplate verbatim, so only the
+    # clauses this rule adds to it are new information. Comparing clauses, not strings,
+    # is what catches a kill criterion that repeats the boilerplate and then diverges.
+    if kill and common_kill:
+        # Compare clauses without their trailing punctuation: a rule that appends to
+        # the boilerplate repeats the modal clause ending "retired." as "retired;".
+        shared = {_clause(c) for c in common_kill.split(";")}
+        extra = [c for c in (p.strip() for p in kill.split(";")) if _clause(c) not in shared]
+        if extra:
+            added = "; ".join(extra)
+            lines.append("      kill: in addition, %s." % (added[:1].lower() + added[1:]))
+    elif kill:
         lines.append("      kill: %s" % kill)
     return lines
 
@@ -532,7 +588,7 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
         "Justification needs 5 fields: why, payer, entry_trigger, invalidation_reason, exit_logic.",
         "Invalidation may only describe the engine's void:",
         "the entry bar opens past the ATR stop measured from the entry price.",
-        "FUNDING: %s." % competition["funding"],
+        funding_line(bars),
         "",
         "RANKED RULES PER CLASS (snapshot replay at cost of record, not forward performance).",
         "Ranked by score = mean x n/(n+%d), so a %d-trade fluke cannot outrank a long sample;" % (
@@ -562,12 +618,8 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
             kills[modal_kill], sum(kills.values()), modal_kill))
     for cls in classes:
         block = [r for r in rows if r["class"] == cls]
-        proof = sum(1 for r in block if r["n"] >= scoring.MIN_RESOLVED)
-        leads = sum(1 for r in block if min_n <= r["n"] < scoring.MIN_RESOLVED)
         families = Counter(r["mechanism"] for r in block)
-        lines += ["", "%s: %d entries replay here (any n>=1); %d reach PROOF (n>=%d) and %d more"
-                  " reach LEAD (n>=%d)." % (
-                      cls, len(block), proof, scoring.MIN_RESOLVED, leads, min_n)]
+        lines += ["", coverage_line(cls, block, min_n)]
         if families:
             lines.append("  mechanisms already replayed in this class: " + ", ".join(
                 "%s x%d" % (name, count) for name, count in sorted(families.items(),
@@ -576,8 +628,8 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
                          " cheapest place to differ)")
         shown = [r for r in selected if r["class"] == cls]
         if not shown:
-            lines.append("  no entry of this class clears n=%d in this snapshot, so nothing below is a" % min_n)
-            lines.append("  lead: the mechanisms above replayed too few times to read either way.")
+            lines.append("  nothing of this class is listed at --min-n %d, so no rule below is a lead;" % min_n)
+            lines.append("  the mechanisms above are what the class has actually replayed so far.")
             continue
         for tier, header in (("PROOF", "PROOF (readable sample)"),
                              ("LEAD", "LEAD (n < %d, not evidence)" % scoring.MIN_RESOLVED)):
