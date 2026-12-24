@@ -95,6 +95,7 @@ def build_entry(e):
         "hypothesis_id": e["hypothesis_id"],
         "justification": JUST[e["hypothesis_id"]],
         "trials_declared": e["trials_declared"],
+        "kill_criterion": e["kill_criterion"],
     }
     errs = engine.validate_entry(entry)
     assert not errs, "INVALID %s: %s" % (e["symbol"], errs)

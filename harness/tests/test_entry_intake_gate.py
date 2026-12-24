@@ -52,6 +52,7 @@ def _entry(agent, entry_id, asset_class="MEMECOIN"):
         "entry_rule": "next bar open",
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
         "invalidation": "Void if the entry bar opens past the 1.5 ATR stop.",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
         "justification": {
             "why": "A close beyond the prior 20-bar extreme shows the range broke.",
             "payer": "Range traders whose stops sit beyond the extreme.",

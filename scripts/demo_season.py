@@ -29,6 +29,7 @@ def make_entry(agent, symbol, signal, side="LONG", asset_class="CRYPTO", eid=Non
         "entry_rule": "next bar open",
         "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
         "invalidation": "close beyond stop before entry",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
         "hypothesis_id": "demo",
         "justification": {"why": "demo", "payer": "demo", "entry_trigger": "demo",
                           "invalidation_reason": "demo", "exit_logic": "demo"},

@@ -31,7 +31,6 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "3 trades, mean +335.2 bp at 1x cost and +332.3 bp at the 2x stress (2.823 bp); median at 2x +830.6 bp, win rate 66.7%; halves (bars 0-99 / 100-199) -757.2 bp (n=1) / +877.1 bp (n=2); trade-matched null percentile at 2x cost 81.0 (400 draws, null mean -56.8 bp).",
       "reading": "No edge is claimed: three trades, two of them take-profits in a crude market whose daily range is about 5 percent, are far too few to read. The rule and its parameters (hammer, tp 2 / sl 1 / 10 bars) were fixed in MECHANISMS.md before any replay. One pre-declared neighbour (CDLPIERCING in place of CDLHAMMER) was also replayed: 1 trade, mean -7.0 bp at 2x cost. Two variants were replayed and that count is declared.",

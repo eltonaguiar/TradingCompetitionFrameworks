@@ -157,6 +157,7 @@ A valid entry, ready to copy:
   "entry_rule": "next bar open",
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "hypothesis_id": "rsi-oversold-bounce-1",
   "justification": {
     "why": "oversold RSI on the daily session marks forced selling into a bid, not a trend change",

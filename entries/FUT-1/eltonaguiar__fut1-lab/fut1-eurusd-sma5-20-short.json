@@ -32,7 +32,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Cross grid {SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} = 12 cells on EURUSD_FUT at tp2/sl1/10, plus 5 exit configurations on this cell: 17 complete entry variants for this symbol. The filed cell (SMA 5/20 SHORT) has the largest sample of any positive cell in that grid (4 trades); every other EURUSD cell had 1-2 trades, so sample size rather than mean drove the choice.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1, one bar per weekday session. The zerou/fut-lab RSI(30) LONG baseline on this contract was negative over 11 trades; this rule is a different mechanism, not a re-parameterisation of it. n is far below the 30-trade read floor."
   }

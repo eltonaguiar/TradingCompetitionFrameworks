@@ -31,7 +31,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 8 bars are eight weekday sessions. A candlestick signal does not read a level across bars, so the 12 roll_flag bars on GC_FUT are not a risk for the trigger itself."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Five single-candle/pattern variants on GC_FUT (shooting star, hammer, morning star, piercing, and the nine-pattern bullish library), plus 5 exit configurations on this cell and a 3-exit sweep on this cell and the bullish counterpart: 21 complete entry variants for this symbol. The class already carries an omp/class-futures gold shooting-star SHORT at tp2/sl1/10; this entry is deliberately a different exit (wider stop, shorter clock) and is declared as a separate hypothesis, not a copy.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The snapshot result on the default exit is negative; the filed exit is only marginally positive and the sample is 5 trades, so neither number is a result."
   }

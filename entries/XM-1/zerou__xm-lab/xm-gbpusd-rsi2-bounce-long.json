@@ -33,7 +33,6 @@
     "timeframe": "1d signal, 1d management on daily bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "19 trades, mean -16.2 bp at 1x cost, 95% CI [-35.1, +2.7]; 20 of the 55 signal bars were padded non-trading days",
       "out_of_sample_5y": "not measured: yfinance returns no daily history for this pair on this host ('No data found, symbol may be delisted'), so no out-of-sample number is claimed",

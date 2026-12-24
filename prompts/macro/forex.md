@@ -43,6 +43,7 @@ Return a JSON array of forex entry objects, each with:
     "entry_rule": "next bar open",
     "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 20},
     "invalidation": "close below the signal bar low after RSI crosses above 30",
+    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "hypothesis_id": "eur-usd-rsi-fade",
     "justification": {
       "why": "euro sold off during European session; oversold RSI signals retail exhaustion",

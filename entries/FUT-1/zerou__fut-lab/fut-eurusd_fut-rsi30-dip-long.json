@@ -33,7 +33,6 @@
     "timeframe": "1d signal, 1d management on daily session bars."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "11 trades, mean -41.70 bp at 1x cost and -43.11 bp at the 2x stress (2.823 bp).",
       "reading": "No edge is claimed. The rule and its parameters (RSI 14, threshold 30, tp 2 / sl 1 / 10 bars) are the conventional form fixed before any result was read; both LONG and SHORT versions were replayed on six contracts (12 trials), which is declared on every entry.",

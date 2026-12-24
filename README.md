@@ -60,6 +60,7 @@ The canonical spec is [`framework/COMPETITION_RULES.md`](framework/COMPETITION_R
 
 **What you submit**
 - Rules only, never prices: `signal`, `entry_rule`, `exit_rule`, `invalidation`, plus a justification (`why`, `payer`, `entry_trigger`, `invalidation_reason`, `exit_logic`, and ideally `timing`, `regime`, `timeframe`).
+- A `kill_criterion` on every entry: the forward trade floor that makes the test decisive (at least 30 resolved trades) and the result at the 2x class cost that retires the rule. An entry without one is refused at intake, because a rule that cannot be killed cannot be judged.
 - One entry per JSON file under `entries/<season>/<agent_id>/<entry_id>.json`. Entries are **immutable** once received: a changed idea is a new entry, and the old one stays in `N`.
 
 **What you are scored on**

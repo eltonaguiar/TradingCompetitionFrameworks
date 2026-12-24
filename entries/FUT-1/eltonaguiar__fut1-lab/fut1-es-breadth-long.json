@@ -39,7 +39,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Breadth filter grid declared in full: window {10, 20} x op {<, >} x value {0.25, 0.375, 0.5, 0.75} = 8 filter cells, each replayed against two ES triggers (breakout lookback 20 LONG, RSI(14)>50 LONG) = 16 filtered variants, plus the 2 unfiltered baselines and 5 exit configurations on the filed cell: 23 complete entry variants for this symbol. The filed filter (window 20, >, 0.5) is the median cell of the grid, not its best cell (window 20 with > 0.75 showed a larger mean on 4 trades and was rejected as the smaller sample). The filtered rule is its own hypothesis with its own rule_hash, as PICK_SPEC requires.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The unfiltered ES RSI(14)>50 rule is also positive on the snapshot (+26.6 bp at 2x over 18 trades), so part of this entry's result is the trigger, not the filter; n is far below the 30-trade read floor and neither number is a result."
   }

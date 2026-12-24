@@ -125,6 +125,7 @@ A valid entry, ready to copy:
   "entry_rule": "next bar open after signal bar closes",
   "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 10},
   "invalidation": "close below the signal bar low before entry",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
   "hypothesis_id": "rsi-oversold-bounce-1",
   "justification": {
     "why": "oversold RSI on the hourly marks forced selling into a bid, not a trend change",

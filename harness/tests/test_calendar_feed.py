@@ -72,6 +72,7 @@ def _entry(symbol, agent_id, entry_id="e-1"):
         "entry_rule": "next bar open",
         "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 5},
         "invalidation": "Engine void only — the entry bar opens past the 1.0×ATR stop measured from the entry price.",
+        "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
         "hypothesis_id": "h-" + symbol.lower(),
         "justification": {"why": "w", "payer": "p", "entry_trigger": "t",
                           "invalidation_reason": "i", "exit_logic": "x"},

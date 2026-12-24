@@ -31,7 +31,6 @@
     "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "known_before_filing": {
       "in_sample_200_bars": "6 trades, mean +303.85 bp at 1x cost, 95% CI [-61.90, +669.60]; 0 of the signals fired on a padded non-trading day",
       "out_of_sample_5y": "29 trades, mean -31.2 bp at 1x cost, 95% CI [-214.37, 152.02] - under-powered (fewer than 30 trades)",

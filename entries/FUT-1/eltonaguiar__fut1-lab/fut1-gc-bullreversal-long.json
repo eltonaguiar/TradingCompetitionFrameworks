@@ -31,7 +31,6 @@
     "timeframe": "1d signal on daily session bars, 1d management; 8 bars are eight weekday sessions. Candlestick triggers do not read a level across bars, so GC_FUT's 12 roll_flag and 3 thin_flag bars are not a trigger risk."
   },
   "pre_registration": {
-    "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
     "search_declared": "Same 21-variant GC_FUT sweep as fut1-gc-shootingstar-short: five pattern variants, 5 exits on the short cell, a 3-exit sweep on both directions. The three-pattern bullish set was fixed as the mirror of the bearish single-pattern rule, not chosen from the library sweep (the full nine-pattern library was worse on the snapshot, so the narrower set is not the best cell either).",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The snapshot result is negative and is filed as negative: on these 200 sessions gold's bullish reversal bars were followed by more downside than the 1.5 ATR stop could absorb, which is exactly what a 12-16 trade sample of a no-edge rule looks like."
   }
