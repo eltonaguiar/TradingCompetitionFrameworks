@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OMS-1 What-If: Avatar Portfolios vs Passive</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:linear-gradient(180deg,#f5f7fb 0%,#eef1f6 100%);color:#1a1a1a}
+  .wrap{max-width:1200px;margin:0 auto;padding:1.5rem}
+  h1{font-size:1.7rem;margin:0 0 .25rem}
+  .subtitle{color:#555;margin-bottom:1.25rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0 1.5rem}
+  .card{background:#fff;border-radius:14px;padding:1rem 1.1rem;box-shadow:0 6px 18px rgba(0,0,0,.05);border:1px solid #eef0f3}
+  .avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;font-weight:700}
+  .name{font-weight:700;font-size:1.1rem;margin-top:.5rem}
+  .tag{font-size:.78rem;color:#666;margin-top:.1rem}
+  .style{margin-top:.5rem;font-size:.86rem;line-height:1.45;color:#333;background:#f7f8fa;border-radius:8px;padding:.5rem .6rem}
+  .stat{margin-top:.6rem;font-size:.88rem}
+  .stat b{font-variant-numeric:tabular-nums}
+  .good{color:#15803d}
+  .bad{color:#b91c1c}
+  .warn{color:#b45309}
+  canvas{background:#fff;border:1px solid #e5e5e5;border-radius:12px;margin-top:.5rem}
+  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.9rem}
+  th,td{border:1px solid #e0e0e0;padding:.4rem .6rem;text-align:left}
+  th{background:#f4f5f7}
+  .note{background:#fff7e6;border:1px solid #f0c060;padding:.75rem 1rem;border-radius:8px;font-size:.88rem;margin:1rem 0}
+  .foot{font-size:.82rem;color:#666;margin-top:1rem}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>OMS-1 What-If: Avatar Portfolios vs Passive</h1>
+  <div class="subtitle">Five investor personalities, one frozen 200-bar snapshot, paper only.</div>
+
+  <div class="note">
+    <b>What this is:</b> a toy simulator over the frozen OMS-1 snapshot (daily bars, frozen 2026-12-20).
+    Each active avatar runs the same filed picks with a different risk personality. The passive retirement line is a
+    50/50 cash + equal-weight rebalanced coin hold, normalized to $1,000 at the start.
+    <b>What this is not:</b> proof, advice, or a real fund. No money was used. No orders were placed.
+    The active picks are small-sample, partly dead on this window, and memecoin cost in this model is 70 bp per round trip.
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <canvas id="curve" height="400"></canvas>
+  <table id="summary"></table>
+
+  <p class="foot">
+    Chart x-axis: bar index from the first signal-ready bar. Y-axis: account value in dollars, all starting at $1,000.
+    Active portfolios use the harness portfolio model: notional = equity × risk% × conviction, skipped when cash is short
+    or the concurrency cap is hit, with a ruin check at the avatar's drawdown limit.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(async () => {
+  const data = await fetch('data/whif_runs.json').then(r => r.json());
+
+  const avatars = [
+    { label:"Mr Young & Risky — active, 2% risk, no DD limit, 8 concurrent",
+      short:"Mr Young & Risky", color:"#dc2626", emoji:"⚡",
+      personality:"Young, impatient, enjoys big bets and fast action.",
+      style:"2% risk per trade, 8 concurrent positions, 1.5× conviction, no drawdown limit. Loves the active picks and runs all 9 filed entries when available. Willing to let a trade run even when things get ugly.",
+      type:"aggressive active" },
+    { label:"Ms Balanced Trader — active alive5, 1% risk, 50% DD limit",
+      short:"Ms Balanced Trader", color:"#7c3aed", emoji:"⚖️",
+      personality:"Calm, disciplined, trims risk before things get ugly.",
+      style:"1% risk per trade, 5 concurrent positions, flat conviction, stops the show at a 50% drawdown. Runs only the 5 active picks that pass both tests on this window.",
+      type:"balanced active" },
+    { label:"Ms Balanced Trader — active all9, 1% risk, 50% DD limit",
+      short:"Ms Balanced Trader (all 9)", color:"#7c3aed", emoji:"🧪",
+      personality:"Same temperament, but curious enough to throw every filed idea into the book.",
+      style:"1% risk, 5 concurrent, flat conviction, 50% drawdown limit. Runs all 9 filed entries, including the 3 that fail the buy-and-hold test and the one that produced 0 trades.",
+      type:"balanced active, all picks" },
+    { label:"Mr Retirement — active alive5, 0.25% risk, 25% DD limit",
+      short:"Mr Retirement", color:"#0f766e", emoji:"🌿",
+      personality:"Nearing retirement, wants sleep more than fireworks.",
+      style:"0.25% risk per trade, 3 concurrent positions, flat conviction, 25% drawdown limit. Runs only the 5 active picks that pass both tests. Very small bets, very low tolerance for pain.",
+      type:"conservative active" },
+    { label:"Mr Retirement — passive 50/50 cash+coin hold (rebalanced)",
+      short:"Mr Retirement (passive)", color:"#4f46e5", emoji:"🛡️",
+      personality:"Wants a boring, diversified exposure and a big cash cushion.",
+      style:"50% cash, 50% equal-weight rebalanced coin hold across the 8 OMS-1 symbols. No timing, no entries, no exits — just hold and sit on half the money. Normalized to $1,000 at the start.",
+      type:"passive benchmark" }
+  ];
+
+  const cardEl = document.getElementById('cards');
+  avatars.forEach(a => {
+    const found = data.find(r => r.label === a.label);
+    if (!found) return;
+    const retCls = found.final_ret >= 0 ? 'good' : 'bad';
+    const ddCls = found.max_dd > 30 ? 'bad' : (found.max_dd > 10 ? 'warn' : 'good');
+    const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
+    const init = a.short.split(' ').slice(0,2).map(w=>w[0]).join('');
+    cardEl.innerHTML += `
+      <div class="card">
+        <div class="avatar" style="background:${a.color}">${a.emoji}</div>
+        <div class="name">${a.short}</div>
+        <div class="tag">${a.personality}</div>
+        <div class="style"><b>Style:</b> ${a.style}</div>
+        <div class="stat"><b>Final:</b> $${found.final_equity.toFixed(2)} &nbsp; <b class="${retCls}">Return: ${found.final_ret>=0?'+':''}${found.final_ret.toFixed(2)}%</b></div>
+        <div class="stat"><b>Max drawdown:</b> <span class="${ddCls}">${found.max_dd.toFixed(2)}%</span></div>
+        <div class="stat"><b>Trades:</b> ${found.filled==null?'—':found.filled} filled / ${found.skipped==null?'—':found.skipped} skipped &nbsp; <b>${ruinTxt}</b></div>
+      </div>`;
+  });
+
+  const maxLen = Math.max(...data.map(r => r.equity_curve.length));
+  const labels = Array.from({length: maxLen}, (_, i) => i);
+
+  const colorMap={};
+  avatars.forEach(a=>colorMap[a.label]=a.color);
+
+  new Chart(document.getElementById('curve'), {
+    type:'line',
+    data:{
+      labels,
+      datasets: data.map(r => {
+        const curve=r.equity_curve;
+        const padded=new Array(maxLen).fill(null);
+        curve.forEach((v,i)=>padded[i]=v);
+        return {
+          label: colorMap[r.label] ? avatars.find(a=>a.label===r.label).short : r.label,
+          data: padded,
+          borderColor: colorMap[r.label],
+          backgroundColor: colorMap[r.label]+'22',
+          fill:true, tension:0.18, pointRadius:0,
+          borderWidth: r.label.includes('passive') ? 2.4 : 1.8
+        };
+      })
+    },
+    options:{
+      responsive:true,
+      interaction:{mode:'index',intersect:false},
+      scales:{
+        x:{title:{display:true,text:'bar index (from first signal-ready bar)'}},
+        y:{title:{display:true,text:'account value ($)'},beginAtZero:true}
+      },
+      plugins:{
+        tooltip:{
+          callbacks:{
+            label: ctx => {
+              const r=data[ctx.datasetIndex];
+              if(ctx.dataIndex>=r.equity_curve.length) return ctx.dataset.label+': —';
+              return ctx.dataset.label+': $'+r.equity_curve[ctx.dataIndex].toFixed(2);
+            }
+          }
+        },
+        legend:{position:'bottom'}
+      }
+    }
+  });
+
+  const html = data.map(r => {
+    const a=avatars.find(a=>a.label===r.label);
+    const short=a?a.short:r.label;
+    const retCls=r.final_ret>=0?'good':'bad';
+    const ddCls=r.max_dd>30?'bad':(r.max_dd>10?'warn':'good');
+    const retStr=(r.final_ret==null||!isFinite(r.final_ret))?'—':(r.final_ret>=0?'+':'')+r.final_ret.toFixed(2)+'%';
+    const ddStr=(r.max_dd==null||!isFinite(r.max_dd))?'—':r.max_dd.toFixed(2)+'%';
+    const filled=r.filled==null?'—':String(r.filled);
+    const skipped=r.skipped==null?'—':String(r.skipped);
+    const ruin=r.ruin?'<span class="bad">yes</span>':'<span class="good">no</span>';
+    return `<tr>
+      <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colorMap[r.label]};margin-right:6px"></span>${short}</td>
+      <td>${filled}</td><td>${skipped}</td>
+      <td class="${retCls}">${retStr}</td>
+      <td class="${ddCls}">${ddStr}</td>
+      <td>${ruin}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('summary').innerHTML =
+    '<thead><tr><th>avatar</th><th>filled trades</th><th>skipped</th><th>final return</th><th>max drawdown</th><th>ruined</th></tr></thead>' +
+    '<tbody>'+html+'</tbody>';
+})();
+</script>
+</body>
+</html>
