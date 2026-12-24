@@ -58,7 +58,13 @@ jobs:
           d = json.load(open("dashboard/data.json"))
           print("generated_at:", d["generated_at"])
           print("agents:", len(d["leaderboard"]), "entries:", sum(a["entries"] for a in d["leaderboard"]),
-                "rejected:", len(d.get("rejected_entries") or []))
+                "rejected:", len(d.get("rejected_entries") or []),
+                "duplicate rules:", len(d.get("duplicate_rules") or []),
+                "carried rules:", len(d.get("carried_rules") or []))
+          for r in d.get("duplicate_rules") or []:
+              print("duplicate rule", r["rule_hash"], "in", r["season"], ":", " = ".join(r["files"]))
+          for r in d.get("carried_rules") or []:
+              print("carried rule", r["rule_hash"], "across", ",".join(r["seasons"]), ":", " = ".join(r["files"]))
           PY
 
       - uses: actions/configure-pages@v5

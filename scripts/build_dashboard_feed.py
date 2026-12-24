@@ -32,8 +32,12 @@ def load_competitions(root=ROOT):
         return json.load(fh)["active_competitions"]
 
 
-def load_entries(entries_dir, universe=None, bars=None):
+def scan_entries(entries_dir, universe=None, bars=None):
     """entries/<season>/<owner>/<agent>/<entry_id>.json  (owner/agent split on '__').
+
+    Returns ``(items, rejected, warned)`` where ``items`` is ``[(path, entry)]``
+    in walk order: the path is kept so a caller can name the file a duplicate
+    rule was found in.
 
     Pass ``universe`` from the season manifest so symbol and asset-class
     checks run at intake instead of silently scoring zero-trade entries.
@@ -41,9 +45,9 @@ def load_entries(entries_dir, universe=None, bars=None):
     day is checked against its own bar file: that check returns a warning,
     never an error, and a warned entry is accepted and listed under ``warned``.
     """
-    out, rejected, warned = [], [], []
+    items, rejected, warned = [], [], []
     if not os.path.isdir(entries_dir):
-        return out, rejected, warned
+        return items, rejected, warned
     for root, dirs, files in os.walk(entries_dir):
         for f in sorted(files):
             if not f.endswith(".json"):
@@ -64,8 +68,30 @@ def load_entries(entries_dir, universe=None, bars=None):
                 notes = [x for x in findings if engine.is_warning(x)]
                 if notes:
                     warned.append({"file": path, "warnings": notes})
-                out.append(e)
-    return out, rejected, warned
+                items.append((path, e))
+    return items, rejected, warned
+
+
+def load_entries(entries_dir, universe=None, bars=None):
+    """The accepted entry dicts of one season; see ``scan_entries`` for the rest."""
+    items, rejected, warned = scan_entries(entries_dir, universe=universe, bars=bars)
+    return [e for _, e in items], rejected, warned
+
+
+def rules_by_hash(items):
+    """``{rule_hash: [paths]}`` for one season's ``[(path, entry)]``.
+
+    ``engine.rule_hash`` answers "is this the same rule?": it deliberately drops
+    agent_id and entry_id, so one rule filed twice -- by a second agent, or
+    under a second entry_id -- lands in the same group. Two paths in one group
+    inside a single season is a defect: the second file adds no evidence, it
+    re-counts the first rule as a fresh try. The same rule in two different
+    seasons is not (each season is a separate book with its own snapshot).
+    """
+    by_hash = {}
+    for path, e in items:
+        by_hash.setdefault(engine.rule_hash(e), []).append(path)
+    return {h: sorted(paths) for h, paths in by_hash.items()}
 
 
 def days_left(closes, now=None):
@@ -76,7 +102,12 @@ def days_left(closes, now=None):
 
 
 def build_competition(comp, args):
-    """Score one competition; returns (season dict, rejected list, warned list).
+    """Score one competition.
+
+    Returns ``(season dict, rejected, warned, rules_by_hash)``, where
+    ``rules_by_hash`` maps this season's ``rule_hash`` to every accepted file
+    holding it (see ``rules_by_hash``); ``main`` uses it to tell a duplicate
+    inside the season from the same rule carried into another season.
 
     Returns None when its data or entries folder is missing: the competition
     is then left out of the feed rather than built from another one's data.
@@ -98,20 +129,34 @@ def build_competition(comp, args):
     if os.path.exists(manifest_path):
         with open(manifest_path, encoding="utf-8") as fh:
             universe = json.load(fh).get("universe")
-    entries, rejected, warned = load_entries(entries_dir, universe=universe, bars=bars)
+    items, rejected, warned = scan_entries(entries_dir, universe=universe, bars=bars)
+    by_rule = rules_by_hash(items)
+    twins = {h: paths for h, paths in by_rule.items() if len(paths) > 1}
+    for h, paths in sorted(twins.items()):
+        print("warning: duplicate rule %s in %s: %s" % (h, season, " and ".join(paths)),
+              file=sys.stderr)
 
     by_agent = {}
-    for e in entries:
-        by_agent.setdefault(e["agent_id"], []).append(e)
+    for path, e in items:
+        by_agent.setdefault(e["agent_id"], []).append((path, e))
 
     rows = []
-    for agent_id, es in sorted(by_agent.items()):
+    for agent_id, pairs in sorted(by_agent.items()):
+        es = [e for _, e in pairs]
         row = scoring.score_agent(agent_id, es, bars, lambda e: 0)
         trades = scoring.replay_agent(es, bars, lambda e: 0)
         row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
         row["symbols"] = sorted({e["symbol"] for e in es})
         row["classes"] = sorted({e["asset_class"] for e in es})
         row["hypotheses"] = sorted({e.get("hypothesis_id") for e in es if e.get("hypothesis_id")})
+        # The file(s) this agent entered that hold the same rule as a file in the
+        # same season: named on the row, so the dashboard shows the twin rather
+        # than only a season-level count.
+        row["rule_twins"] = [
+            {"file": path, "twins": [other for other in group if other != path]}
+            for path, e in pairs
+            if len(group := twins.get(engine.rule_hash(e), [])) > 1
+        ]
         # Tag the row with the competition it belongs to so no agent is
         # silently merged across competitions once rows share one list.
         row["season"] = season
@@ -139,15 +184,16 @@ def build_competition(comp, args):
         "snapshot_symbols": len(bars),
         "snapshot_bars": sum(len(v) for v in bars.values()),
         "agents_registered": len(by_agent),
-        "entries_total": len(entries),
+        "entries_total": len(items),
         "entries_rejected": len(rejected),
         "entries_warned": len(warned),
+        "entries_duplicate": sum(len(paths) for paths in twins.values()),
         "costs_bp": costs_bp,
         "stress_cost_multiple": 2,
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),
-    }, rejected, warned
+    }, rejected, warned, by_rule
 
 
 def main(argv=None):
@@ -170,14 +216,31 @@ def main(argv=None):
 
     seasons = []
     rejected, warned = [], []
+    rules = {}  # rule_hash -> [(season, path)], every built season
     for comp in competitions:
         built = build_competition(comp, args)
         if built is None:
             continue
-        season, season_rejected, season_warned = built
+        season, season_rejected, season_warned, by_rule = built
         seasons.append(season)
         rejected.extend(season_rejected)
         warned.extend(season_warned)
+        for h, paths in by_rule.items():
+            rules.setdefault(h, []).extend((season["season"], p) for p in paths)
+
+    # The same rule in two different seasons is not a duplicate: each season is
+    # its own book on its own frozen snapshot, so it is reported separately as
+    # carried, not counted against either season.
+    duplicate_rules, carried_rules = [], []
+    for h, members in sorted(rules.items()):
+        if len(members) < 2:
+            continue
+        member_seasons = sorted({s for s, _ in members})
+        files = sorted(p for _, p in members)
+        if len(member_seasons) == 1:
+            duplicate_rules.append({"rule_hash": h, "season": member_seasons[0], "files": files})
+        else:
+            carried_rules.append({"rule_hash": h, "seasons": member_seasons, "files": files})
 
     # Kept at the top level for readers that do not select a competition.
     # Every row carries its ``season`` so agents are never merged across
@@ -195,6 +258,8 @@ def main(argv=None):
         "leaderboard": leaderboard,
         "rejected_entries": rejected,
         "warned_entries": warned,
+        "duplicate_rules": duplicate_rules,
+        "carried_rules": carried_rules,
         "activity": activity,
     }
 
@@ -205,7 +270,12 @@ def main(argv=None):
     print("wrote", out)
     print("competitions:", ", ".join(s["season"] for s in seasons) or "none")
     print("agents:", len(leaderboard), "entries:", sum(s["entries_total"] for s in seasons),
-          "rejected:", len(rejected), "warned:", len(warned))
+          "rejected:", len(rejected), "warned:", len(warned),
+          "duplicate rules:", len(duplicate_rules))
+    for rec in carried_rules:
+        print("note: rule %s is carried across %s: %s" % (
+                  rec["rule_hash"], ", ".join(rec["seasons"]), " and ".join(rec["files"])),
+              file=sys.stderr)
     for s in seasons:
         print("verdicts:", s["season"], s["verdicts"])
 

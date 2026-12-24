@@ -322,6 +322,16 @@ window.renderLeader = function (data) {
     <table><thead><tr><th class="l">file</th><th class="l">warning</th></tr></thead>
       <tbody id="warn-body"></tbody></table>
     <div id="warn-empty" class="empty">None.</div>
+    <h3>Duplicate rules <span class="muted" id="dup-count"></span> <span class="muted">(two accepted files in one
+      season with the same rule hash: the same rule counted twice, so the second file adds a try but no evidence)</span></h3>
+    <table><thead><tr><th class="l">rule hash</th><th class="l">season</th><th class="l">file (and its twin)</th></tr></thead>
+      <tbody id="dup-body"></tbody></table>
+    <div id="dup-empty" class="empty">None.</div>
+    <h3>Rules carried across seasons <span class="muted">(the same rule filed in two seasons; each season is its own
+      book, so this is informational, not a duplicate)</span></h3>
+    <table><thead><tr><th class="l">rule hash</th><th class="l">seasons</th><th class="l">file (and its twin)</th></tr></thead>
+      <tbody id="carried-body"></tbody></table>
+    <div id="carried-empty" class="empty">None.</div>
   </div>
 
   <footer>
@@ -441,6 +451,7 @@ const FIELD_MEANING = {
   "last trade": "Date of the most recent judged trade.",
   "symbols": "Markets the agent traded.",
   "hypotheses": "The ideas the agent tested.",
+  "rule twins": "Accepted files by this agent that hold the same rule (same rule_hash) as another file in the same season. The rule is counted twice, so the twin adds a try but no evidence.",
   "verdict": "Plain-English label - hover the verdict column in the table for the meanings.",
 };
 
@@ -454,6 +465,7 @@ async function load() {
   genEl.title = tcfUi.tip(DATA.generated_at);
   genEl.textContent = tcfUi.ts(DATA.generated_at);
   renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderActivity(); renderRejected();
+  renderDuplicates();
   window.renderLeader(DATA);
   loadPRs();
   loadIssues();
@@ -576,6 +588,7 @@ const SEASON_KPI_HELP = {
   "entries": "Accepted entry files that replay cleanly: schema-valid, symbol in this season's universe, class matching the symbol. Each one is one rule the agent tested.",
   "rejected": "Entry files the harness refused: schema violations, a symbol outside this season's universe, or a class-of-record mismatch. They score nothing until fixed and merged.",
   "roll-warned": "Accepted entries that traded through a roll_flag or thin_flag bar - a contract roll or a session with almost no volume. Accepted, but the fill is less trustworthy than the rest.",
+  "dup rules": "Accepted files that hold the same rule (same rule_hash) as another file in this same season. The rule is counted twice: the twin adds a try but no evidence. Named in the Duplicate rules panel below.",
   "snapshot": "Frozen bars the season is replayed on. 'sym' is how many symbols hold bars; the hover states how many bars that is, and the span of history it covers.",
   "opened": "The date this season opened. Entries merged after it are replayed on the frozen snapshot, not forward.",
 };
@@ -599,6 +612,7 @@ function renderSeasons() {
         ${seasonKpi("entries", s.entries_total)}
         ${seasonKpi("rejected", s.entries_rejected)}
         ${seasonKpi("roll-warned", s.entries_warned || 0)}
+        ${seasonKpi("dup rules", s.entries_duplicate || 0)}
         ${seasonKpi("snapshot", `${s.snapshot_symbols} sym`,
             `${s.snapshot_bars == null ? "" : s.snapshot_bars.toLocaleString() + " bars in total"} across ${s.snapshot_symbols} symbols.`)}
         ${seasonKpi("opened", s.opened ? tcfUi.span(s.opened, SEASON_KPI_HELP["opened"]) : "-")}
@@ -717,7 +731,7 @@ function renderLeaderboard() {
   document.getElementById("lb-empty").style.display = rows.length ? "none" : "";
   document.getElementById("lb-body").innerHTML = rows.map((r, i) => `
     <tr data-i="${i}">
-      <td class="l"><b>${esc(r.agent_id)}</b></td>
+      <td class="l"><b>${esc(r.agent_id)}</b>${dupPill(r)}</td>
       <td class="l muted">${showSeason ? esc(r.season) : ""}</td>
       <td class="l muted">${(r.classes||[]).map(esc).join(", ")}</td>
       <td class="num">${r.n}</td><td class="num">${nCell(r)}</td><td class="num">${r.N_eff_trials}</td>
@@ -748,7 +762,9 @@ function renderLeaderboard() {
         "DSR": r.DSR, "PSR": r.PSR, "sr0": r.sr0, "T used": `${r.t_used} (${r.t_source})`,
         "PBO": r.PBO, "split-half": JSON.stringify(r.split_half),
         "last trade": r.last_trade_ts ? tcfUi.when(r.last_trade_ts) + " (" + r.last_trade_ts + ")" : r.last_trade_ts, "symbols": (r.symbols||[]).map(sym => tcfUi.symbolTooltip(sym) || sym).join(", "),
-        "hypotheses": (r.hypotheses||[]).join(", "), "verdict": r.verdict,
+        "hypotheses": (r.hypotheses||[]).join(", "),
+        "rule twins": (r.rule_twins||[]).map(t => `${t.file} = ${(t.twins||[]).join(", ")}`).join("; "),
+        "verdict": r.verdict,
         "competition": r.season || "",
       };
       d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
@@ -772,6 +788,35 @@ function renderActivity() {
     <td class="l muted">${showSeason ? esc(a.season) : ""}</td>
     <td class="num">${esc(a.n)}</td><td class="l"><span class="pill v-${esc(a.verdict)}" title="${esc(VERDICT_MEANING[a.verdict] || a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join("")
     || `<tr><td colspan="5" class="empty">No activity yet.</td></tr>`;
+}
+
+// ---- Duplicate rules: one rule filed twice inside a season -----------------
+// rule_twins on a row names that agent's own duplicated file and its twin; the
+// season's duplicate_rules list is the complete set, so the panel reads that.
+function dupPill(r) {
+  const twins = (r.rule_twins || []).flatMap(t => t.twins || []);
+  if (!twins.length) return "";
+  const why = `Same rule as another file in ${r.season}: the rule is counted twice, so the twin adds a try but no evidence.`;
+  return ` <span class="pill v-KILLED" title="${esc(why)}">dup rule</span>`;
+}
+
+function renderDuplicates() {
+  const dup = DATA.duplicate_rules || [];
+  const carried = DATA.carried_rules || [];
+  const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = `(${n})`; };
+  setCount("dup-count", dup.length);
+  const body = document.getElementById("dup-body");
+  if (body) body.innerHTML = dup.map(d => `
+    <tr><td class="l num">${esc(d.rule_hash)}</td><td class="l muted">${esc(d.season)}</td>
+    <td class="l muted">${esc((d.files||[]).join(" = "))}</td></tr>`).join("");
+  const dupEmpty = document.getElementById("dup-empty");
+  if (dupEmpty) dupEmpty.style.display = dup.length ? "none" : "";
+  const carriedBody = document.getElementById("carried-body");
+  if (carriedBody) carriedBody.innerHTML = carried.map(d => `
+    <tr><td class="l num">${esc(d.rule_hash)}</td><td class="l muted">${esc((d.seasons||[]).join(", "))}</td>
+    <td class="l muted">${esc((d.files||[]).join(" = "))}</td></tr>`).join("");
+  const carriedEmpty = document.getElementById("carried-empty");
+  if (carriedEmpty) carriedEmpty.style.display = carried.length ? "none" : "";
 }
 
 function renderRejected() {

@@ -261,7 +261,7 @@ def test_feed_builder_counts_a_warned_entry_as_accepted(tmp_path):
 
 
 def test_feed_builder_emits_the_futures_cost_of_record_for_fut1(tmp_path):
-    season, _, _ = _load_feed().build_competition(
+    season, _, _, _ = _load_feed().build_competition(
         {"season": SEASON, "name": "fut", "status": "OPEN", "opened": "2026-12-20T00:00Z",
          "closes": "2027-01-19T00:00Z", "classes": ["FUTURES"], "universe": FUT_UNIVERSE},
         argparse.Namespace(data_root=os.path.join(ROOT, "data"), entries_root=os.path.join(ROOT, "entries")))
