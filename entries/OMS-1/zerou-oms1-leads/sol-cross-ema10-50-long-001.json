@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-sol-cross-ema10-50-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with SOLUSDT buy-and-hold.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if returns correlate > 0.8 with SOLUSDT buy-and-hold.",
   "justification": {
     "why": "Qwen site-review #3. Slow EMA 10/50 cross LONG on SOL captures sustained trend shifts; the existing SOL cross lead is a 9/21 EMA, so speed differs but this is a macro-lead variant. Filed for breadth; fires rarely.",
     "payer": "Late shorts forced to cover on a golden-cross confirmation.",

@@ -9,6 +9,6 @@
   "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 20},
   "invalidation": "void if the entry bar breaches the 1.2 ATR stop before any take-profit touch",
   "hypothesis_id": "ema-cross-trend",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {"why": "Fast 5/20 EMA cross on daily BTC catches early trend shifts.", "payer": "Late trend chasers.", "entry_trigger": "EMA(5) crosses above EMA(20) on signal bar close.", "timing": "Signal on close, entry next open.", "invalidation_reason": "Gap through stop means setup dead.", "exit_logic": "2.5 ATR target, 1.2 ATR stop, 20-bar time stop.", "regime": "trend", "timeframe": "1d signal, 1d management"}
 }

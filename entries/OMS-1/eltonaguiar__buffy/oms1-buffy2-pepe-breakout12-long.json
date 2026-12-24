@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "pepe-12d-breakout",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A close above the prior 12-bar high plus 0.25 ATR on PEPE marks a tight-range breakout in a high-attention memecoin. Mechanism: retail breakout chasers pile in after the high breaks and provide exit liquidity on the pop. Idea from DeepSeek. Cost is 70 bp round trip, so the 3.5 ATR target clears it; the tight 1 ATR stop cuts failures early. Snapshot replay: 4 trade(s) on the frozen snapshot; mean net +794.4 bp at 1x cost and +724.4 bp at 2x cost, win rate 50%; first half n=1 mean +1697.4 bp, second half n=3 mean +493.4 bp; exits {'TP': 2, 'SL': 1, 'TIME': 1}. In-sample replay, not forward proof.",
     "payer": "Retail breakout chasers on PEPE who buy after the 12-bar high break; their late buying is the long's exit liquidity.",

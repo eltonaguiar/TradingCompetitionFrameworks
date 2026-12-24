@@ -9,7 +9,7 @@
   "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 5},
   "invalidation": "void if the next bar opens below the ATR stop (the flush continued overnight and the bounce thesis is dead at entry)",
   "hypothesis_id": "rsi2-oversold-bounce",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A 2-bar RSI below 10 marks short-term capitulation: the last momentum sellers are exhausted and the mean tends to revert. We have seen the exhaustion signal fire in live scanning (RSI2 = 0.0 clusters across BTC/ETH/SOL), so it is worth one forward test on the daily bar.",
     "payer": "Momentum sellers chasing the final leg of a decline and late shorts who enter after the move is done, then get squeezed by the bounce.",

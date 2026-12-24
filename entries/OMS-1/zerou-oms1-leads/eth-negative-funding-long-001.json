@@ -20,7 +20,7 @@
   "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
   "hypothesis_id": "oms1-eth-negative-funding-long",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if live paper n >= 30 and net mean at the class cost of record is <= 0, or at 2x cost is <= 0; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; Kill if snapshot replay yields n = 0; kill if the signal fires on more than 50% of bars (degenerate); kill if returns correlate > 0.8 with ETHUSDT buy-and-hold.",
   "justification": {
     "why": "Qwen site-review #6. ETH LONG carry <= -0.5 is the mirror of the ETH positive-funding SHORT: when shorts pay deep negative funding, the long side collects yield and can profit from a short squeeze. Deep-negative threshold requires >= 0.5 bps of negative funding, which occurs 9 times on ETH in the snapshot.",
     "payer": "Crowded short sellers paying deep negative funding, forced to cover on upward drift.",

@@ -20,7 +20,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "shib-20-55-death-cross",
   "trials_declared": 40,
-  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 30 trades in the season window; if fewer than 30 forward trades resolve, the rule is untested rather than retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "EMA(20) crossing below EMA(55) on SHIB daily marks a slower, more durable distribution phase in the legacy meme. Mechanism: retail holders averaging down through a multi-month top keep supplying the decline. Idea from MiMo. Cost is 70 bp round trip, so the 4 ATR target and 20-bar hold aim for the larger trend leg. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +107.7 bp at 1x cost and +37.7 bp at 2x cost, win rate 50%; first half n=1 mean -1009.3 bp, second half n=1 mean +1224.8 bp; exits {'SL': 1, 'TIME': 1}. In-sample replay, not forward proof.",
     "payer": "Retail holders averaging down on SHIB through a multi-month distribution phase; each failed bounce into the falling 20-day EMA is their buying and the short's entry.",

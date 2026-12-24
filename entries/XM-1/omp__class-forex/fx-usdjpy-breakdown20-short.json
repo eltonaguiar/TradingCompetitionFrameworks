@@ -19,7 +19,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-usdjpy-breakdown-yen-short-unwind-short",
   "trials_declared": 8,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A daily close below the lowest low of the prior 20 bars minus a 0.25 ATR buffer breaks the level under which leveraged yen-shorts keep their stop-losses. The break forces their selling, and the dealers who hold the other side of their knock-out structures sell USDJPY as well. This rule accepts that it traded against the past drift (USDJPY rose over the snapshot) and that its past result is one losing trade; the drift check against an unconditional short is in RESULTS.md.",
     "payer": "Leveraged funds short yen (long USDJPY) on the rate gap, whose stops sit under the recent range lows, and the dealers who must sell USDJPY to re-hedge knock-out structures when a low goes.",

@@ -18,7 +18,7 @@
   },
   "invalidation": "void if the entry bar opens beyond the ATR stop (sl_atr from entry price)",
   "hypothesis_id": "memecoin-crowded-funding-fade",
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "In a muted or risk-off derivatives regime where perpetual funding rarely clears its +1.0 bps baseline clamp, DOGEUSDT reaching >= 1.0 bps marks locally crowded retail long positioning that pays positive carry to shorts and tends to unwind sharply. Revised from an initial > 2.0 bps / stop-entry draft after dry-run revealed the 1.0 bps cap and buy-side-only stop parser.",
     "payer": "Leveraged retail memecoin longs paying baseline-or-higher funding into thin spot demand and unwinding when relief rallies stall",

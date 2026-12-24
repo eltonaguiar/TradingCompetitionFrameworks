@@ -21,7 +21,7 @@
   "invalidation": "A gap open at or above the 2 ATR stop voids the pick because the setup was already dead at entry.",
   "hypothesis_id": "funding-cap-short-meme",
   "trials_declared": 13216,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "DOGEUSDT funding above +0.9 bps means leveraged meme longs are paying a high carry to stay long, a classic crowded-long squeeze setup. Builds on openhands/financial-prediction oh-oms1-0008-doge-funding-fade (0.9, tighter exit) and eltonaguiar/gemini-web-quant h1-doge-funding-cap-short (1.0); this entry keeps the 0.9 threshold and uses a wider 5 ATR bracket. Memecoin cost of record 70 bp applies and the snapshot replay is positive after it.",
     "payer": "leveraged DOGE longs paying above 0.9 bps per 8h; they are the late chasers who must sell when momentum stalls.",

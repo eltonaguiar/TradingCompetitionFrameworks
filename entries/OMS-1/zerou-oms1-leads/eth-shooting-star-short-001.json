@@ -20,7 +20,7 @@
   },
   "invalidation": "Engine void only — the entry bar opens past the 1.5×ATR stop measured from the entry price.",
   "trials_declared": 40,
-  "kill_criterion": "Kill if snapshot n < 3; kill if CDLSHOOTINGSTAR fires on >40% of bars (degenerate); kill if live paper n >= 30 and net mean at the 9.97 bp CRYPTO cost of record <= 0, or at 2x cost is <= 0; kill if average gross excursion over the hold < 9.97 bp round-trip cost; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold or with the ETHUSDT carry SHORT entry.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; kill if CDLSHOOTINGSTAR fires on >40% of bars (degenerate); kill if average gross excursion over the hold < 9.97 bp round-trip cost; kill if returns correlate > 0.8 with ETHUSDT buy-and-hold or with the ETHUSDT carry SHORT entry.",
   "justification": {
     "why": "Candlestick SHORT is a named OMS-1 gap. CDLSHOOTINGSTAR is implemented as body>0 AND upper_shadow >= 2*body AND lower_shadow <= body — a long-upper-shadow rejection bar. Moving the meme shooting-star idea from DOGE (70 bp) to ETH (9.97 bp) keeps the mechanism at 1/7 the cost.",
     "payer": "Trailing FOMO buyers who chased the close and are trapped by the long-upper-shadow rejection; late bulls forced to cover as selling continues.",

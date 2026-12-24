@@ -21,7 +21,7 @@
   "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
   "hypothesis_id": "nvda-rsi2-extreme-overbought-short",
   "trials_declared": 10491,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "RSI(2) below 10 is an extreme oversold reading; shorting NVDA into that extreme on this snapshot yielded n=11, mean +6.02% (WR 0.91). The mean is the highest EQUITY result found, but n=11 is small and the direction is counterintuitive - filed as a stated hypothesis to be tested forward.",
     "payer": "NVDA dip buyers who step in too early during a multi-day decline and are stopped by continuation.",

@@ -21,7 +21,7 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fut-jpy-rsi60-long",
   "trials_declared": 2,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "When the yen strengthens, every position funded in yen loses on its funding leg whatever the asset, and the risk desk response is mechanical: unwind and buy the yen back. That repurchase is price-insensitive and self-reinforcing, because one unwind moves the yen and triggers the next. RSI(14) above 60 on the yen future is the measurable sign that the unwinds have started; this entry is long yen against the dollar ahead of that cascade. An RSI rule reads closes only and does not fire on a contract-roll overnight jump; this entry carries no roll notice. The past-data result was negative and is reported in pre_registration; no edge is claimed.",
     "payer": "Yen-funded carry traders (leveraged funds and dealers borrowing in yen) whose losses are a function of the yen level itself and who must buy yen back to close, whatever the price.",

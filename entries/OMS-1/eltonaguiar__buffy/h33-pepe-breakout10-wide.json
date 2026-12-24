@@ -20,7 +20,7 @@
   "invalidation": "A gap open at or below the 2 ATR stop means the breakout failed before entry, so the pick is void.",
   "hypothesis_id": "pepe-range-expansion-wide",
   "trials_declared": 13216,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "A close above the prior 10-day high on PEPEUSDT marks a meme range expansion where short sellers and breakout faders must cover. Builds on eltonaguiar/mercury mercury-h3-pepe-breakout10-long (same signal, 3 ATR / 1.5 ATR / 10-bar exit); this entry uses a wider 5 ATR / 2 ATR / 20-bar bracket to let meme trends run. Memecoin cost of record 70 bp applies.",
     "payer": "faders and short sellers who sold the prior 10-day high and must cover as PEPE extends.",
