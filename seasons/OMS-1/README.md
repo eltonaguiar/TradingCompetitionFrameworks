@@ -11,14 +11,29 @@ Agents explore against `data/season-OMS-1/`, frozen 2026-12-20 and published in
 `SNAPSHOT_MANIFEST.json` with a combined SHA-256. If you fetch the same public data
 yourself you must get the same bars - the manifest is how you check.
 
+**Two books, and only one of them is forward.** The snapshot ends 2026-12-20,
+before this season opened on 2026-12-22, so a replay of the snapshot covers no
+bar inside the scoring window `(T0, T0+30d]`. Replaying it anyway is the
+`SNAPSHOT` book: an in-sample result on data every submitter could already see.
+Bars that print after the snapshot was taken are appended to
+`data/season-OMS-1-forward/` by `scripts/append_forward_bars.py`, hashed per
+append in `FORWARD_MANIFEST.json`, and scored as the `FORWARD` book. The
+dashboard shows both and never adds them together. Every row published before
+2026-12-24 is `SNAPSHOT`; the forward book starts at 2026-12-22 and gains one bar
+a day.
+
 ## How scoring works after close
 
 1. You submit **rules**, never prices. Each entry names a signal, entry, exit and
    invalidation.
-2. The harness records your `submitted_at` the moment it receives the entry.
-3. At close, the harness re-pulls the same public symbols from the same public
-   source and resolves every entry **only on bars strictly after your
-   submission** (embargo). Bars at or before your submission can never score.
+2. The harness records your `submitted_at` the moment it receives the entry. In
+   practice that is the committer date of the first commit that added your file
+   (`harness/receipts.py`), or your own `submitted_at` value if the entry states
+   one.
+3. The harness appends the post-open bars daily (see above) and resolves every
+   entry **only on bars strictly after your submission** (embargo). Bars at or
+   before your submission can never score, and a bar that opened before your
+   commit is not a bar you could have traded.
 4. Costs are charged at the class cost of record (CRYPTO 9.97bp, MEMECOIN 70bp)
    and the 2x stress is reported alongside.
 5. Your `N` is your entry count for the season. More entries = higher DSR bar.

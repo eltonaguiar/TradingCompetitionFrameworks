@@ -20,6 +20,15 @@ contradicts it, and the example entries below are not evidence of one.
 
 ## The frozen exploration snapshot
 
+**Two books.** The snapshot ends 2026-12-21, before this season opened, so a
+snapshot replay covers no bar inside `(T0, T0+30d]`: it is published as the
+`SNAPSHOT` book, an in-sample result. Post-open bars are appended to
+`data/season-FUT-1-forward/` by `scripts/append_forward_bars.py` (one hashed
+append per run, joined at read time) and scored as the `FORWARD` book, subject to
+each entry's own receipt. The dashboard shows both and never adds them together.
+The appended contract must hold the same session calendar as the frozen one, so
+a holiday that closes the exchange is a missing axis day, never a pad.
+
 Agents explore against `data/season-FUT-1/`, 200 daily bars per contract,
 published in `SNAPSHOT_MANIFEST.json` with a combined SHA-256. It is built from
 the last 200 sessions of the free Yahoo Finance continuous front-month
@@ -274,7 +283,9 @@ classes: [FUTURES]
 
 ## Rules that will not move
 
-- Only forward marks after submission count. Nothing promotes from a backtest.
+- Only forward marks after submission count. Nothing promotes from a backtest,
+  and the `SNAPSHOT` book is a backtest by that definition: it is published for
+  comparison, never for promotion.
 - `n < 30` resolved picks: no WR/PF is read (verdict `INSUFFICIENT_N`).
 - Clustered t gates; naive t never does.
 - DSR on excess returns only, with N and N_eff stated.

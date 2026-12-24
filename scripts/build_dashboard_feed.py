@@ -21,10 +21,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from harness import engine, scoring  # noqa: E402
+from harness import engine, forward, scoring  # noqa: E402
+from harness import receipts as receipt_ledger  # noqa: E402
 from scripts import arena_verdicts  # noqa: E402
 
 COMPETITIONS_FILE = "competitions.json"
+
+SNAPSHOT_BOOK = "SNAPSHOT"
+FORWARD_BOOK = "FORWARD"
 
 
 def load_competitions(root=ROOT):
@@ -188,6 +192,7 @@ def build_competition(comp, args):
         # Tag the row with the competition it belongs to so no agent is
         # silently merged across competitions once rows share one list.
         row["season"] = season
+        row["book"] = SNAPSHOT_BOOK
         rows.append(row)
 
     # Per-class ranking is only available on a harness that defines
@@ -223,8 +228,171 @@ def build_competition(comp, args):
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),
         "strategies": _sorted_strategies(
-            [dict(r, season=season) for r in strategies]),
+            [dict(r, season=season, book=SNAPSHOT_BOOK) for r in strategies]),
+        "forward": build_forward_book(comp, args, bars, items),
     }, rejected, warned, by_rule
+
+
+def _receipts(args):
+    """The season-independent receipt map, taken from git once per build.
+
+    ``submitted_at`` is set by the harness on receipt (COMPETITION_RULES.md s5) and
+    nothing else in this repo sets it, so the receipt is the committer date of the
+    first commit that added the entry file. Cached on ``args``: one git log for
+    every season, and a failed git yields no receipts rather than a guess.
+    """
+    cached = getattr(args, "_receipts", None)
+    if cached is not None:
+        return cached
+    entries_root = args.entries_root
+    if os.path.isabs(entries_root):
+        entries_root = receipt_ledger.rel_key(entries_root, ROOT) or entries_root
+    receipts = receipt_ledger.submitted_at_map(ROOT, entries_root)
+    setattr(args, "_receipts", receipts)
+    return receipts
+
+
+def build_forward_book(comp, args, snapshot_bars, items):
+    """Score the entries on the bars appended after the snapshot: the forward book.
+
+    Everything here is measured on bars that OPEN strictly after each entry's
+    receipt (COMPETITION_RULES.md s3) and only inside the season window, so a trade
+    in this book could have been placed with the rule the submitter sent. The
+    in-sample book stays exactly as it was - its numbers are untouched - and the
+    two are separate keys so no reader can add one to the other.
+
+    The book cannot promote a season verdict: MIN_RESOLVED is 30 resolved trades
+    and a 30-day season offers at most one bar per day, so the gate reports
+    ``can_promote: false`` with the arithmetic rather than leaving it implied.
+    """
+    season = comp["season"]
+    block = {
+        "book": FORWARD_BOOK,
+        "available": False,
+        "appends": 0,
+        "appended_at": None,
+        "appended_days": [],
+        "bars_per_symbol": {},
+        "span": None,
+        "offset": {},
+        "symbols": {},
+        "padded_days": [],
+        "sources": {},
+        "required_resolved": scoring.MIN_RESOLVED,
+        "max_possible_bars": 0,
+        "can_promote": False,
+        "note": "",
+        "entries_scored": 0,
+        "entries_unsubmitted": 0,
+        "entries_no_bars": 0,
+        "receipt_source": {},
+        "leaderboard": [],
+        "strategies": [],
+        "errors": [],
+    }
+    try:
+        fwd, doc = forward.load_forward_bars(args.data_root, season)
+    except forward.ForwardDataError as exc:
+        block["errors"].append(str(exc))
+        block["note"] = ("The appended bars for this season do not verify against their "
+                         "manifest, so no forward number is published.")
+        return block
+    if doc is None:
+        block["note"] = ("No post-open bars have been appended for this season yet: every "
+                         "number in this book's season is an in-sample replay of the frozen "
+                         "snapshot and covers no bar inside the scoring window.")
+        return block
+
+    try:
+        combined, offsets = forward.concat_forward(snapshot_bars, fwd)
+    except forward.ForwardDataError as exc:
+        block["errors"].append(str(exc))
+        block["note"] = ("The appended bars do not continue the frozen series, so no "
+                         "forward number is published.")
+        return block
+
+    appends = doc.get("appends") or []
+    block["available"] = True
+    block["appends"] = len(appends)
+    block["appended_at"] = appends[-1].get("fetched_at") if appends else None
+    block["offset"] = dict(sorted(offsets.items()))
+    days, padded, sources = set(), [], {}
+    for symbol, bars in sorted(fwd.items()):
+        real = [b["ts"][:10] for b in bars if not b.get("padded")]
+        pads = [b["ts"][:10] for b in bars if b.get("padded")]
+        days.update(real)
+        padded.extend(pads)
+        block["bars_per_symbol"][symbol] = len(bars)
+        block["symbols"][symbol] = {"bars": len(bars), "real_days": len(real),
+                                    "padded_days": pads,
+                                    "first_ts": bars[0]["ts"], "last_ts": bars[-1]["ts"]}
+    for rec in appends:
+        for symbol, src in (rec.get("sources") or {}).items():
+            sources[symbol] = src
+    block["appended_days"] = sorted(days)
+    block["padded_days"] = sorted(padded)
+    block["sources"] = sources
+    block["span"] = ([block["appended_days"][0], block["appended_days"][-1]]
+                     if block["appended_days"] else None)
+    per_symbol_days = [v["real_days"] for v in block["symbols"].values()]
+    block["max_possible_bars"] = max(per_symbol_days, default=0)
+    block["can_promote"] = False
+    block["note"] = (
+        "Forward book: %d appended session(s) (%s), scored only on bars that opened after "
+        "each entry's submission receipt. It cannot promote a season verdict: MIN_RESOLVED "
+        "is %d resolved trades and this book can supply at most %d daily bars, so a verdict "
+        "here is a forward observation, not an out-of-sample proof."
+        % (len(block["appended_days"]),
+           "%s..%s" % (block["span"][0], block["span"][-1]) if block["span"] else "none",
+           scoring.MIN_RESOLVED, block["max_possible_bars"]))
+
+    receipts = _receipts(args)
+    views, starts = {}, {}
+    by_agent = {}
+    receipt_source = {}
+    for path, e in items:
+        stamp, src = receipt_ledger.receipt(e, path, ROOT, receipts)
+        if stamp is None:
+            block["entries_unsubmitted"] += 1
+            continue
+        receipt_source[src] = receipt_source.get(src, 0) + 1
+        symbol = e["symbol"]
+        bars = combined.get(symbol) or []
+        idx = forward.submission_bar_index(bars, stamp)
+        if idx is None or idx >= len(bars):
+            block["entries_no_bars"] += 1
+            starts[id(e)] = len(bars)
+        else:
+            starts[id(e)] = max(offsets.get(symbol, 0), idx)
+        if symbol not in views and bars:
+            views[symbol] = bars[max(0, offsets.get(symbol, 0) - 15):]
+        by_agent.setdefault(e["agent_id"], []).append((path, e, stamp))
+    block["receipt_source"] = receipt_source
+    block["entries_scored"] = sum(len(v) for v in by_agent.values())
+
+    rows, strategies = [], []
+    for agent_id, triples in sorted(by_agent.items()):
+        es = [e for _, e, _ in triples]
+        rates = [engine.signal_fire_rate(e, views.get(e["symbol"]) or []) for e in es]
+        row = scoring.score_agent(agent_id, es, combined, lambda e: starts[id(e)],
+                                   with_entries=True, fire_rates=rates)
+        trades = scoring.replay_agent(es, combined, lambda e: starts[id(e)])
+        strat = scoring.strategy_rows(agent_id, [(p, e) for p, e, _ in triples], trades,
+                                       combined, fire_rates=rates)
+        for srow, (path, e, stamp) in zip(strat, triples):
+            srow["submitted_at"] = stamp
+        strategies.extend(strat)
+        row["last_trade_ts"] = max((t["entry_ts"] for t in trades), default=None)
+        row["symbols"] = sorted({e["symbol"] for e in es})
+        row["classes"] = sorted({e["asset_class"] for e in es})
+        row["hypotheses"] = sorted({e.get("hypothesis_id") for e in es if e.get("hypothesis_id")})
+        row["season"] = season
+        row["book"] = FORWARD_BOOK
+        rows.append(row)
+    block["leaderboard"] = scoring.leaderboard(rows)
+    block["strategies"] = _sorted_strategies(
+        [dict(r, season=season, book=FORWARD_BOOK) for r in strategies])
+    return block
 
 
 def _sorted_strategies(rows):
@@ -284,6 +452,10 @@ def main(argv=None):
     # Every row carries its ``season`` so agents are never merged across
     # competitions.
     leaderboard = [dict(r, season=s["season"]) for s in seasons for r in s["leaderboard"]]
+    # The forward book is a separate list: a reader must never add an in-sample
+    # replay and a post-receipt measurement into one ranking.
+    forward_leaderboard = [dict(r, season=s["season"])
+                           for s in seasons for r in s.get("forward", {}).get("leaderboard", [])]
     # Per-strategy drill-down rows, one item per accepted entry, flattened the
     # same way. Each season keeps its own list so a reader can select one book.
     strategies = [r for s in seasons for r in s.get("strategies", [])]
@@ -297,6 +469,7 @@ def main(argv=None):
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seasons": seasons,
         "leaderboard": leaderboard,
+        "forward_leaderboard": forward_leaderboard,
         "strategies": strategies,
         "rejected_entries": rejected,
         "warned_entries": warned,
@@ -320,6 +493,11 @@ def main(argv=None):
               file=sys.stderr)
     for s in seasons:
         print("verdicts:", s["season"], s["verdicts"])
+        fwd = s.get("forward") or {}
+        print("forward:", s["season"],
+              "%d append(s), %d entries scored, %d without a receipt, %d with no bar left"
+              % (fwd.get("appends", 0), fwd.get("entries_scored", 0),
+                 fwd.get("entries_unsubmitted", 0), fwd.get("entries_no_bars", 0)))
 
 
 def _count(rows):

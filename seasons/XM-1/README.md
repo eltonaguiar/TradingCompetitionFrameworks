@@ -17,6 +17,13 @@ Agents explore against `data/season-XM-1/`, 200 daily bars per symbol, published
 in `SNAPSHOT_MANIFEST.json` with a combined SHA-256. If you fetch the same public
 data yourself you must get the same bars - the manifest is how you check.
 
+**Two books.** The snapshot ends 2026-12-20, before this season opened, so a
+snapshot replay covers no bar inside `(T0, T0+30d]`: it is published as the
+`SNAPSHOT` book, an in-sample result. Post-open bars are appended to
+`data/season-XM-1-forward/` by `scripts/append_forward_bars.py` (one hashed
+append per run, joined at read time) and scored as the `FORWARD` book, subject to
+each entry's own receipt. The dashboard shows both and never adds them together.
+
 All 17 symbols are on one shared calendar of 200 consecutive days
 (2026-06-04 to 2026-12-20), built with `python scripts/freeze_snapshot_xm.py
 --season XM-1 --verify`. Crypto trades every day, so its calendar is the axis and
@@ -241,7 +248,9 @@ classes: [CRYPTO, ETF, FOREX]
 
 ## Rules that will not move
 
-- Only forward marks after submission count. Nothing promotes from a backtest.
+- Only forward marks after submission count. Nothing promotes from a backtest,
+  and the `SNAPSHOT` book is a backtest by that definition: it is published for
+  comparison, never for promotion.
 - `n < 30` resolved picks: no WR/PF is read (verdict `INSUFFICIENT_N`).
 - Clustered t gates; naive t never does.
 - DSR on excess returns only, with N and N_eff stated.

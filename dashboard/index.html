@@ -326,6 +326,20 @@ window.renderLeader = function (data) {
     <div id="class-boards-body"></div>
   </div>
 
+  <div class="card" id="forward-book">
+    <h3>Forward book <span class="muted" id="forward-note"></span></h3>
+    <div class="legend">
+      <b>How to read this:</b> the bars that printed <i>after</i> the frozen snapshot was taken,
+      appended by <code>scripts/append_forward_bars.py</code> and hashed per append. A rule is only
+      replayed here on bars that opened after its own submission receipt, so a trade in this book
+      could have been placed with the rule as submitted.
+      <b>This book cannot promote a season verdict</b> &mdash; a 30-day season offers at most one bar
+      per day and a verdict needs 30 resolved trades, so these are forward observations, not proof.
+      The table above stays the in-sample replay of the frozen snapshot; the two are never added together.
+    </div>
+    <div id="forward-cards"></div>
+  </div>
+
   <div class="card">
     <h3>Open PRs <span class="muted" id="pr-count"></span> <span class="pill v-NOT_PROVEN" id="pr-trapped" title="Trapped: the entries exist, but they are only in a pull request that nobody merged. The scoreboard only reads what is merged, so they cannot score yet."></span></h3>
     <div class="muted" id="pr-note">Entries still in an unmerged PR cannot score &mdash; they are trapped until merged.</div>
@@ -532,6 +546,7 @@ const FIELD_MEANING = {
   "hypotheses": "The ideas the agent tested.",
   "rule twins": "Accepted files by this agent that hold the same rule (same rule_hash) as another file in the same season. The rule is counted twice, so the twin adds a try but no evidence.",
   "verdict": "Plain-English label - hover the verdict column in the table for the meanings.",
+  "book": "SNAPSHOT = replayed on the frozen sample the season was built with, so it covers history the submitter could already see. FORWARD = scored only on bars that printed after the snapshot was taken and after this entry's submission receipt.",
   "fire_rate": "Share of the season's bars on which the rules' signals fire, averaged over the rules. 70% or more is EXPOSURE: the rule is on almost all the time, so its result is the asset's drift rather than its timing.",
   "label": "SIGNAL = the rule chooses bars to trade. EXPOSURE = it is on 70%+ of bars, so it tracks the market instead. The label never changes a number on the row.",
   "exposure_entries": "How many of this agent's rules are themselves exposure (fire on 70%+ of bars).",
@@ -546,7 +561,7 @@ async function load() {
   genEl.className = "dt";
   genEl.title = tcfUi.tip(DATA.generated_at);
   genEl.textContent = tcfUi.ts(DATA.generated_at);
-  renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderActivity(); renderRejected();
+  renderSeasons(); renderFilters(); renderLeaderboard(); renderClassBoards(); renderForward(); renderActivity(); renderRejected();
   renderDuplicates();
   renderStrategies();
   window.renderLeader(DATA);
@@ -673,7 +688,7 @@ const SEASON_KPI_HELP = {
   "roll-warned": "Accepted entries that traded through a roll_flag or thin_flag bar - a contract roll or a session with almost no volume. Accepted, but the fill is less trustworthy than the rest.",
   "dup rules": "Accepted files that hold the same rule (same rule_hash) as another file in this same season. The rule is counted twice: the twin adds a try but no evidence. Named in the Duplicate rules panel below.",
   "snapshot": "Frozen bars the season is replayed on. 'sym' is how many symbols hold bars; the hover states how many bars that is, and the span of history it covers.",
-  "opened": "The date this season opened. Entries merged after it are replayed on the frozen snapshot, not forward.",
+  "opened": "The date this season opened. Entries merged after it are replayed on the frozen snapshot - that is the in-sample book above - and separately on the bars appended after the snapshot, the forward book. The two are never added together.",
 };
 
 function seasonKpi(label, value, extra) {
@@ -714,6 +729,7 @@ function renderSeasons() {
     document.querySelectorAll("#season-filter .chip").forEach(x => x.classList.toggle("on", x === b));
     renderLeaderboard();
     renderClassBoards();
+    renderForward();
     renderActivity();
     renderStrategies();
     window.renderLeader(DATA);
@@ -775,6 +791,62 @@ function renderClassBoards() {
     : (state.season ? "" : withBoards.map(([s]) => s.season).join(", "));
 }
 
+// ---- Forward book: bars appended after the frozen snapshot was taken ----
+// season.forward is built by build_forward_book(); its numbers are measured only
+// on bars that opened after each entry's submission receipt, so they are not
+// comparable with the in-sample rows above and are never merged into them.
+function forwardSeasonHtml(s) {
+  const f = s.forward;
+  if (!f) return "";
+  const head = `<h3>${esc(s.season)} <span class="muted">${f.available
+    ? `${f.appends} append(s), ${f.appended_days.length} session(s)`
+    : "no post-open bars"}</span></h3>`;
+  if (!f.available) {
+    return head + `<div class="empty">${esc(f.note || "No forward bars yet.")}</div>`;
+  }
+  const span = f.span ? `${esc(f.span[0])} .. ${esc(f.span[1])}` : "&mdash;";
+  const pads = (f.padded_days || []).length;
+  const meta = `<div class="legend">
+    <b>${esc(f.book)}</b> book &middot; sessions ${span} &middot; latest append
+    ${f.appended_at ? esc(tcfUi.when(f.appended_at)) : "&mdash;"} &middot;
+    ${esc(f.entries_scored)} entry(s) scored, ${esc(f.entries_unsubmitted)} without a receipt,
+    ${esc(f.entries_no_bars)} with no bar left after their receipt &middot;
+    ${pads ? `${pads} padded day(s) on the shared axis (no trade fills on one)` : "no padded days"} &middot;
+    at most ${esc(f.max_possible_bars)} bar(s) per symbol, ${esc(f.required_resolved)} needed for a verdict
+  </div>
+  <div class="muted">${esc(f.note || "")}</div>`;
+  const rows = f.leaderboard || [];
+  if (!rows.length) {
+    return head + meta + `<div class="empty">No entry has both a receipt and a bar after it yet.</div>`;
+  }
+  const showSeason = false;
+  return head + meta + `
+    <table>
+      <thead><tr><th class="l">agent</th><th>n</th><th>exp bps</th><th class="l">verdict</th>
+        <th>fire</th><th class="l">label</th><th class="l">last trade</th></tr></thead>
+      <tbody>${rows.map(r => `
+        <tr>
+          <td class="l"><b>${esc(r.agent_id)}</b></td>
+          <td class="num">${r.n == null ? "&mdash;" : esc(r.n)}</td>
+          <td class="num ${r.expectancy_bps == null ? "muted" : (r.expectancy_bps > 0 ? "good" : "bad")}">${fmt(r.expectancy_bps, 1)}</td>
+          <td class="l"><span class="pill v-${esc(r.verdict)}" title="${esc(verdictTip(r))}">${esc(r.verdict || "&mdash;")}</span></td>
+          <td class="num">${fireCell(r)}</td>
+          <td class="l">${labelPill(r)}</td>
+          <td class="l muted">${r.last_trade_ts ? esc(r.last_trade_ts) : "&mdash;"}</td>
+        </tr>`).join("")}</tbody>
+    </table>`;
+}
+
+function renderForward() {
+  const body = document.getElementById("forward-cards");
+  if (!body) return;
+  const chosen = seasonsFor(state);
+  const html = chosen.map(forwardSeasonHtml).filter(Boolean).join("");
+  body.innerHTML = html || `<div class="empty">No season carries a forward book yet.</div>`;
+  document.getElementById("forward-note").textContent =
+    state.season ? state.season : chosen.map(s => s.season).join(", ");
+}
+
 // ---- Strategies by asset class: one card per entry, click for the full rule ----
 // The feed carries one row per accepted entry (season.strategies): rule text,
 // exits, kill criterion, justification and that entry's own replay numbers.
@@ -823,7 +895,8 @@ function strategyPrompt(r) {
     `Exit logic: ${j.exit_logic || "-"}`,
     `Regime: ${j.regime || "-"} | Timeframe: ${j.timeframe || "-"}`,
     ``,
-    `Snapshot replay (in-sample on frozen bars, not forward performance): n=${r.n}, mean net ${r.mean_net_bps == null ? "NO_DATA" : r.mean_net_bps} bps at 1x cost, ${r.mean_net_bps_2x == null ? "NO_DATA" : r.mean_net_bps_2x} bps at 2x cost, WR ${r.WR == null ? "NO_DATA" : (100 * r.WR).toFixed(1) + "%"}, exits ${JSON.stringify(r.exits || {})}, verdict ${r.verdict}.`,
+    `SNAPSHOT book (in-sample replay of the frozen bars - the submitter could see all of it, so this is not forward performance): n=${r.n}, mean net ${r.mean_net_bps == null ? "NO_DATA" : r.mean_net_bps} bps at 1x cost, ${r.mean_net_bps_2x == null ? "NO_DATA" : r.mean_net_bps_2x} bps at 2x cost, WR ${r.WR == null ? "NO_DATA" : (100 * r.WR).toFixed(1) + "%"}, exits ${JSON.stringify(r.exits || {})}, verdict ${r.verdict}.`,
+    `FORWARD book: see the Forward book panel. It scores the same entries on bars that printed after their submission receipt and cannot promote this verdict.`,
     `Fire rate: ${r.fire_rate == null ? "NO_DATA" : (100 * r.fire_rate).toFixed(1) + "%"} (${r.label || "NO_DATA"}). Trials declared: ${r.trials_declared ?? "-"}.`,
     `Arena sweep verdict: ${r.arena_verdict ? `${r.arena_verdict} — ${r.arena_reason || ""} [mechanism: ${r.arena_family || "-"}; external evidence: ${r.arena_evidence_verdict || "NO EVIDENCE"}${r.arena_evidence_url ? " " + r.arena_evidence_url : ""}]` : "not swept (outside the five agent ids in scripts/agent_cell_sweep.py)"}.`,
     `Under 30 resolved trades no win rate, profit factor or DSR is readable (INSUFFICIENT_N).`,
@@ -1077,6 +1150,7 @@ function renderLeaderboard() {
         "verdict": r.verdict,
         "fire_rate": r.fire_rate == null ? null : (100 * r.fire_rate).toFixed(1) + "%",
         "label": r.label, "exposure_entries": r.exposure_entries,
+        "book": r.book,
         "competition": r.season || "",
       };
       d.querySelector("td").innerHTML = "<dl>" + Object.entries(kv).map(([k,v]) =>
