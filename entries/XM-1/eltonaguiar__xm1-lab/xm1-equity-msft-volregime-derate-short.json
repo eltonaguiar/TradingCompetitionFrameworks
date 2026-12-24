@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/xm1-lab",
+  "entry_id": "xm1-equity-msft-volregime-derate-short",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": ">",
+    "value": 11.0,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "xm1-volregime-mechanical-degross",
+  "trials_declared": 1849,
+  "trials_scope": "1849 configurations replayed in this lab, counted once each after de-duplication (enumerated by trial_union() in build_entries.py and executed end-to-end by trials_audit.py). By symbol: TLT 152, IEF 52, GC=F 48, GLD 66, SPY 246, QQQ 178, MSFT 35, NVDA 43, AAPL 16, BTCUSDT 198, ETHUSDT 228, SOLUSDT 192, DOGEUSDT 66, EURUSD 133, GBPUSD 98, USDJPY 98. By trigger: 793 breakouts, 514 EMA crosses, 446 indicator cells (RSI/ATR thresholds and the always-on SMA gate), 96 funding-carry cells, of which 452 are filter-bearing (the breadth grid declared for entry 4). The 20 digest rows of REPORT.md \u00a74 are not in this count: replaying someone else's filed rule is verification, not a trial. This entry's own leg is the 94 EQUITY cells: 56 breakouts, 38 indicator cells. Nothing else is dropped from the count because a variant looked bad.",
+  "kill_criterion": "Kill if n = 0 on the snapshot; kill if ATR(14) > 11 fires on more than 25% of bars (it fires on 19.5% now, so this is a live tripwire rather than a formality); kill if live paper n >= 25 and mean net at 12.07 bp is <= 0; kill if every trade falls inside one calendar month, which would mean the rule is a single episode rather than a regime.",
+  "justification": {
+    "why": "When a mega-cap's realized range jumps, the marginal holder stops being a stock picker and becomes a volatility-target or risk-parity sleeve whose position size is a function of measured volatility: a higher ATR forces a mechanical cut in exposure regardless of fundamentals, and that sale is price-insensitive and spread over several sessions. The trigger is volatility itself, not a price level, a cross or an oversold reading, so the payer is a formula rather than a chart watcher. Every EQUITY row in the digest is single-name reversal, so this is the only mechanical-deleveraging entry in the class.",
+    "payer": "Volatility-target and risk-parity sleeves that must shrink MSFT weight as measured ATR rises, plus option market makers short gamma who hedge by selling the stock into the same expansion. Both are formula-driven and indifferent to the entry price, which is what makes the flow one-directional for a few bars.",
+    "entry_trigger": "ATR(14) on MSFT closes above 11.0 on the signal bar; entry at the next bar open. Threshold placement is stated plainly: this snapshot's ATR(14) runs 6.12 to 13.11 with a median of 8.57, and 21% of defined readings clear 11.0, so the rule is a top-quintile volatility state rather than a permanent short.",
+    "timing": "signal is read on the closed bar; the order fills at the next bar's open, so there is no same-bar look-ahead and no fill on a padded or thin bar",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+    "exit_logic": "Take profit 2.5 x ATR(14), stop 1.5 x ATR(14), 15-bar time stop. The bracket is wider than the level-break family because a volatility regime moves slower and lumpier, and a 1 ATR stop would sit inside the noise it is trying to trade.",
+    "regime": "high-volatility de-rating",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}

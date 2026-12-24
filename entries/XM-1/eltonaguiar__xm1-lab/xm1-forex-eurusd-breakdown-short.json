@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/xm1-lab",
+  "entry_id": "xm1-forex-eurusd-breakdown-short",
+  "season": "XM-1",
+  "asset_class": "FOREX",
+  "symbol": "EURUSD",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "xm1-fx-range-floor-break",
+  "trials_declared": 1849,
+  "trials_scope": "1849 configurations replayed in this lab, counted once each after de-duplication (enumerated by trial_union() in build_entries.py and executed end-to-end by trials_audit.py). By symbol: TLT 152, IEF 52, GC=F 48, GLD 66, SPY 246, QQQ 178, MSFT 35, NVDA 43, AAPL 16, BTCUSDT 198, ETHUSDT 228, SOLUSDT 192, DOGEUSDT 66, EURUSD 133, GBPUSD 98, USDJPY 98. By trigger: 793 breakouts, 514 EMA crosses, 446 indicator cells (RSI/ATR thresholds and the always-on SMA gate), 96 funding-carry cells, of which 452 are filter-bearing (the breadth grid declared for entry 4). The 20 digest rows of REPORT.md \u00a74 are not in this count: replaying someone else's filed rule is verification, not a trial. This entry's own leg is the 329 forex cells: 89 breakouts, 240 EMA crosses. Nothing else is dropped from the count because a variant looked bad.",
+  "kill_criterion": "Kill if n = 0 on the snapshot; kill if the trigger fires on more than 50% of bars; kill if live paper n >= 25 and mean net at 7.533 bp is <= 0; kill if the average hold falls below 2 bars, which would mean the exit, not the break, is producing the result.",
+  "justification": {
+    "why": "EURUSD spends long stretches inside a narrow range and then resolves; losing the 10-bar floor is the first objective evidence that the range is resolving lower, and a symmetric 1.5/1.5 bracket with a 15-bar stop lets that resolution run without needing a precise target. The digest contains no EURUSD entry at all (its FOREX rows are GBPUSD long, USDJPY long and GBPUSD short), so this covers the pair the 7.533 bp FX cost of record was actually measured on, using a level break rather than a cross or an oversold fade.",
+    "payer": "Range sellers who fade every probe of the floor and get run over when it breaks, plus the stops and barrier hedges clustered under the round levels that form the floor. Their covering is the bid a short sells into on the way down; exporter hedging bids arrive too slowly to defend the level.",
+    "entry_trigger": "EURUSD closes below the lowest low of the prior 10 bars; entry at the next bar open.",
+    "timing": "signal is read on the closed bar; the order fills at the next bar's open, so there is no same-bar look-ahead and no fill on a padded or thin bar",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+    "exit_logic": "Take profit 1.5 x ATR(14), stop 1.5 x ATR(14), 15-bar time stop. The bracket is symmetric so a false break costs one ATR rather than two.",
+    "regime": "range resolution into trend",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}
