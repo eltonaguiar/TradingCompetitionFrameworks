@@ -1,0 +1,90 @@
+name: forward-bars
+
+# Appends the bars that print AFTER a season's frozen snapshot was taken.
+#
+# Why this exists: data/season-<SEASON>/ is immutable (COMPETITION_RULES.md s10),
+# so freeze_snapshot.py refuses to extend it, and the season's scoring window
+# (T0, T0+30d] therefore had no bars at all - every published number was an
+# in-sample replay of the frozen sample. This job writes the post-open bars to
+# data/season-<SEASON>-forward/ instead, one hashed chunk per run, joined at read
+# time by harness/forward.py. Each run also proves the previous chunks still hash
+# to what the manifest says (--verify) before it adds anything.
+#
+# Runs before the nightly pages build, which picks the new bars up from data/**.
+# Deliberately NOT [skip ci]: this commit adds measurements the dashboard reports,
+# and pages.yml must rebuild the feed to show them.
+
+on:
+  schedule:
+    - cron: "37 6 * * *"        # 06:37 UTC daily, ahead of the 08:23 pages build
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Gate and print, write nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forward-bars
+  cancel-in-progress: false
+
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Harness self-test (forward pipeline only)
+        run: |
+          pip install --quiet pytest
+          python -m pytest harness/tests/test_forward_bars.py -q
+
+      - name: Verify the appends already recorded
+        run: |
+          python scripts/append_forward_bars.py --all --verify
+
+      - name: Append the bars that printed since the last run
+        if: ${{ !inputs.dry_run }}
+        run: |
+          python scripts/append_forward_bars.py --all
+
+      - name: Dry run (no writes)
+        if: ${{ inputs.dry_run }}
+        run: |
+          python scripts/append_forward_bars.py --all --dry-run
+
+      - name: Commit the appended chunks
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "forward-bars bot"
+          git config user.email "forward-bars@users.noreply.github.com"
+          git add data/season-*-forward
+          if git diff --cached --quiet; then
+            echo "no new bars - nothing to commit"
+            exit 0
+          fi
+          # Name the seasons and days in the message so the dashboard's history
+          # shows what each commit measured without opening the diff.
+          summary=$(python - <<'PY'
+          import glob, json, os
+          parts = []
+          for path in sorted(glob.glob("data/season-*-forward/FORWARD_MANIFEST.json")):
+              season = os.path.basename(os.path.dirname(path)).split("-forward")[0]
+              doc = json.load(open(path, encoding="utf-8"))
+              appends = doc.get("appends") or []
+              if not appends:
+                  continue
+              last = appends[-1]
+              parts.append("%s %s..%s" % (season, last["window"]["from"], last["window"]["to"]))
+          print("; ".join(parts) or "no appends")
+          PY
+          )
+          git commit -m "data: append post-open bars ($summary)"
+          git push

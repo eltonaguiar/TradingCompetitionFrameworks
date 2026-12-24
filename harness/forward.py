@@ -1,0 +1,221 @@
+"""Forward bars: post-open bars appended beside an immutable frozen snapshot.
+
+A season's snapshot under data/season-<SEASON>/ is immutable (freeze_snapshot.py
+refuses to overwrite a manifest, COMPETITION_RULES.md s10). Bars that print after
+the snapshot was taken therefore cannot go into it: they live in a sibling
+directory, data/season-<SEASON>-forward/, in one chunk per append, and are joined
+here at read time - the same shape harness/funding.py already uses for the
+supplemental funding series.
+
+Each append is its own directory with its own hashes, and the manifest hashes the
+append list: appending a new day never rewrites a byte that an earlier leaderboard
+was computed against, and anyone holding the frozen snapshot can check that the
+forward bars added since are exactly the ones recorded.
+
+Layout:
+
+  data/season-OMS-1-forward/
+    FORWARD_MANIFEST.json          season, snapshot hash, appends[] (hashed)
+    appends/20261224T090000Z/BTCUSDT.json
+    appends/20261225T090000Z/BTCUSDT.json
+
+Nothing here writes: scripts/append_forward_bars.py is the only writer, and it
+refuses to change a recorded append.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+
+FORWARD_SUFFIX = "-forward"
+MANIFEST_NAME = "FORWARD_MANIFEST.json"
+APPENDS_DIR = "appends"
+SNAPSHOT_MANIFEST = "SNAPSHOT_MANIFEST.json"
+
+
+class ForwardDataError(ValueError):
+    """The forward directory disagrees with its own manifest, or with the snapshot."""
+
+
+def forward_dir(data_root, season):
+    return os.path.join(data_root, "season-" + season + FORWARD_SUFFIX)
+
+
+def manifest_path(data_root, season):
+    return os.path.join(forward_dir(data_root, season), MANIFEST_NAME)
+
+
+def file_hash(path):
+    """SHA-256 of the file as committed: LF bytes, whatever the checkout's endings.
+
+    The writer emits LF (see freeze_snapshot_fut.dump), and every other hash in
+    this repo is taken over those bytes, so CRLF is normalised away first.
+    """
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def combine_hash(pairs):
+    """SHA-256 over sorted (name, hash) pairs, the recipe freeze_snapshot.py uses.
+
+    Reimplemented rather than imported: harness/ must not depend on scripts/.
+    Same bytes in, same digest out - verified in harness/tests/test_forward_bars.py.
+    """
+    h = hashlib.sha256()
+    for name, fhash in sorted(pairs):
+        h.update(name.encode())
+        h.update(fhash.encode())
+    return h.hexdigest()
+
+
+def load_manifest(data_root, season):
+    """The forward manifest, or None when the season has no appended bars yet."""
+    path = manifest_path(data_root, season)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def snapshot_manifest(data_root, season):
+    """The frozen snapshot's manifest (bar files are named by its ``universe``)."""
+    path = os.path.join(data_root, "season-" + season, SNAPSHOT_MANIFEST)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def verify_manifest(data_root, season):
+    """(ok, errors) for the forward directory against its own record.
+
+    Re-hashes every appended file on disk - a recorded hash is never trusted -
+    recomputes each append's combined hash and the appends hash, and checks the
+    snapshot it was built on is still the snapshot on disk. Empty errors = ok.
+    """
+    errors = []
+    doc = load_manifest(data_root, season)
+    if doc is None:
+        return True, []
+    if doc.get("season") != season:
+        errors.append("manifest names season %r, not %r" % (doc.get("season"), season))
+    snap = snapshot_manifest(data_root, season)
+    if snap is None:
+        errors.append("no %s beside the frozen season" % SNAPSHOT_MANIFEST)
+    elif doc.get("snapshot_combined_sha256") != snap.get("combined_sha256"):
+        errors.append("append chain was built on snapshot %s, frozen season is %s" % (
+            doc.get("snapshot_combined_sha256"), snap.get("combined_sha256")))
+    root = forward_dir(data_root, season)
+    ids = [a.get("append_id") for a in doc.get("appends") or []]
+    if ids != sorted(ids):
+        errors.append("appends are not in append_id order: %s" % ", ".join(map(str, ids)))
+    if len(set(ids)) != len(ids):
+        errors.append("duplicate append_id in the manifest")
+    for rec in doc.get("appends") or []:
+        aid = rec.get("append_id")
+        hashes = []
+        for symbol, rel in sorted((rec.get("files") or {}).items()):
+            path = os.path.join(root, rel)
+            if not os.path.exists(path):
+                errors.append("%s/%s: MISSING" % (aid, symbol))
+                continue
+            actual = file_hash(path)
+            recorded = (rec.get("file_sha256") or {}).get(symbol)
+            if actual != recorded:
+                errors.append("%s/%s: hash %s != recorded %s" % (aid, symbol, actual, recorded))
+            hashes.append((symbol, actual))
+        if combine_hash(hashes) != rec.get("combined_sha256"):
+            errors.append("%s: combined hash %s != recorded %s" % (
+                aid, combine_hash(hashes), rec.get("combined_sha256")))
+    if combine_hash([(a["append_id"], a.get("combined_sha256") or "")
+                     for a in doc.get("appends") or []]) != doc.get("appends_sha256"):
+        errors.append("appends_sha256 does not cover the recorded appends")
+    return not errors, errors
+
+
+def load_forward_bars(data_root, season):
+    """(bars per symbol, manifest) for the appended bars, chronological.
+
+    Every appends/<id>/<SYMBOL>.json in manifest order, concatenated. A missing
+    file or a hash that no longer matches raises ForwardDataError: a forward
+    book built on bars nobody can check is not a forward book.
+
+    Padded bars (XM-1 restates a market that had no session onto the shared axis)
+    are returned as stored; harness.engine.replay never fills on one.
+    """
+    doc = load_manifest(data_root, season)
+    if doc is None:
+        return {}, None
+    ok, errors = verify_manifest(data_root, season)
+    if not ok:
+        raise ForwardDataError("; ".join(errors[:5]))
+    root = forward_dir(data_root, season)
+    out = {}
+    for rec in doc.get("appends") or []:
+        for symbol, rel in sorted((rec.get("files") or {}).items()):
+            with open(os.path.join(root, rel), encoding="utf-8") as fh:
+                bars = json.load(fh)
+            if not isinstance(bars, list) or not bars:
+                raise ForwardDataError("%s/%s is not a non-empty bar list" % (
+                    rec.get("append_id"), symbol))
+            out.setdefault(symbol, []).extend(bars)
+    for symbol, bars in out.items():
+        stamps = [b.get("ts") for b in bars]
+        if any(a >= b for a, b in zip(stamps, stamps[1:])):
+            raise ForwardDataError("%s: appended bars are not in strictly increasing ts order"
+                                   % symbol)
+    return out, doc
+
+
+def concat_forward(frozen, forward):
+    """(combined bars per symbol, offsets) - frozen first, appends after.
+
+    ``offsets[symbol]`` is the index of the first appended bar in the combined
+    series: the place a rule may start reading without touching snapshot bars.
+    A symbol with forward bars but no frozen bars is an error (an append is a
+    continuation, never a new series), and so is an append that does not start
+    strictly after the frozen tail.
+    """
+    combined, offsets = {}, {}
+    for symbol, bars in frozen.items():
+        extra = forward.get(symbol) or []
+        offsets[symbol] = len(bars)
+        combined[symbol] = list(bars) + list(extra)
+    stray = sorted(set(forward) - set(frozen))
+    if stray:
+        raise ForwardDataError("appended bars for %s, which the frozen snapshot does not hold"
+                               % ", ".join(stray))
+    for symbol, extra in forward.items():
+        if not extra:
+            continue
+        last_frozen = frozen[symbol][-1]["ts"] if frozen[symbol] else None
+        if last_frozen is not None and not extra[0]["ts"] > last_frozen:
+            raise ForwardDataError("%s: first appended bar %s does not follow the frozen tail %s"
+                                   % (symbol, extra[0]["ts"], last_frozen))
+    return combined, offsets
+
+
+def submission_bar_index(bars, submitted_at):
+    """Index of the first bar that OPENS at or after ``submitted_at``.
+
+    COMPETITION_RULES.md s3 makes the embargo "strictly after submission": a rule
+    may not see the bar that was already printing when it arrived. Bars carry
+    their open time, so the first bar with ``ts >= submitted_at`` is the first one
+    that started after receipt.
+
+    ``None`` when no receipt is known (the rule is not scored forward at all),
+    and ``len(bars)`` when no bar opens that late (nothing is left to trade).
+    """
+    if not submitted_at:
+        return None
+    for i, bar in enumerate(bars):
+        if bar.get("ts", "") >= submitted_at:
+            return i
+    return len(bars)
+
+
+def axis_end_day(bars_by_symbol):
+    """The last day any symbol's series covers, ``YYYY-MM-DD``; None when empty."""
+    days = [b[-1]["ts"][:10] for b in bars_by_symbol.values() if b]
+    return max(days) if days else None

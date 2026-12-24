@@ -39,13 +39,21 @@ def _get(url, timeout=30):
         return json.loads(r.read())
 
 
-def fetch_klines(symbol, interval="1d", limit=500, end_time_ms=None):
-    """Fetch real OHLCV bars from Binance's public endpoint."""
+def fetch_klines(symbol, interval="1d", limit=500, end_time_ms=None,
+                 start_time_ms=None):
+    """Fetch real OHLCV bars from Binance's public endpoint.
+
+    ``start_time_ms`` is optional and used only by the forward-bar append
+    (scripts/append_forward_bars.py), which asks for the window it does not hold
+    yet; the snapshot builders pass no window and get the same request as before.
+    """
     if interval not in INTERVALS:
         raise ValueError("interval must be one of %s" % sorted(INTERVALS))
     url = "%s?symbol=%s&interval=%s&limit=%d" % (BINANCE, symbol, interval, limit)
     if end_time_ms:
         url += "&endTime=%d" % end_time_ms
+    if start_time_ms:
+        url += "&startTime=%d" % start_time_ms
     raw = _get(url)
     bars = []
     for k in raw:
@@ -67,10 +75,20 @@ def fetch_klines(symbol, interval="1d", limit=500, end_time_ms=None):
     return bars
 
 
-def fetch_funding(symbol, limit=200):
-    """Perp funding rates (bps per 8h), when the symbol has a perp market."""
+def fetch_funding(symbol, limit=200, since_ms=None, until_ms=None):
+    """Perp funding rates (bps per 8h), when the symbol has a perp market.
+
+    ``since_ms`` / ``until_ms`` narrow the window; the forward-bar append needs a
+    window because the newest ``limit`` prints only reach back three days at 8h.
+    Without them the request is the one the snapshot builders always made.
+    """
     try:
-        raw = _get("%s?symbol=%s&limit=%d" % (BINANCE_FUNDING, symbol, limit))
+        url = "%s?symbol=%s&limit=%d" % (BINANCE_FUNDING, symbol, limit)
+        if since_ms:
+            url += "&startTime=%d" % since_ms
+        if until_ms:
+            url += "&endTime=%d" % until_ms
+        raw = _get(url)
         out = {}
         for r in raw:
             ts = dt.datetime.fromtimestamp(int(r["fundingTime"]) / 1000,
