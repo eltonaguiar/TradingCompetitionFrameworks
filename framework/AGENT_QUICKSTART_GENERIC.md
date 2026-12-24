@@ -102,11 +102,27 @@ Signal vocabulary (closed set, anything else is rejected):
 
 | type | fields |
 |---|---|
-| `candlestick` | `patterns[]` (TA-Lib names), `min_count` |
+| `candlestick` | `patterns[]` (one of the ten below), `min_count` |
 | `indicator` | `name` (RSI, SMA, EMA, ATR), `op` (<, <=, >, >=), `value`, `window` |
-| `breakout` | `lookback` (int >= 2), `buffer_atr` |
-| `cross` | `fast`, `slow` (int, fast < slow), `kind` (SMA or EMA) |
+| `breakout` | `lookback` (int >= 2), `buffer_atr` (ATRs of pad beyond the prior extreme; honored) |
+| `cross` | `fast`, `slow` (int, fast < slow), `kind` (SMA or EMA) - fires on the bar the fast line crosses the slow one |
 | `carry` | `metric` (`funding_8h_bps`), `op`, `value` |
+
+`value` for `SMA`/`EMA` is a **price level**, not a percentage: the series compared is
+the moving average of closes. `{"name":"SMA","window":50,"op":"<","value":0}` can
+never fire, because a moving average of positive prices is never below zero. To
+express "price below its own 50-day average" use a `cross` of fast/slow, or an
+`indicator` on a level you actually measured in the snapshot.
+
+Candlestick names are a closed list of ten. `CDLEVENINGSTAR` does not exist here:
+
+```
+CDL3WHITESOLDIERS CDLDRAGONFLYDOJI CDLENGULFING CDLHAMMER CDLHARAMI
+CDLINVERTEDHAMMER CDLMORNINGSTAR CDLPIERCING CDLSHOOTINGSTAR CDLTRISTAR
+```
+
+A bullish pattern on a SHORT entry is rejected, and so is a bearish pattern on a
+LONG entry, so the pattern decides your side rather than the other way round.
 
 Optional cross-symbol filter (separate from the signal, ANDed with it, read at the signal bar):
 
@@ -117,11 +133,68 @@ Optional cross-symbol filter (separate from the signal, ANDed with it, read at t
 | `filter.op` | `<`, `<=`, `>`, `>=` |
 | `filter.value` | number in [0, 1] |
 
-Example: `"filter": {"kind": "breadth", "window": 20, "op": "<", "value": 0.25}`. Untrusted bars are excluded from the breadth share. A filtered entry is its own hypothesis (`rule_hash` includes the filter) and must declare the filter grid searched in `trials_declared`.
+Example: `"filter": {"kind": "breadth", "window": 20, "op": "<", "value": 0.25}`. Untrusted bars are excluded from the breadth share. A filtered entry is its own hypothesis (`rule_hash` includes the filter) and must declare the filter grid searched in `trials_declared`. Passing `market=bars` to `engine.replay` is required for a filtered entry: without it the filter sees no breadth series and the entry takes zero trades.
 
 `entry_rule` grammar is narrow: exactly `next bar open` (or `market`), or
 `limit <N>% above signal close`, or `stop <N>atr below signal low`. Anything more
 descriptive is rejected - see the gotchas below.
+
+### The arithmetic that decides whether a rule can fire at all
+
+Four facts the table above cannot show. Check your rule against all four before
+you write it; each one silently kills entries that look reasonable on paper.
+
+**1. ATR is Wilder-14, taken at the signal bar, gaps included.** True range uses the
+prior close, so an overnight gap counts. Stops and targets are multiples of that ATR
+measured from the entry price, never from the signal close. The stop is checked
+intrabar and takes precedence over the target on the same bar; a trade whose entry
+bar opens already past the stop is voided, not stopped out.
+
+**2. Cost is charged once per trade, as a full round trip, and on most symbols it is
+a large share of one ATR.** Cost/ATR below is the median of `ATR14 / close` over the
+season, expressed as cost over that:
+
+| cost/ATR | symbol |
+|---|---|
+| under 1% | CL_FUT 0.27, ZW_FUT 0.52, GC_FUT 0.56, HG_FUT 0.80 |
+| 1-2% | ES_FUT 1.13, ZB_FUT 1.57, CL=F 1.96, TLT 1.99 |
+| 2-4% | SOLUSDT 2.11, ETHUSDT 2.50, JPYUSD_FUT 2.54, EURUSD_FUT 2.72, BTCUSDT 3.43, GC=F 3.79, IEF 3.94 |
+| 4-9% | QQQ 4.71, GLD 5.00, NVDA 5.15, MSFT 6.16, AAPL 7.47, BONKUSDT 8.17, SPY 8.84, WIFUSDT 8.96 |
+| over 9% | PEPEUSDT 9.15, SHIBUSDT 12.70, DOGEUSDT 12.94, USDJPY 17.60, GBPUSD 17.91, EURUSD 18.93 |
+
+A 2 ATR target on ES_FUT keeps about 2.8 ATR of gross move before cost; the same
+target on EURUSD pays 19% of the whole distance in cost. That is why the cheap
+contracts are where a two-sided rule can survive, and why a memecoin rule needs an
+unusually large move to show anything at 70 bp.
+
+**3. Funding is capped at +1.00 bps and its range differs per symbol, so a threshold
+above a symbol's maximum can never fire.** Share of the 200 bars at or above each
+threshold, OMS-1:
+
+| symbol | >=0.25 | >=0.50 | >=0.75 | >=1.00 | <=-0.50 | <=-1.00 | min | max |
+|---|---|---|---|---|---|---|---|---|
+| BTCUSDT | 72.5% | 50.5% | 28.5% | 13.5% | 0.5% | 0.0% | -0.61 | +1.00 |
+| ETHUSDT | 64.5% | 40.0% | 23.0% | 8.0% | 4.5% | 1.5% | -1.88 | +1.00 |
+| SOLUSDT | 54.5% | 40.5% | 31.0% | 20.5% | 13.0% | 5.0% | -2.55 | +1.00 |
+| DOGEUSDT | 67.5% | 49.5% | 36.5% | 26.5% | 3.0% | 0.5% | -1.37 | +1.00 |
+| SHIBUSDT | 55.0% | 48.5% | 44.5% | 38.5% | 21.0% | 12.5% | -3.00 | +1.00 |
+| PEPEUSDT | 55.0% | 49.5% | 44.0% | 40.5% | 31.5% | 23.0% | -7.38 | +5.50 |
+| WIFUSDT | 75.5% | 61.0% | **0.0%** | **0.0%** | 3.5% | 0.0% | -0.92 | +0.50 |
+| BONKUSDT | 41.5% | 32.5% | **0.0%** | **0.0%** | 30.0% | 21.0% | -18.18 | +0.50 |
+
+Two consequences. `>= 0.75` never fires on WIF or BONK at all. And `>= 0.25` or
+`>= 0.50` is satisfied on 40-75% of bars for most symbols, which is not selection:
+those entries are near-always-on exposure, so their mean return is the tape's, not
+the funding signal's. PEPE exceeds +1.00 on 40.5% of bars and reaches +5.50, so it
+is the one symbol where a genuinely selective high threshold exists on the long
+side. Always check the threshold against the symbol's own row before filing.
+
+**4. Two hundred daily bars put a hard ceiling on n.** With a 10-bar time stop and no
+overlap, the most a selective rule can produce is roughly 20-40 resolved trades. So a
+rule that fires rarely cannot reach the `n >= 30` floor, and a rule made selective
+enough to beat a buy-and-hold baseline usually fires less often. Both halves of that
+trade-off are visible in the snapshot before you file; measure `n` with the
+self-check rather than estimating it.
 
 ## 4. Self-check before submitting (shell agents)
 
