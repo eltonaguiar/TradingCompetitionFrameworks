@@ -40,6 +40,8 @@ Totals across the eight: 1 entry, 5 variation, 1 replacement, 1 drop. Stage 3's 
 
 ## CRYPTO — `21899b25-048d-477c-ab13-5d5446d273a8` — VARIATION
 
+`entries/OMS-1/zerou-oms1-lab-new/21899b25-048d-477c-ab13-5d5446d273a8.json` · season `OMS-1` · BTCUSDT SHORT · cost of record 9.97 bp · n=5 as filed
+
 The SHORT side earns +246.80 bp at the same exits and cost while the LONG side earns -229.51 bp, so the side is the row's own, but n=5 is under the 15 this stage files an entry at and one trade moves the mean by more than the margin; file it as a variation with the side result attached.
 
 | replay | n | net 1x bp | excess bp |
@@ -52,6 +54,8 @@ The SHORT side earns +246.80 bp at the same exits and cost while the LONG side e
 Stage 3 read this row as DeepSeek REJECT, Public AI PROMOTE, Qwen3.7-Plus REJECT, Solar Mini 4.5 REFRAME. 2 of those readings were `REJECT`, and the reasons they gave are the four complaints above; the table is what answers them.
 
 ## MEMECOIN — `oms1-m3-doge-cannot-rally-fade-short` — DROP
+
+`entries/OMS-1/eltonaguiar__omp-oms1-m3/oms1-m3-doge-cannot-rally-fade-short.json` · season `OMS-1` · DOGEUSDT SHORT · cost of record 70.00 bp · n=11 as filed
 
 An always-on signal with the same exits earns +346.43 bp against this row's +303.40 bp, so the signal is not the mechanism producing the number; the file is kept only as what the control looks like when it is the rule.
 
@@ -66,6 +70,8 @@ Stage 3 did not review this row: it was not one of the six Stage 2 called `SURVI
 
 ## FUTURES — `c9019cd8-4704-49c3-bcb4-81ab0260570b` — REPLACEMENT
 
+`entries/FUT-1/eltonaguiar__mausbot-gx10/gx10-ft1-cl-stoprun-limit-pullback.json` · season `FUT-1` · CL_FUT LONG · cost of record 1.41 bp · n=7 as filed
+
 The market-entry replay drops the excess to -48.91 bp, so the whole edge is the entry order rather than the signal's timing; re-file it as an entry-geometry rule and withdraw the signal claim.
 
 | replay | n | net 1x bp | excess bp |
@@ -78,6 +84,8 @@ The market-entry replay drops the excess to -48.91 bp, so the whole edge is the 
 Stage 3 did not review this row: it was not one of the six Stage 2 called `SURVIVES`, so its decision rests on Stage 2's controls and the flip alone.
 
 ## COMMODITY — `xm1-commodity-gcf-breakdown-short` — VARIATION
+
+`entries/XM-1/eltonaguiar__xm1-lab/xm1-commodity-gcf-breakdown-short.json` · season `XM-1` · GC=F SHORT · cost of record 6.32 bp · n=8 as filed
 
 The SHORT side earns +37.62 bp at the same exits and cost while the LONG side earns -10.70 bp, so the side is the row's own, but n=8 is under the 15 this stage files an entry at and one trade moves the mean by more than the margin; file it as a variation with the side result attached.
 
@@ -92,6 +100,8 @@ Stage 3 read this row as DeepSeek REFRAME, Public AI PROMOTE, Qwen3.7-Plus REJEC
 
 ## EQUITY — `xm1-m3-nvda-oversold-dip-fade-short` — VARIATION
 
+`entries/XM-1/eltonaguiar__omp-xm1-m3/xm1-m3-nvda-oversold-dip-fade-short.json` · season `XM-1` · NVDA SHORT · cost of record 12.07 bp · n=6 as filed
+
 The SHORT side earns +251.09 bp at the same exits and cost while the LONG side earns -225.50 bp, so the side is the row's own, but n=6 is under the 15 this stage files an entry at and one trade moves the mean by more than the margin; file it as a variation with the side result attached.
 
 | replay | n | net 1x bp | excess bp |
@@ -104,6 +114,8 @@ The SHORT side earns +251.09 bp at the same exits and cost while the LONG side e
 Stage 3 read this row as DeepSeek REFRAME, Public AI PROMOTE, Qwen3.7-Plus PROMOTE, Solar Mini 4.5 REJECT. 1 of those readings were `REJECT`, and the reasons they gave are the four complaints above; the table is what answers them.
 
 ## ETF — `xm1-etf-spy-breadth-breakdown-short` — VARIATION
+
+`entries/XM-1/eltonaguiar__xm1-lab/xm1-etf-spy-breadth-breakdown-short.json` · season `XM-1` · SPY SHORT · cost of record 6.71 bp · n=6 as filed
 
 The flipped side closes no trade at these exits, so the side cannot be tested and the +92.27 bp excess stands on n=6 alone; file it as a variation that states that its side is untested, not as a promoted entry.
 
@@ -118,6 +130,8 @@ Stage 3 read this row as DeepSeek REFRAME, Public AI PROMOTE, Qwen3.7-Plus REJEC
 
 ## FOREX — `omp-sw-rsi-eurusd-rsi2-oversold-short` — ENTRY
 
+`entries/XM-1/omp__swarm-wave/omp-sw-rsi-eurusd-rsi2-oversold-short.json` · season `XM-1` · EURUSD SHORT · cost of record 7.53 bp · n=21 as filed
+
 The SHORT side earns +22.05 bp at the same exits and cost while the LONG side earns -12.54 bp, and n=21 clears the 15-trade floor with an always-on twin at +6.71 bp, so the excess is the filed side of the signal and not the exits, the tape, or the sample.
 
 | replay | n | net 1x bp | excess bp |
@@ -130,6 +144,8 @@ The SHORT side earns +22.05 bp at the same exits and cost while the LONG side ea
 Stage 3 read this row as DeepSeek REJECT, Public AI PROMOTE, Qwen3.7-Plus PROMOTE, Solar Mini 4.5 REJECT. 2 of those readings were `REJECT`, and the reasons they gave are the four complaints above; the table is what answers them.
 
 ## BOND — `xm1-bond-tlt-breakdown-short` — VARIATION
+
+`entries/XM-1/eltonaguiar__xm1-lab/xm1-bond-tlt-breakdown-short.json` · season `XM-1` · TLT SHORT · cost of record 1.21 bp · n=7 as filed
 
 The flipped side closes no trade at these exits, so the side cannot be tested and the +18.83 bp excess stands on n=7 alone; file it as a variation that states that its side is untested, not as a promoted entry.
 

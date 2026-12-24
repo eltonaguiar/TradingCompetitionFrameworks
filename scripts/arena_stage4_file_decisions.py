@@ -241,6 +241,9 @@ def render(named):
     for item in named:
         row = item["row"]
         add("## %s — `%s` — %s\n" % (row["class"], row["entry_id"], item["decision"]))
+        add("`%s` · season `%s` · %s %s · cost of record %.2f bp · n=%d as filed\n" % (
+            row["path"], row["season"], row["symbol"], row["side"],
+            row["cost_bp"], row["base"]["n"]))
         add("%s.\n" % (item["reason"][0].upper() + item["reason"][1:]))
         add("| replay | n | net 1x bp | excess bp |")
         add("|---|---:|---:|---:|")

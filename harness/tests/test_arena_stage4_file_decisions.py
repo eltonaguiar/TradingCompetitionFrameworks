@@ -126,6 +126,10 @@ def test_the_document_quotes_every_decision(named):
         text = fh.read()
     for item in named:
         assert "**%s**" % item["decision"] in text, item["row"]["class"]
+        # The card asks for a decision sentence per idea; a sentence a reader cannot act on
+        # because the file it names is missing would satisfy the letter and not the ask.
+        assert "`%s` · season `%s`" % (item["row"]["path"], item["row"]["season"]) in text, (
+            item["row"]["class"])
         if item["flip"] is None:
             assert "| flipped side (%s) | 0 | — | — |" % (
                 "LONG" if item["row"]["side"] == "SHORT" else "SHORT") in text
