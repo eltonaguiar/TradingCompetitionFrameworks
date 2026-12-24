@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "17977e3f-e237-4e63-94ba-09ca3bbbb0c4",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.75
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h24-sol-crowded-euphoria-funding-short",
+  "justification": {
+    "why": "funding at or above 0.75 bps per 8h while the market is broadly extended means the crowded long is paying and the crowd is late; their exit into the next open is the fill",
+    "payer": "the crowded long paying funding in a broadly extended market",
+    "entry_trigger": "funding_8h_bps >= 0.75 on the signal bar close while breadth(20) >= 0.5",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop at the CRYPTO cost of record 9.97 bp",
+    "regime": "a broadly extended crypto market where the long side is crowded and paying",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "op": ">=",
+    "value": 0.5,
+    "window": 20
+  },
+  "trials_declared": 363
+}

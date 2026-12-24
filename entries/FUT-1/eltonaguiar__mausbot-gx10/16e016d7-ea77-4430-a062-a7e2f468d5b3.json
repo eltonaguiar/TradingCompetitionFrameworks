@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "16e016d7-ea77-4430-a062-a7e2f468d5b3",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZB_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 30,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h24-zb-crowded-duration-unwind-short",
+  "justification": {
+    "why": "the fast average rolling below the slow one while the futures universe is extended marks the point where the crowded long in the rates market must roll or close into the next open This rule accepts the contract-roll risk: the ZB_FUT bar file is an unadjusted continuous contract with 10 roll_flag bars and 51 thin_flag bars, so a cross reads prices across a roll jump and a thin bar may be a contract nobody traded.",
+    "payer": "the crowded long in the rates market that must roll or close into the next open",
+    "entry_trigger": "SMA(10) crosses below SMA(30) on the signal bar close while breadth(20) >= 0.6",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop at the FUTURES cost of record 1.411 bp",
+    "regime": "a broadly extended futures market with the rates contract crowded long",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "op": ">=",
+    "value": 0.6,
+    "window": 20
+  },
+  "trials_declared": 363
+}

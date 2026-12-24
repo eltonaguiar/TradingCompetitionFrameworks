@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "371eb163-ab27-4927-8f81-0af3b676b550",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "ATR",
+    "op": ">",
+    "value": 0.01522047,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h24-wif-forced-liquidation-flush-short",
+  "justification": {
+    "why": "an ATR(14) expansion bar on a meme name is where leverage is flushed; the forced longs are liquidated into the next open and the forced seller is the fill",
+    "payer": "the over-leveraged long who is liquidated at the next open",
+    "entry_trigger": "ATR(14) above the fit-segment 75th percentile on the signal bar close",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop at the MEMECOIN cost of record 70 bp",
+    "regime": "a meme name in a volatility expansion where leverage is being flushed",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 363
+}
