@@ -1,0 +1,45 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy2-btc-rsi21-bleed-breadth-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<=",
+    "value": 45,
+    "window": 21
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.5,
+    "sl_atr": 1.75,
+    "time_stop_bars": 12
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-rsi21-bleed-breadth",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "filter": {
+    "kind": "breadth",
+    "window": 10,
+    "op": "<=",
+    "value": 0.25
+  },
+  "justification": {
+    "why": "RSI(21) at or below 45 on BTC (weak momentum, not an extreme) only when 10-day breadth is at or below 0.25. Mechanism: a slow bleed continues while most of the basket is already under its 10-day average; dip buyers who average down become the supply. Idea from MiMo (weak-momentum short with breadth confirmation). Breadth filter grid searched: windows {10,20,50,100} x ops {<=,>=} x thresholds {0.20,0.25,0.4,0.5,0.55,0.6,0.75}, folded into trials_declared. Snapshot replay: 7 trade(s) on the frozen snapshot; mean net +343.8 bp at 1x cost and +333.8 bp at 2x cost, win rate 57%; first half n=1 mean -719.2 bp, second half n=6 mean +521.0 bp; exits {'SL': 2, 'TIME': 2, 'TP': 3}. In-sample replay, not forward proof.",
+    "payer": "Crypto dip buyers who keep averaging into a slow bleed while the basket is weak; their market-buy stops fuel the slide.",
+    "entry_trigger": "RSI(21) at or below 45 on the daily close, with breadth(10) <= 0.25 at the signal bar.; filter read at the signal bar.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3.5 ATR target, 1.75 ATR stop, 12-bar time stop. A slow-bleed regime persists for about two weeks.",
+    "regime": "trend (down)",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "7 trade(s) on the frozen snapshot; mean net +343.8 bp at 1x cost and +333.8 bp at 2x cost, win rate 57%; first half n=1 mean -719.2 bp, second half n=6 mean +521.0 bp; exits {'SL': 2, 'TIME': 2, 'TP': 3}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

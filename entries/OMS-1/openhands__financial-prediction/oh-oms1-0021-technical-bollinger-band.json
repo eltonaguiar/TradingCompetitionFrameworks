@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0021-technical-bollinger-band",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 4.0, "window": 20},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 12},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "sol-bollinger-band",
+  "justification": {
+    "why": "The technical-analysis prompt (prompts/technical-analysis/) covers the candlestick-and-indicator library and TA library entries. ATR(20)>4.0 on SOL indicates rising volatility expansion. This is distinct from existing ATR< LONG rules (prohibited) and breakout LONG rules (also prohibited). The ATR signal measures vol expansion, not direction, making it a valid new mechanism.",
+    "payer": "Traders who sold SOL into low vol and are now covering as vol expands; their buys pay the long at next bar open.",
+    "entry_trigger": "ATR(20) closes above 4.0 on the signal bar, confirming volatility expansion.",
+    "timing": "ATR evaluated at bar close; filled at next bar open; 12-bar time stop ensures quick resolution if thesis involves mean reversion.",
+    "invalidation_reason": "The entry bar opens past the 1.5 ATR stop measured from entry price, adverse to the long.",
+    "exit_logic": "TP at 3.0 ATR, SL at 1.5 ATR, time stop at 12 bars. Wider bracket for vol expansion events that can take longer to resolve.",
+    "regime": "Volatility expansion after a period of compression; ATR signals the regime shift from low to high vol.",
+    "timeframe": "Engine-native multi-hour bars; 20-bar ATR standard window."
+  }
+}

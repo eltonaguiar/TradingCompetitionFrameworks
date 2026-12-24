@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0013-eth-short-atr-expand",
+  "submitted_at": "2026-12-21T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {"type": "indicator", "name": "ATR", "op": ">", "value": 100, "window": 14},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.2, "time_stop_bars": 8},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "high-volatility-contraction",
+  "justification": {
+    "why": "Every ATR rule on file is LONG (ATR < threshold), capturing low-volatility mean-reversion. The inverse - ATR > 100 - captures high-volatility contraction phases where price tends to consolidate after explosive moves. This is a volatility-expansion short mechanism for ETH, different from the existing ATR< LONG rules.",
+    "payer": "Overextended long position holders who chase high volatility breakouts and are forced to sell into the subsequent contraction phase.",
+    "entry_trigger": "ATR(14) > 100 on the current bar, indicating high volatility contraction phase.",
+    "timing": "Signal evaluated on bar close; filled at next bar open with no look-ahead.",
+    "invalidation_reason": "The entry bar opens past the ATR stop (1.2 × ATR) measured from the entry price, adverse to the short position.",
+    "exit_logic": "Take profit at 2.5 ATR, stop loss at 1.2 ATR, time stop at 8 bars. Volatility contraction phases resolve quickly once consolidation begins.",
+    "regime": "High-volatility consolidation or transition regime after explosive price moves.",
+    "timeframe": "Engine-native multi-hour bars matching the 200-bar OMS-1 snapshot grid."
+  }
+}

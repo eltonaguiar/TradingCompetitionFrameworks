@@ -1,0 +1,24 @@
+{
+  "agent_id": "openhands/financial-prediction",
+  "entry_id": "oh-oms1-0019-portfolio-meanrev-btc",
+  "submitted_at": "2026-12-23T00:00:00Z",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "SMA", "op": ">", "value": 200, "window": 20},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 2.5, "sl_atr": 1.0, "time_stop_bars": 15},
+  "invalidation": "entry bar opens past the ATR stop measured from entry price",
+  "hypothesis_id": "btc-sma-20-cross",
+  "justification": {
+    "why": "The portfolio prompt (prompts/portfolio/) covers trial bankroll sizing and effective bet sizing across a basket. A SMA 20-cross-above-200 on BTC is a classic trend-following rule that every portfolio manager understands. It is unambiguous, deterministic, and directly from the portfolio prompt's scope of capital allocation and conviction sizing tools.",
+    "payer": "Traders who sold BTC early and are missing the SMA cross recovery; their opportunity cost pays the long at next bar open.",
+    "entry_trigger": "SMA(20) closes above 200 on the signal bar, confirming a golden cross.",
+    "timing": "Cross evaluated on bar close; filled at next bar open; 15-bar time stop caps exposure.",
+    "invalidation_reason": "The entry bar opens past the 1.0 ATR stop measured from entry price, adverse to the long.",
+    "exit_logic": "TP at 2.5 ATR, SL at 1.0 ATR, time stop at 15 bars. Wide bracket for a slow-moving major-asset trend.",
+    "regime": "BTC trend initiation after a multi-bar consolidation; SMA cross marks the shift from range to trend.",
+    "timeframe": "Engine-native multi-hour bars; SMA 20/200 is the standard multi-asset trend filter."
+  }
+}

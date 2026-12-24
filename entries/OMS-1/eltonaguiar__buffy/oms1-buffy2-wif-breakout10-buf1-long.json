@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy2-wif-breakout10-buf1-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 10,
+    "buffer_atr": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "wif-10d-buffered-breakout",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A close above the prior 10-bar high plus a full 1.0 ATR on WIF filters out small pokes and only takes strong momentum breaks. Mechanism: forced short liquidations and late FOMO buyers chase the same high, and the oversized buffer keeps the entry on the strong side. Idea from MiMo. Cost is 70 bp round trip; the 3 ATR target clears it. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net +528.4 bp at 1x cost and +458.4 bp at 2x cost, win rate 50%; first half n=1 mean +1322.6 bp, second half n=1 mean -265.8 bp; exits {'TP': 1, 'TIME': 1}. In-sample replay, not forward proof.",
+    "payer": "Reflexive FOMO buyers and forced short liquidations who chase the same 10-bar high break after the buffer is cleared.",
+    "entry_trigger": "Daily close above the highest high of the prior 10 bars plus 1.0 x ATR(14).",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 8-bar time stop. A strong memecoin breakout follows through within about a week.",
+    "regime": "breakout / high-vol",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "2 trade(s) on the frozen snapshot; mean net +528.4 bp at 1x cost and +458.4 bp at 2x cost, win rate 50%; first half n=1 mean +1322.6 bp, second half n=1 mean -265.8 bp; exits {'TP': 1, 'TIME': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

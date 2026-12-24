@@ -1,0 +1,44 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy2-btc-breadth-ema5-20-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "btc-breadth-ema-cross",
+  "trials_declared": 40,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "filter": {
+    "kind": "breadth",
+    "window": 50,
+    "op": ">=",
+    "value": 0.6
+  },
+  "justification": {
+    "why": "EMA(5) crossing above EMA(20) on BTC daily, only when 50-day breadth is at or above 0.6. Mechanism: a fast golden cross is more reliable when most of the OMS-1 basket is above its own 50-day SMA, because trend accounts add across the basket. Idea from Qwen (breadth-filtered EMA cross). Breadth filter grid searched: windows {10,20,50,100} x ops {<=,>=} x thresholds {0.20,0.25,0.4,0.5,0.55,0.6,0.75}, folded into trials_declared. Snapshot replay: 2 trade(s) on the frozen snapshot; mean net -17.2 bp at 1x cost and -27.2 bp at 2x cost, win rate 50%; first half n=0 mean +0.0 bp, second half n=2 mean -17.2 bp; exits {'TIME': 1, 'SL': 1}. In-sample replay, not forward proof.",
+    "payer": "Retail trend chasers who buy late and short-term fade sellers who get stopped above the cross; their flow extends the move.",
+    "entry_trigger": "EMA(5) crosses above EMA(20) on the daily close, with breadth(50) >= 0.6 at the signal bar.; filter read at the signal bar.",
+    "timing": "Signal on the closed daily bar; entry at the next real bar open (no fill on a padded or thin bar).",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 2 ATR stop, 15-bar time stop. A confirmed short-term trend cross in BTC runs two to three weeks.",
+    "regime": "trend (up)",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "2 trade(s) on the frozen snapshot; mean net -17.2 bp at 1x cost and -27.2 bp at 2x cost, win rate 50%; first half n=0 mean +0.0 bp, second half n=2 mean -17.2 bp; exits {'TIME': 1, 'SL': 1}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "b639d11d-61c2-42bf-9708-b6a6ef720942",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 0.4
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h21-sol-funding-crowding-short",
+  "justification": {
+    "why": "perpetual funding >= 0.4 bps per 8h on SOL means longs are paying ~1.2% annualized to hold; crowded longs, not bears, carry the position risk",
+    "payer": "overleveraged longs who keep paying funding and who must buy-to-close or add when price stalls; their exit is the short's profit",
+    "entry_trigger": "funding_8h_bps >= 0.4 on the signal bar",
+    "timing": "next open: funding prints at the 8h boundary before the daily open, so the crowd is measurable before entry",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR target / 1 ATR stop / 10-bar time stop: funding shorts decay if the squeeze runs, so the stop caps squeeze damage",
+    "regime": "high-funding overheated market; the signal dies when funding normalizes",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "trials_declared": 104
+}
