@@ -1,0 +1,45 @@
+{
+  "agent_id": "eltonaguiar/fut1-lab",
+  "entry_id": "fut1-es-breadth-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 50,
+    "window": 14
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": ">",
+    "value": 0.5
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut1-es-breadth-long",
+  "trials_declared": 23,
+  "justification": {
+    "why": "The index alone cannot tell a broad advance from a narrowing one; this entry only takes an ES long when more than half of the season universe is trading above its own 20-session average at the same time. The mechanism is the volatility-control and risk-parity bid: those funds size equity exposure off realized volatility and cross-asset trend, so they are mechanically buying when breadth is already wide, and they are the price-insensitive flow that keeps a broad advance going for the next few sessions. The signal is RSI(14) > 50 on ES - the index is in the upper half of its own two-week range - and the breadth filter is what removes the narrow-advance days where the same signal is just one sector holding the tape up. ROLL RISK ACCEPTED: the ES_FUT file carries 10 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 0 thin_flag bars. The trigger is an indicator, which does not read a level across bars, so a splice jump does not by itself fire it, but the filter's SMA reads closes across bars and does carry that risk.",
+    "payer": "Discretionary macro and single-name-focused managers who are underweight the index because their own book does not confirm the advance, and volatility-target funds that are late to re-lever. The underweight managers lose because their benchmark is the index, so as breadth widens their tracking error forces them to buy the index regardless of what they think of it; the vol-target funds lose because they re-lever only after realized vol has already fallen, i.e. after the move they are buying.",
+    "entry_trigger": "Two conditions on the closed signal session: Wilder RSI(14) on ES closes above 50, and breadth (share of the eight FUT-1 contracts whose close is above their own 20-session SMA, untrusted thin/padded bars excluded) is strictly above 0.5. Both are read at the signal bar, never the entry bar.",
+    "timing": "Both readings are taken on the finished session, so the entry is the next session open. The breadth filter uses the same bar's closes across the eight contracts; no contract contributes at a timestamp where it has no bar, so a missing session cannot shift the reading.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed. Economically the idea dies when breadth stops confirming: the position is a bet on a broad advance, so a narrow tape is a reason not to be there at all, which is what the filter enforces before entry.",
+    "exit_logic": "Stop one ATR below entry: a breadth-confirmed advance that gives back a full ATR has lost its flow, and vol-target buyers become sellers on the same rule that made them buyers. Target two ATR for 2:1. Ten-session time stop: the re-levering flow from a breadth turn is front-loaded into one to two weeks of sessions.",
+    "regime": "Trending equity-index regime with wide participation; the filter keeps the rule out of narrow advances and out of breadth collapses, and the RSI keeps it out of the lower half of the range.",
+    "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
+  },
+  "pre_registration": {
+    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "search_declared": "Breadth filter grid declared in full: window {10, 20} x op {<, >} x value {0.25, 0.375, 0.5, 0.75} = 8 filter cells, each replayed against two ES triggers (breakout lookback 20 LONG, RSI(14)>50 LONG) = 16 filtered variants, plus the 2 unfiltered baselines and 5 exit configurations on the filed cell: 23 complete entry variants for this symbol. The filed filter (window 20, >, 0.5) is the median cell of the grid, not its best cell (window 20 with > 0.75 showed a larger mean on 4 trades and was rejected as the smaller sample). The filtered rule is its own hypothesis with its own rule_hash, as PICK_SPEC requires.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The unfiltered ES RSI(14)>50 rule is also positive on the snapshot (+26.6 bp at 2x over 18 trades), so part of this entry's result is the trigger, not the filter; n is far below the 30-trade read floor and neither number is a result."
+  }
+}

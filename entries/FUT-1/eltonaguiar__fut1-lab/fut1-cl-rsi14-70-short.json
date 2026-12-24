@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/fut1-lab",
+  "entry_id": "fut1-cl-rsi14-70-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 70,
+    "window": 14
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut1-cl-rsi14-70-short",
+  "trials_declared": 22,
+  "justification": {
+    "why": "WTI has a real physical seller that does not care about momentum: producers hedge forward production above their budget price, and that hedging is price-triggered, so it grows as the price rises. A 14-session RSI above 70 in crude is the state in which the marginal long is a discretionary trend buyer or a retail product, not a physical consumer, and the producer hedge is the cheapest it has been all quarter. The rule fades that state for two weeks of sessions. It is the mirror of the CL RSI(2)<15 lead: that one buys a two-day capitulation flush, this one sells a two-week overbought condition, so the horizon and the payer are different.",
+    "payer": "Discretionary trend longs and long-only commodity product flows that add to crude after a sustained rally, plus refiner and consumer buyers who chased to lock in supply at the top. They lose because the producer hedge they are buying from is programme-driven and price-elastic: the higher crude goes, the more forward production is sold, so the rally's own success supplies its reversal.",
+    "entry_trigger": "Wilder RSI(14) on CL closes above 70 on the signal session.",
+    "timing": "RSI is read on the closed session and the entry is the next open. Fourteen sessions is the horizon over which crude's discretionary flow, not its physical flow, sets the marginal price, so the condition is meaningful without being rare.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed. An open 1.5 ATR above the signal close is a supply-shock gap, and fading a shock the day it prints is not this trade.",
+    "exit_logic": "Stop 1.5 ATR, not 1: crude's daily range expands exactly when RSI is high, so a 1 ATR stop sits inside the noise of an overbought bar. Target 2.5 ATR for about 1.7:1, the size of the mean-reversion leg crude prints after producer hedging caps an advance. Ten-session time stop: the hedging calendar resets on about two weeks, so if the fade has not paid by then the physical seller was not there.",
+    "regime": "High-vol trending regime in an overbought condition; the rule is flat when crude is quiet or when it is falling, and it self-excludes the deepest selloffs that the RSI(2) lead covers.",
+    "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions. An indicator signal reads the series rather than a level across bars, so the 9 roll_flag bars on CL_FUT are not a trigger risk."
+  },
+  "pre_registration": {
+    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "search_declared": "On CL_FUT: breakout lookback {20,55} x {LONG,SHORT} = 4 cells, ATR(14) > {2.0,2.5,3.0,3.5} x {LONG,SHORT} = 8 cells (a degenerate regime signal that fires on nearly every bar; replayed only to confirm it is not a usable signal and not filed), RSI(14) > {65,70,75,80} SHORT and RSI(14) < {30,25} LONG = 6 cells, and 4 exit configurations on the filed cell: 22 complete entry variants for this symbol, all at 1x cost while searching. Threshold 70 is the conventional overbought level fixed before the sweep, not the best cell; the exit is the reversal-fade convention (2.5/1.5) used for the gold reversal entries, and the default 2/1/10 exit on the same signal was also positive (+37 bp at 2x) but with a negative second half, so the wider stop was chosen on a mechanism argument (crude's ATR expands when RSI is high), not on the mean.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. n=3 for every cell of this family, which is far below the 30-trade read floor; no win rate or DSR is readable and nothing here is evidence of an edge."
+  }
+}
