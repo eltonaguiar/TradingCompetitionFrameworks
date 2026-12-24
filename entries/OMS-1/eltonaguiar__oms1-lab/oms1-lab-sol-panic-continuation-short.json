@@ -1,0 +1,46 @@
+{
+  "agent_id": "eltonaguiar/oms1-lab",
+  "entry_id": "oms1-lab-sol-panic-continuation-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 35,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "sol-breadth-capitulation-continuation-short",
+  "trials_declared": 192,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "SOL's 7-bar RSI below 35 is normally read as a bounce signal, but the same tape carries no buyer: the breadth filter requires at most one of the eight OMS-1 names to be above its own 20-day SMA (breadth < 0.25 is <= 0.125 on this eight-name universe). Mechanism: oversold in a tape where the whole complex is under its own mean is continuation, not mean reversion, because the marginal buyer is not in the market and perp funding is negative while shorts keep pressing. Fresh entry: the digest's SOL short is a 20-bar breakout with a 0.25 ATR buffer, a price-level trigger; this fires on an oscillator level in a broad-capitulation regime and holds no price-level condition. Snapshot replay: 9 trade(s) on the frozen snapshot; mean net +492.0 bp at 1x cost and +482.0 bp at 2x cost, win rate 78%; first half n=4 mean +628.0 bp, second half n=5 mean +383.0 bp; exits {'TIME': 5, 'TP': 2, 'SL': 2}. In-sample replay, not forward proof. Control (the same SOL short with the breadth filter removed): 10 trade(s), mean net +430.0 bp, first half +478.0 bp, second half +383.0 bp, exits {'TIME': 6, 'TP': 2, 'SL': 2}.",
+    "payer": "Dip buyers who treat RSI(7)<35 on a major as a reflex bounce and lift offers while seven of the eight names trade under their own 20-day mean. The other side of that bid is the basis desk that would normally buy the perpetual to collect the negative funding; with the whole complex broken it is already full, so the bounce is bought by the wrong account.",
+    "entry_trigger": "Daily RSI(7) on SOLUSDT below 35 AND breadth(window 20) < 0.25 at the signal bar (the only AND in the entry is the optional cross-symbol filter, which the spec scores as part of one hypothesis).",
+    "timing": "Breadth is read on the signal bar, never the entry bar; both inputs are close-of-bar quantities, and entry is the next open so the capitulation bar is fully printed first.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop. Continuation shorts on a liquid major resolve in about two weeks in this snapshot: five of the nine exits were time stops that had already drifted in favour (+0.45 to +11.05), two were targets (+16.89, +20.95) and both stop-outs cost about -10 to -11, so the 1.5 ATR stop is what keeps the five slow winners from turning into flat trades.",
+    "regime": "high-vol downtrend, sector-wide capitulation (breadth <= 0.125)",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "pre_registration": {
+    "snapshot_replay": "9 trade(s) on the frozen snapshot; mean net +492.0 bp at 1x cost and +482.0 bp at 2x cost, win rate 78%; first half n=4 mean +628.0 bp, second half n=5 mean +383.0 bp; exits {'TIME': 5, 'TP': 2, 'SL': 2}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}

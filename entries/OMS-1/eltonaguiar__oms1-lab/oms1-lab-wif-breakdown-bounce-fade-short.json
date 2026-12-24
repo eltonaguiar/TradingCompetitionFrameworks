@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/oms1-lab",
+  "entry_id": "oms1-lab-wif-breakdown-bounce-fade-short",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "breakout",
+    "lookback": 5,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "limit 0.5atr above signal close",
+  "exit_rule": {
+    "tp_atr": 4.0,
+    "sl_atr": 2.5,
+    "time_stop_bars": 15
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "wif-breakdown-bounce-fade-limit",
+  "trials_declared": 480,
+  "kill_criterion": "retire if the forward mean net at 2x cost is <= 0 over >= 3 trades in the season window; if fewer than 3 forward trades resolve, the rule is untested rather than retired",
+  "justification": {
+    "why": "A close under the prior 5-bar low on WIF is a broken micro-range, and the first bounce out of it is mechanically bought by the traders who were long the range and by breakout shorts covering the flush. Mechanism: that bounce is a liquidity gift, so the rule does not chase the breakdown at the open - it rests a sell limit half an ATR above the signal close and lets the bounce come to it, which is also where the stop sits closer in ATR terms. Measured difference: the same trigger taken at the next bar open is 10 trades at mean net -278.0 bp, while the resting offer version is 6 trades at mean net +542.0 bp. Novelty: the season's WIF breakdown entries use lookbacks 15 and 20 at the next open; this uses a 5-bar lookback and the limit grammar, so both the trigger horizon and the fill mechanism differ from the digest's breakout shorts (BTC 55, SOL 20, both next-bar-open). Snapshot replay: 6 trade(s) on the frozen snapshot; mean net +542.0 bp at 1x cost and +472.0 bp at 2x cost, win rate 83%; first half n=3 mean +637.0 bp, second half n=3 mean +448.0 bp; exits {'TIME': 6}. In-sample replay, not forward proof. Control (the same 5-bar breakdown short taken at the next bar open instead of on a resting limit): 10 trade(s), mean net -278.0 bp, first half -421.0 bp, second half -135.0 bp, exits {'SL': 3, 'TIME': 7}.",
+    "payer": "Range longs who bought the prior 5-day floor and are still holding, plus shorts who chased the breakdown flush and now cover into the first bounce - both are buyers above the signal close, which is exactly where the offer rests.",
+    "entry_trigger": "Daily close below the lowest low of the prior 5 sessions (buffer_atr 0.0) on WIFUSDT; the order is then a sell limit 0.5 x ATR(14) above that close, live for the next bar only (no GTC clause, so the harness default of one bar applies).",
+    "timing": "The breakdown is confirmed at the close; the resting limit can only fill from the next bar onward, so there is no same-bar entry and no look-ahead. If the bounce never reaches the limit inside one bar, the trade simply does not happen.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "4 ATR target, 2.5 ATR stop, 15-bar time stop. Entering half an ATR higher than the close buys room for a 2.5 ATR stop without giving up the 4 ATR target; every measured exit was a time stop, so the leash is 15 bars, roughly three weeks.",
+    "regime": "high-vol downtrend with intraday reflex bounces",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "6 trade(s) on the frozen snapshot; mean net +542.0 bp at 1x cost and +472.0 bp at 2x cost, win rate 83%; first half n=3 mean +637.0 bp, second half n=3 mean +448.0 bp; exits {'TIME': 6}. In-sample replay, not forward proof.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured for this entry. It is not forward proof."
+  },
+  "submitted_at": null
+}
