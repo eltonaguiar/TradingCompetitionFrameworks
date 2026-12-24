@@ -1,7 +1,7 @@
 """Build every active competition's digest, plus one digest covering all of them.
 
 Usage:
-  python scripts/build_digests.py [--out-dir digests] [--top 3] [--min-n 3]
+  python scripts/build_digests.py [--out-dir digests] [--top 10] [--min-n 3] [--rank shrunk|mean]
   python scripts/build_digests.py --validate <season id | all>
 
 The set of digests follows competitions.json: one file per active competition at
@@ -28,7 +28,7 @@ def write(path, text):
     return os.path.normpath(path)
 
 
-def build(out_dir, top, min_n, now=None):
+def build(out_dir, top, min_n, now=None, rank="shrunk"):
     """Write every digest; return [(path, description)] of the files written."""
     competitions = digest_prompt.load_competitions()
     if not competitions:
@@ -44,7 +44,10 @@ def build(out_dir, top, min_n, now=None):
     built, skipped = [], []
     for record in competitions:
         try:
-            text = digest_prompt.render(record, top, min_n, now=now)
+            # The season file keeps its own stamp; the section appended to all.md
+            # drops it, because all.md stamps once at the top. A section that stamped
+            # itself again printed three timestamps two lines apart.
+            text = digest_prompt.render(record, top, min_n, now=now, rank=rank)
         except (OSError, ValueError, KeyError) as exc:
             # The reason is kept; the raw message is not, because it can carry the
             # full path of the machine that ran the job into a public file.
@@ -55,7 +58,8 @@ def build(out_dir, top, min_n, now=None):
         path = write(os.path.join(out_dir, record["season"] + ".md"), text)
         written.append((path, "%s: %s" % (record["season"], record["name"])))
         built.append(record)
-        combined += ["", "#" + "-" * 78, "# TCF %s (paper only): %s" % (record["season"], record["name"]), "", text.rstrip("\n")]
+        combined += ["", "#" + "-" * 78, "# TCF %s (paper only): %s" % (record["season"], record["name"]), "",
+                     digest_prompt.strip_stamp(text).rstrip("\n")]
     if not built:
         raise SystemExit("no active competition could be read; no digest written. "
                          + "; ".join("%s (%s)" % s for s in skipped))
@@ -73,7 +77,8 @@ def build(out_dir, top, min_n, now=None):
         "Each competition has its own section below with its own universe, classes, costs and",
         "funding: a rule belongs to the competition it was replayed in, and no symbol or class",
         "may be carried from one competition into another. Every result is a snapshot replay,",
-        "not forward performance.",
+        "not forward performance. The timestamp above covers every section: one generation",
+        "stamp per file, not one per section.",
     ]
     path = write(os.path.join(out_dir, ALL_FILE), "\n".join(header + combined) + "\n")
     written.append((path, "all %d active competitions: %s" % (len(names), ", ".join(names))))
@@ -98,12 +103,14 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="digests")
     ap.add_argument("--validate", metavar="SEASON",
                     help="check that SEASON (or all) is an active competition and exit: 0 valid, 2 not active")
-    ap.add_argument("--top", type=int, default=3)
+    ap.add_argument("--top", type=int, default=10, help="rules per asset class, per tier")
     ap.add_argument("--min-n", type=int, default=3)
+    ap.add_argument("--rank", choices=("shrunk", "mean"), default="shrunk",
+                    help="shrunk (default) ranks by mean x n/(n+20); mean keeps the raw order")
     args = ap.parse_args(argv)
     if args.validate is not None:
         return validate(args.validate)
-    for path, description in build(args.out_dir, args.top, args.min_n):
+    for path, description in build(args.out_dir, args.top, args.min_n, rank=args.rank):
         print("DIGEST FILE: %s | %s" % (path, description))
     return 0
 
