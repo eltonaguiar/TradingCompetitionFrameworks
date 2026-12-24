@@ -110,6 +110,7 @@ footer{margin-top:28px;color:var(--muted);font-size:11.5px;border-top:1px solid 
     <table><thead>
       <tr><th class="l">line-up</th><th>rules</th><th>trades</th><th>filled</th><th>skipped</th>
         <th>final equity</th><th>total return %</th><th>max DD %</th><th>Sharpe (per bar)</th>
+        <th><span id="dsr-th">DSR</span></th>
         <th>WR</th><th>mean %/trade</th><th class="l">verdict</th></tr>
     </thead><tbody id="sim-body"></tbody></table>
     <div class="legend" id="sim-note"></div>
@@ -213,6 +214,75 @@ function median(xs) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+// Statistics the harness already uses (harness/stats.py: deflated_sharpe / expected_max_sharpe),
+// reimplemented here because the page is static JSON. Skew is taken as 0 and kurtosis as 3
+// (normal bar returns), exactly the harness default, so these numbers are conservative.
+const EULER_GAMMA = 0.5772156649, SR_POOL_STD = 0.06;
+function normCdf(x) {
+  // Abramowitz & Stegun 7.1.26, |error| < 1.5e-7.
+  const s = x < 0 ? -1 : 1, ax = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * ax);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t
+    + 0.254829592) * t * Math.exp(-ax * ax);
+  return 0.5 * (1 + s * y);
+}
+function normInv(p) {
+  // Acklam's rational approximation, |error| < 1.15e-9.
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+             1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+             6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+             -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00,
+             3.754408661907416e+00];
+  const pl = 0.02425;
+  if (p < pl) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+           ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  if (p > 1 - pl) {
+    const q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+         (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+function expectedMaxSharpe(n) {
+  if (!(n >= 2)) return 0;
+  const p1 = Math.min(1 - 1e-12, Math.max(1e-12, 1 - 1 / n));
+  const p2 = Math.min(1 - 1e-12, Math.max(1e-12, 1 - 1 / (n * Math.E)));
+  return (1 - EULER_GAMMA) * normInv(p1) + EULER_GAMMA * normInv(p2);
+}
+// Probability the observed per-bar Sharpe is real rather than the best of `trials` coin flips.
+function deflatedSharpe(sr, trials, bars) {
+  if (sr == null || !(bars > 2)) return null;
+  const sr0 = SR_POOL_STD * expectedMaxSharpe(Math.max(2, trials));
+  return normCdf((sr - sr0) * Math.sqrt(bars - 1) / Math.sqrt(1 + 0.5 * sr * sr));
+}
+
+// Per-bar Sharpe that would just clear DSR 0.95 at this trial count and sample length.
+function neededSharpe(trials, bars) {
+  const sr0 = SR_POOL_STD * expectedMaxSharpe(Math.max(2, trials));
+  let lo = sr0, hi = sr0 + 10;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (normCdf((mid - sr0) * Math.sqrt(bars - 1) / Math.sqrt(1 + 0.5 * mid * mid)) < 0.95) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// Charge each line-up's Sharpe for the whole search: all rules in the feed were candidates.
+function dsrOf(s, d) {
+  const trials = (d || state.data || {}).rule_count;
+  const bars = ((d || state.data || {}).bar_clock || {}).size;
+  return deflatedSharpe(s.sharpe, trials, bars);
+}
+
 function renderEvidence(d, sims) {
   const byClass = d.ranked_by_class || {};
   const rows = Object.keys(byClass).sort().map(c => {
@@ -226,11 +296,27 @@ function renderEvidence(d, sims) {
   const ge100 = all.filter(r => r.n >= 100).length;
   const deepest = all.slice().sort((a, b) => b.n - a.n)[0];
   const base = (sims || []).find(s => s.label === 'single_top1');
+  const best = (sims || []).slice().sort((a, b) => (dsrOf(b, d) ?? -1) - (dsrOf(a, d) ?? -1))[0];
+  const bars = (d.bar_clock || {}).size;
   const money = base == null ? '' :
     ` The top-1-per-class line-up converts <b>${base.filled}</b> filled trades into `
     + `<b>$${Number(base.final_equity).toFixed(2)}</b> from a $${Number(base.bankroll).toLocaleString()} bankroll `
     + `(${fmtPct(base.total_return_pct)}, ${fmtNum(base.max_dd_pct, 2)}% max drawdown) &mdash; `
     + `a real signal at 1% notional, far too small to survive a wider allocation.`;
+  // The Sharpe column is per bar, which flatters it: annualise for the honesty check.
+  const dsrNote = best && dsrOf(best, d) != null
+    ? ` On the luck charge, the best of the ${(sims || []).length} line-ups is <b>${esc(best.label)}</b>: `
+      + `per-bar Sharpe ${fmtNum(best.sharpe, 4)} (${fmtNum(best.sharpe * Math.sqrt(252), 2)} annualised over `
+      + `${bars} bars), deflated to <b>${fmtNum(dsrOf(best, d), 3)}</b> once all ${d.rule_count} candidate rules `
+      + `are charged as trials. It needs ${fmtNum(SR_POOL_STD * expectedMaxSharpe(Math.max(2, d.rule_count)), 3)} `
+      + `per bar just to break even against luck, and ${fmtNum(neededSharpe(d.rule_count, bars), 3)} to reach 0.95.`
+    : "";
+  const dsrTh = document.getElementById('dsr-th');
+  if (dsrTh) {
+    dsrTh.className = 'tip';
+    dsrTh.title = `Deflated Sharpe: the chance a line-up's per-bar Sharpe is real once you charge for every rule `
+      + `that was tried (${d.rule_count}) across ${bars} bars. Below 0.95 the result is consistent with luck.`;
+  }
   document.getElementById('evidence').innerHTML =
     `<table><thead><tr><th class="l">class</th><th>rules shown</th><th>median n</th><th>deepest n</th>
       <th>rules n &ge; 30</th><th>best mean %</th><th>best rule n</th><th class="l">best rule</th></tr></thead><tbody>`
@@ -245,7 +331,7 @@ function renderEvidence(d, sims) {
     + `<div class="legend">${all.length} rules ranked across ${rows.length} classes, out of `
     + `<b>${d.rule_count}</b> rules in the feed. <b>${ge30}</b> reach 30 resolved picks, `
     + `<b>${ge100}</b> reach 100. Deepest single rule: <b>${deepest ? esc(deepest.entry_id) : '&mdash;'}</b> `
-    + `at ${deepest ? deepest.n : 0} picks.${money}</div>`;
+    + `at ${deepest ? deepest.n : 0} picks.${money}${dsrNote}</div>`;
 }
 
 function render() {
@@ -286,6 +372,7 @@ function render() {
       <td class="num ${cls(s.total_return_pct)}">${fmtPct(s.total_return_pct)}</td>
       <td class="num bad">${fmtNum(s.max_dd_pct, 3)}%</td>
       <td class="num">${fmtNum(s.sharpe, 4)}</td>
+      <td class="num ${dsrOf(s) >= 0.95 ? 'good' : 'bad'}">${fmtNum(dsrOf(s), 3)}</td>
       <td class="num">${s.wr == null ? '&mdash;' : (s.wr * 100).toFixed(1) + '%'}</td>
       <td class="num ${cls(s.mean_net_pct)}">${fmtPct(s.mean_net_pct)}</td>
       <td class="l"><span class="badge ${esc(s.account_verdict)}">${esc(s.account_verdict)}</span></td>
