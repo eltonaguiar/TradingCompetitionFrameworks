@@ -13,11 +13,14 @@ on:
   workflow_dispatch:
     inputs:
       top:
-        description: "rules per asset class"
-        default: "3"
+        description: "rules per asset class, per tier"
+        default: "10"
       min_n:
         description: "minimum trades for a rule to count"
         default: "3"
+      rank:
+        description: "shrunk (default: mean x n/(n+20), so a 3-trade fluke cannot outrank a 50-trade rule) or mean"
+        default: "shrunk"
       season:
         description: "season id, or the word all for every active competition; empty means all"
         type: string
@@ -50,14 +53,15 @@ jobs:
       - name: Build the digests
         env:
           SEASON_INPUT: ${{ steps.select.outputs.season }}
-          TOP: ${{ github.event.inputs.top || '3' }}
+          TOP: ${{ github.event.inputs.top || '10' }}
           MIN_N: ${{ github.event.inputs.min_n || '3' }}
+          RANK: ${{ github.event.inputs.rank || 'shrunk' }}
         run: |
           if [ "$SEASON_INPUT" = "all" ]; then
-            python scripts/build_digests.py --out-dir digests --top "$TOP" --min-n "$MIN_N"
+            python scripts/build_digests.py --out-dir digests --top "$TOP" --min-n "$MIN_N" --rank "$RANK"
           else
             mkdir -p digests
-            python scripts/digest_prompt.py --season "$SEASON_INPUT" --top "$TOP" --min-n "$MIN_N" \
+            python scripts/digest_prompt.py --season "$SEASON_INPUT" --top "$TOP" --min-n "$MIN_N" --rank "$RANK" \
               --out "digests/$SEASON_INPUT.md"
           fi
       - name: List the digest files in the job summary
