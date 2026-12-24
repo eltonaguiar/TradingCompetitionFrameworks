@@ -209,6 +209,50 @@ def test_a_class_without_a_proof_rule_reports_its_count_and_its_leads(prompt_mod
     assert "mechanisms already replayed in this class: breakout x1, indicator RSI x1" in text
 
 
+def test_coverage_at_the_proof_gate_names_the_rules_below_it(prompt_mod, monkeypatch):
+    """``--min-n 30`` emptied six of seven XM-1 classes while each held 10-22 rules.
+
+    With no LEAD band the sentence used to end "and 0 more reach LEAD (n>=30)", which
+    reads as a claim about the class, not about the cut.
+    """
+    rows = [_row("BTCUSDT", "indicator RSI", 11, 1.0),
+            _row("BTCUSDT", "breakout", 6, 0.5, side="SHORT")]
+    text = _render(prompt_mod, monkeypatch, rows, min_n=30)
+    assert ("CRYPTO: 2 entries replay here (any n>=1); 0 reach PROOF (n>=30); "
+            "2 more replay at n>=3, below the gate and not listed here.") in text
+    assert "reach LEAD (n>=30)" not in text
+    assert "[LEAD] BTCUSDT" not in text
+
+
+def test_funding_line_names_the_symbols_that_carry_a_print(prompt_mod):
+    """competitions.json prose is not the authority: the bars say which carry can fire."""
+    carried = {"BTCUSDT": [{"funding_8h_bps": 0.4}], "TLT": [{"funding_8h_bps": None}]}
+    assert prompt_mod.funding_line(carried) == (
+        "FUNDING: funding prints on BTCUSDT; carry never fires on TLT.")
+    assert prompt_mod.funding_line({"TLT": [{"funding_8h_bps": None}]}) == (
+        "FUNDING: no symbol of this snapshot carries a funding print, so carry never fires.")
+    assert prompt_mod.funding_line({"BTCUSDT": [{"funding_8h_bps": 0.0}]}) == (
+        "FUNDING: every symbol of this snapshot carries a funding print.")
+
+
+def test_a_shared_kill_criterion_is_quoted_once_and_rows_show_only_what_they_add(prompt_mod, monkeypatch):
+    """The boilerplate kill text repeated verbatim is 500 characters of no new information."""
+    shared = "retire if the rule resolves zero forward trades in the season window"
+    rows = [_row("BTCUSDT", "indicator RSI", 20, 1.0, entry_id="a"),
+            _row("BTCUSDT", "breakout", 18, 0.5, entry_id="b"),
+            _row("ETHUSDT", "cross SMA", 16, 0.3, entry_id="c")]
+    for row in rows:
+        row["kill"] = shared
+    # one rule repeats the boilerplate and then diverges; the other two are the boilerplate
+    rows[0]["kill"] = shared + "; kill if n = 0 on the snapshot"
+    text = _render(prompt_mod, monkeypatch, rows)
+    assert "kill criterion on 2 of the 3 listed rules that quote one: %s" % shared in text
+    assert "kill: in addition, kill if n = 0 on the snapshot." in text
+    assert "in addition, Kill" not in text
+    # the rows that add nothing print no kill line at all
+    assert text.count("kill: in addition") == 1
+
+
 def test_a_loss_is_labelled_and_an_exposure_rule_says_so(prompt_mod, monkeypatch):
     """A negative mean under a "best rules" heading is the defect that prompted this file."""
     rows = [_row("BTCUSDT", "indicator ATR", 36, -0.15, fire=0.93)]
