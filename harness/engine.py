@@ -7,6 +7,8 @@ Paper only. No network, no order execution.
 """
 from __future__ import annotations
 
+import calendar
+import datetime
 import hashlib
 import json
 from collections.abc import Mapping
@@ -40,6 +42,41 @@ SYMBOL_CLASS = {
 # contract a roll day prints a fake overnight jump, and these are the signals
 # that can fire on one (see seasons/FUT-1/README.md).
 ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
+
+# --------------------------------------------------------------- event signals
+# The dated-calendar signal type. Every other type in the vocabulary reads a
+# price or a funding print and compares it to a threshold; none of them can say
+# "the last session of the quarter" or "the third Friday", because a calendar
+# condition is not a number on a bar. A rule whose payer is a dated event (window
+# dressing at a quarter end, a roll, an expiry) had no way to be written down,
+# so the whole family was untestable rather than unprofitable.
+#
+# The closed set of events, each computable from the bar's OWN `ts`:
+#
+#   third_friday  - the third Friday of the month (option and quarterly expiry)
+#   last_friday   - the last Friday of the month (monthly expiry, WMR fix week)
+#   month_end     - the last calendar session of the month
+#   month_start   - the first calendar session of the month
+#   quarter_end   - the last calendar session of a March/June/September/December
+#
+# The qualifier set, each a condition on the SAME bar and each computed only
+# from data available at that bar's close:
+#
+#   volume_ratio  - the bar's own volume divided by the MEDIAN volume of the
+#                   trailing `volume_window` bars, which EXCLUDES this bar. The
+#                   signal fires when that ratio is >= `volume_ratio`. The
+#                   threshold is therefore known before the bar prints and
+#                   cannot read its own volume into the comparison.
+#   range_ratio   - the bar's own (high - low) divided by the MEDIAN true range
+#                   of the trailing `range_window` bars, which EXCLUDES this
+#                   bar. The signal fires when that ratio is <= `range_ratio`,
+#                   i.e. a compressed session.
+#
+# No AND/OR: one event plus one optional qualifier, exactly one signal per
+# entry. A rule that needs two qualifiers files two rules.
+EVENT_KINDS = ("third_friday", "last_friday", "month_end", "month_start",
+               "quarter_end")
+EVENT_QUALIFIERS = ("volume_ratio", "range_ratio")
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -436,6 +473,8 @@ def validate_entry(entry, universe=None, bars=None):
                 errors.append("carry op must be one of <, <=, >, >=")
             if not isinstance(sig.get("value"), (int, float)):
                 errors.append("carry value must be numeric")
+        elif stype == "event":
+            errors.extend(_validate_event_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -783,6 +822,135 @@ def signal_implied_side(signal):
 CONTINUATION_SIDE = {"<": "SHORT", "<=": "SHORT", ">": "LONG", ">=": "LONG"}
 
 
+def _bar_date(bar):
+    """The bar's own calendar date, or None when its `ts` cannot be read.
+
+    A frozen bar carries `ts` as an ISO string; a bar without a readable one
+    carries no calendar information, so no event can fire on it. Reading the
+    date from the bar ITSELF is what keeps an event signal free of look-ahead:
+    the calendar is not a series of future values, it is the bar's own date.
+    """
+    ts = bar.get("ts")
+    if not isinstance(ts, str):
+        return None
+    try:
+        return datetime.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+
+
+def _validate_event_signal(sig):
+    """Errors for an `event` signal: the closed event kind and its qualifier.
+
+    The event kind is a closed vocabulary because the engine must be able to
+    evaluate every kind it accepts; a free-text event would be a rule the engine
+    cannot replay, which is the one thing a signal type must never be.
+
+    The qualifier thresholds are numbers with a direction: a volume ratio must
+    be >= 1 (a spike, not a drought) and a range ratio must be > 0 and <= 1 (a
+    compression, not an expansion). A ratio of 0 would fire on every bar, which
+    is the always-on rule the twin control exists to catch.
+    """
+    errors = []
+    kind = sig.get("kind")
+    if kind not in EVENT_KINDS:
+        errors.append("event kind must be one of %s (got %r)" % (list(EVENT_KINDS), kind))
+    vol = sig.get("volume_ratio")
+    rng = sig.get("range_ratio")
+    for name, value in (("volume_ratio", vol), ("range_ratio", rng)):
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            errors.append("event %s must be numeric" % name)
+            continue
+        if name == "volume_ratio" and value < 1:
+            errors.append("event volume_ratio must be >= 1 (a spike, not a drought)")
+        if name == "range_ratio" and not (0 < value <= 1):
+            errors.append("event range_ratio must be > 0 and <= 1 (a compression, not an expansion)")
+    for name, win_name, default in (("volume_ratio", "volume_window", 20),
+                                    ("range_ratio", "range_window", 20)):
+        if sig.get(name) is None:
+            continue
+        win = sig.get(win_name, default)
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("event %s must be an int >= 2" % win_name)
+    unknown = set(sig) - {"type", "kind", "volume_ratio", "volume_window",
+                           "range_ratio", "range_window"}
+    if unknown:
+        errors.append("event signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _is_event_bar(bar, kind):
+    """True when the bar's own date is the named calendar event."""
+    d = _bar_date(bar)
+    if d is None:
+        return False
+    last_day = calendar.monthrange(d.year, d.month)[1]
+    if kind == "third_friday":
+        return d.weekday() == 4 and (d.day - 1) // 7 + 1 == 3
+    if kind == "last_friday":
+        return d.weekday() == 4 and d.day + 7 > last_day
+    if kind == "month_end":
+        return d.day == last_day
+    if kind == "month_start":
+        return d.day == 1
+    if kind == "quarter_end":
+        return d.day == last_day and d.month in (3, 6, 9, 12)
+    return False
+
+
+def _trailing_median(values, window):
+    """Median of the last ``window`` values, or None when there are too few."""
+    if window <= 0 or len(values) < window:
+        return None
+    ordered = sorted(values[-window:])
+    mid = window // 2
+    if window % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
+def _event_qualifier_passes(signal, bars, i):
+    """Evaluate the optional qualifier of an `event` signal at bar i.
+
+    The threshold is a MEDIAN over the trailing window that EXCLUDES bar i, so
+    the comparison is made against data that was already printed when the bar
+    closed. A qualifier that names a window with no room behind it fails: there
+    is no median to compare against, and treating that as a fire would invent a
+    signal out of nothing.
+    """
+    vol_ratio = signal.get("volume_ratio")
+    range_ratio = signal.get("range_ratio")
+    if vol_ratio is None and range_ratio is None:
+        return True
+    if vol_ratio is not None:
+        window = int(signal.get("volume_window", 20) or 20)
+        if i < window:
+            return False
+        med = _trailing_median([b["volume"] for b in bars[:i]], window)
+        if not med:
+            return False
+        if bars[i]["volume"] / med < vol_ratio:
+            return False
+    if range_ratio is not None:
+        window = int(signal.get("range_window", 20) or 20)
+        if i < window:
+            return False
+        trs = []
+        for j in range(i - window, i):
+            prev_close = bars[j - 1]["close"] if j > 0 else bars[j]["open"]
+            trs.append(max(bars[j]["high"] - bars[j]["low"],
+                           abs(bars[j]["high"] - prev_close),
+                           abs(bars[j]["low"] - prev_close)))
+        med = _trailing_median(trs, window)
+        if not med:
+            return False
+        if (bars[i]["high"] - bars[i]["low"]) / med > range_ratio:
+            return False
+    return True
+
+
 def _signal_label(signal):
     """The signal rendered as an author wrote it: `indicator RSI(2) < 15`.
 
@@ -798,6 +966,13 @@ def _signal_label(signal):
         win_text = str(win) if isinstance(win, int) and not isinstance(win, bool) \
             else "%r" % (win,)
         return "indicator %s(%s) %s %s" % (signal.get("name"), win_text, op, shown)
+    if signal.get("type") == "event":
+        parts = ["event %s" % signal.get("kind")]
+        if signal.get("volume_ratio") is not None:
+            parts.append("volume_ratio >= %g" % signal["volume_ratio"])
+        if signal.get("range_ratio") is not None:
+            parts.append("range_ratio <= %g" % signal["range_ratio"])
+        return " ".join(parts)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -812,16 +987,27 @@ def _is_comparison(signal):
     return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry")
 
 
+def _is_side_blind(signal):
+    """True for the signal types that fire on the same bars whichever side is declared.
+
+    `indicator` and `carry` compare a number to a threshold, so `side` cannot
+    gate them. `event` is side-blind for the same reason: the calendar event and
+    its qualifier are properties of the bar, not of a direction, so `side` picks
+    the trade direction only.
+    """
+    return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event")
+
+
 def side_inert_notice(entry):
     """The notice for an entry whose signal ignores `side`, else None.
 
-    Emitted for every `indicator` and `carry` entry: those fire on the same bars
-    whichever side is declared, so `side` sets the trade direction only. A reader
-    who trusts the rule's name to describe its mechanism is reading a claim the
-    rule never made.
+    Emitted for every `indicator`, `carry` and `event` entry: those fire on the
+    same bars whichever side is declared, so `side` sets the trade direction
+    only. A reader who trusts the rule's name to describe its mechanism is
+    reading a claim the rule never made.
     """
     signal = entry.get("signal")
-    if not _is_comparison(signal):
+    if not _is_side_blind(signal):
         return None
     return ("%s %s - side is inert: this rule fires on the same bars for LONG and "
             "SHORT, so `side` picks the trade direction only and the name cannot "
@@ -843,6 +1029,9 @@ def misnamed_fade_notice(entry):
     the one naming claim the op/side pair can prove wrong, so it is reported on
     its own; the other op/side pairs are coherent rules under a different name
     and get only the inert-side notice.
+
+    Only a comparison signal can trip it: an `event` signal carries no `op`, so
+    there is no direction for a name to contradict.
     """
     signal = entry.get("signal")
     if not _is_comparison(signal) or not _names_a_fade(entry):
@@ -940,6 +1129,10 @@ def _signal_fires(signal, bars, i, side=None):
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
                 ">": v > target, ">=": v >= target}[op]
+    if stype == "event":
+        if not _is_event_bar(bars[i], signal.get("kind")):
+            return False
+        return _event_qualifier_passes(signal, bars, i)
     return False
 
 def signal_fire_rate(entry, bars):

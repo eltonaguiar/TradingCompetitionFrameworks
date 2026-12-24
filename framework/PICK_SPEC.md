@@ -24,8 +24,34 @@ timeframe:      bar size used for signal and for management
 | `breakout` | `lookback`, `buffer_atr` | `{"type":"breakout","lookback":20,"buffer_atr":0.25}` |
 | `cross` | `fast`, `slow`, `kind` | `{"type":"cross","fast":20,"slow":50,"kind":"SMA"}` |
 | `carry` | `metric`, `op`, `value` | `{"type":"carry","metric":"funding_8h_bps","op":">","value":1.0}` |
+| `event` | `kind`, optional `volume_ratio` / `range_ratio` | `{"type":"event","kind":"quarter_end","volume_ratio":1.5}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
+
+### `event` — the dated-calendar signal
+
+Every other type reads a price or a funding print and compares it to a threshold. None of them can say "the last session of the quarter", because a calendar condition is not a number on a bar. `event` is the dated-calendar type, for a rule whose payer is a dated forced-flow event: window dressing at a quarter end, a contract roll, an expiry, a month-end fix.
+
+The closed set of events, each computed from the bar's **own** `ts`:
+
+| `kind` | the bar's date |
+|---|---|
+| `third_friday` | the third Friday of the month (option and quarterly expiry) |
+| `last_friday` | the last Friday of the month |
+| `month_end` | the last calendar session of the month |
+| `month_start` | the first calendar session of the month |
+| `quarter_end` | the last calendar session of March, June, September or December |
+
+One optional qualifier, on the same bar, computed only from data printed before that bar closed:
+
+| qualifier | fires when |
+|---|---|
+| `volume_ratio` | the bar's own volume is >= `volume_ratio` times the **median** volume of the trailing `volume_window` bars (default 20), which **excludes** this bar |
+| `range_ratio` | the bar's own (high - low) is <= `range_ratio` times the **median** true range of the trailing `range_window` bars (default 20), which **excludes** this bar |
+
+No AND/OR: one event plus at most one qualifier, one signal per entry. A rule needing two qualifiers files two rules. `volume_ratio` must be >= 1 (a spike, not a drought) and `range_ratio` must be > 0 and <= 1 (a compression, not an expansion); both bounds are rejected at intake. The qualifier's window is a **trailing median that excludes the signal bar**, so the threshold is known before the bar prints and the comparison cannot read the bar's own volume into itself — that is what keeps the rule free of look-ahead.
+
+`event` is **side-blind**: the event and its qualifier are properties of the bar, not of a direction, so `side` sets the trade direction only. The engine reports this on every `event` entry, exactly as it does for `indicator` and `carry`.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 
