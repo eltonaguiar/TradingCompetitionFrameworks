@@ -42,7 +42,7 @@ def _entry(**over):
 
 # ----------------------------------------------------------------- validation
 def test_valid_entry_passes():
-    assert engine.validate_entry(_entry()) == []
+    assert engine.errors(_entry()) == []
 
 
 def test_missing_field_fails():
@@ -87,7 +87,7 @@ def test_unparseable_entry_rule_rejected_at_intake():
 def test_valid_entry_rule_passes_intake():
     for rule in ("next bar open", "limit 1% below signal close GTC 24h",
                  "stop 0.5atr above signal high"):
-        assert not engine.validate_entry(_entry(entry_rule=rule)), rule
+        assert not engine.errors(_entry(entry_rule=rule)), rule
 
 
 def test_shooting_star_is_implemented_for_short_entries():
@@ -97,7 +97,7 @@ def test_shooting_star_is_implemented_for_short_entries():
     e = _entry(side="SHORT",
                signal={"type": "candlestick", "patterns": ["CDLSHOOTINGSTAR"],
                        "min_count": 1})
-    assert not engine.validate_entry(e), engine.validate_entry(e)
+    assert not engine.errors(e), engine.errors(e)
 
 
 def test_shooting_star_is_the_mirror_of_the_hammer():
@@ -417,14 +417,14 @@ def test_symbol_outside_universe_is_rejected():
     toward N. Each such entry raises the submitter's own DSR bar for no data.
     """
     U = ["BTCUSDT", "ETHUSDT"]
-    assert engine.validate_entry(_entry(symbol="BTCUSDT"), universe=U) == []
+    assert engine.errors(_entry(symbol="BTCUSDT"), universe=U) == []
     errs = engine.validate_entry(_entry(symbol="BTC-USD"), universe=U)
     assert any("not in the season universe" in e for e in errs), errs
 
 
 def test_universe_check_is_opt_in():
     """Callers without a manifest must keep working unchanged."""
-    assert engine.validate_entry(_entry(symbol="anything-at-all")) == []
+    assert engine.errors(_entry(symbol="anything-at-all")) == []
 
 
 def test_rule_hash_ignores_agent_and_entry_id():
@@ -480,10 +480,10 @@ def test_asset_class_must_match_symbol():
     universe = set(engine.SYMBOL_CLASS)
     assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="CRYPTO"), universe=universe)
     assert engine.validate_entry(_entry(symbol="SOLUSDT", asset_class="MEMECOIN"), universe=universe)
-    assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="MEMECOIN"), universe=universe) == []
-    assert engine.validate_entry(_entry(symbol="SOLUSDT", asset_class="CRYPTO"), universe=universe) == []
+    assert engine.errors(_entry(symbol="WIFUSDT", asset_class="MEMECOIN"), universe=universe) == []
+    assert engine.errors(_entry(symbol="SOLUSDT", asset_class="CRYPTO"), universe=universe) == []
     # opt-in like the universe check: no manifest, no class map
-    assert engine.validate_entry(_entry(symbol="WIFUSDT", asset_class="CRYPTO")) == []
+    assert engine.errors(_entry(symbol="WIFUSDT", asset_class="CRYPTO")) == []
 
 
 def test_pbo_is_computed_for_a_variant_matrix():

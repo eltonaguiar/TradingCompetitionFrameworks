@@ -84,7 +84,7 @@ def test_entry_schema_rejects_bad_allocation_block():
 def test_entry_schema_accepts_allocation_block():
     good = _entry(allocation={"bankroll": 5_000, "risk_pct": 0.5,
                               "max_concurrent": 3, "conviction": 1.5})
-    assert engine.validate_entry(good) == []
+    assert engine.errors(good) == []
 
 
 def test_allocation_from_entries_conflict_raises():

@@ -88,7 +88,7 @@ def test_class_of_resolves_and_rejects_unknown():
 
 # ---------------------------------------------------------------- validation
 def test_forex_entry_on_eurusd_validates():
-    assert engine.validate_entry(_entry("EURUSD"), universe=XM_UNIVERSE) == []
+    assert engine.errors(_entry("EURUSD"), universe=XM_UNIVERSE) == []
 
 
 def test_equity_entry_on_eurusd_is_rejected():
@@ -106,7 +106,7 @@ def test_any_class_contradiction_is_rejected(symbol, cls):
 
 def test_correct_class_on_every_xm_symbol_validates():
     for s in XM_UNIVERSE:
-        assert engine.validate_entry(_entry(s), universe=XM_UNIVERSE) == [], s
+        assert engine.errors(_entry(s), universe=XM_UNIVERSE) == [], s
 
 
 # ------------------------------------------------------------- class ranking
@@ -290,7 +290,7 @@ def test_freeze_records_a_failed_symbol_without_substituting(tmp_path):
 def test_carry_never_fires_without_funding():
     bars = _bars(funding=None)
     e = _entry("EURUSD", signal={"type": "carry", "metric": "funding_8h_bps", "op": "<", "value": 0})
-    assert engine.validate_entry(e) == []
+    assert engine.errors(e) == []
     assert engine.replay(e, bars, 0, scoring.CLASS_COST_BP["FOREX"]) == []
     funded = _bars(funding=-0.5)
     assert engine.replay(e, funded, 0, scoring.CLASS_COST_BP["FOREX"])

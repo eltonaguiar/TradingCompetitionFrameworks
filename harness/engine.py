@@ -46,10 +46,33 @@ ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
 # filter on this prefix.
 WARN_PREFIX = "WARN roll:"
 
+# Prefix of the direction notice. `indicator` and `carry` signals read a number
+# and compare it to a threshold, so `side` cannot gate firing: the same bars
+# fire for LONG and SHORT, and `side` only chooses which way the trade goes.
+# Two things follow, and both are reported rather than rewritten -- the replay
+# is untouched and the entry stays accepted. (1) For every such rule, `side` is
+# inert, so the rule's name cannot be trusted to describe the mechanism it
+# actually trades. (2) A rule whose name claims a `fade` while its op/side pair
+# resolves to the continuation is misnamed outright: shortening an oversold
+# print trades that print in the direction it points.
+WARN_DIRECTION_PREFIX = "WARN direction:"
+
+WARN_PREFIXES = (WARN_PREFIX, WARN_DIRECTION_PREFIX)
+
 
 def is_warning(item):
-    """True for a roll notice, False for an error string."""
-    return item.startswith(WARN_PREFIX)
+    """True for an intake notice (roll or direction), False for an error string."""
+    return item.startswith(WARN_PREFIXES)
+
+
+def errors(entry, **kwargs):
+    """The findings that make an entry invalid: ``validate_entry`` minus the notices.
+
+    The one call for "does this entry pass intake": notices are reports about a
+    valid entry, so comparing ``validate_entry(...)`` to ``[]`` rejects every
+    `indicator`/`carry` rule on a notice it was always meant to carry.
+    """
+    return [x for x in validate_entry(entry, **kwargs) if not is_warning(x)]
 
 
 def untrusted_bar(bar):
@@ -147,11 +170,21 @@ BEARISH_PATTERNS = {"CDLSHOOTINGSTAR", "CDLEVENINGSTAR"}  # shooting star added 
 def validate_entry(entry, universe=None, bars=None):
     """Return a list of human-readable error strings (empty = valid).
 
-    When ``bars`` (the symbol's frozen bar file) is supplied and the entry's
-    signal is one of ROLL_SENSITIVE_SIGNALS on a file that holds any roll_flag
-    bar, a notice prefixed WARN_PREFIX is appended. It is a warning, not an
-    error: the entry still validates, and a caller that counts invalid entries
-    must drop ``is_warning`` items first. The engine's replay is unchanged.
+    Two kinds of item come back: errors, and notices that start with one of
+    WARN_PREFIXES. A notice is not an error -- the entry still validates and is
+    replayed exactly as the rule states -- so a caller asking "does this entry
+    pass intake" wants ``errors(entry, ...)``, which is this list minus the
+    notices, not ``== []``.
+
+    - WARN_PREFIX: when ``bars`` (the symbol's frozen bar file) is supplied and
+      the entry's signal is one of ROLL_SENSITIVE_SIGNALS on a file that holds
+      any roll_flag bar.
+    - WARN_DIRECTION_PREFIX: for every `indicator` or `carry` signal, which is
+      side-blind (see ``side_inert_notice``); plus a sharper one when such a rule
+      is named `fade` and its op/side pair resolves to the continuation instead
+      (see ``misnamed_fade_notice``). Neither inverts a rule nor rejects an entry,
+      and the first applies to 250 of the 534 entries on `main`, so it is the
+      reason ``errors`` exists.
 
     When ``universe`` is supplied, ``symbol`` must be a member of it. Without
     this check a typo such as ``BTC-USD`` (the universe holds ``BTCUSDT``)
@@ -244,6 +277,12 @@ def validate_entry(entry, universe=None, bars=None):
                 errors.append("carry value must be numeric")
         else:
             errors.append("unknown signal type: %r" % stype)
+        # A comparison signal is side-blind, so `side` never gates it and a
+        # contradicted name still trades the continuation. Say both; rewrite
+        # neither.
+        for notice in (side_inert_notice(entry), misnamed_fade_notice(entry)):
+            if notice:
+                errors.append(notice)
 
     er = entry.get("entry_rule")
     if isinstance(er, str) and er.strip():
@@ -467,6 +506,121 @@ def breadth_series(target_bars, market, window):
     return out
 
 
+# A comparison reading a high value is an overbought/momentum print, which pairs
+# with SHORT; one reading a low value is an oversold print, which pairs with
+# LONG. None for an op outside the vocabulary (that is an error elsewhere).
+OP_IMPLIED_SIDE = {"<": "LONG", "<=": "LONG", ">": "SHORT", ">=": "SHORT"}
+
+# What the value an op selects is called, per signal. RSI is bounded, so its
+# readings carry the conventional names; a moving-average level, volatility and
+# funding are not, so they are named after what is read: calling a high ATR
+# "overbought" would be false.
+READING_TEXT = {
+    "RSI": {"LONG": "an oversold print", "SHORT": "an overbought print"},
+    "SMA": {"LONG": "a low level", "SHORT": "a high level"},
+    "EMA": {"LONG": "a low level", "SHORT": "a high level"},
+    "ATR": {"LONG": "low volatility", "SHORT": "high volatility"},
+    "carry": {"LONG": "a low funding rate", "SHORT": "a high funding rate"},
+}
+
+# For an indicator whose name is not in that vocabulary: the shape error is
+# reported separately, so the notice must still render.
+GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
+
+
+def signal_implied_side(signal):
+    """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
+
+    Only `indicator` and `carry` are comparison signals -- candlestick, breakout
+    and cross carry their own direction and are decided by the pattern or the
+    price action, so they return None here.
+    """
+    if not isinstance(signal, Mapping):
+        return None
+    if signal.get("type") not in ("indicator", "carry"):
+        return None
+    return OP_IMPLIED_SIDE.get(signal.get("op"))
+
+
+# The side an op/side pair has to land on to trade its reading as a continuation
+# rather than a fade: `<` SHORT and `>` LONG both sell an oversold print or buy
+# an overbought one, in the direction that reading points.
+CONTINUATION_SIDE = {"<": "SHORT", "<=": "SHORT", ">": "LONG", ">=": "LONG"}
+
+
+def _signal_label(signal):
+    """The signal rendered as an author wrote it: `indicator RSI(2) < 15`.
+
+    A field the entry got wrong is rendered as the raw value: the notice must not
+    raise on an entry that has a separate shape error next to it.
+    """
+    value = signal.get("value")
+    shown = ("%g" % value) if isinstance(value, (int, float)) \
+        and not isinstance(value, bool) else "%r" % (value,)
+    op = signal.get("op")
+    if signal.get("type") == "indicator":
+        win = signal.get("window", 14)
+        win_text = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "indicator %s(%s) %s %s" % (signal.get("name"), win_text, op, shown)
+    return "carry %s %s %s" % (signal.get("metric"), op, shown)
+
+
+def _reading_text(signal, implied):
+    """How the signal's op-named reading is described: `an oversold print`."""
+    kind = signal.get("name") if signal.get("type") == "indicator" else "carry"
+    return READING_TEXT.get(kind, GENERIC_READING)[implied]
+
+
+def _is_comparison(signal):
+    """True for the signal types that compare a number to a threshold."""
+    return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry")
+
+
+def side_inert_notice(entry):
+    """The notice for an entry whose signal ignores `side`, else None.
+
+    Emitted for every `indicator` and `carry` entry: those fire on the same bars
+    whichever side is declared, so `side` sets the trade direction only. A reader
+    who trusts the rule's name to describe its mechanism is reading a claim the
+    rule never made.
+    """
+    signal = entry.get("signal")
+    if not _is_comparison(signal):
+        return None
+    return ("%s %s - side is inert: this rule fires on the same bars for LONG and "
+            "SHORT, so `side` picks the trade direction only and the name cannot "
+            "be trusted to describe the mechanism" % (
+                WARN_DIRECTION_PREFIX, _signal_label(signal)))
+
+
+def _names_a_fade(entry):
+    """True when the entry's own naming claims a fade."""
+    text = "%s %s" % (entry.get("entry_id") or "", entry.get("hypothesis_id") or "")
+    return "fade" in text.lower()
+
+
+def misnamed_fade_notice(entry):
+    """The sharper notice for a `fade`-named rule that resolves to continuation.
+
+    `<`/`<=` with SHORT and `>`/`>=` with LONG sell the reading or buy it exactly
+    as it points -- a short of an oversold print is a continuation short. That is
+    the one naming claim the op/side pair can prove wrong, so it is reported on
+    its own; the other op/side pairs are coherent rules under a different name
+    and get only the inert-side notice.
+    """
+    signal = entry.get("signal")
+    if not _is_comparison(signal) or not _names_a_fade(entry):
+        return None
+    side = entry.get("side")
+    if CONTINUATION_SIDE.get(signal.get("op")) != side:
+        return None
+    return ("%s %s with side %s is a continuation, not a fade: the rule trades "
+            "%s in the direction it points, so the name misdescribes it" % (
+                WARN_DIRECTION_PREFIX, _signal_label(signal), side,
+                _reading_text(signal, signal_implied_side(signal))))
+
+
 def _filter_passes(filt, breadth, i):
     """Evaluate a validated filter at bar index i (False when breadth is None)."""
     v = breadth[i]
@@ -478,6 +632,14 @@ def _filter_passes(filt, breadth, i):
 
 
 def _signal_fires(signal, bars, i, side=None):
+    """True when the entry's signal fires at bar i.
+
+    ``side`` selects the direction for `breakout` and `cross`, which read a
+    level and can break either way. `indicator` and `carry` are comparisons
+    against a fixed threshold and ignore it: the same bar fires for either
+    side, which is why validate_entry reports every such rule as side-blind
+    (see ``side_inert_notice``).
+    """
     stype = signal.get("type")
     if stype == "candlestick":
         hits = sum(1 for p in signal.get("patterns", [])
