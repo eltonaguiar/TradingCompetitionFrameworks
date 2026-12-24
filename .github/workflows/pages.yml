@@ -40,7 +40,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the forward book dates each entry from the first commit
+      # that added its file (harness/receipts.py). A depth-1 checkout has no
+      # such commit, so every entry would read as unsubmitted and the forward
+      # book would publish empty on the live site.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:

@@ -475,7 +475,9 @@ class AppendThenFeedTests(unittest.TestCase):
              "exit_rule": {"tp_pct": 50.0, "sl_pct": 50.0, "time_stop_bars": 5}}
 
     def test_the_feed_keeps_the_two_books_apart_and_refuses_to_promote(self):
-        entry = dict(self.ENTRY, submitted_at="2026-12-23T06:00:00Z")
+        # Filed mid-day on 12-22: the 12-23 bar opened after the receipt, so the
+        # entry is in the book even though one forward bar yields no closed trade.
+        entry = dict(self.ENTRY, submitted_at="2026-12-22T12:00:00Z")
         block = self._forward_block([("entries/OMS-1/a/e1.json", entry)])
         self.assertTrue(block["available"])
         self.assertEqual(block["book"], "FORWARD")
@@ -488,12 +490,41 @@ class AppendThenFeedTests(unittest.TestCase):
         for row in block["leaderboard"]:
             self.assertEqual(row["book"], "FORWARD")
 
+    def test_an_entry_filed_after_the_last_bar_is_counted_not_scored(self):
+        # Nothing has printed since the receipt, so the entry cannot have traded
+        # forward yet. It must not appear as a row of zeroes, and the three
+        # forward counts must add up to the entries handed in.
+        entry = dict(self.ENTRY, submitted_at="2026-12-24T06:00:00Z")
+        block = self._forward_block([("entries/OMS-1/a/e1.json", entry)])
+        self.assertEqual(block["entries_no_bars"], 1)
+        self.assertEqual(block["entries_scored"], 0)
+        self.assertEqual(block["leaderboard"], [])
+        self.assertEqual(block["entries_scored"] + block["entries_unsubmitted"]
+                         + block["entries_no_bars"], 1)
+
     def test_an_entry_without_a_receipt_is_counted_and_not_scored(self):
         block = self._forward_block([("entries/nope/never/committed.json",
                                       dict(self.ENTRY))])
         self.assertEqual(block["entries_unsubmitted"], 1)
         self.assertEqual(block["entries_scored"], 0)
         self.assertEqual(block["leaderboard"], [])
+
+    def test_an_unreadable_git_history_says_so_instead_of_blaming_the_entries(self):
+        # A shallow clone yields no receipts at all. Every entry then looks
+        # unsubmitted, which would read as "nobody filed before the bars" - the
+        # note has to name the real cause.
+        self._append()
+        real = feed.receipt_ledger.submitted_at_map
+        feed.receipt_ledger.submitted_at_map = lambda *a, **k: {}
+        self.addCleanup(setattr, feed.receipt_ledger, "submitted_at_map", real)
+        args = type("A", (), {"data_root": self.tmp, "entries_root": "entries"})()
+        comp = {"season": "OMS-1", "opened": "2026-12-22T00:00:00Z",
+                "closes": "2027-01-21T00:00:00Z", "universe": ["BTCUSDT"]}
+        block = feed.build_forward_book(comp, args, self.frozen,
+                                       [("entries/OMS-1/a/e1.json", dict(self.ENTRY))])
+        self.assertEqual(block["entries_unsubmitted"], 1)
+        self.assertTrue(block["note"].startswith("No submission receipt could be read"),
+                        block["note"])
 
     def test_a_missing_manifest_reports_unavailable_without_raising(self):
         args = type("A", (), {"data_root": self.tmp, "entries_root": "entries"})()

@@ -35,7 +35,12 @@ jobs:
   append:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the commit step pushes onto whatever history the runner
+      # has, and the feed build downstream dates each entry from the first
+      # commit that added its file (harness/receipts.py). Never depth 1.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
