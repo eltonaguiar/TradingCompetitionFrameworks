@@ -217,17 +217,29 @@ def test_breakout_on_a_roll_flagged_symbol_warns_and_still_validates():
 
 
 def test_indicator_entry_on_the_same_file_gets_no_warning():
-    """A roll notice is for the signals a roll bar can fake; an indicator gets none of it."""
+    """The roll notice is for rules that READ A PRICE ACROSS BARS.
+
+    An RSI reading is not one, so this roll-flagged file raises no roll notice.
+    The independent coverage gate is a different measurement and does fire here:
+    ``RSI <= 100`` is true of every bar, which is exactly the always-on trigger
+    it exists to report.
+    """
     findings = engine.validate_entry(_entry(), universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
-    assert not [x for x in findings if x.startswith(engine.WARN_PREFIX)]
+    assert not [x for x in findings if x.startswith(engine.WARN_PREFIX)], findings
+    assert [x for x in findings if x.startswith(engine.COVERAGE_WARN_PREFIX)], findings
     assert not engine.errors(_entry(), universe=FUT_UNIVERSE, bars=_fut_bars()["CL_FUT"])
 
 
 def test_cross_warns_and_breakout_on_an_unflagged_file_does_not():
     cross = {"type": "cross", "fast": 5, "slow": 20, "kind": "SMA"}
-    assert engine.validate_entry(_entry(signal=cross), universe=FUT_UNIVERSE, bars=_fut_bars()["ES_FUT"])
+    roll = engine.WARN_PREFIX
+    assert [x for x in engine.validate_entry(_entry(signal=cross), universe=FUT_UNIVERSE,
+                                            bars=_fut_bars()["ES_FUT"])
+            if x.startswith(roll)]
     clean = _bars()
     for entry in (_entry(signal={"type": "breakout", "lookback": 20, "buffer_atr": 0.0}), _entry(signal=cross)):
+        found = engine.validate_entry(entry, universe=FUT_UNIVERSE, bars=clean)
+        assert not [x for x in found if x.startswith(roll)], found
         assert engine.errors(entry, universe=FUT_UNIVERSE, bars=clean) == []
 
 
@@ -289,8 +301,13 @@ def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
                   for name in os.listdir(os.path.join(entries_root, folder)) if name.endswith(".json"))
     assert len(out) == on_disk and on_disk > 0
     assert rejected == []
+    # No error may leak into the feed: every item on a warned entry is a notice.
+    # The roll notice must still be among them -- that is the one the feed's
+    # warned bucket was built for -- alongside whatever the newer intake gates
+    # measure on the same file.
     for note in warned:
         assert note["warnings"] and all(engine.is_warning(line) for line in note["warnings"]), note
+    assert any(line.startswith(engine.WARN_PREFIX) for note in warned for line in note["warnings"])
 
 
 # ------------------------------------------------------------- shared calendar
@@ -349,5 +366,6 @@ def test_warning_counts_thin_bars_alongside_roll_bars():
          "agent_id": "t/a", "entry_id": "e-thin", "invalidation": "x",
          "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0",
          "justification": {f: "x" for f in engine.REQUIRED_JUSTIFICATION}}
-    warns = [x for x in engine.validate_entry(e, FUT_UNIVERSE, bars=bars) if engine.is_warning(x)]
+    warns = [x for x in engine.validate_entry(e, FUT_UNIVERSE, bars=bars)
+             if x.startswith(engine.WARN_PREFIX)]
     assert len(warns) == 1 and "thin_flag bar(s)" in warns[0]
