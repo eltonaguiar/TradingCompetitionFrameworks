@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/omp-crossasset-m3",
+  "entry_id": "oms1-crossasset-restask-eth-rsi2-75-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": ">",
+    "value": 75,
+    "window": 2
+  },
+  "entry_rule": "limit 0.5atr above signal close GTC 2h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the fill bar opens above the stop level (entry close + 1.5 ATR) before the offer is paid",
+  "hypothesis_id": "resting-ask-into-overbought-major",
+  "trials_declared": 707,
+  "justification": {
+    "why": "A two-bar RSI above 75 on a major is the last leg of a chase. Instead of shorting the close, the offer rests half an ATR above it and only fills if the chaser pays up on one of the next two sessions - the trade is paid for by continuation, not by the signal bar alone. Replayed on the frozen OMS-1 snapshot: ETH n=11, +0.84% at 2x cost, excess over the direction-matched buy-and-hold baseline +3.74%. The paired market-entry control (same signal, same exits, next bar open) earned +1.14% excess, so most of the timing evidence in this row comes from the resting-ask entry rather than from RSI(2)>75 itself; that is disclosed, not claimed.",
+    "payer": "The momentum chaser who pays up into a two-day spike in ETH after the signal bar has already closed. His continuation buying is what lifts price into our resting offer, so we sell the exit liquidity of his entry; if he does not show within two sessions the order expires unfilled and there is no trade.",
+    "entry_trigger": "RSI(window=2) > 75 on the closed daily bar, then a sell limit 0.5 ATR above that bar's close, valid for 2 bars; the fill price is max(limit, bar open), so a gap up fills at the open rather than the limit.",
+    "invalidation_reason": "If the fill bar opens above close + 1.5 ATR the stop is already through on entry and the harness voids the trade - the spike was a repricing, not a chase we can fade.",
+    "exit_logic": "2.0 ATR take-profit from the fill, 1.5 ATR stop, 10-bar time stop; class cost of record (CRYPTO 9.97bp round trip) charged, with the 2x stress reported alongside.",
+    "timing": "Signal and filter read on the closed daily bar only; the order cannot fill before the next bar, so no bar at or before the signal is used.",
+    "regime": "Snapshot replay 2026-03-09..2026-12-20 (200 daily bars, frozen 2026-12-20T00:40:16Z), ETH -11.7% over the window. Live scoring only starts on bars strictly after submission.",
+    "timeframe": "1d signal, 1d management on the season snapshot"
+  }
+}
