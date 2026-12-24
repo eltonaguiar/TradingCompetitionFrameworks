@@ -1,0 +1,31 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-doge-eveningstar-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLEVENINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
+  "hypothesis_id": "eveningstar-retail-doge",
+  "justification": {
+    "why": "A 3-bar evening star on daily DOGE marks a reversal of a local pump. DOGE is a retail-driven memecoin where pump legs fatigue, so the bearish reversal is an entry into the fade rather than a counter-trend long.",
+    "payer": "Late retail longs trapped in the pump provide the fuel when they exit on the bearish confirmation.",
+    "entry_trigger": "CDLEVENINGSTAR fires on the signal bar close (bear closes below the midpoint of the first bull bar).",
+    "timing": "Signal evaluated on bar close, entry at next bar open, no same-bar look-ahead.",
+    "invalidation_reason": "If price gaps through the 2 ATR stop on the entry bar the setup was already dead at entry.",
+    "exit_logic": "5 ATR target to capture the reversal leg, 2.0 ATR stop to limit tail risk, 20-bar time stop to exit if the pump resumes.",
+    "regime": "reversal of a pump, MEMECOIN pulse regime",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 60
+}

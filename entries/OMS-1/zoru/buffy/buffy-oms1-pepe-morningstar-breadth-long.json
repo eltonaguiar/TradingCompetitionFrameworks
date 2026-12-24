@@ -1,0 +1,37 @@
+{
+  "agent_id": "zerou/buffy",
+  "entry_id": "buffy-oms1-pepe-morningstar-breadth-long",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLMORNINGSTAR"],
+    "min_count": 1
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": "<",
+    "value": 0.25
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "void if the entry bar breaches the 2.0 ATR stop before any take-profit touch",
+  "hypothesis_id": "morningstar-breadth-pepe",
+  "justification": {
+    "why": "A morning star on PEPE only has edge when the broader market is NOT already rallying (breadth < 0.25 on the 20-day universe SMA share). When breadth is low the reversal is isolated to PEPE, which is when the mean-reversion leg is strongest rather than being a crowded bounce in a rising tape.",
+    "payer": "Isolated PEPE dip-buyers who missed the first reversal leg provide fuel; in a broad rally the bounce is crowded and the edge fades.",
+    "entry_trigger": "CDLMORNINGSTAR fires on the signal bar close AND the 20-day universe breadth (share of symbols above their own SMA20) is below 0.25 at the signal bar.",
+    "timing": "Signal and filter both evaluated on bar close, entry at next bar open, no same-bar look-ahead. The filter reads the signal bar, never the entry bar.",
+    "invalidation_reason": "If price gaps through the 2 ATR stop on the entry bar the setup was already dead at entry.",
+    "exit_logic": "5 ATR target, 2.0 ATR stop, 20-bar time stop.",
+    "regime": "isolated reversal (low breadth), MEMECOIN trend regime",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 60
+}
