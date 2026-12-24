@@ -55,6 +55,9 @@ tbody tr:hover td{background:#1b222c}
 .drawer dt{color:var(--muted);font-size:11.5px}
 .drawer dd{margin:0 0 6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
 .empty{color:var(--muted);padding:14px 4px}
+#digest pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;max-height:440px;overflow:auto;margin:10px 0 0;
+  font-size:11.5px;line-height:1.5;background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:10px}
+#digest-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}
 .dot.stale{background:var(--warn)}
 .banner{display:none;background:rgba(248,81,73,.12);border:1px solid var(--bad);color:var(--fg);
@@ -111,7 +114,7 @@ a{color:var(--accent)}
     <a class="chip" href="calendar.html" title="P&L calendar and strategy analytics (by asset class, entrant, strategy set)" style="text-decoration:none">P&amp;L calendar &amp; analytics &nearr;</a>
     <a class="chip" href="top_strategies.html" title="Top strategies per asset class and $1,000 / $5,000 account scenarios" style="text-decoration:none">Top strategies &amp; $1k/$5k &nearr;</a>
     <button class="chip" id="refresh-btn" title="git pull main, rebuild the feed, rescan open PRs">Refresh from GitHub</button>
-    <button class="chip" id="digest-btn" title="rebuild the digest prompt (top strategies per class)">Build digest prompt</button>
+    <button class="chip" id="digest-btn" title="Local only: this POSTs to serve_dashboard.py --digest-command. On GitHub Pages the page is static, so use the Digest section below or Run digest on GitHub.">Build digest (local only)</button>
     <a class="chip" id="digest-run-link" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
     <span id="refresh-status" class="muted"></span></div>
 
@@ -401,6 +404,26 @@ window.renderLeader = function (data) {
     </div>
     <div id="strategies-body"></div>
     <div id="strategies-empty" class="empty" style="display:none">No strategies match.</div>
+  </div>
+
+  <div class="card" id="digest">
+    <h3>Digest &mdash; the top rules per asset class <span class="muted" id="digest-status" role="status"></span></h3>
+    <div class="legend">
+      <b>What this is:</b> the prompt handed to an AI that cannot read this repository: the ranked rules per
+      asset class with the reasoning, the numbers each rule produced on the frozen snapshot, and the entry JSON.
+      It is rebuilt from <code>entries/</code> on every deploy and covers every active competition in
+      <code>competitions.json</code>.
+    </div>
+    <div class="row">
+      <button class="chip" id="digest-copy" title="copy the whole digest text to the clipboard">copy digest</button>
+      <a class="chip" href="digest.md" target="_blank" rel="noopener" title="open the raw digest file">open raw digest &nearr;</a>
+      <a class="chip" href="https://github.com/eltonaguiar/TradingCompetitionFrameworks/actions/workflows/digest.yml" target="_blank" rel="noopener" title="On GitHub Pages the page is static, so this opens the Actions page where you press Run workflow">Run digest on GitHub &nearr;</a>
+    </div>
+    <div id="digest-note">A rule with few trades is a lead, not proof.</div>
+    <div class="empty" id="digest-missing" style="display:none">
+      digest not built in this copy yet; open the raw digest, or run the digest workflow.
+    </div>
+    <pre id="digest-text" style="display:none"></pre>
   </div>
 
   <footer>
@@ -1236,6 +1259,84 @@ function renderRejected() {
 
 load();
 setInterval(load, 30000);
+</script>
+<script>
+// ---- Digest: the top rules per asset class, published as dashboard/digest.md ----
+// Its own block on purpose. If the file is missing (offline, file://, or not built
+// yet) this says so and leaves the rest of the page alone.
+(function () {
+  const pre = document.getElementById("digest-text");
+  const st = document.getElementById("digest-status");
+  const miss = document.getElementById("digest-missing");
+  const note = document.getElementById("digest-note");
+  const btn = document.getElementById("digest-copy");
+  if (!pre || !btn) return;
+  let text = "";
+
+  function setStatus(msg, good) {
+    if (!st) return;
+    st.textContent = msg;
+    st.className = "muted " + (good ? "good" : "bad");
+  }
+
+  // Trade counts are read out of the digest text ("n=7" on each rule line);
+  // none is typed here. Under 30 trades no win rate or DSR is readable.
+  function tradeNote(t) {
+    const re = /\bn=(\d+)/g;
+    const ns = [];
+    let m;
+    while ((m = re.exec(t))) ns.push(Number(m[1]));
+    if (!ns.length) return "";
+    const lo = Math.min.apply(null, ns);
+    const hi = Math.max.apply(null, ns);
+    return " Trade counts in this digest run from n=" + lo + " to n=" + hi + "."
+      + (lo < 30 ? " A rule with n under 30 has too few trades to read: it is a lead, not proof." : "");
+  }
+
+  // Two attempts, the same pair the peer-review copy button makes: the clipboard
+  // API, then execCommand. If both are blocked the text is selected instead.
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  btn.onclick = async () => {
+    if (!text) { setStatus("nothing to copy: the digest did not load", false); return; }
+    if (await copyText(text)) { setStatus("copied " + text.length + " characters", true); return; }
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    setStatus("clipboard blocked - the text is selected, press Ctrl+C", false);
+  };
+
+  fetch("digest.md", {cache: "no-store"})
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(t => {
+      if (!t.trim()) throw new Error("empty digest");
+      text = t;
+      pre.textContent = t;
+      pre.style.display = "block";
+      if (note) note.textContent = "A rule with few trades is a lead, not proof." + tradeNote(t);
+      setStatus(t.length + " characters", true);
+    })
+    .catch(err => {
+      if (miss) miss.style.display = "block";
+      btn.disabled = true;
+      setStatus("digest not loaded (" + err.message + ")", false);
+    });
+})();
 </script>
 </body>
 </html>
