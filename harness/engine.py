@@ -57,11 +57,20 @@ WARN_PREFIX = "WARN roll:"
 # print trades that print in the direction it points.
 WARN_DIRECTION_PREFIX = "WARN direction:"
 
-WARN_PREFIXES = (WARN_PREFIX, WARN_DIRECTION_PREFIX)
+# Every diagnostic gate owns its own prefix so a caller can log, count or filter
+# a single gate without parsing the prose. They are notices, never errors: an
+# entry that carries one still validates and still replays byte-identically.
+COVERAGE_WARN_PREFIX = "WARN coverage:"
+UNTRUSTED_WARN_PREFIX = "WARN untrusted:"
+ROLL_SPAN_WARN_PREFIX = "WARN roll-span:"
+
+WARN_PREFIXES = (WARN_PREFIX, WARN_DIRECTION_PREFIX, COVERAGE_WARN_PREFIX,
+                 UNTRUSTED_WARN_PREFIX, ROLL_SPAN_WARN_PREFIX)
 
 
 def is_warning(item):
-    """True for an intake notice (roll or direction), False for an error string."""
+    """True for an intake notice (roll, direction, coverage, untrusted, roll-span),
+    False for an error string."""
     return item.startswith(WARN_PREFIXES)
 
 
@@ -75,6 +84,46 @@ def errors(entry, **kwargs):
     return [x for x in validate_entry(entry, **kwargs) if not is_warning(x)]
 
 
+# Gate thresholds (see the gate functions for why each sits where it does).
+#
+# 40% is the point at which a rule stops describing a signal and starts
+# describing exposure: the measured FUTURES defect is nine bullish patterns at
+# min_count 1, which fire on 41.5% of bars, and an always-long control with the
+# same exits already earns 14.7 of their 24.4 bp. Nothing between a 40% and a
+# 50% trigger is a defensible line, so 40% is used for both the intake notice and
+# the replay-level report rather than leaving two numbers to drift apart.
+COVERAGE_LIMIT = 0.40
+# A single trade carrying more than half of the result means the expectancy is
+# one print, not a distribution. Measured on the book, twice over:
+# `omp-sw-cdl-msft-bull-reversal-long` (EQUITY) has a best trade of 196.9 bp of
+# 288.0 bp gross = 68.4% of GROSS, mean -2.1 -> -8.8 bp ex-top; its net share is
+# undefined because the rule is net-negative, so a gross-only reading is the one
+# that sees it. `omp-sw-cur-doge-carry-high-short` (MEMECOIN) is 63.4% of NET
+# (848.8 of 1338.5 bp) but only 22.2% of GROSS (918.8 of 4138.5), mean
+# +33.5 -> +12.6 bp ex-top -- a net-only reading is the one that sees that one.
+# The two denominators rank the classes differently, which is why all three
+# readings are tested rather than one. Half is the loosest share that still says
+# "one trade decides this".
+TOP_TRADE_LIMIT = 0.50
+# A trade count below which a concentration SHARE says nothing. A rule with one
+# trade has its best trade at 100% of its result by construction, and one with
+# four cannot dilute a single print below 25%: the flag would report the sample
+# size, which scoring already reports as INSUFFICIENT_N, instead of the
+# concentration it exists to name. Five is the first count at which one trade can
+# be a minority of the result, i.e. the first count at which the measure can come
+# back negative.
+MIN_TRADES_FOR_CONCENTRATION = 5
+# Share of a rule's trades whose SIGNAL bar is an untrusted (padded or thin)
+# print, above which the result is reported as decided on prices nobody traded.
+# Threshold-free firing was the first draft and is wrong on measurement: the
+# reference case `omp-sw-rsi-clf-rsi2-oversold-long` sits at 4.3% -- one trade in
+# 23, which is the base rate of a padded stretch in a 200-bar file, not a defect
+# -- and the any-hit rule flagged 105 of the 512 replayable entries on this book
+# (20.5%), including 18 with n <= 3. At 10% it flags 101 (19.7%): the only four
+# entries the limit drops take one or two of 11-23 decisions on an untrusted bar
+# (4.3%-9.1%), which is the base rate of a padded stretch, not a rule that reads
+# a frozen price. The count is in the docstring of ``intake_report``.
+UNTRUSTED_SHARE_LIMIT = 0.10
 def untrusted_bar(bar):
     """True for a bar whose prices a rule must not rely on.
 
@@ -172,6 +221,59 @@ BULLISH_PATTERNS = {"CDLHAMMER", "CDLINVERTEDHAMMER", "CDLENGULFING", "CDLPIERCI
 BEARISH_PATTERNS = {"CDLSHOOTINGSTAR", "CDLEVENINGSTAR"}  # shooting star added for h29
 
 
+def signal_scan(signal, bars, side):
+    """Count, over ``bars[15:]``, every bar the signal fires on.
+
+    Returns ``(fires, untrusted_fires, evaluated)``: the total fire count, how
+    many of those fires land on an ``untrusted_bar`` (a padded carry-forward
+    close or a thin near-zero-volume print), and how many bars were examined.
+
+    Start at 15 because that is where ``replay`` starts: the longest warm-up any
+    signal in the vocabulary needs (ATR(14) and a 14-bar RSI both need 14 prior
+    bars), so a fire count taken from anywhere else would not describe the rule
+    the engine will actually run. ``side`` is passed through so a directional
+    breakout/cross counts only the direction the entry trades.
+
+    Deliberately counts SIGNALS, not fills. The engine already refuses to fill on
+    an untrusted bar (it waits for the next real one), so an order can never
+    transact at a padded price; what it can still do is *decide* on one, and that
+    decision is what the coverage and untrusted notices report.
+    """
+    fires = untrusted_fires = 0
+    start = min(15, len(bars))
+    for i in range(start, len(bars)):
+        if _signal_fires(signal, bars, i, side=side):
+            fires += 1
+            if untrusted_bar(bars[i]):
+                untrusted_fires += 1
+    return fires, untrusted_fires, max(0, len(bars) - start)
+
+
+def roll_span_exposure(entry, bars):
+    """(roll_flag bars in ``bars``, the rule's hold in bars) - the roll-span pair.
+
+    A roll bar is not a price event. On an unadjusted continuous contract the
+    feed switches front month, so the bar prints a gap that no participant could
+    have traded: the old contract stopped trading and the new one started at a
+    different level. A rule that fills and exits inside one session never has to
+    mark across that gap, so it is unaffected; a rule that holds two or more bars
+    can have the gap land inside its life and have its exit price measured
+    against a move that was a bookkeeping event. The engine cannot tell the two
+    apart from prices alone, so intake names the risk and leaves the decision --
+    plus the justification field for accepting it -- to the submitter.
+
+    Hold length is ``time_stop_bars``, or 10 when absent, because that is the
+    default ``replay`` applies; reading the field alone would call a rule
+    single-bar when the engine actually holds it ten bars.
+    """
+    roll_bars = sum(1 for b in bars if b.get("roll_flag"))
+    ex = entry.get("exit_rule")
+    hold = 10
+    if isinstance(ex, dict):
+        hold = max(1, int(ex.get("time_stop_bars", 10) or 1))
+    return roll_bars, hold
+
+
 def validate_entry(entry, universe=None, bars=None):
     """Return a list of human-readable error strings (empty = valid).
 
@@ -196,6 +298,60 @@ def validate_entry(entry, universe=None, bars=None):
     passes validation, replays zero trades, and still counts toward the
     submitter's N -- raising their DSR bar for no evidence. Silent and
     adverse-only, so it is checked here rather than left to the caller.
+
+    Three further diagnostic notices join it whenever ``bars`` is supplied (and
+    the entry is otherwise valid), each under its own prefix so a caller can log
+    or count one gate without parsing prose:
+
+    - ``WARN coverage:`` -- the signal fires on more than ``COVERAGE_LIMIT`` of
+      the bars. A rule that is "always on" is a directional bet on the symbol,
+      not a signal, and its expectancy is the market's drift. Measured: nine
+      bullish candlestick patterns at ``min_count: 1`` fire on 41.5% of FUT-1
+      bars, and an always-long control with the same exits already earns 14.7 of
+      their 24.4 bp. That is a defect intake can see from bars alone, so it is
+      reported here rather than left for score time to discover.
+    - ``WARN untrusted:`` -- the signal can fire on an ``untrusted_bar``. The
+      engine refuses to FILL there (it waits for the next real bar), so no trade
+      prints at a padded price; what is unguarded is the decision. Measured: 239
+      of the 1013 trades the 130 replayable XM-1 files produce (23.6%) take their
+      signal on a padded bar, across 84 entries -- and 243 of 1026 (23.7%) across
+      85 entries once the two XM-symbol files filed under `entries/OMS-1` are
+      counted against the bars a symbol-matched sweep finds for them. Every hit
+      is on one of the 13 XM-1 symbols the feed froze with a 58-62 bar padded
+      stretch; the 4 crypto symbols have no padded bar, so they cannot hit
+      (`scripts/untrusted_signal_audit.py`). Reporting the count, and never
+      suppressing the fire, keeps replay byte-identical while telling the author
+      the decision rests on a price nobody traded.
+    - ``WARN roll-span:`` -- the bar file holds ``roll_flag`` bars and the exit
+      rule can hold across one (two or more bars). A roll bar is not a price
+      event: the continuous contract switches front month and prints a gap no
+      participant could trade. A single-bar rule never marks across it; a
+      multi-bar rule can. Measured: 8 of the 40 trades in
+      `omp-sw-cdl-es-bull-reversal-long` (ES_FUT) span a roll bar; the rule earns
+      24.4 bp per trade across all 40 and 16.0 bp across the 32 clean ones.
+
+    ``kill_criterion`` has no notice: it is a REQUIRED field, so an entry with
+    none is an error rather than something to report, and the wording of the
+    filed criteria is `harness/tests/test_kill_criterion_gate.py`'s contract.
+
+    Like the roll notice, all three need ``bars``: they are counted off the bar
+    file, and a caller that supplies none asked for a schema check. So
+    ``validate_entry(entry)`` returns exactly what it always returned, and the
+    contract every existing caller relies on is untouched; a bar-aware caller
+    opts in by passing the file. They are also appended only when the entry is
+    otherwise valid -- ``not errors(entry)``, i.e. no ERROR, the same gate the
+    roll notice has always used. A broken entry has no rule to measure, and a
+    notice printed next to the error that blocks the entry only buries the error.
+
+    That gate reads the errors and not the raw list because the direction notices
+    are appended while the signal block is validated: testing ``not errors`` after
+    them would make a `WARN direction:` notice suppress all three bar gates on
+    every `indicator`/`carry` rule, i.e. on the majority of the book. The
+    consequence for a caller is worth stating plainly, so no one re-derives the
+    invariant backwards: on an entry with a real error the list is all errors, on
+    a valid one it may hold several notices and no error, and never both. So
+    ``errors(entry, ...)`` answers "does this pass intake" and ``is_warning``
+    filtering stays a total answer.
     """
     errors = []
     for f in REQUIRED_FIELDS:
@@ -352,7 +508,20 @@ def validate_entry(entry, universe=None, bars=None):
             alloc_errors = portfolio.validate_allocation(alloc)
             errors.extend(alloc_errors)
 
-    if bars is not None and not errors and isinstance(sig, dict) \
+    # Captured before the roll notice is appended: the notices below are gated on
+    # the entry being otherwise valid, and the roll notice is itself a notice, so
+    # reading `errors` after appending it would make a roll-flagged file suppress
+    # every other gate on exactly the entries with the most to report.
+    #
+    # "Otherwise valid" is the ERROR list, not `not errors`: the direction notices
+    # are appended inside the signal block above, so a plain truthiness test would
+    # silence all three bar gates on every `indicator`/`carry` rule -- 250 of the
+    # 534 entries on `main` -- and the gates would only ever speak about
+    # directional rules, i.e. the ones whose coverage is a property of the signal
+    # rather than of a comparison. Filtering with ``is_warning`` keeps the guard's
+    # original meaning: only a real error suppresses a notice.
+    entry_valid = not any(not is_warning(x) for x in errors)
+    if bars is not None and entry_valid and isinstance(sig, dict) \
             and sig.get("type") in ROLL_SENSITIVE_SIGNALS and roll_flagged(bars):
         errors.append("%s %s %s reads a price across bars on %s, whose bar file holds "
                       "%d roll_flag bar(s) (large overnight jumps of an unadjusted "
@@ -362,7 +531,68 @@ def validate_entry(entry, universe=None, bars=None):
                           WARN_PREFIX, entry.get("side"), sig["type"], entry.get("symbol"),
                           sum(1 for b in bars if b.get("roll_flag")),
                           sum(1 for b in bars if b.get("thin_flag"))))
+
+    # Diagnostic notices, measured on the bar file the caller handed us: the same
+    # guard the roll notice has always used, and for the same reason. Without
+    # ``bars`` there is nothing to measure, so a caller that supplies none must
+    # get exactly the list it gets today -- that is the contract every existing
+    # caller relies on, and a warning that appeared unconditionally would change
+    # what "validates" means for all of them. An entry may trip none, one or all
+    # three; each stays a NOTICE -- the entry validates and its replay is
+    # unchanged.
+    if bars is not None and entry_valid:
+        errors.extend(_gate_notices(entry, sig, bars))
     return errors
+
+
+def _gate_notices(entry, sig, bars):
+    """The three bar-measurable notices: coverage, untrusted signal bar, roll span.
+
+    One scan feeds coverage and untrusted together: ``_signal_fires`` re-derives
+    an indicator series on every call, so counting fires twice over the same
+    file would double the work for no extra information.
+    """
+    notices = []
+    fires, untrusted_fires, evaluated = signal_scan(sig, bars, entry.get("side"))
+    if evaluated and fires / evaluated > COVERAGE_LIMIT:
+        notices.append(
+            "%s the signal fires on %d of the %d usable bars (%.1f%%; limit %.0f%%). "
+            "A trigger that is on for more than %.0f%% of the frozen sample is "
+            "exposure to the symbol's drift rather than a signal: measured, nine "
+            "bullish patterns at min_count 1 fire on 41.5%% of the FUT-1 bars and an "
+            "always-long control with the same exits already earns 14.7 of their "
+            "24.4 bp. State the measured baseline the rule must beat in `why`, or "
+            "tighten the trigger"
+            % (COVERAGE_WARN_PREFIX, fires, evaluated, 100.0 * fires / evaluated,
+               100.0 * COVERAGE_LIMIT, 100.0 * COVERAGE_LIMIT))
+    # The share, not the bare count: a file with a 58-62 bar padded stretch has
+    # padded bars under every trigger, so "fires on a padded bar at all" is true
+    # of almost everything. The denominator is the signal's own fire count -- what
+    # a caller with bars and no trades can know -- and it is the same question
+    # ``intake_report`` asks of the trades.
+    if fires and untrusted_fires / fires > UNTRUSTED_SHARE_LIMIT:
+        notices.append(
+            "%s %d of the signal's %d fires (%.1f%%) land on one of the %d "
+            "padded/thin bar(s) in this %d-bar file, above the %.0f%% limit. The "
+            "engine will not FILL on such a bar -- it waits for the next real one "
+            "-- but the DECISION is taken on a price nothing traded at; state in "
+            "`why` that the rule accepts decisions made on non-traded prints, or "
+            "gate the trigger on a real session"
+            % (UNTRUSTED_WARN_PREFIX, untrusted_fires, fires,
+               100.0 * untrusted_fires / fires,
+               sum(1 for b in bars if untrusted_bar(b)), len(bars),
+               100.0 * UNTRUSTED_SHARE_LIMIT))
+    roll_bars, hold = roll_span_exposure(entry, bars)
+    if roll_bars and hold >= 2:
+        notices.append(
+            "%s the exit rule can hold %d bar(s), so a trade can span one of the %d "
+            "roll_flag bar(s) in this file. A roll bar is a contract switch on an "
+            "unadjusted continuous series, not a price event: no participant could "
+            "trade the gap it prints, so an exit marked across one is measured "
+            "against a bookkeeping move. A one-bar rule cannot span it; state in "
+            "`why` that the rule accepts the risk, or size the hold to one bar"
+            % (ROLL_SPAN_WARN_PREFIX, hold, roll_bars))
+    return notices
 
 
 def validate_filter(filt):
@@ -909,3 +1139,216 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
         })
         i = exit_idx + 1
     return trades
+
+
+# ------------------------------------------------------- intake report (replay)
+def intake_report(entry, bars, cost_bps, market=None):
+    """Replay one entry and report the defects that only a replay can see.
+
+    ``validate_entry`` reads the file and the bars; it cannot see the trades, and
+    the defects measured here are properties of the trade P&L, not of the rule's
+    text. This function is the replay half of intake: it runs the
+    entry through ``replay`` exactly as scoring would and returns both the
+    measurements and the list of thresholds they breach. It changes nothing --
+    no trade is dropped, no cost is adjusted, ``replay`` is called unchanged --
+    so a caller can print it, gate a submission on it, or ignore it.
+
+    Returns a dict:
+
+    - ``n``: closed trades replayed.
+    - ``mean_net_bp``: mean net return per trade, in bp, at ``cost_bps``.
+    - ``top_trade_share``: the single largest gross P&L as a share of the total
+      gross P&L, or None when that total is zero or negative. This is a share of
+      GROSS, and the label is not decoration: measured, the EQUITY cell
+      `omp-sw-cdl-msft-bull-reversal-long` has a best trade of 196.9 bp of
+      288.0 bp gross = 68.4% (mean -2.1 -> -8.8 bp ex-top), while the MEMECOIN
+      cell `omp-sw-cur-doge-carry-high-short` is 63.4% of NET read as
+      best/total (62.5% by the ex-top measure documented below) but only 22.2%
+      of gross. The two denominators rank the classes differently. It is only defined
+      while the rule makes money overall: a share of a negative total is not a
+      share of anything a reader can use, and reporting 0.0 there would say "no
+      concentration" about exactly the rules where one print dominates.
+      Measured example:
+      `es-rsi3-70-short` has n=23, best trade +169.3 bp, total gross -258.0 bp;
+      that is maximal concentration and the ratio has no honest value.
+    - ``top_trade_share_of_abs``: ``top_gross / abs(total gross)``, the same
+      question asked of the size of the result instead of its sign, so it is
+      defined for a losing rule too. On a profitable rule it equals
+      ``top_trade_share`` exactly; on a losing one it says how large the one good
+      print is next to the loss the rule actually reports. `es-rsi3-70-short`:
+      169.3 of -258.0 = 65.6%, flagged. Note why the denominator is the absolute
+      TOTAL and not the sum of per-trade absolute grosses: for a rule whose total
+      is zero or negative, the losing trades are by definition at least as large
+      as the best win, so that variant can never exceed 0.5 and could never flag
+      the case this measure exists for. The cost of the choice is that the number
+      is not capped at 1 (cancelling trades can make it exceed total size); the
+      flag is a threshold on it, so the reading "the best trade is at least half
+      the result the rule reports" is unaffected.
+    - ``mean_ex_top_bp``: mean net bp with that single best trade removed, i.e.
+      what the rule earns on the trades that are not its outlier. The distance
+      between this and ``mean_net_bp`` is the number the top-trade share is
+      standing in for. A one-trade rule has no such average and reports 0.0,
+      which makes its net share 100% by arithmetic -- that is why the
+      concentration flag is guarded on ``MIN_TRADES_FOR_CONCENTRATION`` rather
+      than on the share alone.
+    - ``top_trade_share_of_net``: the same question against NET P&L,
+      ``n*(mean_net - mean_ex_top) / (n*mean_net)`` = ``(best_net -
+      mean_ex_top) / total_net``: how much of the net result the best trade
+      supplies over and above what the other trades average, as a share of net.
+      None when total net is zero or negative, for the same reason the gross share
+      is. On a rule whose non-top trades average to nothing this is the literal
+      ``best_net / total_net``; where they average a real amount it is smaller by
+      that amount's share, which is the point -- a rule whose remaining trades are
+      decent is not carried by one print even if that print is large. This is the
+      measure the gross shares cannot stand in for: cost is charged per trade, so
+      a rule can sit under the limit on both gross readings and still take most of
+      its NET result from one print. Measured on `omp-sw-cur-doge-carry-high-short`
+      (n=40, mean +33.5 bp net, best trade +848.8 bp, mean ex-top +12.6 bp):
+      62.5% of net against 22.2% of gross. Exactly seven rules on the book sit
+      under both gross limits and above the net one (n = 12 to 40): they are the
+      false negatives only this reading sees.
+    - ``signal_on_untrusted_share``: share of trades whose SIGNAL bar is an
+      ``untrusted_bar`` (padded carry-forward or thin print). Threshold
+      ``UNTRUSTED_SHARE_LIMIT`` (10%). Flagging on any hit at all was the first
+      draft and it does not survive the book: 105 of the 512 replayable entries
+      trip it (20.5%), and the reference case `omp-sw-rsi-clf-rsi2-oversold-long`
+      is one of them at 4.3% -- a single trade out of 23, the base rate of a
+      58-62 bar padded stretch in a 200-bar file, not a defect. 18 of the 105 have
+      n <= 3, where one padded signal bar is >= 33% by construction. At 10% the
+      flag keeps the 101 entries where a material share of the decisions is taken
+      on a price nobody traded. Only four entries sit in the 0-10% band, and each
+      of them takes one or two of 11-23 decisions on an untrusted bar (9.09%,
+      4.35%, 6.67%, 9.09%): a padded stretch under a live rule, not a rule that
+      reads a frozen price. The limit is where those two populations separate on
+      this book, not a knob tuned to a count.
+    - ``trigger_coverage``: share of usable bars the signal fires on, from the
+      same 15-bar start ``replay`` uses. Threshold ``COVERAGE_LIMIT`` (40%): the
+      measured FUTURES defect is 41.5% coverage, where an always-long control
+      already earns most of the rule's return.
+    - ``roll_spanning_trades``: trades whose life contains a ``roll_flag`` bar.
+      Threshold: above zero, flagged. A roll bar is a contract switch on an
+      unadjusted continuous series, not a price event; an exit marked across one
+      is measured against a bookkeeping gap. Measured: 8 of the 40 trades in
+      `omp-sw-cdl-es-bull-reversal-long` (and 9 of the 23 in `es-rsi3-70-short`,
+      which earns -12.6 bp overall and +18.0 bp without them).
+    - ``flags``: names of the breached thresholds, in a stable order:
+      ``top_trade_concentration`` (any of ``top_trade_share``,
+      ``top_trade_share_of_abs`` or ``top_trade_share_of_net`` above
+      ``TOP_TRADE_LIMIT``, and only when ``n >= MIN_TRADES_FOR_CONCENTRATION``),
+      ``signal_on_untrusted``, ``trigger_coverage``, ``roll_spanning``. The
+      trade-count guard is not
+      cosmetic: measured over the book, the concentration test without it flagged
+      346 of the 512 replayable entries (67.6%), all 25 of the n=1 rules among
+      them because a single trade is 100% of its own result, and 139 of the 189
+      entries below n=5. Those are mostly the rows scoring already reports as
+      INSUFFICIENT_N; the flag is meant to say "one print decides this rule",
+      which needs a distribution to be a claim about. At n >= 5 it flags 207 of
+      the 323 entries that have one, and all seven net-share cases above are
+      inside that set.
+
+    The ``kill_criterion`` floor is not read here: it is a required field
+    (``REQUIRED_FIELDS``) and its wording is checked against the 534 filed
+    criteria by `harness/tests/test_kill_criterion_gate.py`, which owns the
+    "at least 30 forward trades at 2x cost" contract.
+
+    ``market`` is passed straight to ``replay`` and is required only for an entry
+    that carries a cross-symbol ``filter``. The signal bar of a trade is
+    ``entry_idx - 1``: a limit or stop entry may fill several bars after the
+    trigger, but the decision was still taken on the bar ``replay`` read the
+    trigger on, which is the bar before the fill. That index is bounds-checked
+    rather than clamped, so a trade whose signal bar falls outside the file is
+    counted clean instead of being attributed to bar 0.
+    """
+    trades = replay(entry, bars, start_bar=0, cost_bps=cost_bps, market=market)
+    nets = [t["net_pct"] * 100.0 for t in trades]
+    gross = [t["gross_pct"] * 100.0 for t in trades]
+    n = len(trades)
+
+    mean_net = sum(nets) / n if n else 0.0
+    gross_total = sum(gross)
+    top_gross = max(gross) if gross else 0.0
+    # Two measures, because a share of total gross is only meaningful while the
+    # total is positive. A rule that lost money overall still concentrates: one
+    # 169 bp win against 258 bp of losses is one print deciding the result, and
+    # `top_share = 0.0` would report "no concentration" in exactly the case the
+    # flag exists for. So the published gross-share is None when it is
+    # undefined, and `top_share_of_abs` carries the same question on a scale the
+    # sign of the total cannot erase.
+    top_share = (top_gross / gross_total) if gross_total > 0 else None
+    # The sign-independent reading: the size of the best trade against the size
+    # of the result the rule reports. Equal to `top_share` whenever the rule made
+    # money, defined whenever the result is non-zero at all. Deliberately NOT
+    # `sum(abs(g) for g in gross)` as the denominator: when the total is zero or
+    # negative the losses are at least as large as the best win by construction,
+    # so that variant can never pass 0.5 and would be blind to precisely the
+    # losing rules this measure exists for. abs(top_gross) because on a rule
+    # where every trade loses the "best" trade is itself negative.
+    top_share_of_abs = (abs(top_gross) / abs(gross_total)) if gross_total else 0.0
+    mean_ex_top = ((sum(nets) - max(nets)) / (n - 1)) if n > 1 else 0.0
+    # The net-denominator reading, and the one the gross measures cannot replace:
+    # cost is charged per trade, so a rule whose GROSS share is modest can still
+    # take most of its NET result from one print. Measured on
+    # `omp-sw-cur-doge-carry-high-short` (n=40, mean +33.5 bp net): the best trade
+    # is 62.5% of net and 22.3% of gross. Written as the ticket states it,
+    # `n*(mean_net - mean_ex_top) / (n*mean_net)`, and guarded on a strictly
+    # positive net for the same reason the gross share is: a share of a negative
+    # total is not a share of anything a reader can use, and 0.0 there would
+    # report "no concentration" about the rules where one print dominates.
+    top_share_of_net = (((n * (mean_net - mean_ex_top)) / (n * mean_net))
+                        if n and mean_net > 0 else None)
+
+    # The signal bar of a trade is the bar before its entry bar: replay fills at
+    # the next bar's open (or later, for a resting order) and always reads the
+    # trigger on i, so a fill several bars later still names the same decision.
+    # Bounds-checked, not clamped: an out-of-file index is not evidence of an
+    # untrusted decision and must not be attributed to bar 0.
+    untrusted_signals = sum(
+        1 for t in trades
+        if 0 <= t["entry_idx"] - 1 < len(bars)
+        and untrusted_bar(bars[t["entry_idx"] - 1]))
+    # The whole life of the trade, signal bar through exit bar inclusive: a roll
+    # bar inside that window is one the exit was marked across.
+    roll_spanning = sum(
+        1 for t in trades
+        if any(b.get("roll_flag") for b in bars[t["entry_idx"] - 1:t["exit_idx"] + 1]))
+
+    sig = entry.get("signal")
+    coverage = 0.0
+    if isinstance(sig, dict) and bars:
+        fires, _, evaluated = signal_scan(sig, bars, entry.get("side"))
+        coverage = fires / evaluated if evaluated else 0.0
+
+    # One test, on the measure that is defined for every rule: for a profitable
+    # rule the two are identical, so this does not loosen or tighten the
+    # published threshold, and for a losing one it is the only reading available.
+    flags = []
+    # All three readings, because each is blind to a shape the others catch: the
+    # gross share is undefined when a rule loses overall, the absolute reading
+    # cannot tell a real win from a losing rule's smallest loss, and the net share
+    # is undefined when net is non-positive. Guarded on the trade count because a
+    # one-trade rule is 100% concentrated by arithmetic, not by defect: without
+    # the guard this flagged 346 of 512 entries, 25 of them n=1.
+    if n >= MIN_TRADES_FOR_CONCENTRATION and max(
+            [v for v in (top_share, top_share_of_abs, top_share_of_net)
+             if v is not None] or [0.0]) > TOP_TRADE_LIMIT:
+        flags.append("top_trade_concentration")
+    untrusted_share = (untrusted_signals / n) if n else 0.0
+    if untrusted_share > UNTRUSTED_SHARE_LIMIT:
+        flags.append("signal_on_untrusted")
+    if coverage > COVERAGE_LIMIT:
+        flags.append("trigger_coverage")
+    if roll_spanning:
+        flags.append("roll_spanning")
+
+    return {
+        "n": n,
+        "mean_net_bp": mean_net,
+        "top_trade_share": top_share,
+        "top_trade_share_of_abs": top_share_of_abs,
+        "mean_ex_top_bp": mean_ex_top,
+        "top_trade_share_of_net": top_share_of_net,
+        "signal_on_untrusted_share": untrusted_share,
+        "trigger_coverage": coverage,
+        "roll_spanning_trades": roll_spanning,
+        "flags": flags,
+    }
