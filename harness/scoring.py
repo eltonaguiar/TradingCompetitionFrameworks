@@ -6,7 +6,8 @@ handed to it, and the one loader (`load_scored_bars`) that builds those bars.
 """
 from __future__ import annotations
 
-from collections import defaultdict
+import os
+from collections import Counter, defaultdict
 
 from . import engine, portfolio, stats
 
@@ -154,6 +155,79 @@ def entry_rows(entries, trades, bars_by_symbol, fire_rates=None):
             "fire_rate": fire_rate,
             "label": fire_label(fire_rate),
         })
+    return rows
+
+
+def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
+                   avg_corr=0.02):
+    """One drill-down row per entry, carrying its rule text and its own numbers.
+
+    ``pairs`` is ``[(path, entry)]`` in the same order as the entries handed to
+    ``replay_agent``, and ``trades`` is that agent's replay. Each entry's trades
+    are the same trade dicts that fed the agent row (grouped by ``entry_id``),
+    so a per-strategy figure is an aggregation of the agent's replay and never a
+    second replay. Every row keeps what a reader needs to judge the idea:
+    signal, filter, entry rule, exit rule, invalidation, kill criterion and the
+    justification fields.
+
+    Verdict follows the engine's own gate: ``n < MIN_RESOLVED`` is
+    INSUFFICIENT_N whatever the means say. The means, win rate, exit mix and
+    label are still reported because they are measurements, not verdicts.
+    """
+    entries = [e for _, e in pairs]
+    rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
+    by_entry = defaultdict(list)
+    for t in trades:
+        by_entry[t["entry_id"]].append(t)
+    declared = [e.get("trials_declared") for e in entries
+                if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
+    N = max([len(entries)] + declared)
+    n_eff = stats.effective_trials(max(2, N), avg_corr)
+    rows = []
+    for (path, e), rate in zip(pairs, rates):
+        ts = by_entry.get(e["entry_id"], [])
+        nets = [t["net_pct"] for t in ts]
+        n = len(nets)
+        row = {
+            "agent_id": agent_id,
+            "entry_id": e["entry_id"],
+            "hypothesis_id": e.get("hypothesis_id"),
+            "symbol": e["symbol"],
+            "asset_class": e["asset_class"],
+            "side": e.get("side"),
+            "file": str(path).replace(os.sep, "/"),
+            "signal": e.get("signal"),
+            "filter": e.get("filter"),
+            "entry_rule": e.get("entry_rule"),
+            "exit_rule": e.get("exit_rule"),
+            "invalidation": e.get("invalidation"),
+            "kill_criterion": e.get("kill_criterion"),
+            "trials_declared": e.get("trials_declared"),
+            "justification": e.get("justification"),
+            "n": n,
+            "N": int(N),
+            "N_eff_trials": round(n_eff, 2),
+            "fire_rate": None if rate is None else round(rate, 4),
+            "label": fire_label(rate),
+            "exits": dict(sorted(Counter(t["exit_reason"] for t in ts).items())),
+            "mean_net_bps": None,
+            "mean_net_bps_2x": None,
+            "WR": None, "PF_1x": None, "PF_2x": None,
+            "CI95": None, "CI95_2x": None,
+            "baseline_bps": None, "excess_bps": None,
+            "t_raw": None, "t_clustered": None, "n_clusters": None,
+            "DSR": None, "PBO": None, "split_half": None,
+            "verdict": "INSUFFICIENT_N",
+        }
+        if n == 0:
+            rows.append(row)
+            continue
+        stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff)
+        row.update(stats_row)
+        row["mean_net_bps"] = stats_row["expectancy_bps"]
+        row["mean_net_bps_2x"] = stats_row["expectancy_bps_2x"]
+        row["verdict"] = _verdict(row, n)
+        rows.append(row)
     return rows
 
 
