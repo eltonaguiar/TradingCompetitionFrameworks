@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/fut1-lab",
+  "entry_id": "fut1-eurusd-sma5-20-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "EURUSD_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 20,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut1-eurusd-sma5-20-short",
+  "trials_declared": 17,
+  "justification": {
+    "why": "The euro future is a rate-differential contract traded mostly by people who are not paid to take FX risk. A 5/20 SMA down-cross says the one-month flow has turned: European exporters' hedging demand, which is price-insensitive and sells EUR mechanically above budget, has been absorbed, and the fast money that was long the pair on a dollar-view is now offside. The rule shorts the first confirmation that the differential has stopped supporting the pair. ROLL RISK ACCEPTED: this is a cross signal reading a level across bars, and the EURUSD_FUT file carries 2 roll_flag bars (unadjusted continuous contract) and 1 thin_flag bar, so a splice jump could in principle print a cross; the count is small and the risk is accepted rather than filtered.",
+    "payer": "Discretionary macro longs in EUR/USD who bought the pair on a European-recovery or a weaker-dollar story, and corporate treasuries that left their EUR receivables unhedged because the level looked good. They lose because their stop and their hedging trigger are both at the same round levels, so a down-cross converts unhedged exposure into forced selling - the exporter who was 'waiting for a better rate' sells on the way down, which is the flow this entry rides.",
+    "entry_trigger": "SMA(5) closes below SMA(20) on the signal session after closing at or above it on the prior session.",
+    "timing": "Read on the closed daily session; entry is the next session open, which for 6E is the next weekday session - the rule never takes a weekend gap as its own entry price.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed. An open more than an ATR above the signal close means the cross was already reversed overnight by a headline and the trade is not available at a price the stop can protect.",
+    "exit_logic": "Stop one ATR above entry: on a low-volatility FX contract 1 ATR is a tight, meaningful invalidation for a flow-driven cross. Target two ATR at 2:1, about the size of one flow-driven leg in the euro. Ten-session time stop: exporter hedging and macro positioning rebalance on a two-week cycle, and the cross's information is spent by then.",
+    "regime": "Trending FX regime with a dollar-firm bias; a down-cross needs the pair to be rolling over, so the rule is flat in a range or in a euro uptrend.",
+    "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
+  },
+  "pre_registration": {
+    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "search_declared": "Cross grid {SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} = 12 cells on EURUSD_FUT at tp2/sl1/10, plus 5 exit configurations on this cell: 17 complete entry variants for this symbol. The filed cell (SMA 5/20 SHORT) has the largest sample of any positive cell in that grid (4 trades); every other EURUSD cell had 1-2 trades, so sample size rather than mean drove the choice.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1, one bar per weekday session. The zerou/fut-lab RSI(30) LONG baseline on this contract was negative over 11 trades; this rule is a different mechanism, not a re-parameterisation of it. n is far below the 30-trade read floor."
+  }
+}

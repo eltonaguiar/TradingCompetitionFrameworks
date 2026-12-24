@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/fut1-lab",
+  "entry_id": "fut1-jpyusd-sma10-30-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "JPYUSD_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "cross",
+    "fast": 10,
+    "slow": 30,
+    "kind": "SMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut1-jpyusd-sma10-30-short",
+  "trials_declared": 17,
+  "justification": {
+    "why": "6J is the yen per dollar leg (JPYUSD quoted), so a down-cross is a strengthening dollar against the yen. The payer is structural rather than discretionary: Japanese institutional money - lifers, pension funds and retail 'watchers' - rebalances into foreign assets on a schedule and hedges the FX only partially, while the short-yen carry trade is a leveraged position whose stop is a fixed level. A 10/30 SMA down-cross is the slowest confirmation that the differential is moving against the yen, and it fires when the flow is already one-directional enough that the carry trade's stop-outs amplify it. ROLL RISK ACCEPTED: this is a cross signal reading a level across bars, and the JPYUSD_FUT file carries 2 roll_flag bars and 9 thin_flag bars (volume under a tenth of the median, i.e. sessions where almost nothing traded).",
+    "payer": "Leveraged short-yen carry holders - retail 'watchers' with margin accounts and macro funds running a funding-currency short - plus unhedged Japanese exporters' dollar receivables left open because the level looked favourable. They lose because their stop is a level, not a thesis: once the pair is above the cross, the same rebalancing flow that made them right keeps going and takes them out of a position whose carry no longer pays for the move.",
+    "entry_trigger": "SMA(10) closes below SMA(30) on the signal session after closing at or above it on the prior session.",
+    "timing": "Read on the closed daily session; the entry is the next weekday session's open. The 10/30 pair is slow enough that the cross rarely prints twice within a month, so the first print is the entry.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed. An open more than an ATR the wrong side of the signal close is an intervention-style gap and the trade is void rather than chased.",
+    "exit_logic": "Stop one ATR above entry, target two ATR at 2:1 - the exit distance is scaled to the ATR because 6J's daily range is small relative to the level and a percentage stop would be arbitrary. Ten-session time stop: rebalancing flow and carry unwinds are front-loaded into a two-week window; if the cross has not paid by then, the differential has stopped moving.",
+    "regime": "Trending FX regime with a firm-dollar / wide-rate-differential bias; a 10/30 down-cross cannot print while the yen is rallying, so the rule self-excludes the intervention-driven yen-strength regime.",
+    "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
+  },
+  "pre_registration": {
+    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "search_declared": "Cross grid {SMA,EMA} x {(5,20),(10,30),(20,50)} x {LONG,SHORT} = 12 cells on JPYUSD_FUT at tp2/sl1/10, plus 5 exit configurations on this cell: 17 complete entry variants for this symbol. The filed cell is SMA 10/30 SHORT; the EMA 5/20 SHORT cell was negative on the snapshot and the SMA 5/20 cells had the same 5-trade sample with a worse mean, so this is not a cherry-picked outlier either - every JPYUSD cross cell in the grid is within the noise band of a no-edge rule.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. 4 trades, all in the second half of the sample; n is far below the 30-trade read floor and no win rate or DSR is readable."
+  }
+}

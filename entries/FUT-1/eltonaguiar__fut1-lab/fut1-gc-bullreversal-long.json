@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/fut1-lab",
+  "entry_id": "fut1-gc-bullreversal-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "GC_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLHAMMER", "CDLPIERCING", "CDLMORNINGSTAR"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.5,
+    "sl_atr": 1.5,
+    "time_stop_bars": 8
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "fut1-gc-bullreversal-long",
+  "trials_declared": 21,
+  "justification": {
+    "why": "The bullish mirror of the exhaustion logic: after a multi-session decline in gold, a hammer (long lower shadow, small body, no upper shadow), a piercing line (a bearish bar followed by a bullish bar closing above the midpoint of its body) or a morning star (bearish bar, small body, bullish bar closing above the first body's midpoint) is a session in which sellers pushed to a new low and were absorbed before the close. Three named patterns are used because one alone is too rare on 200 sessions; each is canonically bullish, so the direction and the pattern set agree.",
+    "payer": "Momentum and trend shorts who sold the breakdown of the prior low, plus systematic sellers whose stop is the level they broke. They lose because gold's dip bid is not a valuation bid - it is allocation money re-entering on a schedule and central-bank-style reserve buying that does not watch a two-week chart - so a failed breakdown forces the shorts to cover into their own stops.",
+    "entry_trigger": "At least one of CDLHAMMER, CDLPIERCING, CDLMORNINGSTAR fires on the signal session (min_count 1).",
+    "timing": "Every one of the three patterns needs the signal bar's close, so the entry is the next session's open; the multi-bar patterns are also read only after their final bar closes.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed. An open 1.5 ATR under the signal close means the absorption failed overnight and the decline resumed past any price we would want.",
+    "exit_logic": "Stop 1.5 ATR: reversal bars are wide, and 1 ATR is inside the noise of a gold flush. Target 2.5 ATR for about 1.7:1, the typical retracement of the decline these patterns end. Eight-session time stop: a reversal either shows follow-through within two weeks of sessions or the decline was not over.",
+    "regime": "Post-decline / high-vol regime in gold; the patterns need a preceding down-move to mean anything and the rule is flat in a quiet drift.",
+    "timeframe": "1d signal on daily session bars, 1d management; 8 bars are eight weekday sessions. Candlestick triggers do not read a level across bars, so GC_FUT's 12 roll_flag and 3 thin_flag bars are not a trigger risk."
+  },
+  "pre_registration": {
+    "kill_criterion": "Kill if the forward mean net at 1x cost is <= 0 once 30 forward trades resolve, or if fewer than 3 trades resolve after 60 forward daily sessions.",
+    "search_declared": "Same 21-variant GC_FUT sweep as fut1-gc-shootingstar-short: five pattern variants, 5 exits on the short cell, a 3-exit sweep on both directions. The three-pattern bullish set was fixed as the mirror of the bearish single-pattern rule, not chosen from the library sweep (the full nine-pattern library was worse on the snapshot, so the narrower set is not the best cell either).",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1. The snapshot result is negative and is filed as negative: on these 200 sessions gold's bullish reversal bars were followed by more downside than the 1.5 ATR stop could absorb, which is exactly what a 12-16 trade sample of a no-edge rule looks like."
+  }
+}
