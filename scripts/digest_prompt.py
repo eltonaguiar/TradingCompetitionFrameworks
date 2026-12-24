@@ -268,17 +268,27 @@ def collect(competition):
     bars, universe = load_bars(competition)
     season = competition["season"]
     rows = []
+    unreadable = 0
+    failed_intake = 0
     for path in glob.glob(os.path.join(ROOT, "entries", season, "**", "*.json"), recursive=True):
         try:
             with open(path, encoding="utf-8") as fh:
                 e = json.load(fh)
         except (OSError, ValueError):
+            # A file that cannot be parsed must be visible: a digest that silently
+            # dropped it would under-count the class and read as "the class has
+            # nothing here" when the season simply holds a broken file.
+            unreadable += 1
             continue
         if not isinstance(e, dict) or e.get("symbol") not in bars:
+            failed_intake += 1
             continue
         symbol_bars = bars.get(e["symbol"])
         findings = engine.validate_entry(e, universe=universe, bars=symbol_bars)
         if any(not engine.is_warning(x) for x in findings):
+            # Rejected at intake (missing required field, bad asset_class, symbol
+            # outside the universe, ...). Same visibility argument as above.
+            failed_intake += 1
             continue
         cost = scoring.cost_for(e.get("asset_class"))
         tr = engine.replay(e, bars[e["symbol"]], 0, cost, market=bars)
@@ -304,8 +314,9 @@ def collect(competition):
             "hypothesis": e.get("hypothesis_id"),
             "why": justification.get("why"), "payer": justification.get("payer"),
             "kill": e.get("kill_criterion"),
+            "filter": e.get("filter"),
         })
-    return rows, bars
+    return rows, bars, (unreadable, failed_intake)
 
 
 # --------------------------------------------------------------- rendering
@@ -490,19 +501,38 @@ def funding_line(bars):
         " ".join(carried), " ".join(unfunded))
 
 
+def _rule_hash(row):
+    """The rule_hash of the rule a replay row stands for.
+
+    ``collect`` folds an entry into a row keeping every field rule_hash hashes over
+    (asset_class, symbol, side, signal, entry_rule, exit_rule, and filter when
+    present), so the distinct-rule count of a class is read without re-reading the
+    entry files and matches engine.rule_hash exactly - a breadth-filter variant is
+    a different rule, not a duplicate of the unfiltered one.
+    """
+    from harness import engine
+    return engine.rule_hash({"asset_class": row["class"], "symbol": row["symbol"],
+                             "side": row["side"], "signal": row["signal"],
+                             "entry_rule": row["entry_rule"], "exit_rule": row["exit"],
+                             "filter": row.get("filter")})
+
+
 def coverage_line(cls, block, min_n):
     """What a class holds, at the cut the caller asked for.
 
     A class with 22 replaying rules printed "no rule qualified" when none reached the
     listing cut, which read as a claim about the class rather than about the cut. The
     counts come from the replay rows, so the reader can see the size of the book and
-    whether the cut or the season is what emptied the section.
+    whether the cut or the season is what emptied the section. The distinct-rule
+    count sits beside the file count: a rule filed twice under two ids counts two
+    files but one distinct rule, and the line says so instead of hiding it.
     """
     from harness import scoring
     proof = sum(1 for r in block if r["n"] >= scoring.MIN_RESOLVED)
     band = sum(1 for r in block if min_n <= r["n"] < scoring.MIN_RESOLVED)
-    text = "%s: %d entries replay here (any n>=1); %d reach PROOF (n>=%d)" % (
-        cls, len(block), proof, scoring.MIN_RESOLVED)
+    distinct = len({_rule_hash(r) for r in block})
+    text = "%s: %d entries (%d distinct rule%s) replay here (any n>=1); %d reach PROOF (n>=%d)" % (
+        cls, len(block), distinct, "" if distinct == 1 else "s", proof, scoring.MIN_RESOLVED)
     if min_n >= scoring.MIN_RESOLVED:
         # No LEAD band at this cut; still report the band below the gate, or the line
         # reads as "this class has nothing" when in fact it has plenty under 30 trades.
@@ -563,7 +593,7 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
     from harness import scoring
     if now is None:
         now = _dt.datetime.now(_dt.timezone.utc)
-    rows, bars = collect(competition)
+    rows, bars, dropped = collect(competition)
     selected = select_rows(rows, top, min_n, rank=rank)
     snapshot = load_snapshot(competition)
     classes = sorted(set(competition["classes"]) | {r["class"] for r in rows})
@@ -639,6 +669,12 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
             lines.append("  %s:" % header)
             for row in tier_rows:
                 lines += _row_block(row, modal_kill)
+    # Files that could not be read or did not pass intake are counted inside the
+    # section, so a broken season is named rather than read as an empty one. The
+    # line only appears when something was dropped, keeping a clean digest
+    # byte-identical to its previous output.
+    if dropped and (dropped[0] or dropped[1]):
+        lines += ["", "DROPPED: %d unreadable, %d failed intake" % dropped]
     if not rows:
         lines += ["", "No entry of %s replays to a single trade in this snapshot." % competition["season"]]
     n_bars = min(len(b) for b in bars.values())

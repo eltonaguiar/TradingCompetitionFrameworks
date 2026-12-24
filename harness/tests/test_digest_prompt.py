@@ -144,7 +144,9 @@ def digests_mod(prompt_mod):
 def _render(mod, monkeypatch, rows, competition=SITE["ALPHA-1"], interval="1d", **kwargs):
     """Render one competition from ``rows`` without touching a season's entry tree."""
     bars = {s: [{}] * 200 for s in competition["universe"]}
-    monkeypatch.setattr(mod, "collect", lambda comp: (rows, bars))
+    # collect now reports dropped-file counts as its third value; a clean fixture
+    # passes (0, 0) so no DROPPED line appears in these renders.
+    monkeypatch.setattr(mod, "collect", lambda comp: (rows, bars, (0, 0)))
     monkeypatch.setattr(mod, "load_snapshot",
                         lambda comp: {"universe": list(competition["universe"]),
                                       "interval": interval})
@@ -202,7 +204,7 @@ def test_a_class_without_a_proof_rule_reports_its_count_and_its_leads(prompt_mod
     rows = [_row("BTCUSDT", "indicator RSI", 11, 1.0),
             _row("BTCUSDT", "breakout", 6, 0.5, side="SHORT")]
     text = _render(prompt_mod, monkeypatch, rows)
-    assert "CRYPTO: 2 entries replay here (any n>=1); 0 reach PROOF (n>=30) and 2 more reach LEAD (n>=3)." in text
+    assert "CRYPTO: 2 entries (2 distinct rules) replay here (any n>=1); 0 reach PROOF (n>=30) and 2 more reach LEAD (n>=3)." in text
     assert "[LEAD] BTCUSDT LONG" in text and "[LEAD] BTCUSDT SHORT" in text
     assert "no rule with at least" not in text
     # the mechanism inventory is what makes "differ from every rule above" actionable
@@ -218,7 +220,7 @@ def test_coverage_at_the_proof_gate_names_the_rules_below_it(prompt_mod, monkeyp
     rows = [_row("BTCUSDT", "indicator RSI", 11, 1.0),
             _row("BTCUSDT", "breakout", 6, 0.5, side="SHORT")]
     text = _render(prompt_mod, monkeypatch, rows, min_n=30)
-    assert ("CRYPTO: 2 entries replay here (any n>=1); 0 reach PROOF (n>=30); "
+    assert ("CRYPTO: 2 entries (2 distinct rules) replay here (any n>=1); 0 reach PROOF (n>=30); "
             "2 more replay at n>=3, below the gate and not listed here.") in text
     assert "reach LEAD (n>=30)" not in text
     assert "[LEAD] BTCUSDT" not in text
@@ -351,6 +353,52 @@ def test_each_digest_file_carries_exactly_one_generation_stamp(digests_mod, site
         with open(os.path.join(out, name), encoding="utf-8") as fh:
             text = fh.read()
         assert text.count("DIGEST GENERATED:") == 1, name
+
+
+# ----------------------------------------- dropped-file and distinct-rule counts
+
+
+def _dropped(prompt_mod):
+    """The (unreadable, failed_intake) counts of a real collect() run."""
+    return prompt_mod.collect(SITE["ALPHA-1"])[2]
+
+
+def test_a_truncated_entry_file_is_counted_unreadable(site, prompt_mod):
+    """A file whose JSON cannot be parsed shows up in the DROPPED N, not silently."""
+    root = site
+    good = os.path.join(root, "entries", "ALPHA-1", "test__agent-ALPHA-1", "e-1.json")
+    bad = os.path.join(root, "entries", "ALPHA-1", "test__agent-ALPHA-1", "e-truncated.json")
+    with open(good, encoding="utf-8") as fh:
+        content = fh.read()
+    with open(bad, "w", encoding="utf-8") as fh:
+        fh.write(content[:60])  # cut mid-JSON: json.load raises
+    assert _dropped(prompt_mod) == (1, 0)
+
+
+def test_an_entry_failing_intake_is_counted_failed(site, prompt_mod):
+    """A JSON entry rejected by validate_entry shows up in the DROPPED M, not silently."""
+    root = site
+    # TLT is outside the ALPHA-1 universe: validate_entry rejects the symbol
+    bad = os.path.join(root, "entries", "ALPHA-1", "test__agent-ALPHA-1", "e-out-of-universe.json")
+    _write_json(bad, _entry("TLT", "test/agent-ALPHA-1", "e-out-of-universe", "h-bad"))
+    assert _dropped(prompt_mod) == (0, 1)
+
+
+def test_a_same_rule_duplicate_makes_distinct_less_than_files(prompt_mod, monkeypatch):
+    """Two files with one rule_hash: the coverage line shows files > distinct rules."""
+    rows = [_row("BTCUSDT", "indicator RSI", 10, 0.5, entry_id="first"),
+            _row("BTCUSDT", "indicator RSI", 12, 0.5, entry_id="second")]
+    out = _render(prompt_mod, monkeypatch, rows)
+    assert "2 entries (1 distinct rule) replay here" in out
+    # the file count stays 2: the line reports the difference, it does not hide it
+    assert "2 entries (2 distinct rules) replay here" not in out
+
+
+def test_a_clean_season_prints_no_dropped_line(site, prompt_mod):
+    """No unreadable or failed files: the digest carries no DROPPED line at all."""
+    out = prompt_mod.render(SITE["ALPHA-1"], 5, 3, stamp=False)
+    assert "DROPPED:" not in out
+    assert "1 entries (1 distinct rule) replay here" in out
 
 
 def test_the_combined_file_keeps_the_sentence_the_workflow_greps(digests_mod, site):
