@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "rsi-capitulation-funding",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 7
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 20
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "rsi-capitulation-funding",
+  "justification": {
+    "why": "deep RSI oversold marks forced selling, and funding that is not extreme shows the flush was not crowded",
+    "payer": "leveraged momentum sellers forced out of the last leg of the decline",
+    "entry_trigger": "RSI(7) < 30 on the signal bar close",
+    "timing": "signal on bar close, entry next open",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR target, 2 ATR stop, 20-bar time stop",
+    "regime": "range with a liquidation flush",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 104
+}

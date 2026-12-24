@@ -1,0 +1,33 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "hammer-long-horizon",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "candlestick",
+    "patterns": ["CDLHAMMER"],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 5.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 30
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "hammer-long-horizon",
+  "justification": {
+    "why": "a hammer after a selloff marks retail capitulation while the 30-bar time stop lets the recovery develop",
+    "payer": "retail buyers who capitulated on the way down",
+    "entry_trigger": "CDLHAMMER on the signal bar close",
+    "timing": "signal on bar close, entry next open",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "5 ATR target, 2 ATR stop, 30-bar time stop",
+    "regime": "capitulation then slow recovery",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 104
+}

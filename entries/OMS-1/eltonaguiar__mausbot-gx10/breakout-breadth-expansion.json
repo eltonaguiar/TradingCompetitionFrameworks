@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "breakout-breadth-expansion",
+  "season": "OMS-1",
+  "submitted_at": null,
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 30,
+    "buffer_atr": 0.1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "breakout-breadth-expansion",
+  "justification": {
+    "why": "breadth expanding with price means participation is broadening, not one name dragging the index",
+    "payer": "late retail momentum entries chasing a broadening tape",
+    "entry_trigger": "close above the 30-bar high with at least half the season universe above its own 20-bar SMA",
+    "timing": "signal on bar close, entry next open, no same-bar look-ahead",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar time stop",
+    "regime": "trending with broadening breadth",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": {
+    "kind": "breadth",
+    "window": 20,
+    "op": ">=",
+    "value": 0.50
+  },
+  "trials_declared": 104
+}
