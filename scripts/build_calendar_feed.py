@@ -91,12 +91,13 @@ def _exit_ts_map(entries, bars_by_symbol):
     return exit_date
 
 
-def _normalise_trade(t, exit_date, season):
+def _normalise_trade(t, exit_date, season, book="SNAPSHOT"):
     symbol = t.get("symbol")
     # Prefer the engine's own exit timestamp; fall back to the frozen bar map
     # for feeds built before exit_ts existed.
     date = str(t.get("exit_ts") or "")[:10] or exit_date(t, symbol)
     return {
+        "book": book,
         "date": date,
         "ts": str(t.get("entry_ts") or ""),
         "exit_ts": str(t.get("exit_ts") or ""),
@@ -183,104 +184,118 @@ def _agg(trades, key_fn):
     return out
 
 
+def _book_block(trades):
+    """One book's aggregate: calendar, compact trades, summary and rankings.
+
+    SNAPSHOT and FORWARD books are built by separate calls so no number here
+    ever adds an in-sample replay and a post-receipt measurement together
+    (framework/COMPETITION_RULES.md s3: "They are never added together")."""
+    nets = [t["net_pct"] for t in trades if t.get("net_pct") is not None]
+    comp_total, comp_dd = _compounded(nets) if nets else (None, None)
+    return {
+        "calendar": _bucket(trades),
+        "trades": [{
+            # compact per-trade rows so the page can filter by any combination of
+            # season / book / asset class / entrant / strategy set and rebuild the calendar
+            "d": t["date"], "se": t.get("season"), "a": t.get("agent_id"),
+            "c": t.get("asset_class"), "s": t.get("symbol"), "e": t.get("entry_id"),
+            "h": t.get("hypothesis_id") or t.get("entry_id") or t.get("symbol"),
+            "p": t.get("net_pct"), "x": t.get("exit_reason"),
+            "g": t.get("gross_pct"), "b": t.get("bh_pct"), "t": t.get("ts"),
+        } for t in trades],
+        "summary": {
+            "trades": len(trades),
+            "total_pct": round(sum(nets), 4),
+            "mean_pct": round(stats.mean(nets), 4) if nets else None,
+            "wr": round(sum(1 for x in nets if x > 0) / len(nets), 4) if nets else None,
+            "sharpe": _sha_stats(nets),
+            "max_dd_pct": _max_dd(nets) if nets else None,
+            "total_compounded_pct": comp_total,
+            "max_dd_compounded_pct": comp_dd,
+            "days": len({t["date"] for t in trades}),
+            "symbols": sorted({t["symbol"] for t in trades if t.get("symbol")}),
+            "classes": sorted({t["asset_class"] for t in trades if t.get("asset_class")}),
+            "agents": sorted({t["agent_id"] for t in trades if t.get("agent_id")}),
+        },
+        "by_class": _agg(trades, lambda t: t.get("asset_class")),
+        "by_agent": _agg(trades, lambda t: t.get("agent_id")),
+        "by_strategy": _agg(trades, lambda t: t.get("hypothesis_id") or t.get("entry_id") or t.get("symbol")),
+        "by_symbol": _agg(trades, lambda t: t.get("symbol")),
+    }
+
+
+def _trades_for_book(season, rows, exit_date, book):
+    trades = []
+    for row in rows or []:
+        agent = row.get("agent_id")
+        for cls, cls_row in (row.get("by_class") or {}).items():
+            for t in cls_row.get("trades") or []:
+                nt = _normalise_trade(t, exit_date, season, book=book)
+                nt["agent_id"] = agent
+                nt["asset_class"] = cls
+                trades.append(nt)
+    return trades
+
+
 def build_calendar_feed(data_path, out_path, data_root="data"):
     feed = _load_json(data_path)
     seasons = feed.get("seasons") or []
 
     all_trades = []
     per_season_trades = {}
-    per_season_by_class_rows = {}
+    forward_trades = []
+    per_season_forward_trades = {}
     for s in seasons:
         season = s["season"]
         bars = scoring.load_scored_bars(data_root, season)
         exit_date = _exit_ts_map(None, bars)
-        trades = []
-        for row in s.get("leaderboard") or []:
-            agent = row.get("agent_id")
-            for cls, cls_row in (row.get("by_class") or {}).items():
-                for t in cls_row.get("trades") or []:
-                    nt = _normalise_trade(t, exit_date, season)
-                    nt["agent_id"] = agent
-                    nt["asset_class"] = cls
-                    trades.append(nt)
+        trades = _trades_for_book(season, s.get("leaderboard"), exit_date, "SNAPSHOT")
         per_season_trades[season] = trades
         all_trades.extend(trades)
-        per_season_by_class_rows[season] = s.get("by_class") or {}
-
-    def compact(trades):
-        # compact per-trade rows so the page can filter by any combination of
-        # season / asset class / entrant / strategy set and rebuild the calendar
-        return [{
-            "d": t["date"], "se": t.get("season"), "a": t.get("agent_id"),
-            "c": t.get("asset_class"), "s": t.get("symbol"), "e": t.get("entry_id"),
-            "h": t.get("hypothesis_id") or t.get("entry_id") or t.get("symbol"),
-            "p": t.get("net_pct"), "x": t.get("exit_reason"),
-            "g": t.get("gross_pct"), "b": t.get("bh_pct"), "t": t.get("ts"),
-        } for t in trades]
+        # FORWARD trades are dated by their own exit_ts (appended bars are not in
+        # the frozen snapshot, so the snapshot bar map must not be used for them;
+        # a trade without exit_ts falls back to its entry_ts).
+        fwd_trades = _trades_for_book(
+            season, (s.get("forward") or {}).get("leaderboard"),
+            lambda trade, symbol: str(trade.get("entry_ts") or "")[:10], "FORWARD")
+        per_season_forward_trades[season] = fwd_trades
+        forward_trades.extend(fwd_trades)
 
     seasons_out = {}
     for s in seasons:
         season = s["season"]
-        trades = per_season_trades[season]
-        nets = [t["net_pct"] for t in trades if t.get("net_pct") is not None]
-        comp_total, comp_dd = _compounded(nets) if nets else (None, None)
+        block = _book_block(per_season_trades[season])
         seasons_out[season] = {
             "season": season,
             "name": s.get("name"),
-            "calendar": _bucket(trades),
-            "trades": compact(trades),
-            "summary": {
-                "trades": len(trades),
-                "total_pct": round(sum(nets), 4),
-                "mean_pct": round(stats.mean(nets), 4) if nets else None,
-                "wr": round(sum(1 for x in nets if x > 0) / len(nets), 4) if nets else None,
-                "sharpe": _sha_stats(nets),
-                "max_dd_pct": _max_dd(nets) if nets else None,
-                "total_compounded_pct": comp_total,
-                "max_dd_compounded_pct": comp_dd,
-                "days": len({t["date"] for t in trades}),
-                "symbols": sorted({t["symbol"] for t in trades if t.get("symbol")}),
-                "classes": sorted({t["asset_class"] for t in trades if t.get("asset_class")}),
-                "agents": sorted({t["agent_id"] for t in trades if t.get("agent_id")}),
+            "calendar": block["calendar"],
+            "trades": block["trades"],
+            "summary": block["summary"],
+            "by_class": block["by_class"],
+            "by_agent": block["by_agent"],
+            "by_strategy": block["by_strategy"],
+            "by_symbol": block["by_symbol"],
+            "forward": {
+                "book": "FORWARD",
+                **_book_block(per_season_forward_trades[season]),
             },
-            "by_class": _agg(trades, lambda t: t.get("asset_class")),
-            "by_agent": _agg(trades, lambda t: t.get("agent_id")),
-            "by_strategy": _agg(trades, lambda t: t.get("hypothesis_id") or t.get("entry_id") or t.get("symbol")),
-            "by_symbol": _agg(trades, lambda t: t.get("symbol")),
         }
 
-    nets_all = [t["net_pct"] for t in all_trades if t.get("net_pct") is not None]
-    comp_total_all, comp_dd_all = _compounded(nets_all) if nets_all else (None, None)
-    calendar_all = {
-        "calendar": _bucket(all_trades),
-        "summary": {
-            "trades": len(all_trades),
-            "total_pct": round(sum(nets_all), 4),
-            "mean_pct": round(stats.mean(nets_all), 4) if nets_all else None,
-            "wr": round(sum(1 for x in nets_all if x > 0) / len(nets_all), 4) if nets_all else None,
-            "sharpe": _sha_stats(nets_all),
-            "max_dd_pct": _max_dd(nets_all) if nets_all else None,
-            "total_compounded_pct": comp_total_all,
-            "max_dd_compounded_pct": comp_dd_all,
-            "days": len({t["date"] for t in all_trades}),
-            "symbols": sorted({t["symbol"] for t in all_trades if t.get("symbol")}),
-            "classes": sorted({t["asset_class"] for t in all_trades if t.get("asset_class")}),
-            "agents": sorted({t["agent_id"] for t in all_trades if t.get("agent_id")}),
-        },
-        "by_class": _agg(all_trades, lambda t: t.get("asset_class")),
-        "by_agent": _agg(all_trades, lambda t: t.get("agent_id")),
-        "by_strategy": _agg(all_trades, lambda t: t.get("hypothesis_id") or t.get("entry_id") or t.get("symbol")),
-        "by_symbol": _agg(all_trades, lambda t: t.get("symbol")),
-    }
+    calendar_all = _book_block(all_trades)
+    calendar_forward = _book_block(forward_trades)
 
-    # per-series dates the calendar grid spans
+    # per-series dates the calendar grid spans (the forward book is kept separate)
     dates = sorted({t["date"] for t in all_trades})
+    forward_dates = sorted({t["date"] for t in forward_trades})
     out = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": os.path.relpath(data_path, ROOT).replace("\\", "/"),
         "currency_note": "net_pct is the per-trade percentage return after class cost of record",
         "dates": {"min": dates[0] if dates else None, "max": dates[-1] if dates else None},
+        "forward_dates": {"min": forward_dates[0] if forward_dates else None,
+                            "max": forward_dates[-1] if forward_dates else None},
         "all": calendar_all,
+        "forward": calendar_forward,
         "seasons": seasons_out,
         "exposure_fire_rate": scoring.EXPOSURE_FIRE_RATE,
     }

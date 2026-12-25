@@ -166,6 +166,57 @@ def test_all_is_the_union_of_seasons(site):
     assert feed["dates"]["min"] <= feed["dates"]["max"]
 
 
+def test_forward_book_stays_separate_from_snapshot(site):
+    """A trade scored on post-snapshot bars appears only under the FORWARD book.
+
+    SNAPSHOT and FORWARD are never added together (COMPETITION_RULES.md), so the
+    snapshot calendar, dates and summary must not include a forward trade and the
+    forward block must carry it on its own exit_ts date.
+    """
+    feed_mod = _load("build_dashboard_feed.py")
+    cal_mod = _load("build_calendar_feed.py")
+    feed_mod.load_competitions = lambda root=None: [_record(s) for s in SPECS]
+    data_json = os.path.join(site, "feed.json")
+    assert feed_mod.main(["--data-root", os.path.join(site, "data"),
+                           "--entries-root", os.path.join(site, "entries"),
+                           "--out", data_json]) in (0, None)
+    with open(data_json, encoding="utf-8") as fh:
+        data = json.load(fh)
+    season = data["seasons"][0]["season"]
+    fwd_trade = {
+        "symbol": SPECS[season]["universe"][0],
+        "entry_ts": "2026-12-23T00:00:00Z",
+        "exit_ts": "2026-12-23T00:00:00Z",
+        "net_pct": 1.25, "gross_pct": 1.5, "bh_pct": 1.0,
+        "exit_reason": "TIME",
+    }
+    data["seasons"][0]["forward"] = {
+        "book": "FORWARD",
+        "leaderboard": [{
+            "agent_id": "test/agent-" + season,
+            "by_class": {SPECS[season]["classes"][0]: {"trades": [fwd_trade]}},
+        }],
+    }
+    with open(data_json, "w", encoding="utf-8") as fh:
+        json.dump(data, fh)
+
+    cal_json = os.path.join(site, "calendar-forward.json")
+    feed = cal_mod.build_calendar_feed(data_json, cal_json, data_root=os.path.join(site, "data"))
+
+    # Forward trade is dated by its own exit_ts and lives in its own book only.
+    assert feed["forward"]["summary"]["trades"] == 1
+    assert [t["d"] for t in feed["forward"]["trades"]] == ["2026-12-23"]
+    assert feed["forward"]["summary"]["total_pct"] == pytest.approx(1.25)
+    assert feed["forward_dates"] == {"min": "2026-12-23", "max": "2026-12-23"}
+    snapshot_trades = sum(len(s["trades"]) for s in feed["seasons"].values())
+    snapshot_total = sum(t["p"] for s in feed["seasons"].values() for t in s["trades"])
+    assert feed["all"]["summary"]["trades"] == snapshot_trades
+    assert feed["all"]["summary"]["total_pct"] == pytest.approx(round(snapshot_total, 4))
+    assert feed["dates"]["max"] < "2026-12-23"
+    assert all("2026-12-23" not in {t["d"] for t in s["trades"]} for s in feed["seasons"].values())
+    assert feed["seasons"][season]["forward"]["summary"]["trades"] == 1
+
+
 def test_rankings_and_metrics_are_computed_per_group(site):
     feed = _build(site)
     allb = feed["all"]
