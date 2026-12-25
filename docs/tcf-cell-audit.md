@@ -1,4 +1,4 @@
-# Cell audit — all 34 surviving cells, per class, 2026-12-24
+# Cell audit — all 35 surviving cells, per class (updated 2026-12-25 after gap PR)
 
 Read-only research. Companion to `research/2026-12-24-top-by-asset-class.md` (which ranks
 the cells) and `docs/tcf-mechanism-findings.md` (which verdicts the mechanisms); this
@@ -58,7 +58,7 @@ Mechanism: **1 · funding-carry SHORT** — contradicted as a level ([janorium.c
 
 Mechanism: **5 · candlestick reversal** — venue-split and negative in both venues measured ([tickfloor.com/research/claims/candlestick-patterns](https://tickfloor.com/research/claims/candlestick-patterns)); the class also holds **1 · funding-carry SHORT**, **3 · short-window RSI**, **6 · breadth breakdown**, **8 · trend / breakout continuation**. Every row above is judged on its own replay; the mechanism verdict is carried from `docs/tcf-mechanism-findings.md` and is never the reason a row is KEEP.
 
-### FUTURES — 8 cells, cost of record 1.41 bp  (2 KEEP · 3 NOISE · 3 KILL)
+### FUTURES — 9 cells, cost of record 1.41 bp  (3 KEEP · 3 NOISE · 3 KILL)
 
 | # | entry | symbol / side | rule as executed | n | net 2x | excess | t | fire | exits TP/SL/TIME | top trade | prose vs rule | verdict |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
@@ -66,10 +66,11 @@ Mechanism: **5 · candlestick reversal** — venue-split and negative in both ve
 | 2 | `a4f3b752-b6d0-4d16-8968-cc99e6ee2f13` | CL_FUT / SHORT | RSI(7) > 65 · limit 1% above GTC 48h | 11 | +2.98 % | **+1.36 %** | 1.10 | 19.0 % | 5/6/0 | 18 % | control n=14 net2 +2.48 exc -0.63; GTC: engine reads 48 bars n=11 net2 +2.98 exc +1.36; 48 h on a daily bar = 2 bars n=9 net2 +3.05 exc +1.29; 1 of 11 trades spans a roll-flagged bar; 1 of 38 fires on a padded bar | **KILL** — excess is the limit fill, not the signal: control excess -0.63 |
 | 3 | `fut1-hg-vol-expansion-long` | HG_FUT / LONG | ATR(14) > 0.124 · market | 9 | +0.92 % | **+0.78 %** | 0.73 | 22.5 % | 4/5/0 | 17 % | 4 of 9 trades spans a roll-flagged bar; 1 of 45 fires on a padded bar | **NOISE** — t = 0.73 over 9 trades |
 | 4 | `omp-sw-rsi-clfut-rsi2-oversold-short` | CL_FUT / SHORT | RSI(2) < 15 · market | 13 | +2.90 % | **+0.43 %** | 1.19 | 19.5 % | 2/2/9 | 15 % | 4 of 13 trades spans a roll-flagged bar | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
-| 5 | `fut1-m3-cl-vol-compression-long` | CL_FUT / LONG | ATR(14) < 4 · market | 8 | +6.70 % | **+0.40 %** | 2.18 | 22.0 % | 4/2/2 | 24 % | 2 of 8 trades spans a roll-flagged bar | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
-| 6 | `cl-shootingstar-short` | CL_FUT / SHORT | SHOOTINGSTAR · market | 5 | +1.67 % | **+0.24 %** | 0.35 | 3.5 % | 2/0/3 | 36 % | 1 of 5 trades spans a roll-flagged bar; mean excluding the largest trade **-1.74** | **KILL** — the edge is one trade: mean net excluding the largest is -1.74 % |
-| 7 | `fut1-m3-zw-bullish-candle-basket-euphoria-long` | ZW_FUT / LONG | 5 bullish candles ∧ breadth(20) > 0.6 · market | 5 | +3.92 % | **+0.13 %** | 1.90 | 23.5 % | 1/0/4 | 38 % | 2 of 5 trades spans a roll-flagged bar; 10 of 47 fires on a padded bar | **NOISE** — one trade is 38 % of the absolute P&L; n = 5, below the eight-trade floor this audit uses |
-| 8 | `fut1-m3-hg-vertical-repricing-fade-short` | HG_FUT / SHORT | RSI(2) > 90 · market | 10 | +0.62 % | **+0.13 %** | 0.57 | 12.5 % | 3/4/3 | 19 % | 3 of 10 trades spans a roll-flagged bar | **NOISE** — t = 0.57 over 10 trades |
+| 5 | `b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64` | CL_FUT / SHORT | gap > 0.005 vs prev_close · market | 18 | +3.06 % | **+0.43 %** | 1.39 | 34.5 % | 3/5/10 | 12 % | prose matches the rule; 6 of 18 trades spans a roll-flagged bar | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
+| 6 | `fut1-m3-cl-vol-compression-long` | CL_FUT / LONG | ATR(14) < 4 · market | 8 | +6.70 % | **+0.40 %** | 2.18 | 22.0 % | 4/2/2 | 24 % | 2 of 8 trades spans a roll-flagged bar | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
+| 7 | `cl-shootingstar-short` | CL_FUT / SHORT | SHOOTINGSTAR · market | 5 | +1.67 % | **+0.24 %** | 0.35 | 3.5 % | 2/0/3 | 36 % | 1 of 5 trades spans a roll-flagged bar; mean excluding the largest trade **-1.74** | **KILL** — the edge is one trade: mean net excluding the largest is -1.74 % |
+| 8 | `fut1-m3-zw-bullish-candle-basket-euphoria-long` | ZW_FUT / LONG | 5 bullish candles ∧ breadth(20) > 0.6 · market | 5 | +3.92 % | **+0.13 %** | 1.90 | 23.5 % | 1/0/4 | 38 % | 2 of 5 trades spans a roll-flagged bar; 10 of 47 fires on a padded bar | **NOISE** — one trade is 38 % of the absolute P&L; n = 5, below the eight-trade floor this audit uses |
+| 9 | `fut1-m3-hg-vertical-repricing-fade-short` | HG_FUT / SHORT | RSI(2) > 90 · market | 10 | +0.62 % | **+0.13 %** | 0.57 | 12.5 % | 3/4/3 | 19 % | 3 of 10 trades spans a roll-flagged bar | **NOISE** — t = 0.57 over 10 trades |
 
 Mechanism: **3 · short-window RSI** — contradicted as a rule; the dip-buy is validated only on US equity indices ([tickfloor.com/research/claims/rsi2-mean-reversion](https://tickfloor.com/research/claims/rsi2-mean-reversion)); the class also holds **10 · ATR expansion / compression**, **5 · candlestick reversal**, **6 · breadth breakdown**. Every row above is judged on its own replay; the mechanism verdict is carried from `docs/tcf-mechanism-findings.md` and is never the reason a row is KEEP.
 
@@ -153,7 +154,7 @@ Priced both ways, per cell:
 
 ### 3. Prose is accurate everywhere except one row
 
-One of 34 cells has a prose-vs-rule mismatch. The exit-mix claims — the easiest thing to get wrong — are **all** correct: 6 cells state a count of `N of M exits` and every one matches the replay, across the 9 rows whose replay is majority time stops.
+One of 35 cells has a prose-vs-rule mismatch. The exit-mix claims — the easiest thing to get wrong — are **all** correct: 6 cells state a count of `N of M exits` and every one matches the replay, across the 9 rows whose replay is majority time stops.
 
 - `xm1-bond-tlt-breakdown-short`: rationale: prose reasons about "two weeks" (10 sessions) but the rule stops at 7 bars
 
@@ -174,6 +175,7 @@ Both are SHORTs of a low RSI print. The intake notice is correct and was overrid
 | `a4f3b752-b6d0-4d16-8968-cc99e6ee2f13` | 9 | 1 of 11 | +2.98 % | +2.02 % | KILL |
 | `fut1-hg-vol-expansion-long` | 13 | 4 of 9 | +0.92 % | +0.58 % | NOISE |
 | `omp-sw-rsi-clfut-rsi2-oversold-short` | 9 | 4 of 13 | +2.90 % | +1.90 % | KEEP |
+| `b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64` | 9 | 6 of 18 | +3.06 % | +2.94 % | KEEP |
 | `fut1-m3-cl-vol-compression-long` | 9 | 2 of 8 | +6.70 % | +6.82 % | KEEP |
 | `cl-shootingstar-short` | 9 | 1 of 5 | +1.67 % | -1.76 % | KILL |
 | `fut1-m3-zw-bullish-candle-basket-euphoria-long` | 32 | 2 of 5 | +3.92 % | +4.72 % | NOISE |
@@ -183,7 +185,7 @@ One row flips sign and it is the same row the single-trade test already killed: 
 
 ### 6. Half-season stability
 
-31 of 34 cells hold a positive excess in **both** halves of the season. The 10 KEEPs,
+32 of 35 cells hold a positive excess in **both** halves of the season. The 11 KEEPs,
 which are the only rows the verdict commits to:
 
 | KEEP cell | excess, first half | excess, second half |
@@ -194,6 +196,7 @@ which are the only rows the verdict commits to:
 | `omp-sw-rsi-eurusd-rsi2-oversold-short` | +0.067 % | +0.360 % |
 | `xm1-forex-eurusd-breakdown-short` | +0.194 % | +0.195 % |
 | `omp-sw-rsi-clfut-rsi2-oversold-short` | +0.284 % | +0.559 % |
+| `b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64` | +0.271 % | +0.589 % |
 | `fut1-m3-cl-vol-compression-long` | +0.400 % | +0.410 % |
 | `oms1-m3-pepe-carry-rotation-washout-long` | +2.310 % | +5.203 % |
 | `oms1-m3-doge-cannot-rally-fade-short` | +3.287 % | +2.823 % |
@@ -227,7 +230,7 @@ Two of the four are NOISE on other grounds; the other two — `oms1-m3-pepe-carr
 
 ### 9. Excess is exactly zero on a time-stop exit of a market entry, which makes the gate pass a statement about the TP/SL trades only
 
-`replay()` marks `bh_pct` from the **entry bar open** to the **exit bar close** (`harness/engine.py:1318`-`1320`). A market entry fills at that open; a time stop exits at that close. So for a market entry the strategy return and the buy-and-hold return are the same number on every time stop and the excess is identically zero. Measured across the table: the 28 market-entry cells have 96 time stops and **96** trades at exactly zero excess; the 6 limit/stop cells have 19 time stops and **0** at zero, because their fill is away from the open. The identity holds trade for trade, not on average.
+`replay()` marks `bh_pct` from the **entry bar open** to the **exit bar close** (`harness/engine.py:1318`-`1320`). A market entry fills at that open; a time stop exits at that close. So for a market entry the strategy return and the buy-and-hold return are the same number on every time stop and the excess is identically zero. Measured across the table: the 29 market-entry cells have 106 time stops and **106** trades at exactly zero excess; the 6 limit/stop cells have 19 time stops and **0** at zero, because their fill is away from the open. The identity holds trade for trade, not on average.
 
 The rows where this is most of the sample:
 
@@ -235,6 +238,7 @@ The rows where this is most of the sample:
 |---|---:|---:|---:|
 | `h6-carry-doge-funding-extreme` | 25 | 20 | +0.54 % |
 | `oms1-buffy2-wif-shooting-star-short` | 11 | 10 | +0.13 % |
+| `b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64` | 18 | 10 | +0.43 % |
 | `omp-sw-rsi-clfut-rsi2-oversold-short` | 13 | 9 | +0.43 % |
 | `omp-sw-rsi-eurusd-rsi2-oversold-short` | 21 | 7 | +0.22 % |
 | `omp-sw-cur-doge-carry-high-breadth-high-short` | 20 | 6 | +0.25 % |
@@ -242,7 +246,7 @@ The rows where this is most of the sample:
 | `eth-shootingstar-short` | 8 | 5 | +0.29 % |
 | `oms1-lab-sol-panic-continuation-short` | 9 | 5 | +0.24 % |
 
-The identity holds row for row: 28 of 28 market-entry rows have as many zero-excess trades as time stops, and 6 of 6 limit/stop rows have none. `oms1-buffy2-wif-shooting-star-short` is the extreme — ten of eleven trades are time stops, so its whole +0.13 % excess comes from the one stop-out — and `fut1-m3-zw-bullish-candle-basket-euphoria-long` is four of five. This is also why 3 rows report a half-season excess of exactly `0.000` in section 6: that half contains only time stops, and `rank_entries_by_class.py:106`-`109` keeps them because all four half-season filters are `>= 0`. On those rows the half-split confirms nothing — it records that the half held no decision at all.
+The identity holds row for row: 29 of 29 market-entry rows have as many zero-excess trades as time stops, and 6 of 6 limit/stop rows have none. `oms1-buffy2-wif-shooting-star-short` is the extreme — ten of eleven trades are time stops, so its whole +0.13 % excess comes from the one stop-out — and `fut1-m3-zw-bullish-candle-basket-euphoria-long` is four of five. This is also why 3 rows report a half-season excess of exactly `0.000` in section 6: that half contains only time stops, and `rank_entries_by_class.py:106`-`109` keeps them because all four half-season filters are `>= 0`. On those rows the half-split confirms nothing — it records that the half held no decision at all.
 
 ## Tally
 
@@ -250,15 +254,15 @@ The identity holds row for row: 28 of 28 market-entry rows have as many zero-exc
 |---|---:|---:|---:|
 | CRYPTO | 2 | 4 | 1 |
 | MEMECOIN | 3 | 4 | 2 |
-| FUTURES | 2 | 3 | 3 |
+| FUTURES | 3 | 3 | 3 |
 | EQUITY | 0 | 2 | 1 |
 | ETF | 0 | 2 | 0 |
 | FOREX | 2 | 0 | 0 |
 | BOND | 0 | 1 | 0 |
 | COMMODITY | 1 | 1 | 0 |
-| **all** | **10** | **17** | **7** |
+| **all** | **11** | **17** | **7** |
 
-KEEP means "worth forward observation with this exact rule", never "promotable". With `n ≤ 25` no row reaches `MIN_RESOLVED = 30` before the season closes, and every one of the 10 KEEPs carries an external verdict that is contradicted, contested, or supported only at the class level — not one is supported at the horizon the cell actually trades. 9 of the 10 hold a positive excess in both halves of the season; `oms1-lab-sol-panic-continuation-short` is the exception, and it is positive only because the first half is all time stops at an exact zero excess (section 9).
+KEEP means "worth forward observation with this exact rule", never "promotable". With `n ≤ 25` no row reaches `MIN_RESOLVED = 30` before the season closes, and every one of the 11 KEEPs carries an external verdict that is contradicted, contested, or supported only at the class level — not one is supported at the horizon the cell actually trades. 10 of the 11 hold a positive excess in both halves of the season; `oms1-lab-sol-panic-continuation-short` is the exception, and it is positive only because the first half is all time stops at an exact zero excess (section 9).
 
 ## The cells that remain, by mechanism
 
@@ -270,6 +274,7 @@ KEEP means "worth forward observation with this exact rule", never "promotable".
 | 5 · candlestick reversal | venue-split and negative in both venues measured | `omp-sw-cdl-wif-shootingstar-short` |
 | 6 · breadth breakdown | contested, definition-sensitive, sign-unstable | `oms1-lab-sol-panic-continuation-short`, `oms1-m3-pepe-carry-rotation-washout-long` |
 | 8 · trend / breakout continuation | supported at the class level, unproven at a 10–30 bar horizon | `xm1-commodity-gcf-breakdown-short`, `xm1-forex-eurusd-breakdown-short` |
+| gap (new 2026-12-25) | no row yet in `docs/tcf-mechanism-findings.md`; the only outside statement is negative: most overnight gaps are information, not liquidity | `b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64` |
 
 ## Reproduce
 
@@ -284,6 +289,6 @@ python3 -m pytest harness/tests/test_cell_audit.py -q
 
 `scripts/cell_audit.py` imports `harness.engine` and `harness.scoring` unmodified and writes
 `/tmp/cell_audit.json` with every row above, plus the per-class tally the sections quote. It
-prints `cells audited: 34  MIN_RESOLVED=30 (largest n here: 25)` and the tally
-`KEEP 10  NOISE 17  KILL 7`; any other output means the book or the engine moved under this
+prints `cells audited: 35  MIN_RESOLVED=30 (largest n here: 25)` and the tally
+`KEEP 11  NOISE 17  KILL 7`; any other output means the book or the engine moved under this
 document.

@@ -51,6 +51,7 @@ indicators:
 | `carry` | `metric`, `op`, `value` | `{"type":"carry","metric":"funding_8h_bps","op":">","value":1.0}` |
 | `streak` | `condition` (any ONE signal above), `bars` (int >= 2), `direction` (`either`/`same`/`flip`) | `{"type":"streak","condition":{"type":"carry","metric":"funding_8h_bps","op":">","value":3.0},"bars":3,"direction":"either"}` |
 | `bar_strength` | `op` (`<`/`<=`/`>`/`>=`), `value` (0..1) | `{"type":"bar_strength","op":"<","value":0.25}` |
+| `gap` | `op` (`<`/`<=`/`>`/`>=`), `value` (decimal ratio), `reference` (`prev_close`/`prev_high`/`prev_low`) | `{"type":"gap","op":"<","value":-0.01,"reference":"prev_close"}` |
 
 Valid candlestick patterns: `CDLHAMMER`, `CDLINVERTEDHAMMER`,
 `CDLENGULFING`, `CDLPIERCING`, `CDLMORNINGSTAR`, `CDL3WHITESOLDIERS`,

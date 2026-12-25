@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "b7c4e2d1-9a3f-4c6e-8d21-5f0a9e7b3c64",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "gap",
+    "op": ">",
+    "value": 0.005,
+    "reference": "prev_close"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h72-gap-futures-cl-fut-gap_up_005",
+  "justification": {
+    "why": "A session that opens more than 0.5% above the prior settlement (gap = (open - prev_close) / abs(prev_close) > 0.005) is an opening print made in the opening auction after an overnight repricing: buyers who could not trade while the market was closed paid up at the first print, and the next bar is where the auction imbalance has to clear without that premium. The rule shorts the next open. No existing signal type reads the open against the prior close: indicator compares RSI/SMA/EMA/ATR, breakout compares the close to prior extremes, cross compares two averages, candlestick is a categorical pattern print, event reads the calendar, bar_strength reads the bar's own close location, and streak composes one of those. Pre-registered snapshot replay on EVAL bars 120..199 (2026-08-28..2026-12-21): n=8, mean net +2.100% at 1x cost and +2.085% at 2x, direction-matched hold +1.535%, excess +0.565%; always-on twin (RSI(14) > 0) excess -0.655%; with the best trade dropped excess residual +0.887%; flipped side mean -0.517%; opposite-direction gap of the same magnitude with the same side (gap < -0.005 SHORT) excess +0.211%. The natural opposite trade (gap < -0.005 LONG) gave n=6, mean -1.132%. This rule accepts the CL_FUT roll risk, as the notice asks: the bar file holds 9 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 1 thin_flag bar(s); 0 of 8 EVAL trades span a roll_flag bar. Over the FULL 200-bar file the same rule gives n=18, mean net +3.076% at 1x cost (hold +2.660%, excess +0.416%): the 11 trades entered before bar 120 average +2.949% and the 7 entered at or after bar 120 average +3.275% (the EVAL replay starts at bar 120 and gives the n=8, mean +2.100% above). Pre-registration: hour20/prereg-2026-12-25-0910z.md; results: hour20/selfcheck_hour20.json (trials_declared=272 = 232 FIT census cells + 8 classes x 5 EVAL replays).",
+    "payer": "The liquidity provider at the opening auction who must absorb the first print after overnight information arrival, and the late buyer who paid the gap up at the open and carries it into a session where the overnight imbalance is already spent.",
+    "entry_trigger": "gap > 0.005 vs prev_close at the signal bar: (open - prev_close) / abs(prev_close) > 0.005 on CL_FUT, the daily continuous crude contract.",
+    "timing": "signal read at the bar close (open and prior close are both printed before it), fill at the next bar open, no same-bar fill.",
+    "invalidation_reason": "if the entry bar opens already past the ATR stop measured from the entry price, the short is filled worse than its stop and is void.",
+    "exit_logic": "3.0 ATR target, 1.5 ATR stop, 10-bar time stop at the FUTURES cost of record 1.411 bp (2x stress 2.822 bp). TP/SL hit on the same bar: stop first.",
+    "regime": "any regime; the mechanism is the overnight-open discontinuity, not a level. The EVAL window (2026-08-28..2026-12-21) moved -2.92% on CL_FUT (open of bar 120 to close of bar 199), so the SHORT side had a falling tape as a small tailwind: the direction-matched hold earns +1.535% and the rule must beat it.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 272
+}
