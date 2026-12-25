@@ -890,6 +890,7 @@ function signalText(sig) {
   if (sig.type === "gap") return `gap ${op || ""} ${sig.value}${sig.reference && sig.reference !== "prev_close" ? " vs " + sig.reference : ""}`.trim();
   if (sig.type === "gap_reclaim") return `gap reclaim ${sig.direction || ""} min_gap ${sig.min_gap}`.trim();
   if (sig.type === "funding_acceleration") return `funding acceleration ${op || ""} ${sig.value}`.trim();
+  if (sig.type === "relative_volume") return `relative volume(${sig.window ?? 20}) ${op || ""} ${sig.value}`.trim();
   return sig.type || JSON.stringify(sig);
 }
 function filterText(f) {

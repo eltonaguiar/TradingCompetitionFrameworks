@@ -134,6 +134,8 @@ def mechanism(signal):
         return "gap_reclaim %s" % signal.get("direction")
     if stype == "funding_acceleration":
         return "funding_acceleration"
+    if stype == "relative_volume":
+        return "relative_volume"
     return str(stype)
 
 
@@ -190,6 +192,10 @@ def rule_text(signal):
     if stype == "funding_acceleration":
         return "funding_acceleration %s %s" % (signal.get("op"),
                                                  _num(signal.get("value")))
+    if stype == "relative_volume":
+        return "relative_volume(%s) %s %s" % (
+            _num(signal.get("window", 20)),
+            signal.get("op"), _num(signal.get("value")))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -520,6 +526,9 @@ def vocabulary_lines(bars=None):
         "    up: open >= prev_close*(1+min_gap) and close <= prev_close; side-blind, roll-sensitive)",
         "  funding_acceleration {op, value}   (the bar-over-bar change in funding_8h_bps: cur - prev,",
         "    bps, op one of " + " ".join(engine.FUNDING_ACCEL_OPS) + "; misses on either bar never fire; side-blind)",
+        "  relative_volume {op, value, window}   (the bar's own volume divided by the MEDIAN volume of the",
+        "    trailing `window` bars (int >= 2, default 20) which EXCLUDE this bar; value > 0; op one of",
+        "    " + " ".join(engine.RELATIVE_VOLUME_OPS) + "; side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

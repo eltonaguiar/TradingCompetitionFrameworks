@@ -30,6 +30,7 @@ timeframe:      bar size used for signal and for management
 | `gap` | `op`, `value`, optional `reference` | `{"type":"gap","op":"<","value":-0.01,"reference":"prev_close"}` |
 | `gap_reclaim` | `direction`, `min_gap` | `{"type":"gap_reclaim","direction":"down","min_gap":0.005}` |
 | `funding_acceleration` | `op`, `value` | `{"type":"funding_acceleration","op":">","value":0.05}` |
+| `relative_volume` | `op`, `value`, optional `window` | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -64,7 +65,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -149,6 +150,22 @@ At bar i (i >= 1) using bar i-1's close, bar i's open and bar i's close. Bar 0, 
 ```
 
 At bar i (i >= 1). Fires only when both bars carry a funding print; missing funding never fires. Causal (both prints are known at bar i's close); fill at bar i+1 open. **Side-blind** like `carry` (`WARN direction:`).
+
+### `relative_volume` — the bar's volume against its trailing median
+
+No other signal type reads relative volume as its signal: `volume_ratio` / `range_ratio` appear only as optional qualifiers of `event` (which also needs a calendar date), and every price indicator reads price. `relative_volume` reads the participation of the bar itself:
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number > 0 | threshold on the ratio (a ratio is positive: `> 2.0` = a spike, `< 0.5` = a drought) |
+| `window` | int >= 2, optional (default 20) | number of **trailing** bars in the median |
+
+```json
+{"type": "relative_volume", "op": ">", "value": 2.0, "window": 20}
+```
+
+At bar i (i >= window): `ratio = volume_i / MEDIAN(the last `window` bars with volume > 0 before bar i)`. The median excludes bar i (and zero-volume padded rows), so the threshold is known before the bar prints; a missing/zero volume on bar i, fewer than `window` positive-volume bars before it, or a median <= 0 never fires. Causal (bar i's volume and the trailing median are known at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only. On a bar series with no volume (FOREX EURUSD/GBPUSD/USDJPY in XM-1 carry volume 0 on every bar, and the padded weekend rows of the other XM-1 symbols carry volume 0) the signal never fires.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 
