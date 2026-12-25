@@ -267,7 +267,9 @@ classes: [FUTURES]
    (TA-Lib names), indicator, breakout, cross, carry, event (dated
    calendar), streak (a stateful run of any one signal), bar_strength (close
    location inside the bar's own range), gap (the overnight open vs the prior
-   bar's close/high/low).
+   bar's close/high/low), gap_reclaim (a gap the same session closed back
+   across the prior close), funding_acceleration (the bar-over-bar change in
+   funding_8h_bps, crypto only).
 3. Pick a symbol from the contract table and an idea you can state in one
    sentence. Set `asset_class` to `FUTURES`.
 4. Write the rule: `signal`, `entry_rule` (next bar open), `exit_rule`

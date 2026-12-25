@@ -28,6 +28,8 @@ timeframe:      bar size used for signal and for management
 | `streak` | `condition`, `bars`, `direction` | `{"type":"streak","condition":{"type":"indicator","name":"RSI","op":"<","value":30,"window":14},"bars":3,"direction":"either"}` |
 | `bar_strength` | `op`, `value` | `{"type":"bar_strength","op":"<","value":0.25}` |
 | `gap` | `op`, `value`, optional `reference` | `{"type":"gap","op":"<","value":-0.01,"reference":"prev_close"}` |
+| `gap_reclaim` | `direction`, `min_gap` | `{"type":"gap_reclaim","direction":"down","min_gap":0.005}` |
+| `funding_acceleration` | `op`, `value` | `{"type":"funding_acceleration","op":">","value":0.05}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -62,7 +64,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -117,6 +119,36 @@ No other type reads the discontinuity between one session's close and the next s
 At bar i (i >= 1), `gap = (open_i - reference) / abs(reference)` where `reference` is the named field of bar i-1. The signal fires when the comparison holds. Bar 0 has no prior bar and never fires; a non-positive reference never fires. It is causal — both prices are printed before bar i's close, and the fill is at bar i+1 open like every other type. A `gap` is **side-blind**, like `indicator`, `carry`, `event` and `bar_strength`: `side` sets the trade direction only and the engine reports this through the same `WARN direction:` notice. Because it compares the current open to the prior bar's close, it is roll-sensitive (`ROLL_SENSITIVE_SIGNALS`): on a FUT-1 contract with `roll_flag` bars the roll-span notice applies.
 
 Note: on a bar series whose open is constructed equal to the prior close (as in the frozen OMS-1 crypto snapshot) the gap is exactly zero and no gap rule can fire there.
+
+### `gap_reclaim` — a gap closed back within the same session
+
+`gap` only reads the open against the prior bar. `gap_reclaim` reads a gap that the **same session** closed back across the prior close:
+
+| field | values | meaning |
+|---|---|---|
+| `direction` | `down`, `up` | `down`: open <= prev_close * (1 - min_gap) and close >= prev_close. `up`: open >= prev_close * (1 + min_gap) and close <= prev_close |
+| `min_gap` | number in (0, 1) | minimum initial gap as a decimal fraction of the prior close |
+
+```json
+{"type": "gap_reclaim", "direction": "down", "min_gap": 0.005}
+```
+
+At bar i (i >= 1) using bar i-1's close, bar i's open and bar i's close. Bar 0, a non-positive prior close, or a missing open/close never fires. Causal: all three prices are printed at bar i's close; fill at bar i+1 open. It is **side-blind** (direction lives in the signal; `side` picks the trade direction only) and **roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`) because it reads the open across bars. On a gap-free series (frozen OMS-1 crypto) it never fires.
+
+### `funding_acceleration` — the change in the funding rate between two bars
+
+`carry` compares the funding level on one bar; `funding_acceleration` compares the change:
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number (bps) | threshold on `funding_8h_bps(t) - funding_8h_bps(t-1)` |
+
+```json
+{"type": "funding_acceleration", "op": ">", "value": 0.05}
+```
+
+At bar i (i >= 1). Fires only when both bars carry a funding print; missing funding never fires. Causal (both prints are known at bar i's close); fill at bar i+1 open. **Side-blind** like `carry` (`WARN direction:`).
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 
