@@ -128,6 +128,8 @@ def mechanism(signal):
         return "streak %s" % mechanism(signal.get("condition"))
     if stype == "bar_strength":
         return "bar_strength"
+    if stype == "gap":
+        return "gap"
     return str(stype)
 
 
@@ -174,6 +176,10 @@ def rule_text(signal):
                                        signal.get("direction", "either"))
     if stype == "bar_strength":
         return "bar_strength %s %s" % (signal.get("op"), _num(signal.get("value")))
+    if stype == "gap":
+        ref = signal.get("reference", "prev_close")
+        suffix = "" if ref == "prev_close" else " vs %s" % ref
+        return "gap %s %s%s" % (signal.get("op"), _num(signal.get("value")), suffix)
     return json.dumps(signal, sort_keys=True)
 
 
@@ -496,6 +502,9 @@ def vocabulary_lines(bars=None):
         "  bar_strength {op, value}   (where the close sits inside the bar's own range:",
         "    (close - low) / (high - low) in [0, 1], compared to `value` with op one of",
         "    " + " ".join(engine.BAR_STRENGTH_OPS) + "; fires on the bar itself, side-blind)",
+        "  gap {op, value, reference}   (the overnight gap: (open - reference) / abs(reference),",
+        "    decimal, e.g. -0.01 = -1%; op one of " + " ".join(engine.GAP_OPS) + "; reference one of",
+        "    " + " ".join(engine.GAP_REFERENCES) + ", default prev_close; fires on the gapless bar itself, side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

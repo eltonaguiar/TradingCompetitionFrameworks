@@ -27,6 +27,7 @@ timeframe:      bar size used for signal and for management
 | `event` | `kind`, optional `volume_ratio` / `range_ratio` | `{"type":"event","kind":"quarter_end","volume_ratio":1.5}` |
 | `streak` | `condition`, `bars`, `direction` | `{"type":"streak","condition":{"type":"indicator","name":"RSI","op":"<","value":30,"window":14},"bars":3,"direction":"either"}` |
 | `bar_strength` | `op`, `value` | `{"type":"bar_strength","op":"<","value":0.25}` |
+| `gap` | `op`, `value`, optional `reference` | `{"type":"gap","op":"<","value":-0.01,"reference":"prev_close"}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -76,7 +77,7 @@ The streak is **causal and look-ahead free**: it reads bars <= i only, and the e
 
 A `streak` is **NOT** a second condition ANDed with the first — that would be two signals in one entry. It is exactly one inner condition and one signal per entry, and it permits no AND/OR. A rule that needs two conditions files two rules.
 
-When the inner condition is side-blind (`indicator`, `carry`, `event`, `bar_strength`), the whole streak inherits that side-blindness: it fires on the same bars whichever side is declared, so `side` picks the trade direction only. The engine reports this on such entries through the same `WARN direction:` notice as `indicator`, `carry` and `event`; there is no second warning vocabulary.
+When the inner condition is side-blind (`indicator`, `carry`, `event`, `bar_strength`, `gap`), the whole streak inherits that side-blindness: it fires on the same bars whichever side is declared, so `side` picks the trade direction only. The engine reports this on such entries through the same `WARN direction:` notice as `indicator`, `carry`, `event` and `bar_strength`; there is no second warning vocabulary.
 
 The repo's coverage gate still applies: a `streak` rule whose inner condition fires so often that the streak exceeds `COVERAGE_LIMIT` (40%) is a market proxy, not a signal, and is reported exactly like any other over-firing rule.
 
@@ -98,6 +99,24 @@ At bar i, `ibs = (close - low) / (high - low)`. The signal fires when the compar
 `bar_strength` is **side-blind**, like `indicator`, `carry` and `event`: the close location is a property of the bar, not of a direction, so `side` sets the trade direction only and the engine reports this through the same `WARN direction:` notice. A `streak` may use `bar_strength` as its inner condition like any other closed signal.
 
 The repo's coverage gate still applies: a `bar_strength` rule that fires on more than `COVERAGE_LIMIT` (40%) of bars is reported exactly like any other over-firing rule.
+
+### `gap` — the overnight-gap signal
+
+No other type reads the discontinuity between one session's close and the next session's open: `indicator` compares RSI/SMA/EMA/ATR, `breakout` compares the close to prior extremes, `cross` compares two moving averages, `candlestick` is a categorical pattern print, `event` reads the calendar, `bar_strength` reads the bar's own close location, and `streak` composes one of those.
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number (decimal ratio) | threshold on `(open - reference) / abs(reference)`, e.g. `-0.01` = a 1% gap down |
+| `reference` | `prev_close` (default), `prev_high`, `prev_low` | the field of the prior bar the open is compared to |
+
+```json
+{"type": "gap", "op": "<", "value": -0.01, "reference": "prev_close"}
+```
+
+At bar i (i >= 1), `gap = (open_i - reference) / abs(reference)` where `reference` is the named field of bar i-1. The signal fires when the comparison holds. Bar 0 has no prior bar and never fires; a non-positive reference never fires. It is causal — both prices are printed before bar i's close, and the fill is at bar i+1 open like every other type. A `gap` is **side-blind**, like `indicator`, `carry`, `event` and `bar_strength`: `side` sets the trade direction only and the engine reports this through the same `WARN direction:` notice. Because it compares the current open to the prior bar's close, it is roll-sensitive (`ROLL_SENSITIVE_SIGNALS`): on a FUT-1 contract with `roll_flag` bars the roll-span notice applies.
+
+Note: on a bar series whose open is constructed equal to the prior close (as in the frozen OMS-1 crypto snapshot) the gap is exactly zero and no gap rule can fire there.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

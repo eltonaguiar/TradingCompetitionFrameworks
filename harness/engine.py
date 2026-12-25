@@ -40,8 +40,38 @@ SYMBOL_CLASS = {
 
 # Signal types that read a price level across bars. On an unadjusted continuous
 # contract a roll day prints a fake overnight jump, and these are the signals
-# that can fire on one (see seasons/FUT-1/README.md).
-ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
+# that can fire on one (see seasons/FUT-1/README.md). A `gap` reads the bar's
+# open against the prior bar's close, so a roll gap can make it fire too.
+ROLL_SENSITIVE_SIGNALS = ("breakout", "cross", "gap")
+
+# --------------------------------------------------------------- gap signals
+# The overnight-gap signal type reads the discontinuity at the bar's open:
+#
+#   {"type": "gap", "op": "<", "value": -0.01, "reference": "prev_close"}
+#
+#   op        - one of <, <=, >, >=
+#   value     - a number, the threshold on the gap ratio (decimal: -0.01 = -1%)
+#   reference - one of prev_close, prev_high, prev_low (default prev_close)
+#
+# At bar i (i >= 1): gap = (open_i - reference) / abs(reference), where reference
+# is the named field of bar i-1. The signal fires when the comparison holds.
+# Bar 0 has no prior bar and never fires; a non-positive reference or a missing
+# open never fires. It is causal: both prices are printed before bar i's close,
+# and the fill is at bar i+1 open like every other type.
+#
+# It exists because no existing type reads the discontinuity between bars: an
+# `indicator` compares RSI/SMA/EMA/ATR, a `breakout` compares the close to prior
+# extremes, a `cross` compares two averages, a `candlestick` is a categorical
+# pattern print, `event` reads the calendar, `bar_strength` reads the bar's own
+# close location, and `streak` composes one of those. The mechanism is the
+# overnight repricing between the prior session's close and the next session's
+# open (the open print of a new session, a gap over a closed market).
+#
+# Like `indicator`, `carry`, `event` and `bar_strength`, `gap` is side-blind:
+# the gap is a property of the bar, not of a direction, so `side` picks the trade
+# direction only and the engine reports that through WARN_DIRECTION_PREFIX.
+GAP_OPS = ("<", "<=", ">", ">=")
+GAP_REFERENCES = ("prev_close", "prev_high", "prev_low")
 
 
 def roll_sensitive(signal):
@@ -565,6 +595,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_streak_signal(sig))
         elif stype == "bar_strength":
             errors.extend(_validate_bar_strength_signal(sig))
+        elif stype == "gap":
+            errors.extend(_validate_gap_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -886,6 +918,7 @@ READING_TEXT = {
     "ATR": {"LONG": "low volatility", "SHORT": "high volatility"},
     "carry": {"LONG": "a low funding rate", "SHORT": "a high funding rate"},
     "bar_strength": {"LONG": "a weak close", "SHORT": "a strong close"},
+    "gap": {"LONG": "a low open", "SHORT": "a high open"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -896,14 +929,14 @@ GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
 def signal_implied_side(signal):
     """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
 
-    Only `indicator`, `carry` and `bar_strength` are comparison signals --
+    Only `indicator`, `carry`, `bar_strength` and `gap` are comparison signals --
     candlestick, breakout and cross carry their own direction and are decided by
     the pattern or the price action, so they return None here.
     """
     signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
-    if signal.get("type") not in ("indicator", "carry", "bar_strength"):
+    if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1073,6 +1106,8 @@ def _validate_streak_signal(sig):
                 errors.append("candlestick min_count must be an int >= 1")
         elif ctype == "bar_strength":
             errors.extend(_validate_bar_strength_signal(condition))
+        elif ctype == "gap":
+            errors.extend(_validate_gap_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1113,6 +1148,32 @@ def _validate_bar_strength_signal(sig):
     unknown = set(sig) - {"type", "op", "value"}
     if unknown:
         errors.append("bar_strength signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_gap_signal(sig):
+    """Errors for a `gap` signal: the open-vs-prior-reference comparison.
+
+    The shape is closed: an `op` from the four comparison operators, a numeric
+    `value` (a decimal gap ratio, any finite number -- a negative threshold is
+    a gap DOWN) and an optional `reference` naming the prior bar's field
+    (default prev_close). Unknown fields are rejected, as in the other signal
+    validators.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in GAP_OPS:
+        errors.append("gap op must be one of %s (got %r)" % (", ".join(GAP_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        errors.append("gap value must be a number (got %r)" % (val,))
+    ref = sig.get("reference", "prev_close")
+    if ref not in GAP_REFERENCES:
+        errors.append("gap reference must be one of %s (got %r)"
+                      % (", ".join(GAP_REFERENCES), ref))
+    unknown = set(sig) - {"type", "op", "value", "reference"}
+    if unknown:
+        errors.append("gap signal has unknown field(s): %s" % sorted(unknown))
     return errors
 
 
@@ -1187,6 +1248,10 @@ def _signal_label(signal):
                                              signal.get("direction", "either"))
     if signal.get("type") == "bar_strength":
         return "bar_strength %s %s" % (op, shown)
+    if signal.get("type") == "gap":
+        ref = signal.get("reference", "prev_close")
+        suffix = "" if ref == "prev_close" else " vs %s" % ref
+        return "gap %s %s%s" % (op, shown, suffix)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1198,7 +1263,7 @@ def _inner_signal_text(cond):
     breakout or a candlestick set never prints as a `carry`.
     """
     stype = cond.get("type")
-    if stype in ("indicator", "event", "streak", "bar_strength"):
+    if stype in ("indicator", "event", "streak", "bar_strength", "gap"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1234,6 +1299,8 @@ def _reading_text(signal, implied):
         kind = signal.get("name")
     elif signal.get("type") == "bar_strength":
         kind = "bar_strength"
+    elif signal.get("type") == "gap":
+        kind = "gap"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1243,7 +1310,7 @@ def _is_comparison(signal):
     """True for the signal types that compare a number to a threshold."""
     leaf = _comparison_leaf(signal)
     return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry",
-                                                              "bar_strength")
+                                                              "bar_strength", "gap")
 
 
 def _is_side_blind(signal):
@@ -1261,7 +1328,7 @@ def _is_side_blind(signal):
         cond = signal.get("condition")
         return isinstance(cond, Mapping) and _is_side_blind(cond)
     return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event",
-                                                                   "bar_strength")
+                                                                   "bar_strength", "gap")
 
 
 def side_inert_notice(entry):
@@ -1406,6 +1473,22 @@ def _signal_fires(signal, bars, i, side=None):
         if rng <= 0:
             return False
         v = (b["close"] - b["low"]) / rng
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "gap":
+        if i < 1 or i >= len(bars):
+            return False
+        prev = bars[i - 1]
+        cur = bars[i]
+        ref_key = {"prev_close": "close", "prev_high": "high",
+                    "prev_low": "low"}[signal.get("reference", "prev_close")]
+        ref = prev.get(ref_key)
+        opn = cur.get("open")
+        if ref is None or opn is None or ref <= 0:
+            return False
+        v = (opn - ref) / abs(ref)
         target = signal.get("value")
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
