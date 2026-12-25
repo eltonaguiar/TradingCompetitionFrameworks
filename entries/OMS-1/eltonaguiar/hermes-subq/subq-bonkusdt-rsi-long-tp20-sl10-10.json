@@ -12,6 +12,7 @@
     "window": 14
   },
   "entry_rule": "next bar open",
+  "trials_declared": 144,
   "exit_rule": {
     "tp_atr": 2.0,
     "sl_atr": 1.0,
@@ -26,7 +27,7 @@
     "entry_trigger": "signal on bar close",
     "timing": "signal on bar close, entry next open",
     "invalidation_reason": "a gap past the stop means the setup was dead at entry",
-    "exit_logic": "tp 2.0 ATR, sl 1.0 ATR, 5-bar time stop",
+    "exit_logic": "take profit 2.0 x ATR(14), stop 1.0 x ATR(14), 10-bar time stop",
     "regime": "range",
     "timeframe": "1d signal, 1d management"
   }
