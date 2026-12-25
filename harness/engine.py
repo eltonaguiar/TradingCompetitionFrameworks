@@ -240,6 +240,33 @@ STREAK_DIRECTIONS = ("either", "same", "flip")
 BAR_STRENGTH_OPS = ("<", "<=", ">", ">=")
 BAR_STRENGTH_RANGE = (0.0, 1.0)
 
+# ------------------------------------------------------- relative-volume signals
+# The relative-volume signal type reads the bar's own volume against the trailing
+# volume already printed before it:
+#
+#   {"type": "relative_volume", "op": ">", "value": 2.0, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number > 0: the threshold on the ratio
+#   window - int >= 2 (default 20): number of TRAILING bars in the median
+#
+# At bar i (i >= window): ratio = volume_i / MEDIAN(the last `window` bars with
+# volume > 0 before bar i). The median excludes bar i (and zero-volume padded
+# rows), so the threshold is known before the bar prints; a missing/zero volume
+# on bar i, fewer than `window` positive-volume bars before it, or a median <= 0
+# never fires. The ratio is a positive number, so op "<" with value <= 1 is a
+# volume DROUGHT and op ">" with value >= 1 is a volume SPIKE. It exists because
+# no signal type reads relative volume at all: volume appears only as an
+# optional qualifier of `event` (which also needs a calendar date), and every
+# price indicator reads price.
+#
+# The ratio is a property of the bar, not of a direction, so `relative_volume`
+# is side-blind exactly like `indicator`, `carry` and `bar_strength`. It is
+# causal: bar i's volume and the trailing median are known at bar i's close;
+# fill at bar i+1 open like every other type.
+RELATIVE_VOLUME_OPS = ("<", "<=", ">", ">=")
+RELATIVE_VOLUME_DEFAULT_WINDOW = 20
+
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
 # filter on this prefix.
@@ -647,6 +674,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_gap_reclaim_signal(sig))
         elif stype == "funding_acceleration":
             errors.extend(_validate_funding_acceleration_signal(sig))
+        elif stype == "relative_volume":
+            errors.extend(_validate_relative_volume_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -972,6 +1001,7 @@ READING_TEXT = {
     "gap_reclaim": {"LONG": "a reclaimed low open", "SHORT": "a reclaimed high open"},
     "funding_acceleration": {"LONG": "a falling funding rate",
                                "SHORT": "a rising funding rate"},
+    "relative_volume": {"LONG": "a volume drought", "SHORT": "a volume spike"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -982,16 +1012,16 @@ GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
 def signal_implied_side(signal):
     """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
 
-    Only `indicator`, `carry`, `bar_strength` and `gap` are comparison signals --
-    candlestick, breakout, cross and gap_reclaim carry their own direction and are
-    decided by the pattern, the price action or the reclaim direction, so they
-    return None here.
+    Only `indicator`, `carry`, `bar_strength`, `gap`, `funding_acceleration` and
+    `relative_volume` are comparison signals -- candlestick, breakout, cross and
+    gap_reclaim carry their own direction and are decided by the pattern, the
+    price action or the reclaim direction, so they return None here.
     """
     signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
     if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap",
-                                   "funding_acceleration"):
+                                   "funding_acceleration", "relative_volume"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1167,6 +1197,8 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_gap_reclaim_signal(condition))
         elif ctype == "funding_acceleration":
             errors.extend(_validate_funding_acceleration_signal(condition))
+        elif ctype == "relative_volume":
+            errors.extend(_validate_relative_volume_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1279,6 +1311,30 @@ def _validate_funding_acceleration_signal(sig):
     return errors
 
 
+def _validate_relative_volume_signal(sig):
+    """Errors for a `relative_volume` signal: the bar's volume vs its trailing median.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    > 0 (a ratio is positive), and an optional int `window` >= 2; no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in RELATIVE_VOLUME_OPS:
+        errors.append("relative_volume op must be one of %s (got %r)"
+                      % (", ".join(RELATIVE_VOLUME_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or float(val) <= 0:
+        errors.append("relative_volume value must be a number > 0 (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("relative_volume window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("relative_volume signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _event_qualifier_passes(signal, bars, i):
     """Evaluate the optional qualifier of an `event` signal at bar i.
 
@@ -1361,6 +1417,11 @@ def _signal_label(signal):
         return "gap_reclaim %s min_gap %s" % (signal.get("direction"), mg_txt)
     if signal.get("type") == "funding_acceleration":
         return "funding_acceleration %s %s" % (op, shown)
+    if signal.get("type") == "relative_volume":
+        win = signal.get("window", RELATIVE_VOLUME_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "relative_volume(%s) %s %s" % (win_txt, op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1373,7 +1434,7 @@ def _inner_signal_text(cond):
     """
     stype = cond.get("type")
     if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
-                  "funding_acceleration"):
+                  "funding_acceleration", "relative_volume"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1415,6 +1476,8 @@ def _reading_text(signal, implied):
         kind = "gap_reclaim"
     elif signal.get("type") == "funding_acceleration":
         kind = "funding_acceleration"
+    elif signal.get("type") == "relative_volume":
+        kind = "relative_volume"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1425,7 +1488,8 @@ def _is_comparison(signal):
     leaf = _comparison_leaf(signal)
     return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry",
                                                               "bar_strength", "gap",
-                                                              "funding_acceleration")
+                                                              "funding_acceleration",
+                                                              "relative_volume")
 
 
 def _is_side_blind(signal):
@@ -1445,7 +1509,8 @@ def _is_side_blind(signal):
     return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event",
                                                                    "bar_strength", "gap",
                                                                    "gap_reclaim",
-                                                                   "funding_acceleration")
+                                                                   "funding_acceleration",
+                                                                   "relative_volume")
 
 
 def side_inert_notice(entry):
@@ -1639,6 +1704,30 @@ def _signal_fires(signal, bars, i, side=None):
         target = signal.get("value")
         op = signal.get("op")
         v = cur - prev
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "relative_volume":
+        window = int(signal.get("window", RELATIVE_VOLUME_DEFAULT_WINDOW))
+        if i < window:
+            return False
+        vol = bars[i].get("volume")
+        if vol is None or vol <= 0:
+            return False
+        vols = []
+        j = i - 1
+        while j >= 0 and len(vols) < window:
+            vj = bars[j].get("volume")
+            if vj is not None and vj > 0:
+                vols.append(vj)
+            j -= 1
+        if len(vols) < window:
+            return False
+        med = _trailing_median(vols, window)
+        if not med or med <= 0:
+            return False
+        v = vol / med
+        target = signal.get("value")
+        op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
                 ">": v > target, ">=": v >= target}[op]
     if stype == "streak":

@@ -74,7 +74,8 @@ record (70bp); majors are CRYPTO (9.97bp).
    location inside the bar's own range), gap (the overnight open vs the prior
    bar's close/high/low), gap_reclaim (a gap the same session closed back
    across the prior close), funding_acceleration (the bar-over-bar change in
-   funding_8h_bps, crypto only). An entry may also carry an
+   funding_8h_bps, crypto only), relative_volume (the bar's own volume vs the
+   median of the trailing window). An entry may also carry an
    optional cross-symbol `filter` (breadth: share of universe symbols above
    their SMA(window) at the signal bar); see PICK_SPEC for its closed schema.
 3. Pick a symbol from the universe and an idea you can state in one sentence.
