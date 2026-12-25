@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "3932078e-9727-4672-9596-674a2eaabcde",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "failed_breakout",
+    "lookback": 5,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h77-failed-breakout-crypto-ethusdt-fb_l5_short",
+  "justification": {
+    "why": "A bar whose HIGH exceeds the prior 5-bar maximum but whose CLOSE falls back below it (failed_breakout lookback 5 buffer_atr 0.0, SHORT) is a failed breakout / bull trap: the sweep triggers resting breakout and stop orders beyond the prior high, and the close back inside the range shows the move was absorbed. This is the complement of `breakout` (which reads a close BEYOND the range); no existing type reads the bar's own extreme against the prior range. Pre-registered snapshot replay on EVAL bars 120..199: n=4, mean net +4.062% at 1x cost and +3.962% at 2x, direction-matched hold +3.593%, excess +0.469%; always-on twin (RSI(14) > 0) excess -0.811%; with the best trade dropped excess residual +0.712%; mirrored population (breakout lookback 5) excess -1.298%; flipped side mean -2.176%. Kill criterion: retire at forward n=30 if forward mean net at 2x <= 0.",
+    "payer": "The late breakout buyer (or triggered stop seller) filled at the extreme beyond the prior 5-bar high who is trapped when the bar closes back inside the range.",
+    "entry_trigger": "failed_breakout lookback 5 buffer_atr 0.0 SHORT at the signal bar: high_i > max(high of the prior 5 bars) and close_i < max(high of the prior 5 bars).",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill",
+    "invalidation_reason": "if the entry bar opens already past the ATR stop measured from the entry price, the short is filled worse than its stop and is void.",
+    "exit_logic": "3.0 ATR target, 1.5 ATR stop, 10-bar time stop at the CRYPTO cost of record 9.97 bp (2x stress 19.94 bp). TP/SL hit on the same bar: stop first.",
+    "regime": "any regime; the mechanism is a failed sweep of the prior range, not a volatility or trend level. ETHUSDT fell from 2668.59 (bar 120) to 1563.81 (bar 199), so the SHORT side had a falling tape as a large tailwind; the direction-matched hold is the baseline the rule had to beat (+3.593% mean) and did.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 174
+}

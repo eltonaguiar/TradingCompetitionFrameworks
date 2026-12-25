@@ -136,6 +136,8 @@ def mechanism(signal):
         return "funding_acceleration"
     if stype == "relative_volume":
         return "relative_volume"
+    if stype == "failed_breakout":
+        return "failed_breakout"
     return str(stype)
 
 
@@ -196,6 +198,9 @@ def rule_text(signal):
         return "relative_volume(%s) %s %s" % (
             _num(signal.get("window", 20)),
             signal.get("op"), _num(signal.get("value")))
+    if stype == "failed_breakout":
+        return "failed_breakout lookback %s buffer %s ATR" % (
+            _num(signal.get("lookback", 20)), _num(signal.get("buffer_atr", 0) or 0))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -529,6 +534,9 @@ def vocabulary_lines(bars=None):
         "  relative_volume {op, value, window}   (the bar's own volume divided by the MEDIAN volume of the",
         "    trailing `window` bars (int >= 2, default 20) which EXCLUDE this bar; value > 0; op one of",
         "    " + " ".join(engine.RELATIVE_VOLUME_OPS) + "; side-blind)",
+        "  failed_breakout {lookback, buffer_atr}   (a sweep beyond the prior range whose close came back inside:",
+        "    lookback int >= 2, buffer_atr >= 0 in ATR(14); SHORT = high > max(prior highs)+pad and close < max(prior highs);",
+        "    LONG = low < min(prior lows)-pad and close > min(prior lows); side selects direction; roll-sensitive)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:
