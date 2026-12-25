@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h26-doge-pe-streak-end-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "path_efficiency",
+      "op": "<=",
+      "value": 0.6,
+      "window": 5
+    },
+    "bars": 2,
+    "direction": "flip"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens past the 1.5 ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h26-path-efficiency-streak-end",
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x class cost is <= 0 once the engine's MIN_RESOLVED = 30 forward trades exist; below that it is INCONCLUSIVE, not retired",
+  "trials_declared": 506,
+  "justification": {
+    "why": "the same absorption mechanism, read with a looser threshold on a memecoin: a two-bar run of sub-0.6 efficiency then a flip marks effort without progress ending, and memecoin participants chase that chop with leverage.",
+    "payer": "leveraged memecoin chasers who bought the chop and now must cover or are stopped as the path resolves the other way.",
+    "entry_trigger": "streak(path_efficiency(w=5) <= 0.6, bars=2, direction=flip): the absorbed state held for one session and stops firing on this bar",
+    "timing": "next open: the streak state is only knowable at the signal bar's close, so the entry is the next open by construction",
+    "invalidation_reason": "void if the next bar opens past the 1.5 ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target / 1.5 ATR stop / 10-bar time stop: resolution after absorption needs room beyond a memecoin's 70 bp round trip, and the time stop bounds a thesis that fails to resolve",
+    "regime": "range-to-transition on a high-beta memecoin; weakest in a sustained one-way liquidation cascade",
+    "timeframe": "1d signal, 1d management"
+  }
+}

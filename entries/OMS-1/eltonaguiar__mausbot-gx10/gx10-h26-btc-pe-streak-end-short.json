@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h26-btc-pe-streak-end-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "path_efficiency",
+      "op": "<=",
+      "value": 0.4,
+      "window": 5
+    },
+    "bars": 3,
+    "direction": "flip"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens past the 1.5 ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h26-path-efficiency-streak-end",
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x class cost is <= 0 once the engine's MIN_RESOLVED = 30 forward trades exist; below that it is INCONCLUSIVE, not retired",
+  "trials_declared": 506,
+  "justification": {
+    "why": "a low path-efficiency print means net displacement is small next to the distance travelled: the market spent effort without progress, i.e. a choppy, absorbed push. When that absorbed state persists and then ENDS (flip), the side that was pressing into the chop has already paid for it, and the resumption tends to run against that press.",
+    "payer": "the late trend-follower who kept buying into a grinding, low-efficiency advance, and the market makers who absorbed them; the follower's stops sit behind the chop and are lifted when the path finally resolves.",
+    "entry_trigger": "streak(path_efficiency(w=5) <= 0.4, bars=3, direction=flip): the absorbed state held for 2 sessions and stops firing on this bar",
+    "timing": "next open: the streak state is only knowable at the signal bar's close, so the entry is the next open by construction",
+    "invalidation_reason": "void if the next bar opens past the 1.5 ATR stop measured from the entry price",
+    "exit_logic": "3 ATR target / 1.5 ATR stop / 10-bar time stop: the mechanism is a resolution move after absorption, so the target is twice the stop and the time stop bounds a thesis that fails to resolve",
+    "regime": "range-to-transition; weakest in a clean one-way trend where low efficiency is just a pause in a strong tape",
+    "timeframe": "1d signal, 1d management"
+  }
+}
