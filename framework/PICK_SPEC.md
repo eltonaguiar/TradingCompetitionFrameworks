@@ -32,6 +32,7 @@ timeframe:      bar size used for signal and for management
 | `funding_acceleration` | `op`, `value` | `{"type":"funding_acceleration","op":">","value":0.05}` |
 | `relative_volume` | `op`, `value`, optional `window` | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
 | `failed_breakout` | `lookback`, optional `buffer_atr` | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
+| `path_efficiency` | `op`, `value`, optional `window` | `{"type":"path_efficiency","op":">=","value":0.6,"window":20}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -66,7 +67,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout`, `path_efficiency` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -187,6 +188,22 @@ At bar i (i >= lookback), with `top = max(high of bars i-lookback..i-1)` and `bo
 - `side` selects the direction exactly like `breakout`; a missing ATR when `buffer_atr > 0` never fires. Causal (bar i's high/low/close and ATR(14) are known at bar i's close; fill at bar i+1 open). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`) like `breakout`, and usable inside `streak`. Coverage gate applies.
 
 The payer is the breakout order or stop placed beyond the prior extreme that the sweep triggers: the late buyer (SHORT) or late seller (LONG) whose order is filled at the worst print while the close back inside the range shows the move was absorbed.
+
+### `path_efficiency` — signed net displacement as a share of the path taken
+
+No other signal type reads the accumulated close-to-close path: `breakout` and `failed_breakout` compare one close against a prior extreme, `cross` compares two averages, `bar_strength` reads the bar's own range, and `relative_volume` reads volume. `path_efficiency` reads how much of the window's total movement survived as net displacement and in which direction (signed Kaufman's Efficiency Ratio):
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number in `[-1, 1]` | threshold on the signed ratio (a share of the path, with a sign) |
+| `window` | int >= 2, optional (default 20) | number of close-to-close intervals |
+
+```json
+{"type": "path_efficiency", "op": ">=", "value": 0.6, "window": 20}
+```
+
+At bar i (i >= window): `net = close_i - close_{i-window}`, `path = sum(abs(close_k - close_{k-1}))` for k = i-window+1..i, `ratio = net / path`. `+1` is a clean one-way up move, `-1` a clean one-way down move, `0` a round trip that ended where it started. A zero path (all closes identical) or a missing close never fires. Causal (closes up to bar i are printed at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only (for example `> 0.6` on a LONG is a clean upward move, `< -0.6` on a SHORT is a clean downward move, and `> 0.6` on a SHORT fades an efficient rally). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`): a roll jump inflates the path and the net alike. Usable inside `streak`; coverage gate applies.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

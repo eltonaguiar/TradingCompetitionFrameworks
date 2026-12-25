@@ -69,6 +69,7 @@ indicators:
 | `funding_acceleration` | `op` (`<`/`<=`/`>`/`>=`), `value` (bps) | `{"type":"funding_acceleration","op":">","value":0.05}` |
 | `relative_volume` | `op` (`<`/`<=`/`>`/`>=`), `value` (>0), `window` (int >=2, default 20) | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
 | `failed_breakout` | `lookback` (int >= 2), `buffer_atr` (>=0, default 0) | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
+| `path_efficiency` | `op` (`<`/`<=`/`>`/`>=`), `value` (0..1), `window` (int >=2, default 20) | `{"type":"path_efficiency","op":">=","value":0.6,"window":20}` |
 
 Valid candlestick patterns: `CDLHAMMER`, `CDLINVERTEDHAMMER`,
 `CDLENGULFING`, `CDLPIERCING`, `CDLMORNINGSTAR`, `CDL3WHITESOLDIERS`,
