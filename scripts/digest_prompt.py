@@ -138,6 +138,8 @@ def mechanism(signal):
         return "relative_volume"
     if stype == "failed_breakout":
         return "failed_breakout"
+    if stype == "path_efficiency":
+        return "path_efficiency"
     return str(stype)
 
 
@@ -201,6 +203,10 @@ def rule_text(signal):
     if stype == "failed_breakout":
         return "failed_breakout lookback %s buffer %s ATR" % (
             _num(signal.get("lookback", 20)), _num(signal.get("buffer_atr", 0) or 0))
+    if stype == "path_efficiency":
+        return "path_efficiency(%s) %s %s" % (
+            _num(signal.get("window", 20)),
+            signal.get("op"), _num(signal.get("value")))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -537,6 +543,9 @@ def vocabulary_lines(bars=None):
         "  failed_breakout {lookback, buffer_atr}   (a sweep beyond the prior range whose close came back inside:",
         "    lookback int >= 2, buffer_atr >= 0 in ATR(14); SHORT = high > max(prior highs)+pad and close < max(prior highs);",
         "    LONG = low < min(prior lows)-pad and close > min(prior lows); side selects direction; roll-sensitive)",
+        "  path_efficiency {op, value, window}   (signed net displacement over the window's path length:",
+        "    (close_i - close_{i-window}) / sum(abs(close_k - close_{k-1})) over the `window` intervals",
+        "    (int >= 2, default 20); value in [-1, 1]; op one of " + " ".join(engine.PATH_EFFICIENCY_OPS) + "; side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

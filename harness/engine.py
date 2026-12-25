@@ -43,7 +43,8 @@ SYMBOL_CLASS = {
 # that can fire on one (see seasons/FUT-1/README.md). A `gap` and a
 # `gap_reclaim` read the bar's open against the prior bar's close, so a roll gap
 # can make them fire too.
-ROLL_SENSITIVE_SIGNALS = ("breakout", "failed_breakout", "cross", "gap", "gap_reclaim")
+ROLL_SENSITIVE_SIGNALS = ("breakout", "failed_breakout", "cross", "gap", "gap_reclaim",
+                            "path_efficiency")
 
 # --------------------------------------------------------------- gap signals
 # The overnight-gap signal type reads the discontinuity at the bar's open:
@@ -288,6 +289,34 @@ RELATIVE_VOLUME_DEFAULT_WINDOW = 20
 # It exists because no existing type reads the bar's own extreme against the prior
 # range at all. It is causal (bar i's high/low/close and ATR(14) are known at bar
 # i's close; fill at bar i+1 open) and roll-sensitive like `breakout`.
+
+# ----------------------------------------------------- path-efficiency signals
+# The path-efficiency signal type reads how much of a window's total movement
+# survived as net displacement, and in which direction (signed Kaufman
+# Efficiency Ratio):
+#
+#   {"type": "path_efficiency", "op": ">=", "value": 0.6, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number in [-1, 1]: the threshold on the signed ratio
+#   window - int >= 2 (default 20): number of close-to-close intervals
+#
+# At bar i (i >= window):
+#   net   = close_i - close_{i-window}
+#   path  = sum(|close_k - close_{k-1}|) for k = i-window+1..i
+#   ratio = net / path, in [-1, 1]; a zero path (all closes identical) has no
+# ratio and the signal never fires there. +1 is a clean one-way up move, -1 a
+# clean one-way down move, 0 a round trip that ended where it started. It
+# exists because no existing type reads an accumulated path length at all:
+# `breakout` and `failed_breakout` compare one close against prior extremes,
+# `cross` compares two averages, `bar_strength` reads one bar's own range, and
+# `relative_volume` reads volume. The ratio is a property of the close path,
+# not of a direction, so it is side-blind like `indicator`: `side` picks the
+# trade direction. Causal (closes up to bar i are printed at bar i's close;
+# fill at bar i+1 open).
+PATH_EFFICIENCY_OPS = ("<", "<=", ">", ">=")
+PATH_EFFICIENCY_DEFAULT_WINDOW = 20
+PATH_EFFICIENCY_RANGE = (-1.0, 1.0)
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -700,6 +729,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_relative_volume_signal(sig))
         elif stype == "failed_breakout":
             errors.extend(_validate_failed_breakout_signal(sig))
+        elif stype == "path_efficiency":
+            errors.extend(_validate_path_efficiency_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -1026,6 +1057,7 @@ READING_TEXT = {
     "funding_acceleration": {"LONG": "a falling funding rate",
                                "SHORT": "a rising funding rate"},
     "relative_volume": {"LONG": "a volume drought", "SHORT": "a volume spike"},
+    "path_efficiency": {"LONG": "a downward path", "SHORT": "an upward path"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -1036,16 +1068,17 @@ GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
 def signal_implied_side(signal):
     """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
 
-    Only `indicator`, `carry`, `bar_strength`, `gap`, `funding_acceleration` and
-    `relative_volume` are comparison signals -- candlestick, breakout, cross and
-    gap_reclaim carry their own direction and are decided by the pattern, the
-    price action or the reclaim direction, so they return None here.
+    Only `indicator`, `carry`, `bar_strength`, `gap`, `funding_acceleration`,
+    `relative_volume` and `path_efficiency` are comparison signals -- candlestick,
+    breakout, cross and gap_reclaim carry their own direction and are decided by
+    the pattern, the price action or the reclaim direction, so they return None here.
     """
     signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
     if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap",
-                                   "funding_acceleration", "relative_volume"):
+                                   "funding_acceleration", "relative_volume",
+                                   "path_efficiency"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1225,6 +1258,8 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_relative_volume_signal(condition))
         elif ctype == "failed_breakout":
             errors.extend(_validate_failed_breakout_signal(condition))
+        elif ctype == "path_efficiency":
+            errors.extend(_validate_path_efficiency_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1382,6 +1417,32 @@ def _validate_failed_breakout_signal(sig):
     return errors
 
 
+def _validate_path_efficiency_signal(sig):
+    """Errors for a `path_efficiency` signal: signed net displacement over the path length.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    in [-1, 1] (the ratio is a fraction of the path, with a sign), and an optional
+    int `window` >= 2 (default 20); no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in PATH_EFFICIENCY_OPS:
+        errors.append("path_efficiency op must be one of %s (got %r)"
+                      % (", ".join(PATH_EFFICIENCY_OPS), op))
+    val = sig.get("value")
+    lo, hi = PATH_EFFICIENCY_RANGE
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not (lo <= float(val) <= hi):
+        errors.append("path_efficiency value must be a number in [-1, 1] (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("path_efficiency window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("path_efficiency signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _event_qualifier_passes(signal, bars, i):
     """Evaluate the optional qualifier of an `event` signal at bar i.
 
@@ -1477,6 +1538,11 @@ def _signal_label(signal):
         buf_txt = ("%g" % buf) if isinstance(buf, (int, float)) and not isinstance(buf, bool) \
             else "%r" % (buf,)
         return "failed_breakout lookback %s buffer %s ATR" % (look_txt, buf_txt)
+    if signal.get("type") == "path_efficiency":
+        win = signal.get("window", PATH_EFFICIENCY_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "path_efficiency(%s) %s %s" % (win_txt, op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1489,7 +1555,8 @@ def _inner_signal_text(cond):
     """
     stype = cond.get("type")
     if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
-                  "funding_acceleration", "relative_volume", "failed_breakout"):
+                  "funding_acceleration", "relative_volume", "failed_breakout",
+                  "path_efficiency"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1533,6 +1600,8 @@ def _reading_text(signal, implied):
         kind = "funding_acceleration"
     elif signal.get("type") == "relative_volume":
         kind = "relative_volume"
+    elif signal.get("type") == "path_efficiency":
+        kind = "path_efficiency"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1544,7 +1613,8 @@ def _is_comparison(signal):
     return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry",
                                                               "bar_strength", "gap",
                                                               "funding_acceleration",
-                                                              "relative_volume")
+                                                              "relative_volume",
+                                                              "path_efficiency")
 
 
 def _is_side_blind(signal):
@@ -1565,7 +1635,8 @@ def _is_side_blind(signal):
                                                                    "bar_strength", "gap",
                                                                    "gap_reclaim",
                                                                    "funding_acceleration",
-                                                                   "relative_volume")
+                                                                   "relative_volume",
+                                                                   "path_efficiency")
 
 
 def side_inert_notice(entry):
@@ -1803,6 +1874,28 @@ def _signal_fires(signal, bars, i, side=None):
         if not med or med <= 0:
             return False
         v = vol / med
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "path_efficiency":
+        window = int(signal.get("window", PATH_EFFICIENCY_DEFAULT_WINDOW))
+        if i < window:
+            return False
+        c0 = bars[i - window].get("close")
+        c1 = bars[i].get("close")
+        if c0 is None or c1 is None:
+            return False
+        path = 0.0
+        for j in range(i - window + 1, i + 1):
+            prev = bars[j - 1].get("close")
+            cur = bars[j].get("close")
+            if prev is None or cur is None:
+                return False
+            path += abs(cur - prev)
+        if path <= 0:
+            return False
+        v = (c1 - c0) / path
         target = signal.get("value")
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,

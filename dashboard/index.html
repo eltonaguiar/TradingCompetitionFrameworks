@@ -892,6 +892,7 @@ function signalText(sig) {
   if (sig.type === "funding_acceleration") return `funding acceleration ${op || ""} ${sig.value}`.trim();
   if (sig.type === "relative_volume") return `relative volume(${sig.window ?? 20}) ${op || ""} ${sig.value}`.trim();
   if (sig.type === "failed_breakout") return `failed breakout of ${sig.lookback}-bar range (buffer ${sig.buffer_atr ?? 0} ATR)`;
+  if (sig.type === "path_efficiency") return `signed path efficiency(${sig.window ?? 20}) ${op || ""} ${sig.value}`.trim();
   return sig.type || JSON.stringify(sig);
 }
 function filterText(f) {
