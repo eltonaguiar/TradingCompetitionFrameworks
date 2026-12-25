@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "fut1-zwfut-brk20-long-tp20-sl10-5",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "brk20-long-futures-zw_fut",
+  "trials_declared": 144,
+  "trials_scope": "FUT-1: a 144-configuration survey (6 signal families x 3 exit ladders x 8 contracts = 144 replays, each counted once) run against the current origin/main field; every configuration is counted here including the ones with 0 trades or negative mean. Uniform filter fixed before any replay: no rule_hash collision with any existing entry, n >= 4 resolved snapshot trades, win rate >= 50%, mean net at the FUTURES cost of record (1.411 bp) > 0. Best survivor per contract kept, at most 6 filed; nothing was re-tuned after its first replay. 25 of 144 passed the filter.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; Kill if the rule fires fewer than 4 times on the snapshot; kill if mean net at the FUTURES cost of record (1.411 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold; kill if the signal is shown to fire on more than 40% of sessions.",
+  "justification": {
+    "why": "breakout LONG on ZW_FUT (FUTURES): best survivor for this contract in the 144-config FUT-1 survey - no rule_hash collision, n=5, WR 60%, mean net +1.53% at 1.411 bp cost. The rule reads prices across bars on an unadjusted continuous contract, so it accepts roll-jump and thin-bar risk (roll_flag/thin_flag bars in the file are treated as ordinary bars). Snapshot n is small - a declared-trial selection, not proof of edge.",
+    "payer": "the other side of the mean-reversion / trend leg this rule trades",
+    "entry_trigger": "breakout signal on the closed bar; entry filled at the next bar open.",
+    "timing": "signal read on the closed bar, filled at the next bar's open.",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price.",
+    "exit_logic": "Take profit 2.0 x ATR(14), stop 1.0 x ATR(14), 5-bar time stop.",
+    "regime": "trend",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}

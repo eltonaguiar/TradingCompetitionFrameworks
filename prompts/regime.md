@@ -13,7 +13,7 @@ Generate OMS-1 entries whose single signal is a market-regime condition (a momen
 ## Constraints
 - Symbols MUST be from OMS-1 universe only: BTCUSDT ETHUSDT SOLUSDT DOGEUSDT SHIBUSDT PEPEUSDT WIFUSDT BONKUSDT
 - `entry_rule` must be exactly "next bar open"
-- Signal type: any of the closed set (candlestick, indicator, breakout, cross, carry, event, streak, bar_strength, gap)
+- Signal type: any of the closed set (candlestick, indicator, breakout, cross, carry, event, streak, bar_strength, gap, gap_reclaim, funding_acceleration, relative_volume, failed_breakout, path_efficiency)
 - Must include a regime filter one of:
   - **RSI momentum regime**: RSI(14) > 60 (strong momentum) or RSI(14) < 40 (weak / capitulating regime), each against a constant
   - **ATR expansion**: ATR(20) > a fixed level chosen per symbol (high absolute volatility)

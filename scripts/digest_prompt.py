@@ -130,6 +130,16 @@ def mechanism(signal):
         return "bar_strength"
     if stype == "gap":
         return "gap"
+    if stype == "gap_reclaim":
+        return "gap_reclaim %s" % signal.get("direction")
+    if stype == "funding_acceleration":
+        return "funding_acceleration"
+    if stype == "relative_volume":
+        return "relative_volume"
+    if stype == "failed_breakout":
+        return "failed_breakout"
+    if stype == "path_efficiency":
+        return "path_efficiency"
     return str(stype)
 
 
@@ -180,6 +190,23 @@ def rule_text(signal):
         ref = signal.get("reference", "prev_close")
         suffix = "" if ref == "prev_close" else " vs %s" % ref
         return "gap %s %s%s" % (signal.get("op"), _num(signal.get("value")), suffix)
+    if stype == "gap_reclaim":
+        return "gap_reclaim %s min_gap %s" % (signal.get("direction"),
+                                                _num(signal.get("min_gap")))
+    if stype == "funding_acceleration":
+        return "funding_acceleration %s %s" % (signal.get("op"),
+                                                 _num(signal.get("value")))
+    if stype == "relative_volume":
+        return "relative_volume(%s) %s %s" % (
+            _num(signal.get("window", 20)),
+            signal.get("op"), _num(signal.get("value")))
+    if stype == "failed_breakout":
+        return "failed_breakout lookback %s buffer %s ATR" % (
+            _num(signal.get("lookback", 20)), _num(signal.get("buffer_atr", 0) or 0))
+    if stype == "path_efficiency":
+        return "path_efficiency(%s) %s %s" % (
+            _num(signal.get("window", 20)),
+            signal.get("op"), _num(signal.get("value")))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -505,6 +532,20 @@ def vocabulary_lines(bars=None):
         "  gap {op, value, reference}   (the overnight gap: (open - reference) / abs(reference),",
         "    decimal, e.g. -0.01 = -1%; op one of " + " ".join(engine.GAP_OPS) + "; reference one of",
         "    " + " ".join(engine.GAP_REFERENCES) + ", default prev_close; fires on the gapless bar itself, side-blind)",
+        "  gap_reclaim {direction, min_gap}   (a gap the SAME session closed back across the prior close:",
+        "    direction one of " + " ".join(engine.GAP_RECLAIM_DIRECTIONS) + "; min_gap in (0, 1); down: open <= prev_close*(1-min_gap) and close >= prev_close;",
+        "    up: open >= prev_close*(1+min_gap) and close <= prev_close; side-blind, roll-sensitive)",
+        "  funding_acceleration {op, value}   (the bar-over-bar change in funding_8h_bps: cur - prev,",
+        "    bps, op one of " + " ".join(engine.FUNDING_ACCEL_OPS) + "; misses on either bar never fire; side-blind)",
+        "  relative_volume {op, value, window}   (the bar's own volume divided by the MEDIAN volume of the",
+        "    trailing `window` bars (int >= 2, default 20) which EXCLUDE this bar; value > 0; op one of",
+        "    " + " ".join(engine.RELATIVE_VOLUME_OPS) + "; side-blind)",
+        "  failed_breakout {lookback, buffer_atr}   (a sweep beyond the prior range whose close came back inside:",
+        "    lookback int >= 2, buffer_atr >= 0 in ATR(14); SHORT = high > max(prior highs)+pad and close < max(prior highs);",
+        "    LONG = low < min(prior lows)-pad and close > min(prior lows); side selects direction; roll-sensitive)",
+        "  path_efficiency {op, value, window}   (signed net displacement over the window's path length:",
+        "    (close_i - close_{i-window}) / sum(abs(close_k - close_{k-1})) over the `window` intervals",
+        "    (int >= 2, default 20); value in [-1, 1]; op one of " + " ".join(engine.PATH_EFFICIENCY_OPS) + "; side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

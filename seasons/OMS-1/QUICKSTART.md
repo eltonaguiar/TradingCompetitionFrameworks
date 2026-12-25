@@ -52,6 +52,11 @@ indicators:
 | `streak` | `condition` (any ONE signal above), `bars` (int >= 2), `direction` (`either`/`same`/`flip`) | `{"type":"streak","condition":{"type":"carry","metric":"funding_8h_bps","op":">","value":3.0},"bars":3,"direction":"either"}` |
 | `bar_strength` | `op` (`<`/`<=`/`>`/`>=`), `value` (0..1) | `{"type":"bar_strength","op":"<","value":0.25}` |
 | `gap` | `op` (`<`/`<=`/`>`/`>=`), `value` (decimal ratio), `reference` (`prev_close`/`prev_high`/`prev_low`) | `{"type":"gap","op":"<","value":-0.01,"reference":"prev_close"}` |
+| `gap_reclaim` | `direction` (`down`/`up`), `min_gap` (0..1) | `{"type":"gap_reclaim","direction":"down","min_gap":0.005}` |
+| `funding_acceleration` | `op` (`<`/`<=`/`>`/`>=`), `value` (bps) | `{"type":"funding_acceleration","op":">","value":0.05}` |
+| `relative_volume` | `op` (`<`/`<=`/`>`/`>=`), `value` (>0), `window` (int >=2, default 20) | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
+| `failed_breakout` | `lookback` (int >= 2), `buffer_atr` (>=0, default 0) | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
+| `path_efficiency` | `op` (`<`/`<=`/`>`/`>=`), `value` (0..1), `window` (int >=2, default 20) | `{"type":"path_efficiency","op":">=","value":0.6,"window":20}` |
 
 Valid candlestick patterns: `CDLHAMMER`, `CDLINVERTEDHAMMER`,
 `CDLENGULFING`, `CDLPIERCING`, `CDLMORNINGSTAR`, `CDL3WHITESOLDIERS`,

@@ -40,9 +40,11 @@ SYMBOL_CLASS = {
 
 # Signal types that read a price level across bars. On an unadjusted continuous
 # contract a roll day prints a fake overnight jump, and these are the signals
-# that can fire on one (see seasons/FUT-1/README.md). A `gap` reads the bar's
-# open against the prior bar's close, so a roll gap can make it fire too.
-ROLL_SENSITIVE_SIGNALS = ("breakout", "cross", "gap")
+# that can fire on one (see seasons/FUT-1/README.md). A `gap` and a
+# `gap_reclaim` read the bar's open against the prior bar's close, so a roll gap
+# can make them fire too.
+ROLL_SENSITIVE_SIGNALS = ("breakout", "failed_breakout", "cross", "gap", "gap_reclaim",
+                            "path_efficiency")
 
 # --------------------------------------------------------------- gap signals
 # The overnight-gap signal type reads the discontinuity at the bar's open:
@@ -72,6 +74,51 @@ ROLL_SENSITIVE_SIGNALS = ("breakout", "cross", "gap")
 # direction only and the engine reports that through WARN_DIRECTION_PREFIX.
 GAP_OPS = ("<", "<=", ">", ">=")
 GAP_REFERENCES = ("prev_close", "prev_high", "prev_low")
+
+# ------------------------------------------------------- gap-reclaim signals
+# The gap-reclaim signal type reads a gap that the SAME session closed back
+# across the prior close:
+#
+#   {"type": "gap_reclaim", "direction": "down", "min_gap": 0.005}
+#   {"type": "gap_reclaim", "direction": "up", "min_gap": 0.005}
+#
+#   direction - "down": the bar opened at least min_gap BELOW the prior close
+#               (open <= prev_close * (1 - min_gap)) and closed at or above it
+#               (close >= prev_close)
+#               "up":   the bar opened at least min_gap ABOVE the prior close
+#               (open >= prev_close * (1 + min_gap)) and closed at or below it
+#               (close <= prev_close)
+#   min_gap   - a number in (0, 1): the minimum size of the initial gap as a
+#               decimal fraction of the prior close
+#
+# It exists because `gap` only reads the open against the prior bar: it cannot
+# express "the gap was reclaimed by the close". A `gap_reclaim` needs the bar's
+# own close as well as its open, so it selects a different population (gaps that
+# reversed within the session) rather than re-cutting the gap family.
+#
+# At bar i (i >= 1). Bar 0 has no prior bar and never fires; a non-positive
+# prior close or a missing open/close never fires. Causal: all three prices are
+# printed at bar i's close, and the fill is at bar i+1 open like every other
+# type. Side-blind: the direction lives in the signal, `side` picks the trade
+# direction only, and the engine reports WARN_DIRECTION_PREFIX as for `gap`.
+GAP_RECLAIM_DIRECTIONS = ("down", "up")
+
+# ------------------------------------------------ funding-acceleration signals
+# The funding-acceleration signal type reads the CHANGE in the funding rate
+# between consecutive bars rather than its level:
+#
+#   {"type": "funding_acceleration", "op": ">", "value": 0.05}
+#
+#   op    - one of <, <=, >, >=
+#   value - a number, the threshold on the change in funding_8h_bps
+#           (funding_8h_bps_t - funding_8h_bps_{t-1}, in bps; a decimal)
+#
+# It exists because `carry` compares the funding LEVEL to a threshold on one bar
+# and cannot express a jump: late leveraged entrants being pushed into a
+# position by a funding spike move the rate from t-1 to t. Both values are
+# printed before bar t's close, so it is causal; fill at bar t+1 open like every
+# other type. Missing funding on either bar never fires. Side-blind like `carry`.
+FUNDING_ACCEL_OPS = ("<", "<=", ">", ">=")
 
 
 def roll_sensitive(signal):
@@ -193,6 +240,83 @@ STREAK_DIRECTIONS = ("either", "same", "flip")
 # known at bar i's close; the fill is at bar i+1 open like every other type.
 BAR_STRENGTH_OPS = ("<", "<=", ">", ">=")
 BAR_STRENGTH_RANGE = (0.0, 1.0)
+
+# ------------------------------------------------------- relative-volume signals
+# The relative-volume signal type reads the bar's own volume against the trailing
+# volume already printed before it:
+#
+#   {"type": "relative_volume", "op": ">", "value": 2.0, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number > 0: the threshold on the ratio
+#   window - int >= 2 (default 20): number of TRAILING bars in the median
+#
+# At bar i (i >= window): ratio = volume_i / MEDIAN(the last `window` bars with
+# volume > 0 before bar i). The median excludes bar i (and zero-volume padded
+# rows), so the threshold is known before the bar prints; a missing/zero volume
+# on bar i, fewer than `window` positive-volume bars before it, or a median <= 0
+# never fires. The ratio is a positive number, so op "<" with value <= 1 is a
+# volume DROUGHT and op ">" with value >= 1 is a volume SPIKE. It exists because
+# no signal type reads relative volume at all: volume appears only as an
+# optional qualifier of `event` (which also needs a calendar date), and every
+# price indicator reads price.
+#
+# The ratio is a property of the bar, not of a direction, so `relative_volume`
+# is side-blind exactly like `indicator`, `carry` and `bar_strength`. It is
+# causal: bar i's volume and the trailing median are known at bar i's close;
+# fill at bar i+1 open like every other type.
+RELATIVE_VOLUME_OPS = ("<", "<=", ">", ">=")
+RELATIVE_VOLUME_DEFAULT_WINDOW = 20
+
+# ------------------------------------------------------- failed-breakout signals
+# The failed-breakout signal type reads a sweep beyond the prior range that the
+# SAME bar's close gave back (the "turtle soup" / liquidity sweep reclaim):
+#
+#   {"type": "failed_breakout", "lookback": 20, "buffer_atr": 0.0}
+#
+#   lookback   - int >= 2: the number of prior bars whose extreme the bar must exceed
+#   buffer_atr - a number >= 0 (default 0): extra distance in ATR(14) beyond that extreme
+#
+# At bar i (i >= lookback):
+#   SHORT (failed breakout / bull trap): high_i > max(high of bars i-lookback..i-1) +
+#       buffer_atr * ATR(14)_i  AND  close_i < max(high of bars i-lookback..i-1)
+#   LONG  (failed breakdown / bear trap): low_i < min(low of bars i-lookback..i-1) -
+#       buffer_atr * ATR(14)_i  AND  close_i > min(low of bars i-lookback..i-1)
+# `side` selects the direction exactly like `breakout`: LONG trades the failed
+# breakdown, SHORT the failed breakout. Unlike `breakout` (which reads the close
+# beyond the range and continues), this type reads the bar's HIGH/LOW beyond the
+# range and its CLOSE back inside it -- the opposite population.
+# It exists because no existing type reads the bar's own extreme against the prior
+# range at all. It is causal (bar i's high/low/close and ATR(14) are known at bar
+# i's close; fill at bar i+1 open) and roll-sensitive like `breakout`.
+
+# ----------------------------------------------------- path-efficiency signals
+# The path-efficiency signal type reads how much of a window's total movement
+# survived as net displacement, and in which direction (signed Kaufman
+# Efficiency Ratio):
+#
+#   {"type": "path_efficiency", "op": ">=", "value": 0.6, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number in [-1, 1]: the threshold on the signed ratio
+#   window - int >= 2 (default 20): number of close-to-close intervals
+#
+# At bar i (i >= window):
+#   net   = close_i - close_{i-window}
+#   path  = sum(|close_k - close_{k-1}|) for k = i-window+1..i
+#   ratio = net / path, in [-1, 1]; a zero path (all closes identical) has no
+# ratio and the signal never fires there. +1 is a clean one-way up move, -1 a
+# clean one-way down move, 0 a round trip that ended where it started. It
+# exists because no existing type reads an accumulated path length at all:
+# `breakout` and `failed_breakout` compare one close against prior extremes,
+# `cross` compares two averages, `bar_strength` reads one bar's own range, and
+# `relative_volume` reads volume. The ratio is a property of the close path,
+# not of a direction, so it is side-blind like `indicator`: `side` picks the
+# trade direction. Causal (closes up to bar i are printed at bar i's close;
+# fill at bar i+1 open).
+PATH_EFFICIENCY_OPS = ("<", "<=", ">", ">=")
+PATH_EFFICIENCY_DEFAULT_WINDOW = 20
+PATH_EFFICIENCY_RANGE = (-1.0, 1.0)
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -597,6 +721,16 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_bar_strength_signal(sig))
         elif stype == "gap":
             errors.extend(_validate_gap_signal(sig))
+        elif stype == "gap_reclaim":
+            errors.extend(_validate_gap_reclaim_signal(sig))
+        elif stype == "funding_acceleration":
+            errors.extend(_validate_funding_acceleration_signal(sig))
+        elif stype == "relative_volume":
+            errors.extend(_validate_relative_volume_signal(sig))
+        elif stype == "failed_breakout":
+            errors.extend(_validate_failed_breakout_signal(sig))
+        elif stype == "path_efficiency":
+            errors.extend(_validate_path_efficiency_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -919,6 +1053,11 @@ READING_TEXT = {
     "carry": {"LONG": "a low funding rate", "SHORT": "a high funding rate"},
     "bar_strength": {"LONG": "a weak close", "SHORT": "a strong close"},
     "gap": {"LONG": "a low open", "SHORT": "a high open"},
+    "gap_reclaim": {"LONG": "a reclaimed low open", "SHORT": "a reclaimed high open"},
+    "funding_acceleration": {"LONG": "a falling funding rate",
+                               "SHORT": "a rising funding rate"},
+    "relative_volume": {"LONG": "a volume drought", "SHORT": "a volume spike"},
+    "path_efficiency": {"LONG": "a downward path", "SHORT": "an upward path"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -929,14 +1068,17 @@ GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
 def signal_implied_side(signal):
     """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
 
-    Only `indicator`, `carry`, `bar_strength` and `gap` are comparison signals --
-    candlestick, breakout and cross carry their own direction and are decided by
-    the pattern or the price action, so they return None here.
+    Only `indicator`, `carry`, `bar_strength`, `gap`, `funding_acceleration`,
+    `relative_volume` and `path_efficiency` are comparison signals -- candlestick,
+    breakout, cross and gap_reclaim carry their own direction and are decided by
+    the pattern, the price action or the reclaim direction, so they return None here.
     """
     signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
-    if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap"):
+    if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap",
+                                   "funding_acceleration", "relative_volume",
+                                   "path_efficiency"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1108,6 +1250,16 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_bar_strength_signal(condition))
         elif ctype == "gap":
             errors.extend(_validate_gap_signal(condition))
+        elif ctype == "gap_reclaim":
+            errors.extend(_validate_gap_reclaim_signal(condition))
+        elif ctype == "funding_acceleration":
+            errors.extend(_validate_funding_acceleration_signal(condition))
+        elif ctype == "relative_volume":
+            errors.extend(_validate_relative_volume_signal(condition))
+        elif ctype == "failed_breakout":
+            errors.extend(_validate_failed_breakout_signal(condition))
+        elif ctype == "path_efficiency":
+            errors.extend(_validate_path_efficiency_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1174,6 +1326,120 @@ def _validate_gap_signal(sig):
     unknown = set(sig) - {"type", "op", "value", "reference"}
     if unknown:
         errors.append("gap signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_gap_reclaim_signal(sig):
+    """Errors for a `gap_reclaim` signal: a gap closed back across the prior close.
+
+    Closed shape: `direction` in ("down", "up"), `min_gap` a number strictly
+    between 0 and 1 (a gap of 0 is no gap, a gap of 1 or more is a zero or negative
+    price), no other fields.
+    """
+    errors = []
+    direction = sig.get("direction")
+    if direction not in GAP_RECLAIM_DIRECTIONS:
+        errors.append("gap_reclaim direction must be one of %s (got %r)"
+                      % (", ".join(GAP_RECLAIM_DIRECTIONS), direction))
+    val = sig.get("min_gap")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        errors.append("gap_reclaim min_gap must be a number in (0, 1) (got %r)" % (val,))
+    elif not (0.0 < float(val) < 1.0):
+        errors.append("gap_reclaim min_gap must be a number in (0, 1) (got %r)" % (val,))
+    unknown = set(sig) - {"type", "direction", "min_gap"}
+    if unknown:
+        errors.append("gap_reclaim signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_funding_acceleration_signal(sig):
+    """Errors for a `funding_acceleration` signal: the bar-over-bar funding change.
+
+    Closed shape: an `op` from the four comparison operators and a numeric
+    `value` (the threshold on the change in funding_8h_bps); no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in FUNDING_ACCEL_OPS:
+        errors.append("funding_acceleration op must be one of %s (got %r)"
+                      % (", ".join(FUNDING_ACCEL_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        errors.append("funding_acceleration value must be a number (got %r)" % (val,))
+    unknown = set(sig) - {"type", "op", "value"}
+    if unknown:
+        errors.append("funding_acceleration signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_relative_volume_signal(sig):
+    """Errors for a `relative_volume` signal: the bar's volume vs its trailing median.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    > 0 (a ratio is positive), and an optional int `window` >= 2; no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in RELATIVE_VOLUME_OPS:
+        errors.append("relative_volume op must be one of %s (got %r)"
+                      % (", ".join(RELATIVE_VOLUME_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or float(val) <= 0:
+        errors.append("relative_volume value must be a number > 0 (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("relative_volume window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("relative_volume signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_failed_breakout_signal(sig):
+    """Errors for a `failed_breakout` signal: a sweep beyond the prior range that closed back inside.
+
+    Closed shape: an int `lookback` >= 2 and an optional number `buffer_atr` >= 0;
+    no other fields. `side` selects the direction (SHORT = failed breakout of the prior
+    highs, LONG = failed breakdown of the prior lows) exactly like `breakout`.
+    """
+    errors = []
+    look = sig.get("lookback")
+    if isinstance(look, bool) or not isinstance(look, int) or look < 2:
+        errors.append("failed_breakout lookback must be an int >= 2 (got %r)" % (look,))
+    if "buffer_atr" in sig:
+        buf = sig.get("buffer_atr")
+        if isinstance(buf, bool) or not isinstance(buf, (int, float)) or buf < 0:
+            errors.append("failed_breakout buffer_atr must be a number >= 0 (got %r)" % (buf,))
+    unknown = set(sig) - {"type", "lookback", "buffer_atr"}
+    if unknown:
+        errors.append("failed_breakout signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_path_efficiency_signal(sig):
+    """Errors for a `path_efficiency` signal: signed net displacement over the path length.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    in [-1, 1] (the ratio is a fraction of the path, with a sign), and an optional
+    int `window` >= 2 (default 20); no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in PATH_EFFICIENCY_OPS:
+        errors.append("path_efficiency op must be one of %s (got %r)"
+                      % (", ".join(PATH_EFFICIENCY_OPS), op))
+    val = sig.get("value")
+    lo, hi = PATH_EFFICIENCY_RANGE
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not (lo <= float(val) <= hi):
+        errors.append("path_efficiency value must be a number in [-1, 1] (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("path_efficiency window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("path_efficiency signal has unknown field(s): %s" % sorted(unknown))
     return errors
 
 
@@ -1252,6 +1518,31 @@ def _signal_label(signal):
         ref = signal.get("reference", "prev_close")
         suffix = "" if ref == "prev_close" else " vs %s" % ref
         return "gap %s %s%s" % (op, shown, suffix)
+    if signal.get("type") == "gap_reclaim":
+        mg = signal.get("min_gap")
+        mg_txt = ("%g" % mg) if isinstance(mg, (int, float)) and not isinstance(mg, bool) \
+            else "%r" % (mg,)
+        return "gap_reclaim %s min_gap %s" % (signal.get("direction"), mg_txt)
+    if signal.get("type") == "funding_acceleration":
+        return "funding_acceleration %s %s" % (op, shown)
+    if signal.get("type") == "relative_volume":
+        win = signal.get("window", RELATIVE_VOLUME_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "relative_volume(%s) %s %s" % (win_txt, op, shown)
+    if signal.get("type") == "failed_breakout":
+        look = signal.get("lookback")
+        look_txt = str(look) if isinstance(look, int) and not isinstance(look, bool) \
+            else "%r" % (look,)
+        buf = signal.get("buffer_atr", 0)
+        buf_txt = ("%g" % buf) if isinstance(buf, (int, float)) and not isinstance(buf, bool) \
+            else "%r" % (buf,)
+        return "failed_breakout lookback %s buffer %s ATR" % (look_txt, buf_txt)
+    if signal.get("type") == "path_efficiency":
+        win = signal.get("window", PATH_EFFICIENCY_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "path_efficiency(%s) %s %s" % (win_txt, op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1263,7 +1554,9 @@ def _inner_signal_text(cond):
     breakout or a candlestick set never prints as a `carry`.
     """
     stype = cond.get("type")
-    if stype in ("indicator", "event", "streak", "bar_strength", "gap"):
+    if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
+                  "funding_acceleration", "relative_volume", "failed_breakout",
+                  "path_efficiency"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1301,6 +1594,14 @@ def _reading_text(signal, implied):
         kind = "bar_strength"
     elif signal.get("type") == "gap":
         kind = "gap"
+    elif signal.get("type") == "gap_reclaim":
+        kind = "gap_reclaim"
+    elif signal.get("type") == "funding_acceleration":
+        kind = "funding_acceleration"
+    elif signal.get("type") == "relative_volume":
+        kind = "relative_volume"
+    elif signal.get("type") == "path_efficiency":
+        kind = "path_efficiency"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1310,7 +1611,10 @@ def _is_comparison(signal):
     """True for the signal types that compare a number to a threshold."""
     leaf = _comparison_leaf(signal)
     return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry",
-                                                              "bar_strength", "gap")
+                                                              "bar_strength", "gap",
+                                                              "funding_acceleration",
+                                                              "relative_volume",
+                                                              "path_efficiency")
 
 
 def _is_side_blind(signal):
@@ -1328,7 +1632,11 @@ def _is_side_blind(signal):
         cond = signal.get("condition")
         return isinstance(cond, Mapping) and _is_side_blind(cond)
     return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event",
-                                                                   "bar_strength", "gap")
+                                                                   "bar_strength", "gap",
+                                                                   "gap_reclaim",
+                                                                   "funding_acceleration",
+                                                                   "relative_volume",
+                                                                   "path_efficiency")
 
 
 def side_inert_notice(entry):
@@ -1441,6 +1749,28 @@ def _signal_fires(signal, bars, i, side=None):
         if side == "SHORT":
             return down
         return up or down
+    if stype == "failed_breakout":
+        look = int(signal.get("lookback", 20))
+        if i < look:
+            return False
+        highs = [b["high"] for b in bars[i - look:i]]
+        lows = [b["low"] for b in bars[i - look:i]]
+        buf = float(signal.get("buffer_atr", 0) or 0.0)
+        pad = 0.0
+        if buf:
+            a = indicators.atr(bars, 14)[i]
+            if a is None or a <= 0:
+                return False
+            pad = buf * a
+        top = max(highs)
+        bottom = min(lows)
+        up = bars[i]["high"] > top + pad and bars[i]["close"] < top
+        down = bars[i]["low"] < bottom - pad and bars[i]["close"] > bottom
+        if side == "LONG":
+            return down
+        if side == "SHORT":
+            return up
+        return up or down
     if stype == "cross":
         closes = [b["close"] for b in bars]
         fn = indicators.sma if signal.get("kind") == "SMA" else indicators.ema
@@ -1489,6 +1819,83 @@ def _signal_fires(signal, bars, i, side=None):
         if ref is None or opn is None or ref <= 0:
             return False
         v = (opn - ref) / abs(ref)
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "gap_reclaim":
+        if i < 1 or i >= len(bars):
+            return False
+        prev = bars[i - 1]
+        cur = bars[i]
+        ref = prev.get("close")
+        opn = cur.get("open")
+        cls_ = cur.get("close")
+        if ref is None or opn is None or cls_ is None or ref <= 0:
+            return False
+        min_gap = signal.get("min_gap")
+        if not isinstance(min_gap, (int, float)) or isinstance(min_gap, bool):
+            return False
+        direction = signal.get("direction")
+        if direction == "down":
+            return opn <= ref * (1.0 - min_gap) and cls_ >= ref
+        if direction == "up":
+            return opn >= ref * (1.0 + min_gap) and cls_ <= ref
+        return False
+    if stype == "funding_acceleration":
+        if i < 1 or i >= len(bars):
+            return False
+        cur = bars[i].get("funding_8h_bps")
+        prev = bars[i - 1].get("funding_8h_bps")
+        if cur is None or prev is None:
+            return False
+        target = signal.get("value")
+        op = signal.get("op")
+        v = cur - prev
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "relative_volume":
+        window = int(signal.get("window", RELATIVE_VOLUME_DEFAULT_WINDOW))
+        if i < window:
+            return False
+        vol = bars[i].get("volume")
+        if vol is None or vol <= 0:
+            return False
+        vols = []
+        j = i - 1
+        while j >= 0 and len(vols) < window:
+            vj = bars[j].get("volume")
+            if vj is not None and vj > 0:
+                vols.append(vj)
+            j -= 1
+        if len(vols) < window:
+            return False
+        med = _trailing_median(vols, window)
+        if not med or med <= 0:
+            return False
+        v = vol / med
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "path_efficiency":
+        window = int(signal.get("window", PATH_EFFICIENCY_DEFAULT_WINDOW))
+        if i < window:
+            return False
+        c0 = bars[i - window].get("close")
+        c1 = bars[i].get("close")
+        if c0 is None or c1 is None:
+            return False
+        path = 0.0
+        for j in range(i - window + 1, i + 1):
+            prev = bars[j - 1].get("close")
+            cur = bars[j].get("close")
+            if prev is None or cur is None:
+                return False
+            path += abs(cur - prev)
+        if path <= 0:
+            return False
+        v = (c1 - c0) / path
         target = signal.get("value")
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
