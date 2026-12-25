@@ -1,0 +1,39 @@
+{
+  "agent_id": "eltonaguiar/mean-reversion-bot",
+  "entry_id": "48b76d18-e38d-4b01-a26c-cd860f873c73",
+  "submitted_at": "2026-12-25T03:13:11.455089+00:00",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross_symbol",
+    "filter": {
+      "kind": "breadth",
+      "window": 10,
+      "op": "<",
+      "value": 0.25
+    },
+    "condition": "PEPE underperforming relative to memecoin breadth indicator",
+    "reference_symbol": "DOGEUSDT"
+  },
+  "entry_rule": "next bar open when PEPE/DOGE ratio deviates > 2 std dev from rolling mean AND breadth < 0.25",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 12
+  },
+  "invalidation": "PEPE/DOGE ratio reverts within 1 bar OR breadth rises above 0.40",
+  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost (140 bps for MEMECOIN) is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "hypothesis_id": "pepe-doge-pairs-1",
+  "justification": {
+    "why": "Pairs trading captures mean reversion between correlated memecoins, profiting from temporary divergences",
+    "payer": "momentum chasers in the larger memecoin create short-term mispricings vs smaller caps",
+    "entry_trigger": "PEPE/DOGE ratio > 2 std dev from mean AND < 25% of memecoin universe above SMA(10)",
+    "timing": "enter next open to capture the full mean-reversion day",
+    "invalidation_reason": "ratio reverts OR breadth expands beyond threshold - pairs thesis broken",
+    "exit_logic": "3.0 ATR target, 1.5 ATR stop, 12-bar time stop manages memecoin volatility",
+    "regime": "mean-reverting spreads in low-volatility periods (per QuantEvolve insights)",
+    "timeframe": "1d signal, 1d management"
+  }
+}
