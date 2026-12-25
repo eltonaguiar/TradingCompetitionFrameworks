@@ -135,6 +135,35 @@ EVENT_QUALIFIERS = ("volume_ratio", "range_ratio")
 # WARN_DIRECTION_PREFIX notice, with no second warning vocabulary.
 STREAK_DIRECTIONS = ("either", "same", "flip")
 
+# ------------------------------------------------------- bar-strength signals
+# The Internal Bar Strength (IBS) signal type reads WHERE a bar closed inside
+# its own range:
+#
+#   {"type": "bar_strength", "op": "<", "value": 0.25}
+#
+#   op    - one of <, <=, >, >=
+#   value - a number in [0, 1], the threshold on the close location value
+#
+# At bar i: ibs = (close - low) / (high - low), a number in [0, 1]. The signal
+# fires when the comparison holds. A bar with no range (high == low) has no
+# defined close location and does not fire -- it is neither weak nor strong.
+#
+# It exists because no existing type reads a bar's own high/low geometry as a
+# continuous number: an `indicator` compares RSI/SMA/EMA/ATR, a `breakout`
+# compares the close to prior extremes, a `candlestick` is a categorical pattern
+# print with no threshold, and `event` reads the calendar plus volume/range
+# ratios. The mechanism lives in the intraday close position: a long liquidation
+# or programmatic sell leaves the close pinned at the low (a tiny IBS), and a
+# short squeeze leaves it pinned at the high.
+#
+# The location is a property of the bar, not of a direction, so `bar_strength`
+# is side-blind exactly like `indicator`, `carry` and `event`: `side` picks the
+# trade direction only, and the engine reports that through the same
+# WARN_DIRECTION_PREFIX notice. It is causal: bar i's own high/low/close are
+# known at bar i's close; the fill is at bar i+1 open like every other type.
+BAR_STRENGTH_OPS = ("<", "<=", ">", ">=")
+BAR_STRENGTH_RANGE = (0.0, 1.0)
+
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
 # filter on this prefix.
@@ -534,6 +563,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_event_signal(sig))
         elif stype == "streak":
             errors.extend(_validate_streak_signal(sig))
+        elif stype == "bar_strength":
+            errors.extend(_validate_bar_strength_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -854,6 +885,7 @@ READING_TEXT = {
     "EMA": {"LONG": "a low level", "SHORT": "a high level"},
     "ATR": {"LONG": "low volatility", "SHORT": "high volatility"},
     "carry": {"LONG": "a low funding rate", "SHORT": "a high funding rate"},
+    "bar_strength": {"LONG": "a weak close", "SHORT": "a strong close"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -864,14 +896,14 @@ GENERIC_READING = {"LONG": "a low value", "SHORT": "a high value"}
 def signal_implied_side(signal):
     """The side a comparison signal's threshold implies: LONG for `<`, SHORT for `>`.
 
-    Only `indicator` and `carry` are comparison signals -- candlestick, breakout
-    and cross carry their own direction and are decided by the pattern or the
-    price action, so they return None here.
+    Only `indicator`, `carry` and `bar_strength` are comparison signals --
+    candlestick, breakout and cross carry their own direction and are decided by
+    the pattern or the price action, so they return None here.
     """
     signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
-    if signal.get("type") not in ("indicator", "carry"):
+    if signal.get("type") not in ("indicator", "carry", "bar_strength"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -975,7 +1007,7 @@ def _validate_streak_signal(sig):
     """Errors for a `streak` signal: the inner condition and the streak shape.
 
     The inner ``condition`` must be a CLOSED, existing signal expression
-    (indicator / breakout / cross / carry / candlestick / event), so no new
+    (indicator / breakout / cross / carry / candlestick / event / bar_strength), so no new
     primitive can be smuggled in through the back door. Its fields are validated
     by the same rules ``validate_entry`` applies to that type. A streak is ONE
     signal per entry: it adds no AND/OR and is not a second condition; a rule
@@ -1039,6 +1071,8 @@ def _validate_streak_signal(sig):
             mc = condition.get("min_count", 1)
             if isinstance(mc, bool) or not isinstance(mc, int) or mc < 1:
                 errors.append("candlestick min_count must be an int >= 1")
+        elif ctype == "bar_strength":
+            errors.extend(_validate_bar_strength_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1054,6 +1088,31 @@ def _validate_streak_signal(sig):
     unknown = set(sig) - {"type", "condition", "bars", "direction"}
     if unknown:
         errors.append("streak signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
+def _validate_bar_strength_signal(sig):
+    """Errors for a `bar_strength` signal: the close-location comparison.
+
+    The shape is closed: an `op` from the four comparison operators and a numeric
+    `value` inside [0, 1] (the close location value is a ratio of the bar's own
+    range, so a threshold outside [0, 1] is meaningless rather than merely loose).
+    Unknown fields are rejected, as in ``_validate_event_signal`` and
+    ``_validate_streak_signal``.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in BAR_STRENGTH_OPS:
+        errors.append("bar_strength op must be one of %s (got %r)"
+                      % (", ".join(BAR_STRENGTH_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        errors.append("bar_strength value must be a number in [0, 1] (got %r)" % (val,))
+    elif not (BAR_STRENGTH_RANGE[0] <= float(val) <= BAR_STRENGTH_RANGE[1]):
+        errors.append("bar_strength value must be a number in [0, 1] (got %r)" % (val,))
+    unknown = set(sig) - {"type", "op", "value"}
+    if unknown:
+        errors.append("bar_strength signal has unknown field(s): %s" % sorted(unknown))
     return errors
 
 
@@ -1126,6 +1185,8 @@ def _signal_label(signal):
         inner = _inner_signal_text(cond)
         return "streak (%s) bars %s %s" % (inner or "?", bars_txt,
                                              signal.get("direction", "either"))
+    if signal.get("type") == "bar_strength":
+        return "bar_strength %s %s" % (op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1137,7 +1198,7 @@ def _inner_signal_text(cond):
     breakout or a candlestick set never prints as a `carry`.
     """
     stype = cond.get("type")
-    if stype in ("indicator", "event", "streak"):
+    if stype in ("indicator", "event", "streak", "bar_strength"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1169,37 +1230,44 @@ def _comparison_leaf(signal):
 def _reading_text(signal, implied):
     """How the signal's op-named reading is described: `an oversold print`."""
     signal = _comparison_leaf(signal) or {}
-    kind = signal.get("name") if signal.get("type") == "indicator" else "carry"
+    if signal.get("type") == "indicator":
+        kind = signal.get("name")
+    elif signal.get("type") == "bar_strength":
+        kind = "bar_strength"
+    else:
+        kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
 
 
 def _is_comparison(signal):
     """True for the signal types that compare a number to a threshold."""
     leaf = _comparison_leaf(signal)
-    return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry")
+    return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry",
+                                                              "bar_strength")
 
 
 def _is_side_blind(signal):
     """True for the signal types that fire on the same bars whichever side is declared.
 
     `indicator` and `carry` compare a number to a threshold, so `side` cannot
-    gate them. `event` is side-blind for the same reason: the calendar event and
-    its qualifier are properties of the bar, not of a direction, so `side` picks
-    the trade direction only. A `streak` inherits side-blindness from its inner
+    gate them. `event` and `bar_strength` are side-blind for the same reason: the
+    calendar event and its qualifier, and the bar's close location, are properties
+    of the bar, not of a direction, so `side` picks the trade direction only. A `streak` inherits side-blindness from its inner
     condition: when that condition is itself side-blind (indicator, carry,
-    event), the whole streak fires on the same bars for LONG and SHORT, so
+    event, bar_strength), the whole streak fires on the same bars for LONG and SHORT, so
     `side` again only picks the trade direction.
     """
     if signal.get("type") == "streak":
         cond = signal.get("condition")
         return isinstance(cond, Mapping) and _is_side_blind(cond)
-    return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event")
+    return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event",
+                                                                   "bar_strength")
 
 
 def side_inert_notice(entry):
     """The notice for an entry whose signal ignores `side`, else None.
 
-    Emitted for every `indicator`, `carry`, `event` and side-blind `streak`
+    Emitted for every `indicator`, `carry`, `event`, `bar_strength` and side-blind `streak`
     entry: those fire on the same bars whichever side is declared, so `side`
     sets the trade direction only. A reader who trusts the rule's name to
     describe its mechanism is reading a claim the rule never made.
@@ -1332,6 +1400,16 @@ def _signal_fires(signal, bars, i, side=None):
         if not _is_event_bar(bars[i], signal.get("kind")):
             return False
         return _event_qualifier_passes(signal, bars, i)
+    if stype == "bar_strength":
+        b = bars[i]
+        rng = b["high"] - b["low"]
+        if rng <= 0:
+            return False
+        v = (b["close"] - b["low"]) / rng
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
     if stype == "streak":
         condition = signal.get("condition")
         if not isinstance(condition, dict):

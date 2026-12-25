@@ -111,17 +111,22 @@
     if (!found) return;
     const retCls = found.final_ret >= 0 ? 'good' : 'bad';
     const ddCls = found.max_dd > 30 ? 'bad' : (found.max_dd > 10 ? 'warn' : 'good');
-    const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
-    cardEl.innerHTML += `
-      <div class="card">
-        <div class="avatar" style="background:${a.color}">${a.emoji}</div>
-        <div class="name">${a.short}</div>
-        <div class="tag">${a.personality}</div>
-        <div class="style"><b>Style:</b> ${a.style}</div>
-              <div class="stat"><b>Final:</b> $${found.final_equity.toFixed(2)} &nbsp; <b class="${retCls}">Return: ${found.final_ret>=0?'+':''}${found.final_ret.toFixed(2)}%</b> &nbsp; <b>Gross:</b> <span class="${found.gross_total>=0?'good':'bad'}">${found.gross_total>=0?'+':''}${found.gross_total.toFixed(2)}%</span> &nbsp; <b>Net:</b> <span class="${found.net_total>=0?'good':'bad'}">${found.net_total>=0?'+':''}${found.net_total.toFixed(2)}%</span></div>
+    const ruinTxt = found.ruin ? '<span class="bad">ruined</span>' : '<span class="good">survived</span>';
+    const foundTrades = Array.isArray(found.trades) ? found.trades : [];
+    const foundGross = foundTrades.reduce((s, t) => s + (t.gross_pct || 0), 0);
+    const foundNet = foundTrades.reduce((s, t) => s + (t.net_pct || 0), 0);
+    const foundWon = foundTrades.filter(t => (t.net_pct || 0) > 0).length;
+    const foundLost = foundTrades.filter(t => (t.net_pct || 0) <= 0).length;
+    cardEl.innerHTML += `
+      <div class="card">
+        <div class="avatar" style="background:${a.color}">${a.emoji}</div>
+        <div class="name">${a.short}</div>
+        <div class="tag">${a.personality}</div>
+        <div class="style"><b>Style:</b> ${a.style}</div>
+        <div class="stat"><b>Final:</b> $${found.final_equity.toFixed(2)} &nbsp; <b class="${retCls}">Return: ${found.final_ret>=0?'+':''}${found.final_ret.toFixed(2)}%</b> &nbsp; <b>Gross:</b> <span class="${foundGross>=0?'good':'bad'}">${foundGross>=0?'+':''}${foundGross.toFixed(2)}%</span> &nbsp; <b>Net:</b> <span class="${foundNet>=0?'good':'bad'}">${foundNet>=0?'+':''}${foundNet.toFixed(2)}%</span></div>
         <div class="stat"><b>Max drawdown:</b> <span class="${ddCls}">${found.max_dd.toFixed(2)}%</span></div>
-        <div class="stat"><b>Filled:</b> ${found.filled==null?'—':found.filled} &nbsp; <b>Won/lost:</b> ${found.won||0}/${found.lost||0} &nbsp; <b>${ruinTxt}</b></div>
-      </div>`;
+        <div class="stat"><b>Filled:</b> ${found.filled==null?'—':found.filled} &nbsp; <b>Won/lost:</b> ${foundWon}/${foundLost} &nbsp; <b>${ruinTxt}</b></div>
+      </div>`;
   });
 
   const maxLen = Math.max(...data.map(r => r.equity_curve.length));
@@ -193,12 +198,12 @@
       <td>${filled}</td><td>${skipped}</td>
       <td class="${retCls}">${retStr}</td>
       <td class="${ddCls}">${ddStr}</td>
-      <td><span class="${found.net_total>=0?'good':'bad'}">${found.net_total>=0?'+':''}${found.net_total.toFixed(2)}%</span> / <span class="${found.gross_total>=0?'good':'bad'}">${found.gross_total>=0?'+':''}${found.gross_total.toFixed(2)}%</span></td>
+      <td><span class="${r.net_total>=0?'good':'bad'}">${r.net_total>=0?'+':''}${r.net_total.toFixed(2)}%</span> / <span class="${r.gross_total>=0?'good':'bad'}">${r.gross_total>=0?'+':''}${r.gross_total.toFixed(2)}%</span> <span class="muted">(net / gross)</span></td>
       <td>${ruin}</td>
     </tr>`;
   }).join('');
   document.getElementById('summary').innerHTML =
-    '<thead><tr><th>avatar</th><th>filled trades</th><th>skipped</th><th>final return</th><th>max drawdown</th><th>ruined</th></tr></thead>' +
+    '<thead><tr><th>avatar</th><th>filled trades</th><th>skipped</th><th>final return</th><th>max drawdown</th><th>trade totals</th><th>ruined</th></tr></thead>' +
     '<tbody>'+html+'</tbody>';
 
   const detail = document.getElementById('detail');
@@ -341,19 +346,29 @@
 })();
 
 
-// ---- TCF table helpers: sort headers, numeric drilldown, TL;DR -----
-(function(){
-  "use strict";
-  const root = document.querySelector("main") || document.body;
+// ---- TCF table helpers: sort headers, numeric drilldown, TL;DR -----
+(function(){
+  "use strict";
+  const root = document.querySelector("main") || document.querySelector(".wrap") || document.body;
   if(!root) return;
 
   const tbl = root.querySelector("#summary");
   if(tbl){ window.tcf.makeSortable(tbl); }
 
-  (async () => {
-    const data = await fetch('whatif_data.json').then(r => r.json());
-    if(!data || !data.length) return;
-
+  async function waitForSummaryRows(rootEl, expected, timeoutMs = 10000) {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      const rows = rootEl.querySelectorAll("#summary tbody tr");
+      if (rows.length >= expected) return rows;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return rootEl.querySelectorAll("#summary tbody tr");
+  }
+
+  (async () => {
+    const data = await fetch('whatif_data.json').then(r => r.json());
+    if(!data || !data.length) return;
+
     window.tcf.addTLDR(root, [
       "<b>What this page is:</b> a toy simulator over a frozen 200-bar snapshot of the OMS-1 picks. Five investor personalities run the same filed picks with different risk rules, plus one passive retirement benchmark. All start at $1,000 and share the same 200-bar clock.",
       "<b>How to read the numbers:</b> each chip with the return/arrow icon opens a small detail panel. The summary table can be sorted by any column by clicking its header.",
@@ -362,10 +377,13 @@
       "<b>Caveat:</b> frozen 200-bar window, frozen 2026-12-20, small n, paper only, memecoin cost 70 bp, crypto cost 9.97 bp, passive benchmark is a normalized hold not a real fund."
     ]);
 
-    data.forEach((r, idx) => {
-      const row = root.querySelectorAll("#summary tbody tr")[idx];
-      if(!row) return;
-      const cells = row.querySelectorAll("td");
+    // The summary table is rendered asynchronously by the chart/table script above,
+    // so wait until its rows exist before wiring the numeric drill-down chips.
+    const rows = await waitForSummaryRows(root, data.length);
+    data.forEach((r, idx) => {
+      const row = rows[idx];
+      if(!row) return;
+      const cells = row.querySelectorAll("td");
       if(!cells.length) return;
 
       const ruin_text = r.ruin ? "yes" : "no";
@@ -413,10 +431,9 @@
         schema[k].ruin_text = ruin_text;
       });
 
-      const targetCells = [
-        { el: cells[3], key: "final_ret" },
-        { el: cells[2], key: "filled" },
-        { el: cells[4], key: "max_dd" }
+      const targetCells = [
+        { el: cells[3], key: "final_ret" },
+        { el: cells[4], key: "max_dd" }
       ];
       targetCells.forEach(({ el, key }) => {
         if(!el) return;

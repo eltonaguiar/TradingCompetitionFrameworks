@@ -886,6 +886,7 @@ function signalText(sig) {
   if (sig.type === "candlestick") return `candlestick ${(sig.patterns || []).join(", ")} (min ${sig.min_count ?? 1})`;
   if (sig.type === "event") return `event ${sig.kind || ""}`.trim();
   if (sig.type === "streak") return `streak ${(sig.condition||{}).type||"?"} bars ${sig.bars ?? 2} ${sig.direction||"either"}`;
+  if (sig.type === "bar_strength") return `bar strength ${op || ""} ${sig.value}`.trim();
   return sig.type || JSON.stringify(sig);
 }
 function filterText(f) {

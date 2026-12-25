@@ -26,6 +26,7 @@ timeframe:      bar size used for signal and for management
 | `carry` | `metric`, `op`, `value` | `{"type":"carry","metric":"funding_8h_bps","op":">","value":1.0}` |
 | `event` | `kind`, optional `volume_ratio` / `range_ratio` | `{"type":"event","kind":"quarter_end","volume_ratio":1.5}` |
 | `streak` | `condition`, `bars`, `direction` | `{"type":"streak","condition":{"type":"indicator","name":"RSI","op":"<","value":30,"window":14},"bars":3,"direction":"either"}` |
+| `bar_strength` | `op`, `value` | `{"type":"bar_strength","op":"<","value":0.25}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -60,7 +61,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -75,9 +76,28 @@ The streak is **causal and look-ahead free**: it reads bars <= i only, and the e
 
 A `streak` is **NOT** a second condition ANDed with the first — that would be two signals in one entry. It is exactly one inner condition and one signal per entry, and it permits no AND/OR. A rule that needs two conditions files two rules.
 
-When the inner condition is side-blind (`indicator`, `carry`, `event`), the whole streak inherits that side-blindness: it fires on the same bars whichever side is declared, so `side` picks the trade direction only. The engine reports this on such entries through the same `WARN direction:` notice as `indicator`, `carry` and `event`; there is no second warning vocabulary.
+When the inner condition is side-blind (`indicator`, `carry`, `event`, `bar_strength`), the whole streak inherits that side-blindness: it fires on the same bars whichever side is declared, so `side` picks the trade direction only. The engine reports this on such entries through the same `WARN direction:` notice as `indicator`, `carry` and `event`; there is no second warning vocabulary.
 
 The repo's coverage gate still applies: a `streak` rule whose inner condition fires so often that the streak exceeds `COVERAGE_LIMIT` (40%) is a market proxy, not a signal, and is reported exactly like any other over-firing rule.
+
+### `bar_strength` — the close-location signal (Internal Bar Strength)
+
+No other type reads where a bar closed inside its own range as a continuous number: `indicator` compares RSI/SMA/EMA/ATR, `breakout` compares the close to prior extremes, `candlestick` is a categorical pattern print with no threshold, and `event` reads the calendar plus volume/range ratios. `bar_strength` is the Internal Bar Strength (close location value) of the bar itself:
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | number in [0, 1] | threshold on `(close - low) / (high - low)` |
+
+```json
+{"type": "bar_strength", "op": "<", "value": 0.25}
+```
+
+At bar i, `ibs = (close - low) / (high - low)`. The signal fires when the comparison holds. A bar with no range (`high == low`) has no defined close location and does not fire. It is causal — bar i's own high, low and close are known at bar i's close, and the fill is at bar i+1 open like every other type.
+
+`bar_strength` is **side-blind**, like `indicator`, `carry` and `event`: the close location is a property of the bar, not of a direction, so `side` sets the trade direction only and the engine reports this through the same `WARN direction:` notice. A `streak` may use `bar_strength` as its inner condition like any other closed signal.
+
+The repo's coverage gate still applies: a `bar_strength` rule that fires on more than `COVERAGE_LIMIT` (40%) of bars is reported exactly like any other over-firing rule.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

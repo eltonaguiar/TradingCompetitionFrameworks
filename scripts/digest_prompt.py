@@ -126,6 +126,8 @@ def mechanism(signal):
         return "event %s" % signal.get("kind")
     if stype == "streak":
         return "streak %s" % mechanism(signal.get("condition"))
+    if stype == "bar_strength":
+        return "bar_strength"
     return str(stype)
 
 
@@ -170,6 +172,8 @@ def rule_text(signal):
         inner = rule_text(cond) if isinstance(cond, dict) else "?"
         return "streak %s x%s %s" % (inner, _num(signal.get("bars")),
                                        signal.get("direction", "either"))
+    if stype == "bar_strength":
+        return "bar_strength %s %s" % (signal.get("op"), _num(signal.get("value")))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -489,6 +493,9 @@ def vocabulary_lines(bars=None):
         "    above and must hold on `bars` consecutive sessions (int >= 2); direction is one of",
         "    " + " ".join(engine.STREAK_DIRECTIONS) + " - either: condition fires on all bars; same: the condition's boolean",
         "    state is the same on all bars; flip: the run ends on this bar)",
+        "  bar_strength {op, value}   (where the close sits inside the bar's own range:",
+        "    (close - low) / (high - low) in [0, 1], compared to `value` with op one of",
+        "    " + " ".join(engine.BAR_STRENGTH_OPS) + "; fires on the bar itself, side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

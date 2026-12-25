@@ -91,11 +91,15 @@ a{color:var(--accent)}
   <div class="card" id="filters-card">
     <h3>Filters</h3>
     <div class="row" id="season-filter"></div>
+    <div class="row" id="book-filter"></div>
     <div class="legend">
       <b>How to read this:</b> one cell per day a trade closed. <b>P&amp;L</b> = sum of net returns of that day's closed
       trades (percent, after each class's cost of record). <b>W/L</b> = trades that closed up / down. Hover a day for
       its per-agent, per-asset-class and per-strategy breakdown. Click a day to pin the breakdown below the calendar.
       <b>Sharpe</b> and <b>max drawdown</b> are computed over the filtered closed trades (see footer for the formula).
+      The <b>SNAPSHOT</b> book covers the frozen history before the season opened (latest trade 2026-12-21); the
+      <b>FORWARD</b> book covers bars appended after the snapshot (from 2026-12-22 on) and is never added to the
+      SNAPSHOT book. Pick one book at a time below.
     </div>
     <div class="legend">
       <b>Plain-English glossary:</b> <b>net return</b> = what the trade made after costs. <b>additive</b> = profits added up as if each trade started from the same size; <b>compounded</b> = profits reinvested into the next trade, so a bad streak hurts more. <b>Sharpe</b> here is a stability score, not an annual rate: higher means steadier trade-by-trade results. <b>max drawdown</b> = the biggest drop from a peak. <b>in-sample / snapshot replay</b> = the result is read from past frozen data, like a written exam, not a live money test.&nbsp; <b>n &lt; 30</b> means too few trades to read anything reliable.&nbsp; <b>Paper only, not investment advice.</b>
@@ -112,6 +116,7 @@ a{color:var(--accent)}
   </div>
 
   <div class="grid" id="kpis"></div>
+  <div class="card" id="kpi-notes"></div>
 
   <div class="card">
     <h3>P&amp;L calendar <span class="muted" id="cal-badge"></span></h3>
@@ -161,10 +166,12 @@ a{color:var(--accent)}
     sum over trades closed that day; Sharpe = mean(returns)/stdev(returns) per trade (non-annualised);
     max DD = maximum peak-to-trough drop of the additive cumulative return curve.
     The feed also carries <code>summary.total_compounded_pct</code> and <code>summary.max_dd_compounded_pct</code>
-    (sequential full-notional compounding, <code>eq *= 1 + net_pct/100</code>); on this snapshot the additive total is
-    positive (+459.88%) while the compounded curve rebuilds to −82.37% with 99.99% max drawdown, which is exactly
-    why both are shown rather than only the flattering additive sum.
-    Every number is an <b>in-sample snapshot replay</b>; n &lt; 30 per rule is a lead, not proof (MIN_RESOLVED = 30).
+    (sequential full-notional compounding, <code>eq *= 1 + net_pct/100</code>): an exact compounded growth figure
+    for that sizing, also not an account result (see the "What these numbers mean" card for the current feed's values).
+    The <b>SNAPSHOT</b> book is the in-sample replay of the frozen bars (last trade 2026-12-21);
+    the <b>FORWARD</b> book is the bars appended after the snapshot (first bar 2026-12-22) and is never added to SNAPSHOT.
+    Every number is an <b>in-sample snapshot replay</b> unless the FORWARD book is selected; n &lt; 30 per rule is a lead,
+    not proof (MIN_RESOLVED = 30).
     Paper only. Not investment advice.
   </footer>
 </main>
@@ -178,7 +185,16 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
 const fmtPct = (x, d=2) => (x == null || !isFinite(x)) ? '&mdash;' : ((x > 0 ? '+' : '') + Number(x).toFixed(d) + '%');
 const fmtNum = (x, d=2) => (x == null || !isFinite(x)) ? '&mdash;' : Number(x).toFixed(d);
 const pctCls = x => x == null ? '' : (x > 0 ? 'good' : (x < 0 ? 'bad' : ''));
-const state = {season: "", cls: "", agent: "", strategy: "", symbol: "", q: "", pinned: null};
+const state = {season: "", book: "SNAPSHOT", cls: "", agent: "", strategy: "", symbol: "", q: "", pinned: null};
+
+// SNAPSHOT and FORWARD are never added together (COMPETITION_RULES.md: "They are never added
+// together"). Forward trades live under each season's `forward` block in calendar.json.
+const BOOKS = ["SNAPSHOT", "FORWARD"];
+function tradesForBookOfSeason(sd, book) {
+  if (!sd) return [];
+  if (book === "FORWARD") return (sd.forward && sd.forward.trades) || [];
+  return sd.trades || [];
+}
 
 function tradesForFilter() {
   if (!CAL.data) return [];
@@ -187,7 +203,7 @@ function tradesForFilter() {
   for (const s of seasons) {
     const sd = (CAL.data.seasons || {})[s];
     if (!sd) continue;
-    for (const t of (sd.trades || [])) trades.push(t);
+    for (const t of tradesForBookOfSeason(sd, state.book)) trades.push(t);
   }
   return trades.filter(t => {
     if (state.cls && t.c !== state.cls) return false;
@@ -245,7 +261,7 @@ function groupsToRows(g) {
 }
 
 function populateFilters() {
-  const all = CAL.data.all || {};
+  const all = (state.book === "FORWARD" ? (CAL.data.forward || {}) : (CAL.data.all || {}));
   const cls = [...new Set((all.by_class || []).map(x => x.key))].sort();
   const agents = [...new Set((all.by_agent || []).map(x => x.key))].sort();
   const strategies = [...new Set((all.by_strategy || []).map(x => x.key))].sort();
@@ -254,12 +270,20 @@ function populateFilters() {
   fillSelect('agentsel', agents, 'all entrants');
   fillSelect('strategysel', strategies, 'all strategies');
   fillSelect('symbolsel', symbols, 'all symbols');
+  document.getElementById('book-filter').innerHTML =
+    `<span class="muted">book:</span>` + BOOKS.map(b =>
+      `<button class="chip${state.book === b ? " on" : ""}" data-book="${b}">${b}</button>`).join("") +
+    `<span class="muted" id="book-note"></span>`;
+  document.querySelectorAll('#book-filter .chip').forEach(b => b.onclick = () => {
+    state.book = b.dataset.book; state.cls = state.agent = state.strategy = state.symbol = ""; state.pinned = null;
+    populateFilters(); renderAll(); });
   document.getElementById('season-filter').innerHTML =
     `<button class="chip${state.season === "" ? " on" : ""}" data-season="">all seasons</button>` +
     Object.keys(CAL.data.seasons || {}).map(s =>
       `<button class="chip${state.season === s ? " on" : ""}" data-season="${esc(s)}">${esc(s)}</button>`).join("");
   document.querySelectorAll('#season-filter .chip').forEach(b => b.onclick = () => {
     state.season = b.dataset.season; populateFilters(); renderAll(); });
+  renderBookNote();
 }
 function fillSelect(id, values, firstLabel) {
   const el = document.getElementById(id);
@@ -269,19 +293,81 @@ function fillSelect(id, values, firstLabel) {
     values.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join("");
 }
 
+function renderBookNote() {
+  const el = document.getElementById('book-note');
+  if (!el) return;
+  const d = state.book === "FORWARD" ? (CAL.data.forward_dates || {}) : (CAL.data.dates || {});
+  const book = state.book === "FORWARD" ? (CAL.data.forward || {}) : (CAL.data.all || {});
+  const gen = (CAL.data && CAL.data.generated_at) || '';
+  const tr = (book.summary && book.summary.trades) || 0;
+  let note = '';
+  if (state.book === "FORWARD") {
+    note = `FORWARD = bars appended after the frozen snapshot (${d.min || '&mdash;'} to ${d.max || '&mdash;'}; ${tr} closed trade${tr === 1 ? '' : 's'}). Separate from SNAPSHOT and never added to it.`;
+  } else {
+    note = `SNAPSHOT = in-sample replay of the frozen data (${d.min || '&mdash;'} to ${d.max || '&mdash;'}; ${tr} trades). Not the live competition window.`;
+    const fwd = (CAL.data.forward && CAL.data.forward.summary) || {};
+    if (fwd.trades) {
+      const fd = CAL.data.forward_dates || {};
+      note += ` The FORWARD book has ${fwd.trades} trade${fwd.trades === 1 ? '' : 's'} from ${fd.min || '?'} to ${fd.max || '?'} — switch the book above to see those dates.`;
+    }
+  }
+  el.textContent = ' ' + note;
+}
+
+function renderKpiNotes(trades) {
+  const el = document.getElementById('kpi-notes');
+  if (!el) return;
+  const st = aggStats(trades);
+  const days = new Set(trades.map(t => t.d)).size;
+  const dates = [...new Set(trades.map(t => t.d))].sort();
+  const span = dates.length ? `${dates[0]} to ${dates[dates.length - 1]}` : '&mdash;';
+  const comp = state.book === "FORWARD" ? (CAL.data.forward || {}) : (CAL.data.all || {});
+  const cs = (comp.summary || {});
+  const compTotal = cs.total_compounded_pct;
+  const compDd = cs.max_dd_compounded_pct;
+  const fmtBig = x => (x == null || !isFinite(x)) ? '&mdash;' : (Math.abs(x) >= 1e6 ? (x > 0 ? '+' : '') + x.toExponential(2) : fmtPct(x));
+    el.innerHTML = `
+    <h3>What these numbers mean</h3>
+    <div class="legend">
+      <b>total net return (additive) = ${fmtPct(st.total)}</b> is the sum of every trade's net % across the
+      ${st.n} filtered trades (mean ${fmtPct(st.mean)} per trade). It is a tally of percentage points at a fixed unit size,
+      <b>not</b> a portfolio or account return: positions are not limited to one account and profits are not reinvested.
+    </div>
+    <div class="legend">
+      <b>max drawdown (additive) = ${st.maxdd ? st.maxdd.toFixed(2) + '%' : '&mdash;'}</b> is the largest peak-to-trough drop of
+      that same running sum of percentage points, in feed order, <b>not</b> a percent of starting capital &mdash; so it can
+      exceed 100% and is not "losing 559% of money".
+      Full-notional compounding (<code>eq *= 1 + net_pct/100</code>, every trade reinvests all of equity) gives
+      <b>${fmtBig(compTotal)}</b> with <b>${compDd == null ? '&mdash;' : compDd.toFixed(2) + '%'}</b> compounded max drawdown:
+      also a sizing artefact, not an account result.
+    </div>
+    <div class="legend">
+      <b>trading days = ${days}</b> counts distinct exit dates in this book (${span}). It is <b>not</b> the length of a
+      competition: each season runs 30 calendar days (2026-12-22 to 2027-01-21 for OMS-1 / XM-1 / FUT-1).
+      The <b>SNAPSHOT</b> book is the in-sample history before that window; the <b>FORWARD</b> book holds trades from
+      the bars appended after the snapshot. They are separate books and never added together.
+    </div>
+    <div class="legend">
+      <b>red days</b> counts days on which at least one trade lost money (${new Set(trades.filter(t => t.p < 0).map(t => t.d)).size});
+      the summary card below counts days whose day P&amp;L is negative
+      (${new Set(Object.entries(dayBuckets(trades)).filter(([, b]) => b.pnl < 0).map(([d]) => d)).size}).
+    </div>`;
+}
+
 function renderKpis(trades) {
   const st = aggStats(trades);
   const days = new Set(trades.map(t => t.d)).size;
   const redDays = new Set(trades.filter(t => t.p < 0).map(t => t.d)).size;
   document.getElementById('kpis').innerHTML = `
     <div class="kpi"><span>trades</span><b>${st.n}</b></div>
-    <div class="kpi"><span>total net return (additive)</span><b class="${pctCls(st.total)}">${fmtPct(st.total)}</b></div>
+    <div class="kpi"><span>total net return (additive %)</span><b class="${pctCls(st.total)}">${fmtPct(st.total)}</b></div>
     <div class="kpi"><span>mean per trade</span><b class="${pctCls(st.mean)}">${fmtPct(st.mean)}</b></div>
     <div class="kpi"><span>win rate</span><b>${st.wr == null ? '&mdash;' : (st.wr*100).toFixed(1)+'%'}</b></div>
     <div class="kpi"><span>Sharpe (per trade, not annualised)</span><b class="${pctCls(st.sharpe)}">${fmtNum(st.sharpe, 3)}</b></div>
-    <div class="kpi"><span>max drawdown (additive)</span><b class="bad">${st.maxdd ? st.maxdd.toFixed(2)+'%' : '&mdash;'}</b></div>
+    <div class="kpi"><span>max drawdown (additive %)</span><b class="bad">${st.maxdd ? st.maxdd.toFixed(2)+'%' : '&mdash;'}</b></div>
     <div class="kpi"><span>trading days</span><b>${days}</b></div>
     <div class="kpi"><span>red days</span><b>${redDays}</b></div>`;
+  renderKpiNotes(trades);
 }
 
 function dayBuckets(trades) {
@@ -375,7 +461,7 @@ function renderSummary(byDate, trades) {
   const div = document.createElement('div');
   div.id = 'cal-summary-container';
   div.innerHTML = `<div class="cal-summary">
-    <div class="cal-summary-card"><div class="cal-stat-val ${pctCls(st.total)}">${fmtPct(st.total)}</div><div class="cal-stat-label">Total net return</div></div>
+    <div class="cal-summary-card"><div class="cal-stat-val ${pctCls(st.total)}">${fmtPct(st.total)}</div><div class="cal-stat-label">Total net return (additive %)</div></div>
     <div class="cal-summary-card"><div class="cal-stat-val good">${greenDays}</div><div class="cal-stat-label">Green days</div></div>
     <div class="cal-summary-card"><div class="cal-stat-val bad">${redDays}</div><div class="cal-stat-label">Red days</div></div>
     <div class="cal-summary-card"><div class="cal-stat-val">${st.n}</div><div class="cal-stat-label">Total trades</div></div>
@@ -551,6 +637,7 @@ async function load() {
   ['season', 'cls', 'agent', 'strategy', 'symbol', 'q'].forEach(k => {
     if (qs.get(k)) { state[k] = qs.get(k); }
   });
+  if (qs.get('book') && BOOKS.includes(qs.get('book'))) state.book = qs.get('book');
   populateFilters();
   document.querySelectorAll('#season-filter .chip').forEach(b => {
     b.classList.toggle('on', b.dataset.season === state.season);
@@ -561,6 +648,7 @@ async function load() {
 
 function syncUrl() {
   const qs = new URLSearchParams();
+  if (state.book && state.book !== 'SNAPSHOT') qs.set('book', state.book);
   for (const k of ['season', 'cls', 'agent', 'strategy', 'symbol', 'q']) if (state[k]) qs.set(k, state[k]);
   const s = qs.toString();
   try { history.replaceState(null, '', s ? ('?' + s) : location.pathname); } catch (e) {}

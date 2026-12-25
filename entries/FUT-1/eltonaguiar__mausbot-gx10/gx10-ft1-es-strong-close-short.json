@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "3f6f0e8a-2c1b-4f3e-9a51-0d1c5b7e9a64",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "bar_strength",
+    "op": ">",
+    "value": 0.75
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h71-bar-strength-futures-es-fut-ibs_hi_075",
+  "justification": {
+    "why": "A session that closes in the top quarter of its own range (Internal Bar Strength = (close - low) / (high - low) > 0.75) is a close at the auction's offer: late momentum buyers, index-add flows and short-covering paid up into the close and are long at the bell. The next session's open is when the overnight book has to absorb their demand without the close-print premium, so the rule shorts the next open. This mechanism reads the bar's own close-location geometry as a continuous number, which no existing signal type (indicator, breakout, cross, carry, candlestick, event, streak) does. Pre-registered snapshot replay on EVAL bars 120..199: n=7, mean net +1.430% at 1x cost and +1.416% at 2x, direction-matched hold +1.042%, excess +0.388%; always-on twin (RSI(14) > 0) excess -0.266%; with the best trade dropped excess residual +0.283%; flipped side mean -1.073%; mirrored comparison (< 0.75, same side) excess -0.228%; the natural opposite (bar_strength < 0.25 LONG) got n=8, mean +0.561%, hold +0.415%, excess +0.146%. This rule accepts the ES_FUT roll risk: the bar file holds 10 roll_flag bars (large overnight jumps of an unadjusted continuous contract) and 0 thin_flag bars; 2 of 7 EVAL trades span a roll_flag bar (trades 136->145 and 192->199). Excluding them leaves n=5, mean +2.325%, hold +1.776%, excess +0.549%. Over the FULL 200-bar file the same rule gives n=19, mean net -0.177% at 1x cost (hold -0.449%): the 11 trades entered before bar 120 average -0.982% and the 8 entered at or after bar 120 average +0.929% (the EVAL replay starts at bar 120, skips the signal at bar 119, and gives the n=7, mean +1.430% above) -- the signal is not stable across the file, and the EVAL half is where it was positive. Pre-registration: hour19/prereg-2026-12-25-0810z.md; results: hour19/selfcheck_hour19.json (trials_declared=98 = 58 FIT census cells + 8 selected cells x 5 EVAL replays).",
+    "payer": "The late momentum buyer and index-flow trader who bought the close print at the top of the range and carries the position into the next open, plus the short-covering desk that paid the closing premium and lets it revert. They are price-insensitive at the close and become the marginal seller when the auction clears.",
+    "entry_trigger": "bar_strength > 0.75 at the close of the signal bar: (close - low) / (high - low) > 0.75 on ES_FUT, the daily final settlement bar.",
+    "timing": "signal read at the bar close, fill at the next bar open, no same-bar fill; the close location is known only at the close, so the trade starts the next session.",
+    "invalidation_reason": "if the entry bar opens already past the ATR stop measured from the entry price, the short is filled worse than its stop and is void.",
+    "exit_logic": "3.0 ATR target, 1.5 ATR stop, 10-bar time stop at the FUTURES cost of record 1.411 bp (2x stress 2.822 bp). TP/SL hit on the same bar: stop first.",
+    "regime": "any regime; the mechanism is the bar's own close location, not a level. The EVAL window (2026-08-28..2026-12-21) fell -4.26% on ES_FUT (open of bar 120 to close of bar 199), so the SHORT side had a falling tape as a tailwind: the direction-matched hold earns +1.042% and the rule must beat it.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 98
+}
