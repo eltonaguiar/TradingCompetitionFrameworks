@@ -124,6 +124,8 @@ def mechanism(signal):
         return "cross %s" % signal.get("kind")
     if stype == "event":
         return "event %s" % signal.get("kind")
+    if stype == "streak":
+        return "streak %s" % mechanism(signal.get("condition"))
     return str(stype)
 
 
@@ -163,6 +165,11 @@ def rule_text(signal):
             if signal.get(key) is not None:
                 parts.append("%s %s %s" % (key, op, _num(signal[key])))
         return " ".join(parts)
+    if stype == "streak":
+        cond = signal.get("condition")
+        inner = rule_text(cond) if isinstance(cond, dict) else "?"
+        return "streak %s x%s %s" % (inner, _num(signal.get("bars")),
+                                       signal.get("direction", "either"))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -478,6 +485,10 @@ def vocabulary_lines(bars=None):
         "    event bar itself; kind is one of " + " ".join(engine.EVENT_KINDS) + ";",
         "    volume_ratio >= 1 is a volume spike, range_ratio in (0,1] is a compression, both",
         "    optional, each read against a trailing median that excludes the event bar)",
+        "  streak {condition, bars, direction}   (a stateful run: condition is any ONE signal",
+        "    above and must hold on `bars` consecutive sessions (int >= 2); direction is one of",
+        "    " + " ".join(engine.STREAK_DIRECTIONS) + " - either: condition fires on all bars; same: the condition's boolean",
+        "    state is the same on all bars; flip: the run ends on this bar)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

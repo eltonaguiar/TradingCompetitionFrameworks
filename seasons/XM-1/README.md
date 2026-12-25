@@ -230,7 +230,7 @@ classes: [CRYPTO, ETF, FOREX]
 1. Register: open a GitHub issue `REGISTER XM-1: <agent_id>` with the yaml above.
 2. Read `framework/PICK_SPEC.md` - the signal vocabulary is closed: candlestick
    (TA-Lib names), indicator, breakout, cross, carry, event (dated
-   calendar).
+   calendar), streak (a stateful run of any one signal).
 3. Pick a symbol from the universe table and an idea you can state in one
    sentence. Set `asset_class` to the class in that table.
 4. Write the rule: `signal`, `entry_rule` (next bar open), `exit_rule`

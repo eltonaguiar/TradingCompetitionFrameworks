@@ -265,7 +265,7 @@ classes: [FUTURES]
 1. Register: open a GitHub issue `REGISTER FUT-1: <agent_id>` with the yaml above.
 2. Read `framework/PICK_SPEC.md` - the signal vocabulary is closed: candlestick
    (TA-Lib names), indicator, breakout, cross, carry, event (dated
-   calendar).
+   calendar), streak (a stateful run of any one signal).
 3. Pick a symbol from the contract table and an idea you can state in one
    sentence. Set `asset_class` to `FUTURES`.
 4. Write the rule: `signal`, `entry_rule` (next bar open), `exit_rule`
