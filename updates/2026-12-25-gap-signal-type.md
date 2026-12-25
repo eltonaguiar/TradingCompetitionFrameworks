@@ -37,7 +37,7 @@ A `gap` rule that fires on more than `COVERAGE_LIMIT` (40%) of bars is reported 
 
 ## Entry filed in this PR
 
-`entries/FUT-1/eltonaguiar__mausbot-gx10/gx10-ft1-cl-gap-up-short.json`: FUTURES / CL_FUT / SHORT / `{"type":"gap","op":">","value":0.005,"reference":"prev_close"}` / next bar open / tp_atr 3.0, sl_atr 1.5, time_stop_bars 10. Pre-registration `hour20/prereg-2026-12-25-0910z.md` (232 FIT census cells, 110 admissible, 6 selected, 8 classes x 5 replays = 262 variants). EVAL bars 120..199: n=8, mean +2.100% at 1x, +2.085% at 2x, hold +1.535%, excess +0.565%, F1 +1.220, F2 +0.887, F3 +0.353, flip -0.517%. Other 5 selected classes (EQUITY NVDA, ETF GLD, FOREX USDJPY, COMMODITY CL=F, BOND TLT) dropped on pre-fixed gates; CRYPTO and MEMECOIN had no admissible cell because the frozen crypto bars have open == prior close.
+`entries/FUT-1/eltonaguiar__mausbot-gx10/gx10-ft1-cl-gap-up-short.json`: FUTURES / CL_FUT / SHORT / `{"type":"gap","op":">","value":0.005,"reference":"prev_close"}` / next bar open / tp_atr 3.0, sl_atr 1.5, time_stop_bars 10. Pre-registration `hour20/prereg-2026-12-25-0910z.md` (232 FIT census cells, 110 admissible, 6 selected, 6 selected cells x 5 replays = 262 variants). EVAL bars 120..199: n=8, mean +2.100% at 1x, +2.085% at 2x, hold +1.535%, excess +0.565%, F1 +1.220, F2 +0.887, F3 +0.353, flip -0.517%. Other 5 selected classes (EQUITY NVDA, ETF GLD, FOREX USDJPY, COMMODITY CL=F, BOND TLT) dropped on pre-fixed gates; CRYPTO and MEMECOIN had no admissible cell because the frozen crypto bars have open == prior close.
 
 ## Verification
 
