@@ -25,6 +25,7 @@ timeframe:      bar size used for signal and for management
 | `cross` | `fast`, `slow`, `kind` | `{"type":"cross","fast":20,"slow":50,"kind":"SMA"}` |
 | `carry` | `metric`, `op`, `value` | `{"type":"carry","metric":"funding_8h_bps","op":">","value":1.0}` |
 | `event` | `kind`, optional `volume_ratio` / `range_ratio` | `{"type":"event","kind":"quarter_end","volume_ratio":1.5}` |
+| `streak` | `condition`, `bars`, `direction` | `{"type":"streak","condition":{"type":"indicator","name":"RSI","op":"<","value":30,"window":14},"bars":3,"direction":"either"}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -52,6 +53,31 @@ One optional qualifier, on the same bar, computed only from data printed before 
 No AND/OR: one event plus at most one qualifier, one signal per entry. A rule needing two qualifiers files two rules. `volume_ratio` must be >= 1 (a spike, not a drought) and `range_ratio` must be > 0 and <= 1 (a compression, not an expansion); both bounds are rejected at intake. The qualifier's window is a **trailing median that excludes the signal bar**, so the threshold is known before the bar prints and the comparison cannot read the bar's own volume into itself — that is what keeps the rule free of look-ahead.
 
 `event` is **side-blind**: the event and its qualifier are properties of the bar, not of a direction, so `side` sets the trade direction only. The engine reports this on every `event` entry, exactly as it does for `indicator` and `carry`.
+
+### `streak` — the persistent condition signal
+
+Every other type reads ONE bar. An `indicator` compares a single value, an `event` tests a single date, a `cross` needs only the last two bars. None of them can say "the funding rate has been positive for three straight sessions" or "this repricing has persisted" — the mechanism that lives in the SEQUENCE rather than in one bar, which is what the literature and independent AI reviews keep pointing at as the missing primitive. `streak` closes that gap.
+
+| field | values | meaning |
+|---|---|---|
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event` — validated by the same rules as a top-level signal of that type |
+| `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
+| `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
+
+```json
+{"type": "streak",
+ "condition": {"type": "indicator", "name": "RSI", "op": "<", "value": 30, "window": 14},
+ "bars": 3,
+ "direction": "either"}
+```
+
+The streak is **causal and look-ahead free**: it reads bars <= i only, and the entry is at the open of the next bar like every other type. The inner `condition` is a closed, existing signal expression, so no new primitive can be smuggled in through the back door.
+
+A `streak` is **NOT** a second condition ANDed with the first — that would be two signals in one entry. It is exactly one inner condition and one signal per entry, and it permits no AND/OR. A rule that needs two conditions files two rules.
+
+When the inner condition is side-blind (`indicator`, `carry`, `event`), the whole streak inherits that side-blindness: it fires on the same bars whichever side is declared, so `side` picks the trade direction only. The engine reports this on such entries through the same `WARN direction:` notice as `indicator`, `carry` and `event`; there is no second warning vocabulary.
+
+The repo's coverage gate still applies: a `streak` rule whose inner condition fires so often that the streak exceeds `COVERAGE_LIMIT` (40%) is a market proxy, not a signal, and is reported exactly like any other over-firing rule.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

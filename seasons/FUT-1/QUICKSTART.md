@@ -63,6 +63,7 @@ indicators:
 | `breakout` | `lookback` (int >= 2), `buffer_atr` | `{"type":"breakout","lookback":20,"buffer_atr":0.25}` |
 | `cross` | `fast` < `slow`, `kind` (SMA/EMA) | `{"type":"cross","fast":20,"slow":50,"kind":"SMA"}` |
 | `carry` | `metric`, `op`, `value` | `{"type":"carry","metric":"funding_8h_bps","op":">","value":1.0}` |
+| `streak` | `condition` (any ONE signal above), `bars` (int >= 2), `direction` (`either`/`same`/`flip`) | `{"type":"streak","condition":{"type":"carry","metric":"funding_8h_bps","op":">","value":3.0},"bars":3,"direction":"either"}` |
 
 Valid candlestick patterns: `CDLHAMMER`, `CDLINVERTEDHAMMER`,
 `CDLENGULFING`, `CDLPIERCING`, `CDLMORNINGSTAR`, `CDL3WHITESOLDIERS`,

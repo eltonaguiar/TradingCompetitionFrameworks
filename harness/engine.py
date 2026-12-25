@@ -43,6 +43,20 @@ SYMBOL_CLASS = {
 # that can fire on one (see seasons/FUT-1/README.md).
 ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
 
+
+def roll_sensitive(signal):
+    """True for a signal whose trigger reads a price across bars.
+
+    A ``streak`` inherits it from its inner condition: a streak of breakouts or of
+    moving-average crosses reads prices across bars exactly as the bare type does,
+    so the roll-span notice applies to it for the same reason.
+    """
+    if not isinstance(signal, Mapping):
+        return False
+    if signal.get("type") == "streak":
+        return roll_sensitive(signal.get("condition"))
+    return signal.get("type") in ROLL_SENSITIVE_SIGNALS
+
 # --------------------------------------------------------------- event signals
 # The dated-calendar signal type. Every other type in the vocabulary reads a
 # price or a funding print and compares it to a threshold; none of them can say
@@ -77,6 +91,49 @@ ROLL_SENSITIVE_SIGNALS = ("breakout", "cross")
 EVENT_KINDS = ("third_friday", "last_friday", "month_end", "month_start",
                "quarter_end")
 EVENT_QUALIFIERS = ("volume_ratio", "range_ratio")
+
+# --------------------------------------------------------------- streak signals
+# The streak signal type detects N consecutive bars where a condition holds.
+# It exists because every other type in the vocabulary reads ONE bar: an
+# `indicator` compares a single value, an `event` tests a single date, a
+# `cross` needs only the last two bars. None of them can say "the funding rate
+# has been positive for three straight sessions" or "this repricing has
+# persisted" -- the mechanism that lives in the SEQUENCE rather than in one
+# bar. Without this type such a mechanism could not be written down at all, so
+# the family was unreachable rather than dead.
+#
+# A streak is CLOSED and contains exactly ONE inner signal:
+#
+#   {"type": "streak",
+#    "condition": {"type": "indicator", "name": "RSI", "op": "<",
+#                  "value": 30, "window": 14},
+#    "bars": 3,
+#    "direction": "either"}
+#
+#   condition  - a CLOSED, existing signal expression (indicator / breakout /
+#                cross / carry / candlestick / event), validated by the
+#                existing validators. No new primitive is smuggled in here.
+#   bars       - int >= 2. The number of CONSECUTIVE bars the streak covers,
+#                ending at the signal bar. Bar i itself is part of the streak;
+#                the entry is at bar i+1 open as for every other type.
+#   direction  - one of:
+#       either  the condition holds (fires) on all `bars` consecutive sessions
+#       same    the condition's boolean result is the SAME on all `bars`
+#               sessions (all firing, or all not firing -- a same-state run)
+#       flip    the run ENDS on this bar: it held for `bars`-1 sessions and
+#               then stopped. The condition must be true for the `bars`-1
+#               older bars and false on the newest -- the "fade the streak"
+#               side.
+#
+# The streak is causal: bars <= i only. It is NOT a second condition ANDed
+# with the first (that would be two signals in one entry), and it permits no
+# AND/OR -- exactly one inner condition, exactly one signal per entry.
+#
+# Like `indicator`, `carry` and `event`, a streak whose inner condition is
+# side-blind fires on the same bars whichever side is declared, so `side` only
+# picks the trade direction; that is reported through the same
+# WARN_DIRECTION_PREFIX notice, with no second warning vocabulary.
+STREAK_DIRECTIONS = ("either", "same", "flip")
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -475,6 +532,8 @@ def validate_entry(entry, universe=None, bars=None):
                 errors.append("carry value must be numeric")
         elif stype == "event":
             errors.extend(_validate_event_signal(sig))
+        elif stype == "streak":
+            errors.extend(_validate_streak_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -561,7 +620,7 @@ def validate_entry(entry, universe=None, bars=None):
     # original meaning: only a real error suppresses a notice.
     entry_valid = not any(not is_warning(x) for x in errors)
     if bars is not None and entry_valid and isinstance(sig, dict) \
-            and sig.get("type") in ROLL_SENSITIVE_SIGNALS and roll_flagged(bars):
+            and roll_sensitive(sig) and roll_flagged(bars):
         errors.append("%s %s %s reads a price across bars on %s, whose bar file holds "
                       "%d roll_flag bar(s) (large overnight jumps of an unadjusted "
                       "continuous contract) and %d thin_flag bar(s) (volume under a "
@@ -809,6 +868,7 @@ def signal_implied_side(signal):
     and cross carry their own direction and are decided by the pattern or the
     price action, so they return None here.
     """
+    signal = _comparison_leaf(signal)
     if not isinstance(signal, Mapping):
         return None
     if signal.get("type") not in ("indicator", "carry"):
@@ -911,6 +971,92 @@ def _trailing_median(values, window):
     return (ordered[mid - 1] + ordered[mid]) / 2.0
 
 
+def _validate_streak_signal(sig):
+    """Errors for a `streak` signal: the inner condition and the streak shape.
+
+    The inner ``condition`` must be a CLOSED, existing signal expression
+    (indicator / breakout / cross / carry / candlestick / event), so no new
+    primitive can be smuggled in through the back door. Its fields are validated
+    by the same rules ``validate_entry`` applies to that type. A streak is ONE
+    signal per entry: it adds no AND/OR and is not a second condition; a rule
+    that needs two conditions files two rules.
+
+    ``bars`` is an int >= 2 (a 1-bar streak is just the inner condition itself,
+    and an always-on trigger is what the twin control exists to catch).
+    ``direction`` is a closed vocabulary: ``either`` (fires on all bars), ``same``
+    (same boolean state on all bars) or ``flip`` (the run ended on this bar).
+    Unknown fields are rejected, as ``_validate_event_signal`` does for ``event``.
+    """
+    errors = []
+    condition = sig.get("condition")
+    if condition is None:
+        errors.append("streak signal needs a condition")
+    elif not isinstance(condition, dict):
+        errors.append("streak condition must be a signal object")
+    else:
+        ctype = condition.get("type")
+        # Reuse the same field checks validate_entry applies to each inner type.
+        if ctype == "indicator":
+            if condition.get("name") not in ("RSI", "SMA", "EMA", "ATR"):
+                errors.append("indicator name must be one of RSI, SMA, EMA, ATR")
+            if condition.get("op") not in ("<", "<=", ">", ">="):
+                errors.append("indicator op must be one of <, <=, >, >=")
+            if not isinstance(condition.get("value"), (int, float)):
+                errors.append("indicator value must be numeric")
+            win = condition.get("window", 14)
+            if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+                errors.append("indicator window must be an int >= 2")
+        elif ctype == "breakout":
+            if not isinstance(condition.get("lookback"), int) or isinstance(condition["lookback"], bool) \
+                    or condition["lookback"] < 2:
+                errors.append("breakout lookback must be an int >= 2")
+            buf = condition.get("buffer_atr", 0)
+            if isinstance(buf, bool) or not isinstance(buf, (int, float)) or buf < 0:
+                errors.append("breakout buffer_atr must be a number >= 0")
+        elif ctype == "cross":
+            if condition.get("kind") not in ("SMA", "EMA"):
+                errors.append("cross kind must be SMA or EMA")
+            if not (isinstance(condition.get("fast"), int) and isinstance(condition.get("slow"), int)
+                    and condition["fast"] < condition["slow"]):
+                errors.append("cross needs int fast < slow")
+        elif ctype == "carry":
+            if condition.get("metric") != "funding_8h_bps":
+                errors.append("carry metric must be 'funding_8h_bps' (got %r)" % condition.get("metric"))
+            if condition.get("op") not in ("<", "<=", ">", ">="):
+                errors.append("carry op must be one of <, <=, >, >=")
+            if not isinstance(condition.get("value"), (int, float)):
+                errors.append("carry value must be numeric")
+        elif ctype == "event":
+            errors.extend(_validate_event_signal(condition))
+        elif ctype == "candlestick":
+            pats = condition.get("patterns")
+            if not isinstance(pats, list) or not pats:
+                errors.append("candlestick signal needs a non-empty patterns list")
+            else:
+                for p in pats:
+                    if p not in indicators.CANDLE_PATTERNS:
+                        errors.append("unknown candlestick pattern: %s" % p)
+            mc = condition.get("min_count", 1)
+            if isinstance(mc, bool) or not isinstance(mc, int) or mc < 1:
+                errors.append("candlestick min_count must be an int >= 1")
+        else:
+            errors.append("unknown inner signal type: %r" % ctype)
+
+    bars = sig.get("bars")
+    if not isinstance(bars, int) or isinstance(bars, bool) or bars < 2:
+        errors.append("streak bars must be an int >= 2")
+
+    direction = sig.get("direction")
+    if direction not in STREAK_DIRECTIONS:
+        errors.append("streak direction must be one of %s (got %r)"
+                      % (list(STREAK_DIRECTIONS), direction))
+
+    unknown = set(sig) - {"type", "condition", "bars", "direction"}
+    if unknown:
+        errors.append("streak signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _event_qualifier_passes(signal, bars, i):
     """Evaluate the optional qualifier of an `event` signal at bar i.
 
@@ -973,18 +1119,64 @@ def _signal_label(signal):
         if signal.get("range_ratio") is not None:
             parts.append("range_ratio <= %g" % signal["range_ratio"])
         return " ".join(parts)
+    if signal.get("type") == "streak":
+        cond = signal.get("condition") if isinstance(signal.get("condition"), Mapping) else {}
+        b = signal.get("bars")
+        bars_txt = ("%g" % b) if isinstance(b, (int, float)) and not isinstance(b, bool) else "%r" % (b,)
+        inner = _inner_signal_text(cond)
+        return "streak (%s) bars %s %s" % (inner or "?", bars_txt,
+                                             signal.get("direction", "either"))
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
+
+
+def _inner_signal_text(cond):
+    """A streak's inner condition in the vocabulary's own words.
+
+    Reuses ``_signal_label`` for the types it already renders (indicator, event,
+    streak) and renders the three directional types here, so a streak of a
+    breakout or a candlestick set never prints as a `carry`.
+    """
+    stype = cond.get("type")
+    if stype in ("indicator", "event", "streak"):
+        return _signal_label(cond)
+    if stype == "breakout":
+        return "breakout lookback %s buffer %s ATR" % (
+            cond.get("lookback"), ("%g" % cond.get("buffer_atr", 0) or 0)
+            if isinstance(cond.get("buffer_atr", 0), (int, float))
+            and not isinstance(cond.get("buffer_atr", 0), bool) else "%r" % (cond.get("buffer_atr"),))
+    if stype == "cross":
+        return "cross %s %s/%s" % (cond.get("kind"), cond.get("fast"), cond.get("slow"))
+    if stype == "candlestick":
+        return "candlestick %s min_count %s" % (
+            "+".join(str(p) for p in (cond.get("patterns") or [])), cond.get("min_count", 1))
+    if stype == "carry":
+        return _signal_label(cond)
+    return str(stype or "?")
+
+
+def _comparison_leaf(signal):
+    """The comparison signal at the heart of ``signal``: itself, or a streak's condition.
+
+    A ``streak`` over an indicator or a carry is a comparison in every sense the
+    notices care about -- its op and side pair already trades the reading, so the
+    misnamed-fade notice must be able to judge it, and read the SAME words for it.
+    """
+    if isinstance(signal, Mapping) and signal.get("type") == "streak":
+        return _comparison_leaf(signal.get("condition"))
+    return signal
 
 
 def _reading_text(signal, implied):
     """How the signal's op-named reading is described: `an oversold print`."""
+    signal = _comparison_leaf(signal) or {}
     kind = signal.get("name") if signal.get("type") == "indicator" else "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
 
 
 def _is_comparison(signal):
     """True for the signal types that compare a number to a threshold."""
-    return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry")
+    leaf = _comparison_leaf(signal)
+    return isinstance(leaf, Mapping) and leaf.get("type") in ("indicator", "carry")
 
 
 def _is_side_blind(signal):
@@ -993,18 +1185,24 @@ def _is_side_blind(signal):
     `indicator` and `carry` compare a number to a threshold, so `side` cannot
     gate them. `event` is side-blind for the same reason: the calendar event and
     its qualifier are properties of the bar, not of a direction, so `side` picks
-    the trade direction only.
+    the trade direction only. A `streak` inherits side-blindness from its inner
+    condition: when that condition is itself side-blind (indicator, carry,
+    event), the whole streak fires on the same bars for LONG and SHORT, so
+    `side` again only picks the trade direction.
     """
+    if signal.get("type") == "streak":
+        cond = signal.get("condition")
+        return isinstance(cond, Mapping) and _is_side_blind(cond)
     return isinstance(signal, Mapping) and signal.get("type") in ("indicator", "carry", "event")
 
 
 def side_inert_notice(entry):
     """The notice for an entry whose signal ignores `side`, else None.
 
-    Emitted for every `indicator`, `carry` and `event` entry: those fire on the
-    same bars whichever side is declared, so `side` sets the trade direction
-    only. A reader who trusts the rule's name to describe its mechanism is
-    reading a claim the rule never made.
+    Emitted for every `indicator`, `carry`, `event` and side-blind `streak`
+    entry: those fire on the same bars whichever side is declared, so `side`
+    sets the trade direction only. A reader who trusts the rule's name to
+    describe its mechanism is reading a claim the rule never made.
     """
     signal = entry.get("signal")
     if not _is_side_blind(signal):
@@ -1031,13 +1229,14 @@ def misnamed_fade_notice(entry):
     and get only the inert-side notice.
 
     Only a comparison signal can trip it: an `event` signal carries no `op`, so
-    there is no direction for a name to contradict.
+    there is no direction for a name to contradict. A `streak` over a comparison
+    (an indicator or carry) is judged by its inner condition's op.
     """
     signal = entry.get("signal")
     if not _is_comparison(signal) or not _names_a_fade(entry):
         return None
     side = entry.get("side")
-    if CONTINUATION_SIDE.get(signal.get("op")) != side:
+    if CONTINUATION_SIDE.get(_comparison_leaf(signal).get("op")) != side:
         return None
     return ("%s %s with side %s is a continuation, not a fade: the rule trades "
             "%s in the direction it points, so the name misdescribes it" % (
@@ -1133,6 +1332,28 @@ def _signal_fires(signal, bars, i, side=None):
         if not _is_event_bar(bars[i], signal.get("kind")):
             return False
         return _event_qualifier_passes(signal, bars, i)
+    if stype == "streak":
+        condition = signal.get("condition")
+        if not isinstance(condition, dict):
+            return False
+        bars_required = signal.get("bars")
+        if not isinstance(bars_required, int) or isinstance(bars_required, bool) or bars_required < 2:
+            return False
+        direction = signal.get("direction", "either")
+        if direction not in STREAK_DIRECTIONS:
+            return False
+        if i < bars_required - 1:
+            return False
+        # Evaluate each bar in the streak window, oldest to newest, all bars <= i.
+        held = []
+        for offset in range(bars_required - 1, -1, -1):
+            held.append(_signal_fires(condition, bars, i - offset, side))
+        if direction == "either":
+            return all(held)
+        if direction == "same":
+            return all(h == held[0] for h in held)
+        # flip: the `bars`-1 older bars fired and the newest did not.
+        return all(held[:-1]) and not held[-1]
     return False
 
 def signal_fire_rate(entry, bars):
