@@ -43,7 +43,7 @@ SYMBOL_CLASS = {
 # that can fire on one (see seasons/FUT-1/README.md). A `gap` and a
 # `gap_reclaim` read the bar's open against the prior bar's close, so a roll gap
 # can make them fire too.
-ROLL_SENSITIVE_SIGNALS = ("breakout", "cross", "gap", "gap_reclaim")
+ROLL_SENSITIVE_SIGNALS = ("breakout", "failed_breakout", "cross", "gap", "gap_reclaim")
 
 # --------------------------------------------------------------- gap signals
 # The overnight-gap signal type reads the discontinuity at the bar's open:
@@ -266,6 +266,28 @@ BAR_STRENGTH_RANGE = (0.0, 1.0)
 # fill at bar i+1 open like every other type.
 RELATIVE_VOLUME_OPS = ("<", "<=", ">", ">=")
 RELATIVE_VOLUME_DEFAULT_WINDOW = 20
+
+# ------------------------------------------------------- failed-breakout signals
+# The failed-breakout signal type reads a sweep beyond the prior range that the
+# SAME bar's close gave back (the "turtle soup" / liquidity sweep reclaim):
+#
+#   {"type": "failed_breakout", "lookback": 20, "buffer_atr": 0.0}
+#
+#   lookback   - int >= 2: the number of prior bars whose extreme the bar must exceed
+#   buffer_atr - a number >= 0 (default 0): extra distance in ATR(14) beyond that extreme
+#
+# At bar i (i >= lookback):
+#   SHORT (failed breakout / bull trap): high_i > max(high of bars i-lookback..i-1) +
+#       buffer_atr * ATR(14)_i  AND  close_i < max(high of bars i-lookback..i-1)
+#   LONG  (failed breakdown / bear trap): low_i < min(low of bars i-lookback..i-1) -
+#       buffer_atr * ATR(14)_i  AND  close_i > min(low of bars i-lookback..i-1)
+# `side` selects the direction exactly like `breakout`: LONG trades the failed
+# breakdown, SHORT the failed breakout. Unlike `breakout` (which reads the close
+# beyond the range and continues), this type reads the bar's HIGH/LOW beyond the
+# range and its CLOSE back inside it -- the opposite population.
+# It exists because no existing type reads the bar's own extreme against the prior
+# range at all. It is causal (bar i's high/low/close and ATR(14) are known at bar
+# i's close; fill at bar i+1 open) and roll-sensitive like `breakout`.
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -676,6 +698,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_funding_acceleration_signal(sig))
         elif stype == "relative_volume":
             errors.extend(_validate_relative_volume_signal(sig))
+        elif stype == "failed_breakout":
+            errors.extend(_validate_failed_breakout_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -1199,6 +1223,8 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_funding_acceleration_signal(condition))
         elif ctype == "relative_volume":
             errors.extend(_validate_relative_volume_signal(condition))
+        elif ctype == "failed_breakout":
+            errors.extend(_validate_failed_breakout_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1335,6 +1361,27 @@ def _validate_relative_volume_signal(sig):
     return errors
 
 
+def _validate_failed_breakout_signal(sig):
+    """Errors for a `failed_breakout` signal: a sweep beyond the prior range that closed back inside.
+
+    Closed shape: an int `lookback` >= 2 and an optional number `buffer_atr` >= 0;
+    no other fields. `side` selects the direction (SHORT = failed breakout of the prior
+    highs, LONG = failed breakdown of the prior lows) exactly like `breakout`.
+    """
+    errors = []
+    look = sig.get("lookback")
+    if isinstance(look, bool) or not isinstance(look, int) or look < 2:
+        errors.append("failed_breakout lookback must be an int >= 2 (got %r)" % (look,))
+    if "buffer_atr" in sig:
+        buf = sig.get("buffer_atr")
+        if isinstance(buf, bool) or not isinstance(buf, (int, float)) or buf < 0:
+            errors.append("failed_breakout buffer_atr must be a number >= 0 (got %r)" % (buf,))
+    unknown = set(sig) - {"type", "lookback", "buffer_atr"}
+    if unknown:
+        errors.append("failed_breakout signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _event_qualifier_passes(signal, bars, i):
     """Evaluate the optional qualifier of an `event` signal at bar i.
 
@@ -1422,6 +1469,14 @@ def _signal_label(signal):
         win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
             else "%r" % (win,)
         return "relative_volume(%s) %s %s" % (win_txt, op, shown)
+    if signal.get("type") == "failed_breakout":
+        look = signal.get("lookback")
+        look_txt = str(look) if isinstance(look, int) and not isinstance(look, bool) \
+            else "%r" % (look,)
+        buf = signal.get("buffer_atr", 0)
+        buf_txt = ("%g" % buf) if isinstance(buf, (int, float)) and not isinstance(buf, bool) \
+            else "%r" % (buf,)
+        return "failed_breakout lookback %s buffer %s ATR" % (look_txt, buf_txt)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1434,7 +1489,7 @@ def _inner_signal_text(cond):
     """
     stype = cond.get("type")
     if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
-                  "funding_acceleration", "relative_volume"):
+                  "funding_acceleration", "relative_volume", "failed_breakout"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1622,6 +1677,28 @@ def _signal_fires(signal, bars, i, side=None):
             return up
         if side == "SHORT":
             return down
+        return up or down
+    if stype == "failed_breakout":
+        look = int(signal.get("lookback", 20))
+        if i < look:
+            return False
+        highs = [b["high"] for b in bars[i - look:i]]
+        lows = [b["low"] for b in bars[i - look:i]]
+        buf = float(signal.get("buffer_atr", 0) or 0.0)
+        pad = 0.0
+        if buf:
+            a = indicators.atr(bars, 14)[i]
+            if a is None or a <= 0:
+                return False
+            pad = buf * a
+        top = max(highs)
+        bottom = min(lows)
+        up = bars[i]["high"] > top + pad and bars[i]["close"] < top
+        down = bars[i]["low"] < bottom - pad and bars[i]["close"] > bottom
+        if side == "LONG":
+            return down
+        if side == "SHORT":
+            return up
         return up or down
     if stype == "cross":
         closes = [b["close"] for b in bars]

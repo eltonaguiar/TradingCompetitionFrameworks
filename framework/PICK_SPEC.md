@@ -31,6 +31,7 @@ timeframe:      bar size used for signal and for management
 | `gap_reclaim` | `direction`, `min_gap` | `{"type":"gap_reclaim","direction":"down","min_gap":0.005}` |
 | `funding_acceleration` | `op`, `value` | `{"type":"funding_acceleration","op":">","value":0.05}` |
 | `relative_volume` | `op`, `value`, optional `window` | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
+| `failed_breakout` | `lookback`, optional `buffer_atr` | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -65,7 +66,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -166,6 +167,26 @@ No other signal type reads relative volume as its signal: `volume_ratio` / `rang
 ```
 
 At bar i (i >= window): `ratio = volume_i / MEDIAN(the last `window` bars with volume > 0 before bar i)`. The median excludes bar i (and zero-volume padded rows), so the threshold is known before the bar prints; a missing/zero volume on bar i, fewer than `window` positive-volume bars before it, or a median <= 0 never fires. Causal (bar i's volume and the trailing median are known at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only. On a bar series with no volume (FOREX EURUSD/GBPUSD/USDJPY in XM-1 carry volume 0 on every bar, and the padded weekend rows of the other XM-1 symbols carry volume 0) the signal never fires.
+
+### `failed_breakout` — a sweep beyond the prior range that closed back inside it
+
+`breakout` reads a close BEYOND the prior range and trades the continuation. `failed_breakout` reads the bar's own HIGH/LOW beyond the prior range and its CLOSE back INSIDE it — the failed-breakout / liquidity-sweep-reclaim population, which no other type can express:
+
+| field | values | meaning |
+|---|---|---|
+| `lookback` | int >= 2 | number of prior bars whose extreme the bar must exceed |
+| `buffer_atr` | number >= 0, optional (default 0) | extra distance beyond the prior extreme, in ATR(14) |
+
+```json
+{"type": "failed_breakout", "lookback": 20, "buffer_atr": 0.0}
+```
+
+At bar i (i >= lookback), with `top = max(high of bars i-lookback..i-1)` and `bottom = min(low of bars i-lookback..i-1)`:
+- `SHORT` (failed breakout / bull trap): `high_i > top + buffer_atr * ATR(14)_i` and `close_i < top`.
+- `LONG` (failed breakdown / bear trap): `low_i < bottom - buffer_atr * ATR(14)_i` and `close_i > bottom`.
+- `side` selects the direction exactly like `breakout`; a missing ATR when `buffer_atr > 0` never fires. Causal (bar i's high/low/close and ATR(14) are known at bar i's close; fill at bar i+1 open). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`) like `breakout`, and usable inside `streak`. Coverage gate applies.
+
+The payer is the breakout order or stop placed beyond the prior extreme that the sweep triggers: the late buyer (SHORT) or late seller (LONG) whose order is filled at the worst print while the close back inside the range shows the move was absorbed.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

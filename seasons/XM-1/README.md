@@ -235,7 +235,8 @@ classes: [CRYPTO, ETF, FOREX]
    bar's close/high/low), gap_reclaim (a gap the same session closed back
    across the prior close), funding_acceleration (the bar-over-bar change in
    funding_8h_bps, crypto only), relative_volume (the bar's own volume vs the
-   median of the trailing window).
+   median of the trailing window), failed_breakout (a sweep beyond the prior
+   range whose close came back inside it).
 3. Pick a symbol from the universe table and an idea you can state in one
    sentence. Set `asset_class` to the class in that table.
 4. Write the rule: `signal`, `entry_rule` (next bar open), `exit_rule`
