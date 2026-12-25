@@ -130,6 +130,10 @@ def mechanism(signal):
         return "bar_strength"
     if stype == "gap":
         return "gap"
+    if stype == "gap_reclaim":
+        return "gap_reclaim %s" % signal.get("direction")
+    if stype == "funding_acceleration":
+        return "funding_acceleration"
     return str(stype)
 
 
@@ -180,6 +184,12 @@ def rule_text(signal):
         ref = signal.get("reference", "prev_close")
         suffix = "" if ref == "prev_close" else " vs %s" % ref
         return "gap %s %s%s" % (signal.get("op"), _num(signal.get("value")), suffix)
+    if stype == "gap_reclaim":
+        return "gap_reclaim %s min_gap %s" % (signal.get("direction"),
+                                                _num(signal.get("min_gap")))
+    if stype == "funding_acceleration":
+        return "funding_acceleration %s %s" % (signal.get("op"),
+                                                 _num(signal.get("value")))
     return json.dumps(signal, sort_keys=True)
 
 
@@ -505,6 +515,11 @@ def vocabulary_lines(bars=None):
         "  gap {op, value, reference}   (the overnight gap: (open - reference) / abs(reference),",
         "    decimal, e.g. -0.01 = -1%; op one of " + " ".join(engine.GAP_OPS) + "; reference one of",
         "    " + " ".join(engine.GAP_REFERENCES) + ", default prev_close; fires on the gapless bar itself, side-blind)",
+        "  gap_reclaim {direction, min_gap}   (a gap the SAME session closed back across the prior close:",
+        "    direction one of " + " ".join(engine.GAP_RECLAIM_DIRECTIONS) + "; min_gap in (0, 1); down: open <= prev_close*(1-min_gap) and close >= prev_close;",
+        "    up: open >= prev_close*(1+min_gap) and close <= prev_close; side-blind, roll-sensitive)",
+        "  funding_acceleration {op, value}   (the bar-over-bar change in funding_8h_bps: cur - prev,",
+        "    bps, op one of " + " ".join(engine.FUNDING_ACCEL_OPS) + "; misses on either bar never fire; side-blind)",
     ]
     leftover = sorted(set(patterns) - set(bullish) - set(bearish))
     if leftover:

@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "455ce4c4-5484-4a02-8fbf-0837cad703c0",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "gap_reclaim",
+    "direction": "up",
+    "min_gap": 0.005
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h73-reclaim-futures-cl-fut-reclaim_up_005",
+  "justification": {
+    "why": "A session that opens more than 0.5% above the prior close and closes back at or below it (gap_reclaim up min_gap 0.005: open >= prev_close * 1.005 and close <= prev_close) is an overnight premium that the same session gave back. The rule shorts the next open. No existing signal type reads open and close against the prior close together: gap reads only the open, bar_strength reads the close inside the bar's own range, candlestick is a categorical pattern print. Pre-registered snapshot replay on EVAL bars 120..199 (2026-08-28..2026-12-21): n=4, mean net +3.793% at 1x cost and +3.779% at 2x, direction-matched hold +3.236%, excess +0.556%; always-on twin (RSI(14) > 0) excess -0.655%; with the best trade dropped excess residual +0.641%; flipped side mean -3.135%; opposite-direction gap_reclaim (down min_gap 0.005) with the same side excess +0.099%. Honest caveats: the EVAL n is small and the full 200-bar file is not positive -- over all 200 bars the rule gives n=12, mean net -0.386% at 1x cost (hold -0.375%, excess -0.011%): the 8 trades entered before bar 120 average -2.475% and the 4 at or after bar 120 average +3.793%, so the positive half is the EVAL half. The signal is side-blind (WARN direction) and CL_FUT is a roll-sensitive continuous contract: the bar file holds 9 roll_flag bars and 1 thin_flag bar; 0 of 4 EVAL trades span a roll_flag bar, while 9 of the 12 full-file trades do (the full-file mean includes roll-spanning trades). Pre-registration: hour21/prereg-2026-12-25-1110z.md; results: hour21/selfcheck_hour21.json (trials_declared=326 = 296 FIT census cells + 6 selected cells x 5 EVAL replays).",
+    "payer": "The liquidity provider at the opening auction who must absorb the first print after overnight information arrival, and the late buyer who paid the gap up at the open and carries it into a session where the overnight premium was refused by the close.",
+    "entry_trigger": "gap_reclaim up min_gap 0.005 at the signal bar: bar i opens at or above prev_close * 1.005 and closes at or below prev_close on CL_FUT, the daily continuous crude contract.",
+    "timing": "signal read at the bar close (prior close, open and close are all printed before it), fill at the next bar open, no same-bar fill.",
+    "invalidation_reason": "if the entry bar opens already past the ATR stop measured from the entry price, the short is filled worse than its stop and is void.",
+    "exit_logic": "3.0 ATR target, 1.5 ATR stop, 10-bar time stop at the FUTURES cost of record 1.411 bp (2x stress 2.822 bp). TP/SL hit on the same bar: stop first.",
+    "regime": "any regime; the mechanism is the session's rejection of the opening gap, not a level. The EVAL window (2026-08-28..2026-12-21) moved -2.92% on CL_FUT (open of bar 120 to close of bar 199), so the SHORT side had a falling tape as a small tailwind: the direction-matched hold earns +3.236% and the rule must beat it.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 326
+}

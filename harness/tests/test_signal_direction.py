@@ -10,7 +10,7 @@ entry:
 2. a rule whose own naming claims a `fade` while its op/side pair resolves to the
    continuation -- `<` with SHORT, `>` with LONG -- is misnamed outright.
 
-These tests pin the census the notices are calibrated against (554 entries, 256
+These tests pin the census the notices are calibrated against (555 entries, 257
 side-blind, 3 misnamed fades) by running over `entries/`, and pin that what fires
 is exactly what fired before the notices existed.
 """
@@ -187,7 +187,7 @@ def _book():
 
 
 def test_the_census_the_notices_are_calibrated_against():
-    """554 entries; 256 indicator/carry/gap/bar_strength (side inert); exactly 3 misnamed fades.
+    """555 entries; 257 indicator/carry/gap/gap_reclaim/funding_acceleration/bar_strength (side inert); exactly 3 misnamed fades.
 
     51 entries claim a `fade`; 47 of them are comparison signals (the type the
     notice applies to) and split 44 honest fades, 3 continuations. A list that
@@ -209,8 +209,8 @@ def test_the_census_the_notices_are_calibrated_against():
             named_fade += 1
             if engine.side_inert_notice(entry):
                 named_fade_inert += 1
-    assert total == 554, total
-    assert inert == 256, inert
+    assert total == 555, total
+    assert inert == 257, inert
     assert named_fade == 51, named_fade
     assert named_fade_inert == 47, named_fade_inert
     assert misnamed == 3, misnamed
