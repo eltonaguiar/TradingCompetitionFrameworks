@@ -1,0 +1,32 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "subq-pepeusdt-ema9-21-long-tp30-sl15-10",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 9,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond the stop distance from the signal close",
+  "hypothesis_id": "ema9-21-long-memecoin",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "cross LONG on PEPEUSDT (MEMECOIN) - selected from a 144-config survey of the current 534-entry field: no rule_hash collision, n=6, WR 83%, mean +9.58% at 1x cost",
+    "payer": "the other side of the mean-reversion / trend leg",
+    "entry_trigger": "signal on bar close",
+    "timing": "signal on bar close, entry next open",
+    "invalidation_reason": "a gap past the stop means the setup was dead at entry",
+    "exit_logic": "tp 2.0 ATR, sl 1.0 ATR, 5-bar time stop",
+    "regime": "trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
