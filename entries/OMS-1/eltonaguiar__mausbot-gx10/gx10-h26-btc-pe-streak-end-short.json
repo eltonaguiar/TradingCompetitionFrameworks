@@ -26,7 +26,7 @@
   "invalidation": "void if the next bar opens past the 1.5 ATR stop measured from the entry price",
   "hypothesis_id": "gx10-h26-path-efficiency-streak-end",
   "filter": null,
-  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x class cost is <= 0 once the engine's MIN_RESOLVED = 30 forward trades exist; below that it is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x class cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "trials_declared": 506,
   "justification": {
     "why": "a low path-efficiency print means net displacement is small next to the distance travelled: the market spent effort without progress, i.e. a choppy, absorbed push. When that absorbed state persists and then ENDS (flip), the side that was pressing into the chop has already paid for it, and the resumption tends to run against that press.",
