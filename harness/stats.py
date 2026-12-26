@@ -76,11 +76,64 @@ def t_clustered(values, timestamps, min_clusters=MIN_CLUSTERS):
 
 
 def effective_trials(n_trials, avg_pairwise_corr):
-    """A10 calibration: N_eff = N / (1 + (N-1) * max(0, rho_bar))."""
+    """A10 calibration: N_eff = N / (1 + (N-1) * max(0, rho_bar)).
+
+    This is ``N_eff_trials`` - the effective number of independent hypotheses
+    for a multiple-testing correction (DSR/PBO) - and it is CROSS-strategy:
+    ``n_trials`` counts the variants evaluated and ``avg_pairwise_corr`` is the
+    average pairwise correlation BETWEEN their return series. It is not an
+    effective sample size of one strategy's observations; use
+    ``effective_observations`` for that (discussion #278, finding 3).
+    """
     if n_trials <= 1:
         return float(max(1, n_trials))
     rho = max(0.0, min(1.0, float(avg_pairwise_corr)))
     return float(n_trials) / (1.0 + (n_trials - 1.0) * rho)
+
+
+def measured_avg_corr(series):
+    """Average pairwise Pearson correlation across strategies, or None.
+
+    ``series`` is one return sequence per strategy (equal-length lists, e.g. the
+    per-period net returns of each variant in a family). Only pairs that vary in
+    both members are counted. None when fewer than two usable series - the
+    caller then has no measured correlation and must say so rather than invent
+    one, because a fabricated rho silently sets N_eff_trials.
+    """
+    xs = [s for s in series if s is not None and len(s) >= 2]
+    if len(xs) < 2:
+        return None
+    rs = []
+    for i, a in enumerate(xs):
+        for b in xs[i + 1:]:
+            ma, mb = mean(a), mean(b)
+            va = sum((x - ma) ** 2 for x in a)
+            vb = sum((y - mb) ** 2 for y in b)
+            if va <= 0 or vb <= 0:
+                continue
+            cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+            rs.append(cov / math.sqrt(va * vb))
+    return mean(rs) if rs else None
+
+
+def effective_observations(n_obs, holding=1, span=None):
+    """Dependence-adjusted count of independent observations of ONE strategy.
+
+    Overlapping trades are not independent draws: a rule holding ``holding``
+    bars emits one new independent observation per non-overlapping block of
+    that length. ``span`` is the number of bars the observations came from; it
+    caps the count, because you cannot have more independent blocks than bars.
+    Returns None when there is nothing to count (no observations or no span).
+
+    This is ``n_eff_observations``, and it never consumes a cross-strategy
+    correlation: pooling more correlated strategies cannot raise it, since it
+    is computed per strategy (each entry is scored on its own trades) and
+    averaged, not summed (discussion #278, finding 3).
+    """
+    blocks = int(n_obs) // max(1, int(holding or 1))
+    if span is not None:
+        blocks = min(blocks, int(span) // max(1, int(holding or 1)))
+    return blocks if blocks >= 1 else None
 
 
 # ------------------------------------------------------------------------ DSR

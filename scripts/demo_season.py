@@ -61,7 +61,7 @@ def main():
 
     for r in scoring.leaderboard(rows):
         print("\nagent:", r["agent_id"])
-        for k in ("n", "N", "N_eff_trials", "WR", "PF_1x", "PF_2x", "expectancy_bps",
+        for k in ("n", "N", "N_eff_trials", "n_eff_observations", "WR", "PF_1x", "PF_2x", "expectancy_bps",
                   "CI95", "t_raw", "t_clustered", "DSR", "split_half", "verdict"):
             print("  %-14s %s" % (k, r[k]))
 
