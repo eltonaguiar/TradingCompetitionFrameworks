@@ -96,13 +96,13 @@ def test_check_ledger_flags_a_tampered_cell():
 
 
 # ------------------------------------------------------------- 2. N_eff
-def test_n_eff_without_a_panel_is_conservative_and_unsatisfiable():
+def test_n_eff_without_a_panel_is_conservative_and_has_no_gate():
     reason = "PBO needs >= 5 configs (got 3)"
     got = fr.deflation_inputs(None, reason, 194)
     assert got["rho_bar"] == fr.CONSERVATIVE_RHO == 1.0
     assert got["n_eff"] == 1.0  # not the declared 194
     assert got["n_eff_measured"] is False
-    assert got["n_eff_gate"] is None  # not satisfiable, not a pass
+    assert "n_eff_gate" not in got  # no N_eff floor since discussion #278
     assert reason in got["rho_source"]
 
 
@@ -113,11 +113,11 @@ def test_n_eff_with_a_panel_uses_the_measured_correlation():
     rho = fr.mean_pairwise_corr(matrix)
     assert got["rho_bar"] == rho and 0.0 < rho < 1.0
     assert got["n_eff"] == pytest.approx(100 / (1 + 99 * rho))
-    assert got["n_eff_gate"] is (got["n_eff"] >= 25)
+    assert "n_eff_gate" not in got  # no N_eff floor since discussion #278
 
 
-def test_negative_measured_rho_does_not_pass_the_n_eff_gate():
-    """A measured rho < 0 is outside the A10 calibration: N_eff and the gate are None."""
+def test_negative_measured_rho_reports_no_n_eff():
+    """A measured rho < 0 is outside the A10 calibration: N_eff is None."""
     from harness import stats
     assert stats.effective_trials(100, -0.2) is None
     assert stats.effective_trials(100, -0.2) != stats.effective_trials(100, 0.0)
@@ -127,14 +127,14 @@ def test_negative_measured_rho_does_not_pass_the_n_eff_gate():
     got = fr.deflation_inputs(matrix, ["a", "b", "c"], 100)
     assert got["rho_bar"] < 0 and got["n_eff_measured"] is True
     assert got["n_eff"] is None
-    assert got["n_eff_gate"] is None  # not satisfiable, never a pass
+    assert "n_eff_gate" not in got
 
 
-def test_small_family_report_does_not_pass_the_n_eff_gate(monkeypatch):
+def test_small_family_report_reports_conservative_n_eff_without_gate(monkeypatch):
     rep = _report(SMALL_FAMILY, monkeypatch)
     assert rep["deflation"]["n_eff_measured"] is False
     assert rep["deflation"]["n_eff"] == 1.0
-    assert rep["gates"]["N_eff >= 25 (harness UNDER-POWERED gate)"] is None
+    assert not any("N_eff" in k for k in rep["gates"])  # no N_eff floor since discussion #278
 
 
 def test_text_mode_does_not_crash_on_a_two_trade_family():

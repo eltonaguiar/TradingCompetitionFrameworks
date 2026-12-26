@@ -24,13 +24,12 @@ CLASS_COST_BP = {
 }
 
 MIN_RESOLVED = 30
-# Floor on N_eff_trials (independent hypotheses), NOT on trades or observations:
-# N_eff_trials = N / (1 + (N-1) rho_bar) saturates at 1/rho_bar, so a narrow
-# family whose variants correlate at rho_bar still needs ~floor*rho_bar declared
-# trials. A pre-registered family of 3-8 configs is therefore UNDER-POWERED for
-# PROVEN_T2 by construction unless its variants are close to independent; the
-# family route to T2 is pooled multi-season evidence, not a smaller floor.
-N_EFF_FLOOR = 25
+# N_eff_trials is the cross-strategy multiple-testing count that DSR is deflated
+# with, and it is reported on every row. It has NO separate floor: the old
+# N_eff_trials >= 25 gate was dropped (discussion #278, prospective from
+# 2026-12-26) because N_eff = N / (1 + (N-1) rho_bar) saturates at 1/rho_bar and
+# made a narrow pre-registered family of 3-8 correlated configs UNDER-POWERED by
+# construction. A row with no N_eff_trials at all still fails closed.
 DSR_BAR = 0.95
 PBO_BAR = 0.05
 # PROVEN_T2's n floor (COMPETITION_RULES.md s9): 100 resolved picks, or the 60
@@ -565,8 +564,8 @@ def _n_eff_or_conservative(N, rho):
 
     stats.effective_trials is None for a negative rho (it would exceed N, and
     clamping it to 0 returns exactly N). One effective trial is the same
-    conservative figure used when no correlation is measurable, and it keeps
-    the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
+    conservative figure used when no correlation is measurable: it is the most
+    deflated DSR trial count, not a pass.
     """
     n_eff = stats.effective_trials(max(2, N), rho)
     return 1.0 if n_eff is None else n_eff
@@ -969,10 +968,10 @@ def _verdict(row, n):
     ci_kill = row.get("CI95_2x") if row.get("CI95_2x") is not None else row.get("CI95")
     if exp2 is not None and exp2 < 0 and ci_kill and ci_kill[1] < 0:
         return _finish("KILLED")
-    # N_eff_trials is the cross-strategy multiple-testing count. A missing value
-    # fails closed: an absent power figure is not evidence of power.
-    n_eff = row.get("N_eff_trials")
-    if n_eff is None or n_eff < N_EFF_FLOOR:
+    # N_eff_trials is the cross-strategy multiple-testing count DSR uses; it has
+    # no 25 floor since 2026-12-26 (discussion #278). A row that does not carry
+    # the figure at all still fails closed: an absent trial count is not evidence.
+    if row.get("N_eff_trials") is None:
         return _finish("UNDER-POWERED")
     # clustered t must be at least 2 for PROVEN_T2
     t_clustered = row.get("t_clustered")
