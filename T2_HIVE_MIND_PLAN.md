@@ -33,7 +33,17 @@ Every available season spans <=10 entry months (FUT-1 03-09..12-21 = 10; OMS-1/X
 
 SMA-cross neighborhood (2026-12-26, FUT-1, fast 5-15 x slow 15-40 x 3 exits, 57 cells with n>=20): 32 cells have a positive FUT-1 mean, only 10 stay positive in all three seasons, and the family's own cell (10/20 tp2/sl1/ts10, +120 bp, t=1.56) is the best of the 57. A maximum of 57 cells at t=1.56 is what a fluke looks like, not what a mechanism looks like.
 
+All-signal-type screen (2026-12-26, FUT-1, every documented signal type x 3 exits x 2 sides = 309 cells with n>=20): the largest |t| is -6.29 (`quarter_end` SHORT, n=24) and it spans only 3 month clusters; `month_end` SHORT is -4.73 (7 clusters) and flips sign on OMS-1 (+151 bp) and XM-1 (+27 bp). Of the 143 positive-mean cells, 7 reach |t|>=2. The one cell that keeps its sign in all three seasons with a usable sr is `bar_strength > 0.75` SHORT tp3/sl1/ts10: sr/trade 0.23 (FUT-1) / 0.14 (OMS-1) / 0.08 (XM-1), pooled n=568 over 10 months, +74.2 bp, t=1.02, DSR(N=309, T=10)=0.371 against the 0.95 bar. Nothing here is registerable: the best replicating mechanism is still ~3x short of the per-trade Sharpe the T=10 bar needs.
+
 Posted to discussion #278 (comment `DC_kwDOWaKCgc4BPR2O`).
+
+### All-signal-type screen (2026-12-26)
+
+Every documented signal type x 3 exits x 2 sides on all 8 FUT-1 symbols: 309 cells with n>=20.
+- Max |t| -6.29 is `quarter_end` SHORT (n=24) over only 3 month clusters - a clustered t built on 3 numbers.
+- `month_end` SHORT: -4.73 on FUT-1 (7 clusters) but +151 bp on OMS-1 and +27 bp on XM-1: sign does not replicate.
+- Best replicating cell: `bar_strength > 0.75` SHORT tp3/sl1/ts10, sr/trade 0.23 / 0.14 / 0.08 across FUT-1 / OMS-1 / XM-1; pooled n=568, T=10, +74.2 bp, t=1.02, DSR(N=309, T=10)=0.371 vs the 0.95 bar.
+- Lesson: report the cluster count next to every clustered t; a t of 6 from 3 monthly clusters is not evidence.
 
 ## Root cause (structural, not signal-specific)
 
