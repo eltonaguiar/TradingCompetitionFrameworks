@@ -29,7 +29,9 @@ Funding carry (OMS-1, only non-price input): best cell n=55, +81.4 bp, t=1.39, G
 
 Sharpe ceiling (2026-12-26, 14 signals x 2 exits x 3 seasons, per-symbol class costs): of the 22 cells present in all three seasons, one has sr>0 in all three (`rsi2>80 SHORT` e2: 0.11 / 0.15 / 0.05, pooled n=533) and none reaches min sr 0.1. Sweeping that mechanism over 5 RSI thresholds x 18 exits (90 cells) gives a best cross-season minimum sr of 0.08 (mean sr 0.13, best cell `rsi75 tp3/sl1/ts10`: FUT 0.16, OMS 0.15, XM 0.08) and a best single-season sr of 0.20. The largest |t| anywhere in the 90 cells is 1.69, against E[max|t|] ~ 2.71 for 90 null cells: nothing in the sweep is distinguishable from noise. At n~137 the sr standard error alone is 0.085, so every observed sr is within ~2 se of zero. Against the T=10 DSR bar (sr ~0.72 at N=26, ~0.55 at N=1) the ceiling is a 4-7x shortfall.
 
-Every available season spans <=10 entry months (FUT-1 03-09..12-21 = 10; OMS-1/XM-1 06-04..12-20 = 7), so T<=10 for anything built from this data.
+Every available season spans <=10 entry months (FUT-1 03-09..12-21 = 10; OMS-1/XM-1 06-04..12-20 = 7), so T<=10 for anything built from this data. The OMS-1 and XM-1 months are a subset of FUT-1's (both start 2026-06), so pooling all three seasons gives T=10 exactly: pooling cannot raise T, only n.
+
+SMA-cross neighborhood (2026-12-26, FUT-1, fast 5-15 x slow 15-40 x 3 exits, 57 cells with n>=20): 32 cells have a positive FUT-1 mean, only 10 stay positive in all three seasons, and the family's own cell (10/20 tp2/sl1/ts10, +120 bp, t=1.56) is the best of the 57. A maximum of 57 cells at t=1.56 is what a fluke looks like, not what a mechanism looks like.
 
 Posted to discussion #278 (comment `DC_kwDOWaKCgc4BPR2O`).
 
