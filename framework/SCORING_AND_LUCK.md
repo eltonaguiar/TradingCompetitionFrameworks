@@ -6,7 +6,7 @@
 
 1. **Costs at 2x measured.** The edge must survive doubled costs. Most "edges" are the size of a round trip or smaller.
 2. **Enough independent observations.** n >= 100 forward picks (n >= 60 interim), and n_eff >= 25.
-3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0.
+3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0. The CI is a circular block bootstrap over trades in entry-time order (block = median number of trades open at once): resampling single trades would split overlapping positions and treat dependent draws as independent. The old i.i.d. normal interval is still printed as `CI95_iid` for comparison, but nothing gates on it.
 4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below).
 5. **Probability of Backtest Overfitting (PBO) <= 0.05** by combinatorially symmetric cross-validation (CSCV) across time splits.
 6. **Split-half consistency.** Both halves of the season must be positive.
