@@ -23,6 +23,12 @@ CLASS_COST_BP = {
 }
 
 MIN_RESOLVED = 30
+# Floor on N_eff_trials (independent hypotheses), NOT on trades or observations:
+# N_eff_trials = N / (1 + (N-1) rho_bar) saturates at 1/rho_bar, so a narrow
+# family whose variants correlate at rho_bar still needs ~floor*rho_bar declared
+# trials. A pre-registered family of 3-8 configs is therefore UNDER-POWERED for
+# PROVEN_T2 by construction unless its variants are close to independent; the
+# family route to T2 is pooled multi-season evidence, not a smaller floor.
 N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
@@ -128,6 +134,72 @@ def entry_fire_rates(entries, bars_by_symbol):
     return rates
 
 
+def _holding_bars(entry):
+    """Bars one entry's position can stay open: its own hold, else the engine default."""
+    ex = entry.get("exit_rule") or {}
+    for k in ("time_stop_bars", "max_hold_bars"):
+        if isinstance(ex.get(k), int) and ex[k] > 0:
+            return ex[k]
+    return 10
+
+
+def _span_bars(trades, bars_by_symbol):
+    """Bars the trades' symbol timelines span, or None when none is known."""
+    spans = [len(bars_by_symbol[t["symbol"]]) for t in trades
+             if t.get("symbol") in (bars_by_symbol or {})]
+    return max(spans) if spans else None
+
+
+def entry_observations(entries, trades, bars_by_symbol):
+    """Independent observations of ONE strategy: the mean over entries.
+
+    Each entry's resolved trades are divided into non-overlapping blocks of its
+    holding period (``stats.effective_observations``), and the entries' counts
+    are AVERAGED, not summed: entries of one book are variants of one idea, and
+    summing them would let a correlated family mint evidence out of thin air.
+    Returns (n_eff_observations, holding_bars) or (None, None) with no trades.
+    """
+    if not trades:
+        return None, None
+    by_entry = defaultdict(list)
+    for t in trades:
+        by_entry[t["entry_id"]].append(t)
+    per, holds = [], []
+    for e in entries:
+        ts = by_entry.get(e["entry_id"])
+        if not ts:
+            continue
+        hold = _holding_bars(e)
+        ne = stats.effective_observations(len(ts), hold, _span_bars(ts, bars_by_symbol))
+        if ne is not None:
+            per.append(ne)
+            holds.append(hold)
+    if not per:
+        return None, None
+    return round(sum(per) / len(per), 2), max(holds)
+
+
+def _family_corr(entries, trades, avg_corr):
+    """Cross-strategy average pairwise correlation, measured or declared.
+
+    Measured from the entries' per-entry net-return series when at least two
+    entries resolved trades (``stats.measured_avg_corr``); otherwise the
+    caller's ``avg_corr``; otherwise 0.0 (no measured dependence, N_eff_trials
+    then equals N). A fixed default is never presented as a measurement: the
+    row's ``N_eff_trials_source`` says which of the three it was.
+    """
+    by_entry = defaultdict(list)
+    for t in trades:
+        by_entry[t["entry_id"]].append(t["net_pct"])
+    series = [by_entry[e["entry_id"]] for e in entries if by_entry.get(e["entry_id"])]
+    rho = stats.measured_avg_corr(series)
+    if rho is not None:
+        return rho, "measured"
+    if avg_corr is not None:
+        return float(avg_corr), "assumed"
+    return 0.0, "none"
+
+
 def entry_rows(entries, trades, bars_by_symbol, fire_rates=None):
     """One row per entry: its own fire rate, label and replay means.
 
@@ -159,7 +231,7 @@ def entry_rows(entries, trades, bars_by_symbol, fire_rates=None):
 
 
 def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
-                   avg_corr=0.02):
+                   avg_corr=None):
     """One drill-down row per entry, carrying its rule text and its own numbers.
 
     ``pairs`` is ``[(path, entry)]`` in the same order as the entries handed to
@@ -182,12 +254,16 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = max([len(entries)] + declared)
-    n_eff = stats.effective_trials(max(2, N), avg_corr)
+    # N_eff_trials is cross-strategy (multiple-testing for DSR); the
+    # observation count below is per-strategy. They are never the same figure.
+    rho, rho_source = _family_corr(entries, trades, avg_corr)
+    n_eff = stats.effective_trials(max(2, N), rho)
     rows = []
     for (path, e), rate in zip(pairs, rates):
         ts = by_entry.get(e["entry_id"], [])
         nets = [t["net_pct"] for t in ts]
         n = len(nets)
+        n_obs, hold = entry_observations([e], ts, bars_by_symbol)
         row = {
             "agent_id": agent_id,
             "entry_id": e["entry_id"],
@@ -207,6 +283,9 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "n": n,
             "N": int(N),
             "N_eff_trials": round(n_eff, 2),
+            "N_eff_trials_source": rho_source,
+            "n_eff_observations": n_obs,
+            "holding_bars": hold,
             "fire_rate": None if rate is None else round(rate, 4),
             "label": fire_label(rate),
             "exits": dict(sorted(Counter(t["exit_reason"] for t in ts).items())),
@@ -222,7 +301,8 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
         if n == 0:
             rows.append(row)
             continue
-        stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff)
+        stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff,
+                                 n_obs=n_obs, holding=hold)
         row.update(stats_row)
         row["mean_net_bps"] = stats_row["expectancy_bps"]
         row["mean_net_bps_2x"] = stats_row["expectancy_bps_2x"]
@@ -263,7 +343,7 @@ def replay_agent(entries, bars_by_symbol, start_bar_of):
 
 
 def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
-                n_trials=None, avg_corr=0.02, with_entries=False, fire_rates=None):
+                n_trials=None, avg_corr=None, with_entries=False, fire_rates=None):
     """Build one leaderboard row for an agent.
 
     Every row carries ``fire_rate``: the mean share of the season's bars on
@@ -288,7 +368,9 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
-    n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
+    rho, rho_source = _family_corr(entries, trades, avg_corr)
+    n_eff_trials = stats.effective_trials(max(2, N), rho)
+    n_obs, hold = entry_observations(entries, trades, bars_by_symbol)
     rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
 
     # per-class rows (``leaderboard_by_class`` reads them off the agent row)
@@ -301,6 +383,9 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "n": n,
         "N": int(N),
         "N_eff_trials": round(n_eff_trials, 2),
+        "N_eff_trials_source": rho_source,
+        "n_eff_observations": n_obs,
+        "holding_bars": hold,
         "WR": None, "PF_1x": None, "PF_2x": None, "expectancy_bps": None,
         "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
         "t_raw": None, "t_clustered": None,
@@ -319,7 +404,8 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     if n < MIN_RESOLVED:
         return row
 
-    row.update(_trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials))
+    row.update(_trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
+                            n_obs=n_obs, holding=hold))
 
     # Account-level portfolio simulation
     try:
@@ -343,7 +429,8 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     return row
 
 
-def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
+def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
+                 n_obs=None, holding=None):
     """Per-trade statistics shared by the agent row and each per-class row.
 
     ``trades`` are one agent's replays (all of them, or those of one asset
@@ -353,6 +440,14 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     same fields into a per-class row, so every per-class figure (WR, PF_1x/PF_2x,
     expectancy, CI95, t, DSR, PBO, split_half, baseline) is computed by the same
     code as the agent-level one.
+
+    The two effective sizes are kept apart (discussion #278, finding 3):
+    ``n_eff_trials`` is the cross-strategy multiple-testing adjustment that
+    deflates DSR's expected maximum Sharpe, while ``n_eff_observations`` (the
+    per-strategy non-overlapping block count, computed here from ``holding``
+    when not supplied) is the independent-observation count that sets DSR's T.
+    Passing one for the other is what let a correlation across strategies
+    shrink the sample size of a single strategy.
     """
     n = len(nets)
     stamps = [t["entry_ts"] for t in trades]
@@ -407,10 +502,17 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     row["n_clusters"] = tc["G"]
     row["cluster_design_effect"] = None if tc["design_effect"] is None else round(tc["design_effect"], 3)
     row["wild_bootstrap_recommended"] = tc["wild_bootstrap_recommended"]
-    # T for DSR must be independent observations: use the entry-month cluster
-    # count when we have it, never the raw trade count (measured exploit: a
-    # zero-information rule scores DSR 1.0 at 490 entries with T = trades).
-    t_indep = tc["G"] if tc["G"] >= 2 else None
+    if n_obs is None:
+        n_obs, holding = entry_observations(entries, trades, bars_by_symbol)
+    row["n_eff_observations"] = n_obs
+    row["holding_bars"] = holding
+    # T for DSR must be independent observations: the smaller of the entry-month
+    # cluster count and the non-overlapping block count, never the raw trade
+    # count (measured exploit: a zero-information rule scores DSR 1.0 at 490
+    # entries with T = trades). Overlapping trades and clustered entries each
+    # remove independence, so T cannot exceed either count.
+    independent = [c for c in (tc["G"] if tc["G"] >= 2 else None, n_obs) if c]
+    t_indep = min(independent) if independent else None
     d = stats.deflated_sharpe(nets2, n_eff_trials, DSR_POOL_STD, t_independent=t_indep)
     row["DSR"] = _fmt(d["dsr"])
     row["PSR"] = _fmt(d["psr"])
@@ -437,6 +539,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
     MIN_RESOLVED trades only the mean is defined and the verdict is INSUFFICIENT_N.
     """
     rates = fire_rates if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
+    rho, rho_source = _family_corr(entries, trades, avg_corr)
     rows = {}
     classes = sorted({e["asset_class"] for e in entries})
     for cls in classes:
@@ -453,7 +556,9 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # report the trial count the row was charged, so a reader can see it is the
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
-            n_eff = stats.effective_trials(max(2, row["N"]), avg_corr)
+            n_eff = stats.effective_trials(max(2, row["N"]), rho)
+            row["N_eff_trials"] = round(n_eff, 2)
+            row["N_eff_trials_source"] = rho_source
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
         row["verdict"] = _verdict(row, len(nets))
@@ -515,8 +620,10 @@ def _verdict(row, n):
     ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
     if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
-    n_eff = row.get("N_eff_trials", 0)
-    if n_eff is not None and n_eff < 25:
+    # N_eff_trials is the cross-strategy multiple-testing count. A missing value
+    # fails closed: an absent power figure is not evidence of power.
+    n_eff = row.get("N_eff_trials")
+    if n_eff is None or n_eff < N_EFF_FLOOR:
         return "UNDER-POWERED"
     # clustered t must be at least 2 for PROVEN_T2
     t_clustered = row.get("t_clustered")
