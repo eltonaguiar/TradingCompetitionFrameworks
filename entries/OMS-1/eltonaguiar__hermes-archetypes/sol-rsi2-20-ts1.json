@@ -21,9 +21,9 @@
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) from the entry price; no other invalidation is executed",
   "hypothesis_id": "rsi2-reversal",
   "trials_declared": 130,
-  "kill_criterion": "retire when the forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades the rule is INCONCLUSIVE, not retired",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; kill if mean net at the CRYPTO cost of record (9.97 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold.",
   "justification": {
-    "why": "A two-period RSI below 20 marks two consecutive down closes - a capitulation reading, not a trend. Buying it is the classic short-horizon liquidity-provision trade: the seller who needs out now pays the spread to you. On the frozen snapshot this cell resolves 35 trades: WR 65.7%, PF 1.22 at 1x and 1.11 at 2x, mean net +21.5 bp, clustered t 0.75, DSR 0.51, split halves +53.1 / -8.4 bp.",
+    "why": "A two-period RSI below 20 marks two consecutive down closes - a capitulation reading, not a trend. Buying it is the classic short-horizon liquidity-provision trade: the seller who needs out now pays the spread to you. On the frozen snapshot this cell resolves 35 trades: WR 65.7%, PF 1.22 at 1x and 1.11 at 2x, mean net +21.5 bp, clustered t 0.75, DSR 0.385 at the declared 130 trials, split halves +53.1 / -8.4 bp.",
     "payer": "Sellers who chase the second down day into the close, and stop-outs triggered by it; the rule buys their exit liquidity and sells the bounce.",
     "entry_trigger": "RSI(2) on the closed daily bar below 20.",
     "timing": "the signal is read on the closed bar; the entry is the next open",
@@ -33,9 +33,9 @@
     "timeframe": "1d signal, 1d management"
   },
   "pre_registration": {
-    "snapshot_replay": "35 trade(s) on the frozen snapshot; mean net +21.5 bp at 1x, win rate 65.7%; PF 1.22 at 1x and 1.11 at 2x; clustered t 0.75; DSR 0.51; first half +53.1 bp, second half -8.4 bp. In-sample replay, not forward proof.",
+    "snapshot_replay": "35 trade(s) on the frozen snapshot; mean net +21.5 bp at 1x, win rate 65.7%; PF 1.22 at 1x and 1.11 at 2x; clustered t 0.75; DSR 0.385 at the declared 130 trials; first half +53.1 bp, second half -8.4 bp. In-sample replay, not forward proof.",
     "null_test": "Matched-signal circular-shift null, 200 rotations (seed 7): observed +21.5 bp sits at percentile 97.0 of its own null, whose maximum is +50.0 bp. It is high in its null but does NOT clear the null maximum.",
-    "multiple_testing": "trials_declared=130 is every cell this sweep evaluated on the frozen OMS-1 snapshot (9 families x symbols x exits: breakout, failed breakout, carry, funding acceleration, RSI2 reversal, bar-strength fade, MA cross, gap reclaim, volume spike). It is declared once here rather than per entry because all 130 cells were run before any of them was selected. A declaration can only raise the DSR bar: K=130 implies an expected maximum |Z| near 2.9 and no measured cell reaches t=1.0.",
+    "multiple_testing": "trials_declared=130 is every cell this sweep evaluated on the frozen OMS-1 snapshot (9 families x symbols x exits: breakout, failed breakout, carry, funding acceleration, RSI2 reversal, bar-strength fade, MA cross, gap reclaim, volume spike). It is declared once here rather than per entry because all 130 cells were run before any of them was selected. A declaration can only raise the DSR bar: K=130 implies an expected maximum |Z| of 2.62 (harness/stats.py expected_max_sharpe) and no measured cell reaches t=1.0. DSR is quoted at N_eff = 130, the declared count: the scoring path (harness/scoring.py score_agent -> stats.effective_trials with its default avg_corr = 0.02) would give N_eff 36.31 and a higher DSR, so the stricter figure is used.",
     "snapshot_note": "In-sample replay on the frozen OMS-1 snapshot only (185 usable bars per symbol). No out-of-sample history was measured. It is not forward proof."
   },
   "submitted_at": null
