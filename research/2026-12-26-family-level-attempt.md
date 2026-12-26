@@ -75,3 +75,20 @@ The arithmetic says not this season, not this class. BOND (1.21 bp), FUTURES (1.
 - Tool: `tools/family_report.py` (cross-checked against the harness's `stats`/`scoring`).
 - Families: 8 run, 0 T2, 1 reliably negative family documented.
 - Entries filed from this attempt: none - the protocol files entries only when the family clears every gate.
+
+## Batch 2 (pre-registered)
+
+Eight more families were declared, hashed and committed **before** any run (`families/batch2/`, definitions at commit `7efdede2`, ledger `ledger-2026-12-26-batch2.json` anchored at `cea87c8f`). Each family is class-homogeneous on purpose: CRYPTO families use BTC/ETH/SOL (9.97 bp) and MEMECOIN families use the five meme symbols (70 bp), because a family that mixes classes is decided by cost alone. `trials_declared = 162` for every family: 130 from batch 1 plus all 32 batch-2 cells - every evaluated cell counts for every family in the program.
+
+| family | n | mean 2x bp | 2x CI | DSR(N) | PBO | verdict |
+|---|---|---|---|---|---|---|
+| failed-breakdown-low (meme, long) | 75 | -178.0 | [-296, -59] | 0.113 | 0.10 | loses at 2x, reliably negative |
+| failed-breakout-high (crypto, short) | 30 | +0.7 | [-117, +119] | 0.361 | - | flat, no evidence |
+| funding-extreme-mr (crypto, short) | 64 | -43.3 | [-90, +3] | 0.184 | - | slightly negative, not proven |
+| funding-extreme-squeeze (meme, long) | 77 | -158.7 | [-232, -85] | 0.066 | 0.77 | loses at 2x |
+| gap-reclaim-down (meme, long) | 38 | -77.1 | [-273, +119] | 0.246 | 0.87 | negative, uninformative |
+| gap-up-fade (crypto, short) | 0 | - | - | - | - | zero trades - unjudgeable |
+| ma-cross-trend (crypto, long) | 11 | +204.3 | [-56, +464] | 0.726 | - | +204 bp on 11 trades - unjudgeable, not evidence |
+| relvol-spike-fade (meme, short) | 76 | -266.6 | [-377, -156] | 0.064 | 0.59 | worst of the batch, loses at 2x |
+
+**0 of 8 is T2. Running total: 0 of 16 families.** The only positive cell (MA cross, +204 bp) has 11 trades - exactly the power wall the first batch documented - and must not be read as a signal. Two families are reliably negative at 2x (failed-breakdown-long, relvol-spike-fade) and should not be filed.
