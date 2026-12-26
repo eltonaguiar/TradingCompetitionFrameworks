@@ -1,0 +1,235 @@
+{
+  "family_id": "fut1-barstrength-75-8",
+  "season": "FUT-1",
+  "hypothesis_id": "bar-strength-75-long",
+  "pre_registered_at": "2026-12-26T22:00:00Z",
+  "mechanism": "A daily close in the top quartile of the bar's range (bar_strength >= 0.75) signals strong buyer conviction; buying at the next session open captures momentum continuation as the strong close attracts breakout and trend followers",
+  "payer": "weak-hands sellers caught on the wrong side of a strong close, and short-covering momentum traders forced to buy as the trend extends",
+  "mde_target_bps": 70,
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "fut1-es-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 27,
+        "mean_1x_bps": 7.09,
+        "mean_2x_bps": 14.18
+      }
+    },
+    {
+      "entry_id": "fut1-cl-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 25,
+        "mean_1x_bps": -142.01,
+        "mean_2x_bps": -284.02
+      }
+    },
+    {
+      "entry_id": "fut1-gc-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 20,
+        "mean_1x_bps": -73.26,
+        "mean_2x_bps": -146.52
+      }
+    },
+    {
+      "entry_id": "fut1-hg-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 30,
+        "mean_1x_bps": 2.18,
+        "mean_2x_bps": 4.36
+      }
+    },
+    {
+      "entry_id": "fut1-zw-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 18,
+        "mean_1x_bps": -23.45,
+        "mean_2x_bps": -46.9
+      }
+    },
+    {
+      "entry_id": "fut1-zb-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 18,
+        "mean_1x_bps": -29.24,
+        "mean_2x_bps": -58.48
+      }
+    },
+    {
+      "entry_id": "fut1-eurusd-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 20,
+        "mean_1x_bps": -24.36,
+        "mean_2x_bps": -48.72
+      }
+    },
+    {
+      "entry_id": "fut1-jpyusd-barstrength-75-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed",
+      "result": {
+        "n": 14,
+        "mean_1x_bps": -13.81,
+        "mean_2x_bps": -27.62
+      }
+    }
+  ],
+  "power": {
+    "mde_bps": 70.0,
+    "power": 0.8,
+    "alpha": 0.05,
+    "expected_effective_n": 16,
+    "expected_ci95_bps": 49.0,
+    "expected_cost_bps_1x": 1.411,
+    "expected_cost_bps_2x": 2.823,
+    "symbols": [
+      "ES_FUT",
+      "CL_FUT",
+      "GC_FUT",
+      "HG_FUT",
+      "ZW_FUT",
+      "ZB_FUT",
+      "EURUSD_FUT",
+      "JPYUSD_FUT"
+    ],
+    "regimes": [
+      "trending",
+      "range-bound"
+    ]
+  }
+}
