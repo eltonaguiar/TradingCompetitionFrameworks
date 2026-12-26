@@ -76,10 +76,20 @@ def t_clustered(values, timestamps, min_clusters=MIN_CLUSTERS):
 
 
 def effective_trials(n_trials, avg_pairwise_corr):
-    """A10 calibration: N_eff = N / (1 + (N-1) * max(0, rho_bar))."""
+    """A10 calibration: N_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1].
+
+    A negative rho_bar is outside the calibration's domain: the formula would
+    return more effective trials than were declared, and clamping rho to 0
+    returns exactly N - which let an ``N_eff >= 25`` gate pass vacuously on a
+    measured rho of -0.17. Neither is a calibrated figure, so this returns None
+    and the caller must report the gate as not satisfiable.
+    """
     if n_trials <= 1:
         return float(max(1, n_trials))
-    rho = max(0.0, min(1.0, float(avg_pairwise_corr)))
+    rho = float(avg_pairwise_corr)
+    if math.isnan(rho) or rho < 0.0:
+        return None
+    rho = min(1.0, rho)
     return float(n_trials) / (1.0 + (n_trials - 1.0) * rho)
 
 

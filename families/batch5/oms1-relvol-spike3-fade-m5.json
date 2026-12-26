@@ -1,0 +1,89 @@
+{
+  "family_id": "oms1-relvol-spike3-fade-m5",
+  "season": "OMS-1",
+  "hypothesis_id": "relvol-spike3-fade-short",
+  "trials_declared": 258,
+  "universe": "MEMECOIN (5 symbols)",
+  "configs": [
+    {
+      "entry_id": "shib-relvol-spike3-fade-short",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "relative_volume",
+        "op": ">",
+        "value": 3.0
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "pepe-relvol-spike3-fade-short",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "relative_volume",
+        "op": ">",
+        "value": 3.0
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "wif-relvol-spike3-fade-short",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "relative_volume",
+        "op": ">",
+        "value": 3.0
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "bonk-relvol-spike3-fade-short",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "relative_volume",
+        "op": ">",
+        "value": 3.0
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "doge-relvol-spike3-fade-short",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "relative_volume",
+        "op": ">",
+        "value": 3.0
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    }
+  ]
+}
