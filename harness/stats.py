@@ -475,8 +475,8 @@ def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0)
     return dist[int(0.95 * (len(dist) - 1))]
 
 
-def luck_percentile(bars, n_entries, observed_dsr, n_agents=1,
-                      k_runs=10000, seed=42, cost_bps=0.0):
+def luck_percentile(bars, n_entries, observed_dsr=None, n_agents=1,
+                      k_runs=10000, seed=42, cost_bps=0.0, dsr=None):
     """Share of zero-skill best-of runs whose best DSR is below ``observed_dsr``.
 
     A number in [0, 1]: the percentile of ``observed_dsr`` in the same
@@ -484,9 +484,14 @@ def luck_percentile(bars, n_entries, observed_dsr, n_agents=1,
     takes its 95th percentile from, so ``observed_dsr == luck_ceiling(...)``
     reads ~0.95. A row beats the luck ceiling when this is at least
     ``scoring.LUCK_BAR`` (0.95). None when the return pool is too small
-    (same guard as :func:`luck_ceiling`) or ``observed_dsr`` is None - the
+    (same guard as :func:`luck_ceiling`) or the observed DSR is None - the
     gate treats None as a failure, never a pass.
+
+    ``dsr`` is accepted as a keyword alias for ``observed_dsr`` so callers
+    using the earlier signature keep working.
     """
+    if observed_dsr is None:
+        observed_dsr = dsr
     if observed_dsr is None:
         return None
     dist = luck_distribution(bars, n_entries, n_agents, k_runs, seed, cost_bps)
