@@ -1,25 +1,28 @@
 """Rebuild the pre-registered family ledgers from the family definitions.
 
-The ledgers (ledger-2026-12-26-batch2.json, ledger-2026-12-26-batch3.json) are
-records of what was declared and what was measured. Everything in them that a
-tool can derive is derived here by tools/family_report.py's own
-compute_report(), so a ledger figure and a `family_report.py` figure cannot
-drift apart:
+The ledgers (every file in LEDGERS: ledger-2026-12-26-batch2.json through
+ledger-2026-12-26-batch5.json) are records of what was declared and what was
+measured. Everything in them that a tool can derive is derived here by
+tools/family_report.py's own compute_report(), so a ledger figure and a
+`family_report.py` figure cannot drift apart:
 
   - rule_hash is harness.engine.rule_hash (20 hex, the rule only) and
     entry_hash is harness.engine.entry_hash (64 hex, the exact entry);
   - the 2x CI is the CLUSTERED interval (entry-month design effect); the iid
     interval is kept beside it as ci95_2x_iid_bps;
   - N_eff falls back to the conservative rho=1.0 (N_eff=1) with no panel, and
-    the gate is null (not satisfiable) rather than a vacuous pass;
-  - the verdict can be KILLED, the harness's own kill criterion.
+    the gate is null (not satisfiable) rather than a vacuous pass; a measured
+    rho below 0 is outside the calibration, so N_eff is null there too;
+  - the verdict can be KILLED, the harness's own kill criterion;
+  - a family the engine refuses (an invalid definition) is recorded as such,
+    never as a zero-trade result.
 
 The declaration fields (declared_at, declared_commit, prior_trials,
 program_note) are the pre-registration and are never computed - they are kept
 from the committed ledger.
 
 Usage:
-  python tools/family_ledger.py                 # rewrite both ledgers
+  python tools/family_ledger.py                 # rewrite every ledger in LEDGERS
   python tools/family_ledger.py --check         # exit 1 if a ledger is stale
 """
 from __future__ import annotations
@@ -44,6 +47,8 @@ _spec.loader.exec_module(fr)
 LEDGERS = {
     "ledger-2026-12-26-batch2.json": os.path.join(ROOT, "families", "batch2"),
     "ledger-2026-12-26-batch3.json": os.path.join(ROOT, "families", "batch3"),
+    "ledger-2026-12-26-batch4.json": os.path.join(ROOT, "families", "batch4"),
+    "ledger-2026-12-26-batch5.json": os.path.join(ROOT, "families", "batch5"),
 }
 
 NOTES = {
@@ -52,9 +57,10 @@ NOTES = {
                   "definition_sha256 = sha256 of the compact sorted-keys family JSON (parsed, not file bytes)."),
     "ci_note": ("ci95_2x_bps is CLUSTERED by entry month (design effect from stats.t_clustered, floored at 1.0); "
                 "ci95_2x_iid_bps is the unclustered normal interval and gates nothing."),
-    "n_eff_note": ("n_eff = N / (1 + (N-1) * rho_bar). rho_bar is the measured mean pairwise config correlation "
-                   "when the family has a panel (>= 5 configs); otherwise it is the conservative 1.0 and the "
-                   "N_eff gate is null (not satisfiable), never a pass."),
+    "n_eff_note": ("n_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1]. rho_bar is the measured "
+                   "mean pairwise config correlation when the family has a panel (>= 5 configs); otherwise it is "
+                   "the conservative 1.0. A rho_bar below 0 is outside the calibration, so n_eff is null there. "
+                   "The N_eff gate is null (not satisfiable) whenever n_eff is null, never a pass."),
     "verdict_note": ("verdict is T2, KILLED or NOT PROVEN, KILLED first as in scoring._verdict: n >= 30, "
                      "negative 2x mean and the clustered 2x CI entirely below zero."),
 }
@@ -64,7 +70,9 @@ def _r(x, nd):
     return None if x is None else round(x, nd)
 
 
-def _outcome(report):
+def _outcome(report, refused=None):
+    if refused is not None:
+        return fr.refused_outcome(refused)
     if report is None:
         return "not_filed: zero resolved trades - unjudgeable, not disproven"
     if report["verdict"] == "KILLED":
@@ -80,8 +88,12 @@ def _outcome(report):
 
 def family_record(fam, old, bars):
     """The ledger record for one family: declaration fields kept, figures rebuilt."""
-    report = fr.compute_report(fam, bars, fam.get("trials_declared") or len(fam["configs"]),
-                               with_luck=False)
+    refused = None
+    try:
+        report = fr.compute_report(fam, bars, fam.get("trials_declared") or len(fam["configs"]),
+                                   with_luck=False)
+    except fr.FamilyRefused as exc:
+        report, refused = None, exc.errors
     hashes = {c["entry_id"]: c for c in fr.config_hashes(fam)}
     rec = {
         "family_id": fam["family_id"],
@@ -104,7 +116,7 @@ def family_record(fam, old, bars):
                              "n": c["n"] if c else 0,
                              "mean_2x_bps": _r(c["mean_2x_bps"], 2) if c else None,
                              "sr_2x": _r(c["sr_2x"], 4) if c else None})
-    rec["outcome"] = _outcome(report)
+    rec["outcome"] = _outcome(report, refused)
     if report is None:
         rec["pooled"] = None
         rec["deflation"] = None
@@ -121,7 +133,8 @@ def family_record(fam, old, bars):
         "ci95_2x_iid_bps": [_r(v, 2) for v in p["ci95_2x_iid_bps"]],
         "design_effect": _r(p["design_effect_used"], 3),
         "t_clustered_1x": _r(p["t_clustered_1x"], 3),
-        "split_half_2x_bps": [_r(v, 2) for v in p["split_half_2x_bps"]],
+        "split_half_2x_bps": ([_r(v, 2) for v in p["split_half_2x_bps"]]
+                              if p["split_half_2x_bps"] is not None else None),
         "mde80_bps": _r(p["mde80_bps_at_n"], 1),
     }
     rec["deflation"] = {"dsr_N": _r(d["dsr_N"], 4), "dsr_neff": _r(d["dsr_neff"], 4),

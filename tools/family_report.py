@@ -42,7 +42,9 @@ Reading the output:
   - N_eff needs the mean pairwise config correlation, which needs a panel
     (>= 5 configs). With fewer configs rho is not measurable: it falls back
     to the conservative 1.0 (N_eff = 1) and the N_eff gate is reported as
-    not satisfiable (null), never as a pass.
+    not satisfiable (null), never as a pass. A measured rho below 0 is
+    outside the A10 calibration (N_eff would exceed N), so N_eff and its
+    gate are null there too.
   - The verdict is T2, KILLED or NOT PROVEN, in the harness's order: KILLED
     when n >= 30, the 2x mean is negative and the clustered 2x CI is entirely
     below zero (scoring._verdict at the family level).
@@ -306,9 +308,11 @@ def deflation_inputs(matrix, months, trials):
         measured = False
         source = "assumed 1.0 (conservative): %s" % months
     n_eff = stats.effective_trials(max(2, trials), rho)
+    # stats.effective_trials is None for a measured rho outside [0, 1]: the
+    # gate is not satisfiable, never a pass (a negative rho must not read as 0).
     return {"rho_bar": rho, "rho_source": source, "n_eff": n_eff,
             "n_eff_measured": measured,
-            "n_eff_gate": (n_eff >= 25) if measured else None}
+            "n_eff_gate": (n_eff >= 25) if measured and n_eff is not None else None}
 
 
 class FamilyRefused(Exception):
@@ -317,6 +321,23 @@ class FamilyRefused(Exception):
     def __init__(self, errors):
         super().__init__("%d invalid config(s)" % len(errors))
         self.errors = errors
+
+
+def refused_outcome(errors):
+    """Outcome text for a family the engine refuses: a broken definition, not a result.
+
+    A config that fails engine.validate_entry never ran, so the family is not
+    "zero resolved trades" (which reads as ran, no trades) and not unjudgeable -
+    the definition itself is invalid and must be fixed before it can be judged.
+    """
+    eid, errs = errors[0]
+    return ("invalid definition: engine refused %d config(s) - %s: %s"
+            % (len(errors), eid, "; ".join(str(e) for e in errs)))
+
+
+def _f(x, fmt):
+    """fmt % x, or "None" - a not-computable statistic prints as None, never a crash."""
+    return fmt % x if x is not None else "None"
 
 
 def verdict_for(n, mean_2x, ci_hi, gates):
@@ -431,10 +452,16 @@ def main():
         pooled["mean_2x_bps"], pooled["ci95_2x_bps"][0], pooled["ci95_2x_bps"][1],
         pooled["ci95_2x_iid_bps"][0], pooled["ci95_2x_iid_bps"][1], pooled["t_clustered_1x"] or float("nan"),
         pooled["design_effect_used"], pooled["mde80_bps_at_n"] or float("nan")))
-    print("  split halves 2x=[%.1f, %.1f] bp" % tuple(pooled["split_half_2x_bps"]))
+    # split halves need a cluster-clean cut with trades on both sides: None at n <= 2
+    print("  split halves 2x=%s" % (
+        "[%.1f, %.1f] bp" % tuple(pooled["split_half_2x_bps"])
+        if pooled["split_half_2x_bps"] is not None else "None (too few trades to split)"))
     d = report["deflation"]
-    print("  DSR(N=%d)=%.3f  DSR(N_eff=%.1f, rho=%.2f [%s])=%.3f  PSR=%.3f" % (
-        trials, d["dsr_N"], d["n_eff"], d["rho_bar"], d["rho_source"], d["dsr_neff"], d["psr"]))
+    # every DSR figure is None below 3 trades / 3 independent clusters: print it, do not crash on it
+    print("  DSR(N=%d)=%s  DSR(N_eff=%s, rho=%.4f [%s])=%s  PSR=%s" % (
+        trials, _f(d["dsr_N"], "%.3f"),
+        "%.1f" % d["n_eff"] if d["n_eff"] is not None else "None",
+        d["rho_bar"], d["rho_source"], _f(d["dsr_neff"], "%.3f"), _f(d["psr"], "%.3f")))
     print()
     fc = report["family_config_unit"]
     print("family (config unit - recommended):")
@@ -512,7 +539,10 @@ def compute_report(fam, bars, trials, season=None, with_luck=True):
     pbo = stats.pbo_cscv(matrix) if matrix else None
     defl = deflation_inputs(matrix, months, trials)
     rho, n_eff = defl["rho_bar"], defl["n_eff"]
-    dsr_neff = stats.deflated_sharpe(pooled2, n_eff, scoring.DSR_POOL_STD, t_independent=G)
+    # n_eff is None when the measured rho is outside [0, 1]: no calibrated N_eff, so
+    # DSR(N_eff) is not computable either (it is a deflation figure, never a gate).
+    dsr_neff = (stats.deflated_sharpe(pooled2, n_eff, scoring.DSR_POOL_STD, t_independent=G)
+                if n_eff is not None else {"dsr": None, "sr0": None})
     halves = cluster_split_half(pooled2, stamps)
     srs = [c["sr_2x"] for c in per_cfg if c["sr_2x"] is not None and c["n"] >= 2]
     family_sr = stats.mean(srs) if srs else None

@@ -6,7 +6,7 @@
   "program_note": "trials_declared = 162 (batches 1-2) + 32 (batch-3 cells) = 194 per family",
   "hash_note": "rule_hash = harness.engine.rule_hash (20 hex over the rule fields); entry_hash = harness.engine.entry_hash (64 hex, rebuilds the exact entry). definition_sha256 = sha256 of the compact sorted-keys family JSON (parsed, not file bytes).",
   "ci_note": "ci95_2x_bps is CLUSTERED by entry month (design effect from stats.t_clustered, floored at 1.0); ci95_2x_iid_bps is the unclustered normal interval and gates nothing.",
-  "n_eff_note": "n_eff = N / (1 + (N-1) * rho_bar). rho_bar is the measured mean pairwise config correlation when the family has a panel (>= 5 configs); otherwise it is the conservative 1.0 and the N_eff gate is null (not satisfiable), never a pass.",
+  "n_eff_note": "n_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1]. rho_bar is the measured mean pairwise config correlation when the family has a panel (>= 5 configs); otherwise it is the conservative 1.0. A rho_bar below 0 is outside the calibration, so n_eff is null there. The N_eff gate is null (not satisfiable) whenever n_eff is null, never a pass.",
   "verdict_note": "verdict is T2, KILLED or NOT PROVEN, KILLED first as in scoring._verdict: n >= 30, negative 2x mean and the clustered 2x CI entirely below zero.",
   "families": [
     {

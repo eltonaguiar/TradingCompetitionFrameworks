@@ -28,8 +28,10 @@ FAMILIES = os.path.join(ROOT, "families")
 FAMILY = os.path.join(FAMILIES, "batch3", "oms1-barstrength-cont-m5.json")
 SMALL_FAMILY = os.path.join(FAMILIES, "batch3", "oms1-breakout7-long-c3.json")
 KILLED_FAMILY = os.path.join(FAMILIES, "batch3", "oms1-funding-carry-long-m5.json")
+TWO_TRADE_FAMILY = os.path.join(FAMILIES, "batch5", "oms1-sma-cross-10-50-long-c3.json")
 LEDGERS = [os.path.join(ROOT, name) for name in
-           ("ledger-2026-12-26-batch2.json", "ledger-2026-12-26-batch3.json")]
+           ("ledger-2026-12-26-batch2.json", "ledger-2026-12-26-batch3.json",
+            "ledger-2026-12-26-batch4.json", "ledger-2026-12-26-batch5.json")]
 
 
 def _family(path=FAMILY):
@@ -114,11 +116,42 @@ def test_n_eff_with_a_panel_uses_the_measured_correlation():
     assert got["n_eff_gate"] is (got["n_eff"] >= 25)
 
 
+def test_negative_measured_rho_does_not_pass_the_n_eff_gate():
+    """A measured rho < 0 is outside the A10 calibration: N_eff and the gate are None."""
+    from harness import stats
+    assert stats.effective_trials(100, -0.2) is None
+    assert stats.effective_trials(100, -0.2) != stats.effective_trials(100, 0.0)
+    # five configs whose period returns are negatively correlated: a real panel, rho < 0
+    matrix = [[1.0, -1.0, 1.0], [-1.0, 1.0, -1.0], [1.0, -1.0, 1.0],
+              [-1.0, 1.0, -1.0], [1.0, -1.0, -1.0]]
+    got = fr.deflation_inputs(matrix, ["a", "b", "c"], 100)
+    assert got["rho_bar"] < 0 and got["n_eff_measured"] is True
+    assert got["n_eff"] is None
+    assert got["n_eff_gate"] is None  # not satisfiable, never a pass
+
+
 def test_small_family_report_does_not_pass_the_n_eff_gate(monkeypatch):
     rep = _report(SMALL_FAMILY, monkeypatch)
     assert rep["deflation"]["n_eff_measured"] is False
     assert rep["deflation"]["n_eff"] == 1.0
     assert rep["gates"]["N_eff >= 25 (harness UNDER-POWERED gate)"] is None
+
+
+def test_text_mode_does_not_crash_on_a_two_trade_family():
+    """split halves and every DSR figure are None at n=2: the text printer must say so."""
+    import io
+    from contextlib import redirect_stdout
+    argv = sys.argv
+    sys.argv = ["family_report.py", "--family", TWO_TRADE_FAMILY, "--no-luck"]
+    try:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = fr.main()
+    finally:
+        sys.argv = argv
+    text = buf.getvalue()
+    assert rc == 0
+    assert "split halves 2x=None" in text
 
 
 # --------------------------------------------------- 3. clustered 2x CI
@@ -197,12 +230,15 @@ def test_doc_negative_results_agree_with_ledger_verdicts():
     registry = doc.split("## Negative results")[1].split("## Tool changes")[0]
     listed = [line for line in registry.splitlines()
               if line.startswith("| ") and ("KILLED" in line or "barstrength-cont" in line)]
-    assert len(listed) == 5
+    assert len(listed) == 8  # seven KILLED rows across the four batches, plus the not-killed one
     # explicit mapping: doc row label -> family_id
     pairs = {"relvol-spike-fade": "oms1-relvol-spike-fade-m5",
              "failed-breakdown-low": "oms1-failed-breakdown-low-m5",
              "funding-extreme-squeeze": "oms1-funding-extreme-squeeze-m5",
              "funding-carry-long": "oms1-funding-carry-long-m5",
+             "breakout20-short": "oms1-breakout20-short-m5",
+             "breakout14-short": "oms1-breakout14-short-m5",
+             "relvol-spike3-fade": "oms1-relvol-spike3-fade-m5",
              "barstrength-cont": "oms1-barstrength-cont-m5"}
     for label, fid in pairs.items():
         row = [line for line in listed if line.split("|")[1].strip().startswith(label)][0]
