@@ -36,6 +36,8 @@ One JSON file per family, committed before any cell runs (`ledgers/<family_id>.j
      "asset_class": "CRYPTO", "side": "SHORT",
      "signal": {"type": "carry", "metric": "funding_8h_bps", "op": ">", "value": 0.5},
      "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.5, "time_stop_bars": 3},
+     "rule_hash": "engine.rule_hash(entry), 20 hex - the rule",
+     "entry_hash": "engine.entry_hash(entry), 64 hex - the exact entry",
      "status": "claimed|measured|verified",
      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}}
   ]
@@ -48,7 +50,7 @@ One JSON file per family, committed before any cell runs (`ledgers/<family_id>.j
 2. **Every config counts.** `trials_total` is every config evaluated by anyone in the family, plus the search that produced the grid. A declaration can only raise the bar.
 3. **One owner per config.** No agent reuses another's `entry_id`; ownership is recorded.
 4. **Report the losers.** The family is the whole grid, including symbols that lost. Selecting the winners after the fact is the one thing this protocol exists to prevent.
-5. **Aggregate with the harness, not by hand.** `tools/family_report.py` pools every trade, applies 1x/2x cost of record, and computes the CI, clustered t by entry month, DSR at the declared `N`, CSCV PBO over configs x 16 time blocks, split halves and the zero-skill luck ceiling.
+5. **Aggregate with the harness, not by hand.** `tools/family_report.py` pools every trade, applies 1x/2x cost of record, and computes the 2x CI and t clustered by entry month (the CI is the clustered one; the iid interval is reported beside it and gates nothing), DSR at the declared `N` and at `N_eff` (rho measured from the configs, or the conservative 1.0 when there are too few configs for a panel), CSCV PBO over configs x 16 time blocks, split halves and the zero-skill luck ceiling. The verdict is `T2`, `KILLED` (n >= 30, negative 2x mean, clustered 2x CI entirely below zero - the harness's own kill criterion) or `NOT PROVEN`. The ledger's cell `rule_hash` must be `harness.engine.rule_hash` of the entry the tool replays (`python tools/family_report.py --ledger <ledger>` checks it).
 6. **File entries only if the family clears every gate.** Otherwise publish the ledger and the report and file nothing. A family that fails is still a result.
 7. **T1 is replication, not more search.** Re-run the same configs, unchanged, on a second season.
 
