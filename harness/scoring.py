@@ -489,7 +489,7 @@ def _n_eff_or_conservative(N, rho):
     conservative figure used when no correlation is measurable, and it keeps
     the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
     """
-    n_eff = _n_eff_or_conservative(max(2, N), rho)
+    n_eff = stats.effective_trials(max(2, N), rho)
     return 1.0 if n_eff is None else n_eff
 
 
