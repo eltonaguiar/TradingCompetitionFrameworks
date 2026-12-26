@@ -182,7 +182,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = max([len(entries)] + declared)
-    n_eff = stats.effective_trials(max(2, N), avg_corr)
+    n_eff = _n_eff_or_conservative(N, avg_corr)
     rows = []
     for (path, e), rate in zip(pairs, rates):
         ts = by_entry.get(e["entry_id"], [])
@@ -288,7 +288,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
-    n_eff_trials = stats.effective_trials(max(2, N), avg_corr)
+    n_eff_trials = _n_eff_or_conservative(N, avg_corr)
     rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
 
     # per-class rows (``leaderboard_by_class`` reads them off the agent row)
@@ -341,6 +341,18 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _n_eff_or_conservative(N, avg_corr):
+    """N_eff, or the conservative 1.0 when rho is outside the A10 calibration.
+
+    stats.effective_trials is None for a negative rho (it would exceed N, and
+    clamping it to 0 returns exactly N). One effective trial is the same
+    conservative figure used when no correlation is measurable, and it keeps
+    the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
+    """
+    n_eff = stats.effective_trials(max(2, N), avg_corr)
+    return 1.0 if n_eff is None else n_eff
 
 
 def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
@@ -453,7 +465,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # report the trial count the row was charged, so a reader can see it is the
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
-            n_eff = stats.effective_trials(max(2, row["N"]), avg_corr)
+            n_eff = _n_eff_or_conservative(row["N"], avg_corr)
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
         row["verdict"] = _verdict(row, len(nets))
@@ -516,7 +528,7 @@ def _verdict(row, n):
     if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
         return "KILLED"
     n_eff = row.get("N_eff_trials", 0)
-    if n_eff is not None and n_eff < 25:
+    if n_eff is None or n_eff < 25:  # an unknown N_eff fails closed, never passes
         return "UNDER-POWERED"
     # clustered t must be at least 2 for PROVEN_T2
     t_clustered = row.get("t_clustered")

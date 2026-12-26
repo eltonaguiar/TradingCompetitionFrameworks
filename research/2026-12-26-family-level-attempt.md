@@ -114,7 +114,7 @@ The EMA-cross family is the clearest power trap yet: on the iid interval its 2x 
 
 ## Negative results (keep - do not refile)
 
-Families whose **clustered** 2x interval is entirely below zero (the interval the tool now reports; the iid one was narrower and put barstrength-cont here wrongly). These are results: the mechanism as specified loses money after doubled costs, and refiling them under a new name would only inflate `N`. All five have `n >= 30` and a negative 2x mean, so the harness's own `score_agent` verdict for them is KILLED.
+Families whose **clustered** 2x interval is entirely below zero (the interval the tool now reports; the iid one was narrower and put barstrength-cont here wrongly). These are results: the mechanism as specified loses money after doubled costs, and refiling them under a new name would only inflate `N`. Seven families are KILLED across the four batches: each has `n >= 30` and a negative 2x mean, so the harness's own `score_agent` verdict for them is KILLED. The last row is listed to keep it out of the registry: its interval still touches zero.
 
 | family | batch | n | mean 2x bp | 2x CI (clustered) | verdict |
 |---|---|---|---|---|---|
@@ -122,6 +122,9 @@ Families whose **clustered** 2x interval is entirely below zero (the interval th
 | failed-breakdown-low (meme, long) | 2 | 75 | -178.0 | [-350, -6] | KILLED |
 | funding-extreme-squeeze (meme, long) | 2 | 77 | -158.7 | [-246, -71] | KILLED |
 | funding-carry-long (meme, long) | 3 | 109 | -258.7 | [-412, -105] | KILLED |
+| breakout20-short (meme) | 4 | 36 | -326.8 | [-565, -89] | KILLED |
+| breakout14-short (meme) | 5 | 47 | -301.0 | [-525, -77] | KILLED |
+| relvol-spike3-fade (meme, short) | 5 | 45 | -294.9 | [-469, -121] | KILLED |
 | barstrength-cont (meme, long) | 3 | 161 | -100.3 | [-210, +10] | not killed - CI touches zero |
 
 ## Tool changes from the batch-3 review (2026-12-26)
@@ -158,7 +161,7 @@ Definitions at `a772fe5b`, ledger `ledger-2026-12-26-batch5.json` anchored at `2
 
 | family | n | mean 2x bp | 2x CI | DSR(N) | PBO |
 |---|---|---|---|---|---|
-| barstrength-weak (meme, short) | 0 | - | - | - | - |
+| barstrength-weak (meme, short) | INVALID | - | - | - | - |
 | breakout14-short (meme) | 47 | -301.0 | [-525, -77] | 0.045 | 0.27 |
 | failed-breakout20-high (crypto, short) | 17 | -46.2 | [-221, +128] | 0.296 | - |
 | failed-breakout3-low (meme, long) | 115 | -105.6 | [-269, +58] | 0.180 | 0.81 |
@@ -168,6 +171,8 @@ Definitions at `a772fe5b`, ledger `ledger-2026-12-26-batch5.json` anchored at `2
 | sma-cross-10-50-long (crypto) | 2 | +522.5 | [+354, +691] | - | - |
 
 **0 of 8 is T2. Running total: 0 of 40 families.** `breakout14-short` and `relvol-spike3-fade` are KILLED and join the negative-results registry. The SMA 10/50 family is the extreme power trap: a 2x interval of [+354, +691] bp on **two trades**, with no DSR at G < 2 - a positive interval that narrow can only be noise at that n and must not be filed.
+
+`barstrength-weak` is **not** a zero-trade result: its definition is invalid. The engine refuses all five configs with `bar_strength value must be a number in [0, 1] (got -0.7)`, so the family never ran and the ledger records `invalid definition: engine refused 5 config(s)`. It is unjudgeable because the definition is broken, not because the market gave no trades: it has to be fixed and re-declared, and it is no evidence for or against the mechanism.
 
 ## Still under-powered
 
@@ -195,7 +200,7 @@ Families with resolved trades whose 80%-power MDE at their n exceeds 200 bp - i.
 | oms1-rsi14-30-long-c3 | b5 | 26 | 372 |
 | oms1-sma-cross-10-50-long-c3 | b5 | 2 | 241 |
 
-Every family in the program is also `UNDER-POWERED` in the harness sense (`N_eff = 3-5 < 25`), which is the `N_eff >= 25` conflict already documented in the protocol - not a per-family defect.
+Every family in the program is also `UNDER-POWERED` in the harness sense (`N_eff = 3-5 < 25`), which is the `N_eff >= 25` conflict already documented in the protocol - not a per-family defect. Where a family's measured `rho_bar` is below 0 (`oms1-breakout20-long-m5`, rho = -0.167) `N_eff` is not a calibrated figure at all: it is reported as `null` and the gate as not satisfiable, never as a pass.
 
 ## Next pre-registered definitions (batch 5)
 
