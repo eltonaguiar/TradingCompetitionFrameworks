@@ -8,12 +8,12 @@ Before filing new entries I swept rule cells across the whole signal vocabulary 
 
 ## The arithmetic that decides everything
 
-The frozen OMS-1 snapshot gives **185 usable bars per symbol** (replay starts at bar 15, after ATR/RSI warm-up). The engine holds at most one position at a time per entry, so:
+The frozen OMS-1 snapshot gives **184 possible signal bars per symbol** (200 bars; replay starts at bar 15 and stops at `n-2`). The engine holds at most one position at a time per entry, and every trade consumes at least two bars (signal bar + next-open fill), so:
 
-- `n` is bounded by the number of signal fires, and
-- a rule holding `h` bars can resolve at most about `185 / h` trades.
+- a rule holding `h` bars can resolve at most about `184 / (h + 1)` trades,
+- the hard ceiling is **92 trades per symbol**, reached by an always-firing rule with a 1-bar hold (measured: `RSI(2) < 100` on SHIB gives exactly 92). `n >= 100` is therefore unreachable for a single symbol, even for near-always-on exposure; the rules' `n >= 60` interim form (`COMPETITION_RULES.md:104`) is reachable, and pooling across symbols is the only route to 100.
 
-So `n >= 30` needs **both** a short hold (`h <= 6`) **and** a signal firing on >= 30 bars (>= 16% coverage) - or a funding rule, which prints on roughly half the bars. A 20-day breakout with a 20-bar hold caps out around 4 trades no matter how good it is. That is a property of the season, not of the strategy.
+So `n >= 30` needs **both** a hold of at most 5 bars **and** a signal firing on >= 30 bars (>= 16% coverage) - or a funding rule, which prints on roughly half the bars. A 20-day breakout with a 20-bar hold caps out around 8 trades no matter how good it is. That is a property of the season, not of the strategy.
 
 ## Measured cells (n >= 30), best 2x result first
 
@@ -49,7 +49,9 @@ Cost of record: CRYPTO 9.97 bp, MEMECOIN 70 bp round trip. `PF2` is at 2x cost. 
 | DOGE bar_strength<0.35 LONG ts1 | 46 | 39.1% | 0.36 | 0.16 | -89.6 | -1.98 | 0.05 | -45.4 / -133.8 | 18 | **KILLED** |
 | SHIB bar_strength<0.35 LONG ts1 | 49 | 42.8% | 0.44 | 0.16 | -65.6 | -1.96 | 0.05 | -80.9 / -50.9 | 69 | **KILLED** |
 
-Every one of these cells is `UNDER-POWERED` or `KILLED`: not one clears DSR 0.95, not one has a 2x confidence lower bound above zero, and none clears its own null maximum. Nine are outright killed by their own snapshot.
+Every one of these cells is `UNDER-POWERED` or negative: not one clears DSR 0.95, not one has a 2x confidence lower bound above zero, and none clears its own null maximum. Nine rows are marked KILLED above, but KILLED formally requires the 2x confidence interval to be entirely below zero; by clustered t that holds for only 3-5 of them (e.g. WIF RSI2 t=-1.62, PEPE fundacc -1.30, PEPE RSI2 -1.27 do not). The rest are negative but not killed.
+
+A later cross-check also corrected the DSR column's reading: the SHIB carry cell's 0.57 is DSR at `N_eff` ~ 2, not at its declared 130 trials (DSR 0.448 at N=130 with `t_independent` = 7 monthly clusters), and its clustered t is 0.98 at 1x but 0.42 at 2x.
 
 ## Families that never reached n = 30
 
