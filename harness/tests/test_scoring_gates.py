@@ -9,6 +9,8 @@ discussion #278 ("T2 gate: what can a 30-day season actually prove?").
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from harness import engine, power, scoring, stats  # noqa: E402
@@ -133,7 +135,8 @@ def _t2_row(**over):
         "PF_2x": 1.2, "CI95": [1.0, 5.0], "CI95_2x": [0.5, 4.5],
         "expectancy_bps": 5.0, "expectancy_bps_2x": 300.0,
         "DSR": 0.96, "PBO": 0.01, "PBO_variants": 5,
-        "split_half": [1.0, 2.0], "luck_percentile": 0.5,
+        "split_half": [1.0, 2.0], "luck_percentile": 0.97,
+        "t_source": "independent",
         "excess_bps": 5.0, "top_trade_share_of_net": 0.1,
         "power_declared": True, "power_mde_bps": 280.0, "power_n_eff": 30,
     }
@@ -188,6 +191,57 @@ def test_one_trade_deciding_net_is_a_capacity_block():
     row = _t2_row(top_trade_share_of_net=0.7)
     assert scoring._verdict(row, 100) == "NOT_PROVEN"
     assert any("one trade" in b for b in row["t2_blockers"])
+
+
+# ------------------------------------------------- (c) luck, t_source, 2x CI
+# luck_percentile is the share of simulated zero-skill runs the row's DSR beats
+# (SCORING_AND_LUCK.md), so HIGH is good and LOW fails: the pre-#281 reading had
+# it inverted and let an unmeasured (None) percentile pass.
+@pytest.mark.parametrize("luck", [None, 0.5, 0.0, 0.94])
+def test_luck_at_or_below_the_ceiling_is_a_blocker(luck):
+    row = _t2_row(luck_percentile=luck)
+    assert scoring._verdict(row, 100) == "NOT_PROVEN"
+    assert any("luck" in b for b in row["t2_blockers"])
+
+
+def test_luck_above_the_ceiling_is_not_a_blocker():
+    assert scoring.LUCK_BAR == 0.95
+    row = _t2_row(luck_percentile=0.99)
+    assert scoring._verdict(row, 100) == "PROVEN_T2"
+    assert not any("luck" in b for b in row["t2_blockers"])
+    # the bar is inclusive: beating exactly the 95th percentile passes
+    assert scoring._verdict(_t2_row(luck_percentile=0.95), 100) == "PROVEN_T2"
+
+
+def test_a_dsr_taken_from_the_trade_count_is_a_blocker():
+    row = _t2_row(t_source="trade_count")
+    assert scoring._verdict(row, 100) == "NOT_PROVEN"
+    assert any("T source" in b for b in row["t2_blockers"])
+
+
+def test_the_2x_cost_range_is_the_one_that_gates():
+    """A positive 1x range does not stand in for the 2x stress."""
+    row = _t2_row(CI95=[1.0, 5.0], CI95_2x=[-0.5, 4.5])
+    assert scoring._verdict(row, 100) == "NOT_PROVEN"
+    assert any("2x CI95" in b for b in row["t2_blockers"])
+    row = _t2_row(CI95_2x=None)
+    assert scoring._verdict(row, 100) == "NOT_PROVEN"
+    assert any("2x CI95" in b for b in row["t2_blockers"])
+
+
+@pytest.mark.parametrize("over", [
+    {"luck_percentile": None}, {"luck_percentile": 0.5},
+    {"luck_percentile": 0.99}, {"luck_percentile": 0.95},
+    {"t_source": "trade_count"}, {"t_source": "independent"},
+    {"t_source": None},
+    {"CI95_2x": None}, {"CI95_2x": [0.0, 4.5]}, {"CI95_2x": [0.5, 4.5]},
+])
+def test_blockers_are_empty_exactly_when_the_verdict_is_proven(over):
+    """_verdict's docstring claims PROVEN_T2 exactly when t2_blockers is []."""
+    row = _t2_row(**over)
+    blockers = scoring.t2_blockers(row)
+    verdict = scoring._verdict(dict(row), 100)
+    assert (blockers == []) == (verdict == "PROVEN_T2"), (over, blockers, verdict)
 
 
 def test_capacity_note_states_what_was_measured():

@@ -26,6 +26,7 @@ MIN_RESOLVED = 30
 N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
+LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
 
 # PBO's variant floor is stats.PBO_MIN_VARIANTS (2): CSCV ranks the IS-best among
@@ -626,14 +627,29 @@ def t2_blockers(row):
     ci = row.get("CI95")
     if not ci or ci[0] <= 0:
         b.append("1x CI95 lower bound %s <= 0" % (ci[0] if ci else None))
+    ci2 = row.get("CI95_2x")
+    if not ci2 or ci2[0] <= 0:
+        b.append("2x CI95 lower bound %s <= 0" % (ci2[0] if ci2 else None))
     if (row.get("DSR") or 0) < DSR_BAR:
         b.append("DSR %s < %.2f" % (row.get("DSR"), DSR_BAR))
     sh = row.get("split_half")
     if not sh or not (sh[0] > 0 and sh[1] > 0):
         b.append("split-half %s not positive in both halves" % (sh,))
+    # DSR's T must be independent observations (entry-month clusters), never
+    # the raw trade count: with T = trades a zero-information rule scores 1.0.
+    if row.get("t_source") != "independent":
+        b.append("DSR T source %s is not independent observations"
+                 % row.get("t_source"))
+    # Luck ceiling: luck_percentile is the share of simulated zero-skill runs
+    # (best-of-K DSR, SCORING_AND_LUCK.md) the row's DSR beats, so it must be at
+    # least LUCK_BAR - the same direction as "beats the 95th percentile". It was
+    # read inverted (a high value rejected) when it was always None; unmeasured
+    # is a fail here too, not a pass.
     luck = row.get("luck_percentile")
-    if luck is not None and luck >= 0.95:
-        b.append("luck percentile %.2f >= 0.95" % luck)
+    if luck is None:
+        b.append("luck percentile not measured")
+    elif luck < LUCK_BAR:
+        b.append("luck percentile %.2f < %.2f" % (luck, LUCK_BAR))
     if not row.get("power_declared"):
         b.append("no pre_registration.power block on every entry (MDE, power, alpha)")
     excess = row.get("excess_bps")
