@@ -1,0 +1,57 @@
+{
+  "family_id": "oms1-gap-up-cont-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "gap-up-cont-long",
+  "trials_declared": 226,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-gap-up-cont-long",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "eth-gap-up-cont-long",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "sol-gap-up-cont-long",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}

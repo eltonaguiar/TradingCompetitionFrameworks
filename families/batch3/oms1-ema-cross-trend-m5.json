@@ -1,0 +1,94 @@
+{
+  "family_id": "oms1-ema-cross-trend-m5",
+  "season": "OMS-1",
+  "hypothesis_id": "ema-cross-trend-long",
+  "trials_declared": 194,
+  "universe": "MEMECOIN (5 symbols)",
+  "configs": [
+    {
+      "entry_id": "shib-ema-cross-trend-long",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "pepe-ema-cross-trend-long",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "wif-ema-cross-trend-long",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "bonk-ema-cross-trend-long",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "doge-ema-cross-trend-long",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

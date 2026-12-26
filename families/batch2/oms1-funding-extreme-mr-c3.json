@@ -1,0 +1,60 @@
+{
+  "family_id": "oms1-funding-extreme-mr-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "funding-extreme-mr-short",
+  "trials_declared": 162,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-carry",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">=",
+        "value": 1.0
+      },
+      "exit_rule": {
+        "tp_atr": 0.5,
+        "sl_atr": 0.5,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "eth-carry",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">=",
+        "value": 1.0
+      },
+      "exit_rule": {
+        "tp_atr": 0.5,
+        "sl_atr": 0.5,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "sol-carry",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">=",
+        "value": 1.0
+      },
+      "exit_rule": {
+        "tp_atr": 0.5,
+        "sl_atr": 0.5,
+        "time_stop_bars": 1
+      }
+    }
+  ]
+}
