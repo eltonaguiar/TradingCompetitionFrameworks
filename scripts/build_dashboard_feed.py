@@ -224,6 +224,7 @@ def build_competition(comp, args):
         "costs_bp": costs_bp,
         "stress_cost_multiple": 2,
         "exposure_fire_rate": scoring.EXPOSURE_FIRE_RATE,
+        "economic_min_excess_bps": scoring.ECONOMIC_MIN_EXCESS_BPS,
         "verdicts": _count(rows),
         **({"by_class": by_class} if by_class is not None else {}),
         "leaderboard": scoring.leaderboard(rows),

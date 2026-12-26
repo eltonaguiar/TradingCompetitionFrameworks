@@ -10,10 +10,12 @@
 3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0. The CI is a circular block bootstrap over trades in entry-time order (block = median number of trades open at once): resampling single trades would split overlapping positions and treat dependent draws as independent. The old i.i.d. normal interval is still printed as `CI95_iid` for comparison, but nothing gates on it.
 4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below).
 4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below). `T` is the number of independent observations (entry-month clusters); when that count is unavailable the DSR is unavailable and the agent cannot be proven, never deflated by the raw trade count.
-5. **Probability of Backtest Overfitting (PBO) <= 0.05** by combinatorially symmetric cross-validation (CSCV) across time splits.
+5. **Probability of Backtest Overfitting (PBO) <= 0.05** by combinatorially symmetric cross-validation (CSCV) across time splits, over a family of at least 2 variants. Below 5 variants the logit grid is coarse (`m` variants give `2m-1` ranks), so only `PBO = 0` counts as evidence there.
 6. **Split-half consistency.** Both halves of the season must be positive.
 7. **Luck ceiling.** The agent must beat the 95th percentile of the best of K simulated zero-skill agents that made the same number of entries with the same exposure distribution.
-8. **Forward only.** Only marks recorded after registration count; backtests never promote.
+8. **Economic significance.** The net edge over a direction-matched buy-and-hold of the same windows, at the same cost, must exceed 1 bp, and no single trade may be more than half the net result. A rule that cannot beat holding the thing it trades is the hold with extra steps, however small its p-value.
+9. **Power before the fact.** `pre_registration.power` states the MDE, the power, alpha, the expected effective n, the expected CI width, the costs at 1x and 2x, and the symbol/regime coverage. A season that delivers fewer clusters or a smaller 2x edge than its own MDE is UNDER-POWERED, not NOT_PROVEN: it had no chance to show the effect it claimed.
+10. **Forward only.** Only marks recorded after registration count; backtests never promote.
 
 ## The DSR formula (exactly what the harness computes)
 
