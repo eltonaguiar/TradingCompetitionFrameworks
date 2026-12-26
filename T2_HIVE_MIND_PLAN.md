@@ -45,6 +45,8 @@ Every documented signal type x 3 exits x 2 sides on all 8 FUT-1 symbols: 309 cel
 - Best replicating cell: `bar_strength > 0.75` SHORT tp3/sl1/ts10, sr/trade 0.23 / 0.14 / 0.08 across FUT-1 / OMS-1 / XM-1; pooled n=568, T=10, +74.2 bp, t=1.02, DSR(N=309, T=10)=0.371 vs the 0.95 bar.
 - Lesson: report the cluster count next to every clustered t; a t of 6 from 3 monthly clusters is not evidence.
 
+Ledger integrity note (2026-12-26): `ledger-2026-12-26-fut1.json` declares prior_trials 8800 = 9216 total trials at declaration minus the 416 FUT-1 trials then on disk. FUT-1 has since grown to 6 families (624 trials), so the declared prior now understates N by ~208 - an optimistic direction. It is left untouched on purpose: prior_trials is pre-registration, and rewriting it after the fact is worse than a recorded understatement. No FUT-1 verdict depends on it (all six are NOT PROVEN with DSR below 0.7).
+
 Breadth filter on the 4 best mechanisms (breadth w20 >0.6 / <0.4, same exits): the only setting that helps is breadth<0.4 on `bar_strength > 0.75` SHORT - sr/trade 0.35 (FUT-1, t=4.81) / 0.15 / 0.12, pooled n=297 over 9 months, +103.7 bp, sr 0.168, t=1.09, DSR(N~321, T=9)=0.420 with sr0=0.233. The filter raises per-trade Sharpe (0.23 -> 0.35 on FUT-1), which is the only lever that matters, but the observed sr is still BELOW the expected max Sharpe of a zero-skill sweep of that size: DSR < 0.5. Every other filtered cell was neutral or worse (breadth>0.6 flips `bar_strength>0.75` SHORT to -0.16 on FUT-1).
 
 ## Root cause (structural, not signal-specific)
