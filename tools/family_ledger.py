@@ -28,6 +28,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import sys
@@ -43,14 +44,16 @@ _spec = importlib.util.spec_from_file_location(
 fr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fr)
 
-# ledger file -> (the batch's family directory, the season its entries are scored on).
+# ledger file -> (family definition pattern, the season its entries are scored on).
 # The season is per group: the batch2..5 families are OMS-1 entries, the FUT-1
-# families are FUTURES entries and must be scored on the FUT-1 bars.
+# families are FUTURES entries and must be scored on the FUT-1 bars. The FUT-1
+# families are flat in families/ beside the batch JSONs, so that group is a glob.
 LEDGERS = {
-    "ledger-2026-12-26-batch2.json": (os.path.join(ROOT, "families", "batch2"), "OMS-1"),
-    "ledger-2026-12-26-batch3.json": (os.path.join(ROOT, "families", "batch3"), "OMS-1"),
-    "ledger-2026-12-26-batch4.json": (os.path.join(ROOT, "families", "batch4"), "OMS-1"),
-    "ledger-2026-12-26-batch5.json": (os.path.join(ROOT, "families", "batch5"), "OMS-1"),
+    "ledger-2026-12-26-batch2.json": (os.path.join(ROOT, "families", "batch2", "*.json"), "OMS-1"),
+    "ledger-2026-12-26-batch3.json": (os.path.join(ROOT, "families", "batch3", "*.json"), "OMS-1"),
+    "ledger-2026-12-26-batch4.json": (os.path.join(ROOT, "families", "batch4", "*.json"), "OMS-1"),
+    "ledger-2026-12-26-batch5.json": (os.path.join(ROOT, "families", "batch5", "*.json"), "OMS-1"),
+    "ledger-2026-12-26-fut1.json": (os.path.join(ROOT, "families", "fut1-*.json"), "FUT-1"),
 }
 
 NOTES = {
@@ -152,13 +155,11 @@ def build_ledger(path, bars_by_season):
     with open(path, encoding="utf-8") as fh:
         old = json.load(fh)
     old_by_id = {f["family_id"]: f for f in old["families"]}
-    fam_dir, season = LEDGERS[os.path.basename(path)]
+    pattern, season = LEDGERS[os.path.basename(path)]
     bars = bars_by_season[season]
     families = []
-    for name in sorted(os.listdir(fam_dir)):
-        if not name.endswith(".json"):
-            continue
-        with open(os.path.join(fam_dir, name), encoding="utf-8") as fh:
+    for name in sorted(glob.glob(pattern)):
+        with open(name, encoding="utf-8") as fh:
             fam = json.load(fh)
         families.append(family_record(fam, old_by_id.get(fam["family_id"], {}), bars))
     order = {f["family_id"]: i for i, f in enumerate(old["families"])}
