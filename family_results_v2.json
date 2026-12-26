@@ -1,0 +1,1242 @@
+[
+  {
+    "family_id": "oms1-funding-carry-8",
+    "season": "OMS-1",
+    "hypothesis_id": "funding-carry-short",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 218,
+      "clusters_raw": 104,
+      "G_months": 7,
+      "wr": 0.518348623853211,
+      "pf_1x": 0.9223752902767861,
+      "pf_2x": 0.7603215421151045,
+      "mean_1x_bps": -17.168226009758317,
+      "mean_2x_bps": -57.703959954712445,
+      "ci95_2x_bps": [
+        -132.07735761425283,
+        16.66943770482794
+      ],
+      "t_clustered_1x": -0.2880502607746415,
+      "design_effect": 2.478534692346956,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -148.86884873868817,
+        33.460928829263295
+      ],
+      "mde80_bps_at_n": 167.26962498496758
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.07725842083019353,
+      "cochran_q": 0.10159683374354594,
+      "df": 5,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.11319795287547137,
+        -0.0282619240752212
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-carry-short",
+          "symbol": "BTCUSDT",
+          "n": 40,
+          "wr": 0.475,
+          "pf_1x": 1.0270494236115433,
+          "pf_2x": 0.9542704696583276,
+          "mean_1x_bps": 3.616542896558296,
+          "mean_2x_bps": -6.353457103441709,
+          "sr_2x": -0.017132884403486193
+        },
+        {
+          "entry_id": "eth-carry-short",
+          "symbol": "ETHUSDT",
+          "n": 33,
+          "wr": 0.5454545454545454,
+          "pf_1x": 0.9820450357370187,
+          "pf_2x": 0.9338015608962572,
+          "mean_1x_bps": -3.5989222945745323,
+          "mean_2x_bps": -13.56892229457454,
+          "sr_2x": -0.025102364435300107
+        },
+        {
+          "entry_id": "sol-carry-short",
+          "symbol": "SOLUSDT",
+          "n": 34,
+          "wr": 0.47058823529411764,
+          "pf_1x": 0.876399471612172,
+          "pf_2x": 0.8334544016329289,
+          "mean_1x_bps": -26.0747014576094,
+          "mean_2x_bps": -36.04470145760942,
+          "sr_2x": -0.07034722814410849
+        },
+        {
+          "entry_id": "dog-carry-short",
+          "symbol": "DOGEUSDT",
+          "n": 41,
+          "wr": 0.5121951219512195,
+          "pf_1x": 0.9975979242167632,
+          "pf_2x": 0.7121713413454448,
+          "mean_1x_bps": -0.5050077658824067,
+          "mean_2x_bps": -70.5050077658824,
+          "sr_2x": -0.13116638278940676
+        },
+        {
+          "entry_id": "shi-carry-short",
+          "symbol": "SHIBUSDT",
+          "n": 33,
+          "wr": 0.696969696969697,
+          "pf_1x": 1.8572539442095022,
+          "pf_2x": 1.3154523042553732,
+          "mean_1x_bps": 122.28556919412176,
+          "mean_2x_bps": 52.28556919412177,
+          "sr_2x": 0.10243923939619555
+        },
+        {
+          "entry_id": "pep-carry-short",
+          "symbol": "PEPEUSDT",
+          "n": 37,
+          "wr": 0.43243243243243246,
+          "pf_1x": 0.562182896595038,
+          "pf_2x": 0.4513764154802788,
+          "mean_1x_bps": -186.39862610040018,
+          "mean_2x_bps": -256.3986261004001,
+          "sr_2x": -0.3222409046050552
+        },
+        {
+          "entry_id": "wif-carry-short",
+          "symbol": "WIFUSDT",
+          "n": 0,
+          "wr": null,
+          "pf_1x": null,
+          "pf_2x": null,
+          "mean_1x_bps": null,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "bon-carry-short",
+          "symbol": "BONKUSDT",
+          "n": 0,
+          "wr": null,
+          "pf_1x": null,
+          "pf_2x": null,
+          "mean_1x_bps": null,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.2609200661430032,
+      "dsr_neff": 0.3549682044390352,
+      "rho_bar": 0.35151054522462083,
+      "n_eff": 2.8050575417247536,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.048153600491365696,
+      "psr": 0.39996154421890895,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.2857142857142857,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-funding-accel-8",
+    "season": "OMS-1",
+    "hypothesis_id": "funding-accel-short",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 218,
+      "clusters_raw": 109,
+      "G_months": 7,
+      "wr": 0.536697247706422,
+      "pf_1x": 1.064597537386552,
+      "pf_2x": 0.9085001276466453,
+      "mean_1x_bps": 17.88843619131089,
+      "mean_2x_bps": -27.328536285753323,
+      "ci95_2x_bps": [
+        -123.71689691686925,
+        69.05982434536261
+      ],
+      "t_clustered_1x": 0.16562766093743292,
+      "design_effect": 4.842994209519983,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -228.14516365366862,
+        173.48809108216196
+      ],
+      "mde80_bps_at_n": 303.02853676434773
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.011995391281313592,
+      "cochran_q": 0.2173277109721977,
+      "df": 7,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.03953429946825886,
+        0.04180944070483735
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-fundacc-short",
+          "symbol": "BTCUSDT",
+          "n": 32,
+          "wr": 0.59375,
+          "pf_1x": 1.1154709264753644,
+          "pf_2x": 1.0470977251703073,
+          "mean_1x_bps": 17.180608793317095,
+          "mean_2x_bps": 7.21060879331709,
+          "sr_2x": 0.017291974289878546
+        },
+        {
+          "entry_id": "eth-fundacc-short",
+          "symbol": "ETHUSDT",
+          "n": 29,
+          "wr": 0.4827586206896552,
+          "pf_1x": 0.9862115681689348,
+          "pf_2x": 0.9482361592138553,
+          "mean_1x_bps": -3.523068596195489,
+          "mean_2x_bps": -13.493068596195506,
+          "sr_2x": -0.021729672556853184
+        },
+        {
+          "entry_id": "sol-fundacc-short",
+          "symbol": "SOLUSDT",
+          "n": 29,
+          "wr": 0.5862068965517241,
+          "pf_1x": 1.6334936973190581,
+          "pf_2x": 1.5680444996498473,
+          "mean_1x_bps": 119.18420069787166,
+          "mean_2x_bps": 109.21420069787165,
+          "sr_2x": 0.18077696602730328
+        },
+        {
+          "entry_id": "dog-fundacc-short",
+          "symbol": "DOGEUSDT",
+          "n": 28,
+          "wr": 0.6428571428571429,
+          "pf_1x": 2.041518718774644,
+          "pf_2x": 1.5481569033234537,
+          "mean_1x_bps": 178.56289977606968,
+          "mean_2x_bps": 108.56289977606973,
+          "sr_2x": 0.17393864840522985
+        },
+        {
+          "entry_id": "shi-fundacc-short",
+          "symbol": "SHIBUSDT",
+          "n": 23,
+          "wr": 0.5217391304347826,
+          "pf_1x": 1.1399311556521448,
+          "pf_2x": 0.8707035434711539,
+          "mean_1x_bps": 34.08662910685533,
+          "mean_2x_bps": -35.913370893144666,
+          "sr_2x": -0.05646222392123092
+        },
+        {
+          "entry_id": "pep-fundacc-short",
+          "symbol": "PEPEUSDT",
+          "n": 30,
+          "wr": 0.36666666666666664,
+          "pf_1x": 0.46554742840549546,
+          "pf_2x": 0.3876833446325889,
+          "mean_1x_bps": -294.1460154256501,
+          "mean_2x_bps": -364.14601542565003,
+          "sr_2x": -0.3886292151843702
+        },
+        {
+          "entry_id": "wif-fundacc-short",
+          "symbol": "WIFUSDT",
+          "n": 18,
+          "wr": 0.5555555555555556,
+          "pf_1x": 1.301149854968059,
+          "pf_2x": 1.0428131524042121,
+          "mean_1x_bps": 83.1535380891904,
+          "mean_2x_bps": 13.153538089190425,
+          "sr_2x": 0.01602880958635557
+        },
+        {
+          "entry_id": "bon-fundacc-short",
+          "symbol": "BONKUSDT",
+          "n": 29,
+          "wr": 0.5517241379310345,
+          "pf_1x": 1.1417994712057629,
+          "pf_2x": 0.958339060500839,
+          "mean_1x_bps": 53.08930659818857,
+          "mean_2x_bps": -16.910693401811404,
+          "sr_2x": -0.01717841689682166
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.31601399010869125,
+      "dsr_neff": 0.4260972870979024,
+      "rho_bar": 0.4339257071239319,
+      "n_eff": 2.281645786571566,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.03820605342581484,
+      "psr": 0.4631658736759587,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.4,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-rsi2-20-8",
+    "season": "OMS-1",
+    "hypothesis_id": "rsi2-reversal-long",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 268,
+      "clusters_raw": 92,
+      "G_months": 7,
+      "wr": 0.48507462686567165,
+      "pf_1x": 0.6205983339449106,
+      "pf_2x": 0.4262908155126956,
+      "mean_1x_bps": -60.532303783465544,
+      "mean_2x_bps": -108.80502766406256,
+      "ci95_2x_bps": [
+        -152.8759304915227,
+        -64.73412483660243
+      ],
+      "t_clustered_1x": -3.167429116949144,
+      "design_effect": 0.7397954929774907,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -99.4515640480526,
+        -118.01992144872419
+      ],
+      "mde80_bps_at_n": 54.151407346468005
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.2838440233814636,
+      "cochran_q": 0.2762776621000746,
+      "df": 7,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.32979419454748554,
+        -0.2537740033747569
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-rsi2-20-ts1",
+          "symbol": "BTCUSDT",
+          "n": 30,
+          "wr": 0.5,
+          "pf_1x": 0.5891762125266232,
+          "pf_2x": 0.5262589303201075,
+          "mean_1x_bps": -49.644523507371204,
+          "mean_2x_bps": -59.614523507371196,
+          "sr_2x": -0.22312839936339543
+        },
+        {
+          "entry_id": "eth-rsi2-20-ts1",
+          "symbol": "ETHUSDT",
+          "n": 32,
+          "wr": 0.5625,
+          "pf_1x": 1.0289972849504883,
+          "pf_2x": 0.9386749210318264,
+          "mean_1x_bps": 3.112054795233312,
+          "mean_2x_bps": -6.85794520476669,
+          "sr_2x": -0.021776992335528156
+        },
+        {
+          "entry_id": "sol-rsi2-20-ts1",
+          "symbol": "SOLUSDT",
+          "n": 35,
+          "wr": 0.6571428571428571,
+          "pf_1x": 1.2218402847671648,
+          "pf_2x": 1.1147291272482691,
+          "mean_1x_bps": 21.48177357404798,
+          "mean_2x_bps": 11.511773574047979,
+          "sr_2x": 0.03780717478069031
+        },
+        {
+          "entry_id": "dog-rsi2-20-ts1",
+          "symbol": "DOGEUSDT",
+          "n": 38,
+          "wr": 0.47368421052631576,
+          "pf_1x": 0.7673089975152436,
+          "pf_2x": 0.4024096906911783,
+          "mean_1x_bps": -28.45367644682962,
+          "mean_2x_bps": -98.4536764468296,
+          "sr_2x": -0.3111608074187469
+        },
+        {
+          "entry_id": "shi-rsi2-20-ts1",
+          "symbol": "SHIBUSDT",
+          "n": 34,
+          "wr": 0.38235294117647056,
+          "pf_1x": 0.4370698065539596,
+          "pf_2x": 0.22665742327065205,
+          "mean_1x_bps": -84.6767320377257,
+          "mean_2x_bps": -154.67673203772569,
+          "sr_2x": -0.49433416342841036
+        },
+        {
+          "entry_id": "pep-rsi2-20-ts1",
+          "symbol": "PEPEUSDT",
+          "n": 32,
+          "wr": 0.375,
+          "pf_1x": 0.4770708955624292,
+          "pf_2x": 0.29507922874011727,
+          "mean_1x_bps": -98.64561474509836,
+          "mean_2x_bps": -168.64561474509836,
+          "sr_2x": -0.4200138225651904
+        },
+        {
+          "entry_id": "wif-rsi2-20-ts1",
+          "symbol": "WIFUSDT",
+          "n": 36,
+          "wr": 0.4722222222222222,
+          "pf_1x": 0.49693594876935504,
+          "pf_2x": 0.31372203413106237,
+          "mean_1x_bps": -115.00972611954145,
+          "mean_2x_bps": -185.00972611954145,
+          "sr_2x": -0.4071435580077247
+        },
+        {
+          "entry_id": "bon-rsi2-20-ts1",
+          "symbol": "BONKUSDT",
+          "n": 31,
+          "wr": 0.45161290322580644,
+          "pf_1x": 0.47748035963339913,
+          "pf_2x": 0.31888653173854487,
+          "mean_1x_bps": -139.59713325412702,
+          "mean_2x_bps": -209.59713325412702,
+          "sr_2x": -0.43100161871340303
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.12500586401076008,
+      "dsr_neff": 0.155111598129932,
+      "rho_bar": 0.06521873489795381,
+      "n_eff": 13.81036926448391,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.10392151640977175,
+      "psr": 0.2263886952516512,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.42857142857142855,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-barstrength-8",
+    "season": "OMS-1",
+    "hypothesis_id": "bar-strength-fade",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 394,
+      "clusters_raw": 106,
+      "G_months": 7,
+      "wr": 0.44923857868020306,
+      "pf_1x": 0.622660954844311,
+      "pf_2x": 0.4081478020236796,
+      "mean_1x_bps": -52.629822668602465,
+      "mean_2x_bps": -100.23284297317099,
+      "ci95_2x_bps": [
+        -132.50839233864593,
+        -67.95729360769604
+      ],
+      "t_clustered_1x": -1.6825553999270373,
+      "design_effect": 3.6582940212708683,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -92.97681570109688,
+        -107.27118942708289
+      ],
+      "mde80_bps_at_n": 88.18909924875246
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.33540338752264465,
+      "cochran_q": 0.2142768039935538,
+      "df": 7,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.3628496173418689,
+        -0.30118306864166106
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-bs35-ts1",
+          "symbol": "BTCUSDT",
+          "n": 47,
+          "wr": 0.40425531914893614,
+          "pf_1x": 0.5877369300691904,
+          "pf_2x": 0.5128551699971985,
+          "mean_1x_bps": -38.960185169731936,
+          "mean_2x_bps": -48.930185169731935,
+          "sr_2x": -0.24268304848955585
+        },
+        {
+          "entry_id": "eth-bs35-ts1",
+          "symbol": "ETHUSDT",
+          "n": 52,
+          "wr": 0.4423076923076923,
+          "pf_1x": 0.5813751915325436,
+          "pf_2x": 0.5118705941276643,
+          "mean_1x_bps": -43.14227498834286,
+          "mean_2x_bps": -53.112274988342854,
+          "sr_2x": -0.22447339536800748
+        },
+        {
+          "entry_id": "sol-bs35-ts1",
+          "symbol": "SOLUSDT",
+          "n": 48,
+          "wr": 0.5416666666666666,
+          "pf_1x": 0.6645751647452416,
+          "pf_2x": 0.5854836600318635,
+          "mean_1x_bps": -34.13911525935661,
+          "mean_2x_bps": -44.10911525935661,
+          "sr_2x": -0.19188028365828894
+        },
+        {
+          "entry_id": "dog-bs35-ts1",
+          "symbol": "DOGEUSDT",
+          "n": 46,
+          "wr": 0.391304347826087,
+          "pf_1x": 0.36812929314060117,
+          "pf_2x": 0.16977730576770303,
+          "mean_1x_bps": -89.58215747349001,
+          "mean_2x_bps": -159.58215747349,
+          "sr_2x": -0.5696233894764072
+        },
+        {
+          "entry_id": "shi-bs35-ts1",
+          "symbol": "SHIBUSDT",
+          "n": 49,
+          "wr": 0.42857142857142855,
+          "pf_1x": 0.44021845488582634,
+          "pf_2x": 0.16597783874161162,
+          "mean_1x_bps": -65.56881614643846,
+          "mean_2x_bps": -135.56881614643848,
+          "sr_2x": -0.5749456196895298
+        },
+        {
+          "entry_id": "pep-bs35-ts1",
+          "symbol": "PEPEUSDT",
+          "n": 47,
+          "wr": 0.44680851063829785,
+          "pf_1x": 0.796679946829914,
+          "pf_2x": 0.47312029513175596,
+          "mean_1x_bps": -29.472736933196913,
+          "mean_2x_bps": -99.47273693319691,
+          "sr_2x": -0.26454400710692716
+        },
+        {
+          "entry_id": "wif-bs35-ts1",
+          "symbol": "WIFUSDT",
+          "n": 49,
+          "wr": 0.40816326530612246,
+          "pf_1x": 0.442735598295185,
+          "pf_2x": 0.2831351949991246,
+          "mean_1x_bps": -131.81235556578156,
+          "mean_2x_bps": -201.81235556578153,
+          "sr_2x": -0.4717975776043654
+        },
+        {
+          "entry_id": "bon-bs35-ts1",
+          "symbol": "BONKUSDT",
+          "n": 56,
+          "wr": 0.5178571428571429,
+          "pf_1x": 1.0161120234949372,
+          "pf_2x": 0.6799438143687657,
+          "mean_1x_bps": 2.7630303023312717,
+          "mean_2x_bps": -67.23696969766874,
+          "sr_2x": -0.14327977878807513
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.12183007704971131,
+      "dsr_neff": 0.19200638016387075,
+      "rho_bar": 0.42055557440778885,
+      "n_eff": 2.3528700964308573,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.03976051821457927,
+      "psr": 0.2204693818076339,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.6428571428571429,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-rsi2-momentum-8",
+    "season": "OMS-1",
+    "hypothesis_id": "rsi2-momentum-short",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 268,
+      "clusters_raw": 92,
+      "G_months": 7,
+      "wr": 0.35447761194029853,
+      "pf_1x": 0.7646451174721292,
+      "pf_2x": 0.5476231058936711,
+      "mean_1x_bps": -36.013143977728475,
+      "mean_2x_bps": -84.28586785832549,
+      "ci95_2x_bps": [
+        -127.91036628671478,
+        -40.661369429936215
+      ],
+      "t_clustered_1x": -1.772009823917688,
+      "design_effect": 0.8453693055520438,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -106.52648106472932,
+        -62.37474521794246
+      ],
+      "mde80_bps_at_n": 57.30013487146655
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.22565208498649486,
+      "cochran_q": 0.2687909387106592,
+      "df": 7,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.268440014400819,
+        -0.17592046863824856
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-rsi2-momentum-short-short",
+          "symbol": "BTCUSDT",
+          "n": 30,
+          "wr": 0.43333333333333335,
+          "pf_1x": 1.36175144879171,
+          "pf_2x": 1.2239583158386833,
+          "mean_1x_bps": 29.704523507371206,
+          "mean_2x_bps": 19.734523507371204,
+          "sr_2x": 0.07386342091377407
+        },
+        {
+          "entry_id": "eth-rsi2-momentum-short-short",
+          "symbol": "ETHUSDT",
+          "n": 32,
+          "wr": 0.40625,
+          "pf_1x": 0.8114362342781588,
+          "pf_2x": 0.7427958644838423,
+          "mean_1x_bps": -23.05205479523332,
+          "mean_2x_bps": -33.02205479523332,
+          "sr_2x": -0.10485954797063034
+        },
+        {
+          "entry_id": "sol-rsi2-momentum-short-short",
+          "symbol": "SOLUSDT",
+          "n": 35,
+          "wr": 0.3142857142857143,
+          "pf_1x": 0.6849205113023084,
+          "pf_2x": 0.628406592869,
+          "mean_1x_bps": -41.42177357404799,
+          "mean_2x_bps": -51.391773574047996,
+          "sr_2x": -0.16878179138129704
+        },
+        {
+          "entry_id": "dog-rsi2-momentum-short-short",
+          "symbol": "DOGEUSDT",
+          "n": 38,
+          "wr": 0.2631578947368421,
+          "pf_1x": 0.3818471567876457,
+          "pf_2x": 0.22681405296599103,
+          "mean_1x_bps": -111.54632355317038,
+          "mean_2x_bps": -181.54632355317037,
+          "sr_2x": -0.5737733994242189
+        },
+        {
+          "entry_id": "shi-rsi2-momentum-short-short",
+          "symbol": "SHIBUSDT",
+          "n": 34,
+          "wr": 0.29411764705882354,
+          "pf_1x": 0.6128319076803561,
+          "pf_2x": 0.3552163275110252,
+          "mean_1x_bps": -55.32326796227429,
+          "mean_2x_bps": -125.32326796227429,
+          "sr_2x": -0.4005228970775989
+        },
+        {
+          "entry_id": "pep-rsi2-momentum-short-short",
+          "symbol": "PEPEUSDT",
+          "n": 32,
+          "wr": 0.375,
+          "pf_1x": 0.7528747641798402,
+          "pf_2x": 0.4813687746023429,
+          "mean_1x_bps": -41.354385254901636,
+          "mean_2x_bps": -111.35438525490164,
+          "sr_2x": -0.2773293635947772
+        },
+        {
+          "entry_id": "wif-rsi2-momentum-short-short",
+          "symbol": "WIFUSDT",
+          "n": 36,
+          "wr": 0.3333333333333333,
+          "pf_1x": 0.8701072034518944,
+          "pf_2x": 0.6026479110349859,
+          "mean_1x_bps": -24.990273880458545,
+          "mean_2x_bps": -94.99027388045856,
+          "sr_2x": -0.20904132390763625
+        },
+        {
+          "entry_id": "bon-rsi2-momentum-short-short",
+          "symbol": "BONKUSDT",
+          "n": 31,
+          "wr": 0.45161290322580644,
+          "pf_1x": 0.9979306628634964,
+          "pf_2x": 0.7023750935664558,
+          "mean_1x_bps": -0.40286674587296945,
+          "mean_2x_bps": -70.40286674587297,
+          "sr_2x": -0.1447717774495744
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.18027607913716082,
+      "dsr_neff": 0.22830759642232545,
+      "rho_bar": 0.12817708920934395,
+      "n_eff": 7.413809682808975,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.08508890546343072,
+      "psr": 0.293138603404784,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.7857142857142857,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-rsi2-momentum-8-ts3",
+    "season": "OMS-1",
+    "hypothesis_id": "rsi2-momentum-short-ts3",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 194,
+      "clusters_raw": 80,
+      "G_months": 7,
+      "wr": 0.4587628865979381,
+      "pf_1x": 0.9335080142391954,
+      "pf_2x": 0.7436910093641526,
+      "mean_1x_bps": -14.419786634415606,
+      "mean_2x_bps": -62.45004436637436,
+      "ci95_2x_bps": [
+        -139.15132299351728,
+        14.251234260768586
+      ],
+      "t_clustered_1x": -0.2562696702367079,
+      "design_effect": 2.0804100869997364,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -152.5218964426454,
+        27.62180770989668
+      ],
+      "mde80_bps_at_n": 158.0443734813552
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.10620688762713697,
+      "cochran_q": 0.09356929168493802,
+      "df": 7,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.12792392828215107,
+        -0.08461940882267904
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-rsi2-momentum-short-ts3-short",
+          "symbol": "BTCUSDT",
+          "n": 22,
+          "wr": 0.45454545454545453,
+          "pf_1x": 1.252226108724325,
+          "pf_2x": 1.1354750875586574,
+          "mean_1x_bps": 23.130580578692115,
+          "mean_2x_bps": 13.16058057869211,
+          "sr_2x": 0.04581239695796165
+        },
+        {
+          "entry_id": "eth-rsi2-momentum-short-ts3-short",
+          "symbol": "ETHUSDT",
+          "n": 24,
+          "wr": 0.4166666666666667,
+          "pf_1x": 0.9921780350724083,
+          "pf_2x": 0.93693953256771,
+          "mean_1x_bps": -1.3539147675419452,
+          "mean_2x_bps": -11.323914767541954,
+          "sr_2x": -0.025251608683131352
+        },
+        {
+          "entry_id": "sol-rsi2-momentum-short-ts3-short",
+          "symbol": "SOLUSDT",
+          "n": 25,
+          "wr": 0.48,
+          "pf_1x": 1.0263400745013878,
+          "pf_2x": 0.9761303283733422,
+          "mean_1x_bps": 5.165350963099586,
+          "mean_2x_bps": -4.804649036900423,
+          "sr_2x": -0.010144752067206874
+        },
+        {
+          "entry_id": "dog-rsi2-momentum-short-ts3-short",
+          "symbol": "DOGEUSDT",
+          "n": 28,
+          "wr": 0.4642857142857143,
+          "pf_1x": 0.7559024952787115,
+          "pf_2x": 0.49389638348998705,
+          "mean_1x_bps": -47.22697663418627,
+          "mean_2x_bps": -117.22697663418629,
+          "sr_2x": -0.2573192392583425
+        },
+        {
+          "entry_id": "shi-rsi2-momentum-short-ts3-short",
+          "symbol": "SHIBUSDT",
+          "n": 26,
+          "wr": 0.4230769230769231,
+          "pf_1x": 0.7842659479752319,
+          "pf_2x": 0.5130441762349379,
+          "mean_1x_bps": -38.95791118680252,
+          "mean_2x_bps": -108.95791118680252,
+          "sr_2x": -0.2508268032467691
+        },
+        {
+          "entry_id": "pep-rsi2-momentum-short-ts3-short",
+          "symbol": "PEPEUSDT",
+          "n": 22,
+          "wr": 0.5,
+          "pf_1x": 0.8350789551198254,
+          "pf_2x": 0.6524684830624138,
+          "mean_1x_bps": -51.2447137661333,
+          "mean_2x_bps": -121.2447137661333,
+          "sr_2x": -0.16583092414679165
+        },
+        {
+          "entry_id": "wif-rsi2-momentum-short-ts3-short",
+          "symbol": "WIFUSDT",
+          "n": 23,
+          "wr": 0.5217391304347826,
+          "pf_1x": 1.167851732676175,
+          "pf_2x": 0.9218489185611419,
+          "mean_1x_bps": 45.976955117600916,
+          "mean_2x_bps": -24.02304488239907,
+          "sr_2x": -0.03377445928416794
+        },
+        {
+          "entry_id": "bon-rsi2-momentum-short-ts3-short",
+          "symbol": "BONKUSDT",
+          "n": 24,
+          "wr": 0.4166666666666667,
+          "pf_1x": 0.8712402082777553,
+          "pf_2x": 0.693650692874066,
+          "mean_1x_bps": -41.574017820839344,
+          "mean_2x_bps": -111.57401782083933,
+          "sr_2x": -0.152319711288648
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.256671161313954,
+      "dsr_neff": 0.33474803236802814,
+      "rho_bar": 0.24525650873091234,
+      "n_eff": 3.9830762611575805,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.06296078744058445,
+      "psr": 0.3914793189532026,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.8714285714285714,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-carry-momentum-8",
+    "season": "OMS-1",
+    "hypothesis_id": "funding-carry-momentum-long",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 214,
+      "clusters_raw": 114,
+      "G_months": 7,
+      "wr": 0.4158878504672897,
+      "pf_1x": 0.605063171994451,
+      "pf_2x": 0.5034033947893737,
+      "mean_1x_bps": -104.83880064617045,
+      "mean_2x_bps": -145.38482868355365,
+      "ci95_2x_bps": [
+        -218.38050542311134,
+        -72.38915194399593
+      ],
+      "t_clustered_1x": -1.826062832913558,
+      "design_effect": 2.42595809768576,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -40.82945524073695,
+        -248.0039915070589
+      ],
+      "mde80_bps_at_n": 162.42046400675395
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.26594164713913465,
+      "cochran_q": 0.3389220150960574,
+      "df": 5,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.30762035413611055,
+        -0.1885105691772917
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-carry-mom",
+          "symbol": "BTCUSDT",
+          "n": 39,
+          "wr": 0.48717948717948717,
+          "pf_1x": 0.8926200781231358,
+          "pf_2x": 0.8259391186707539,
+          "mean_1x_bps": -14.622103849465361,
+          "mean_2x_bps": -24.592103849465367,
+          "sr_2x": -0.07132650375300663
+        },
+        {
+          "entry_id": "eth-carry-mom",
+          "symbol": "ETHUSDT",
+          "n": 33,
+          "wr": 0.48484848484848486,
+          "pf_1x": 0.9082569062908578,
+          "pf_2x": 0.8621495882314802,
+          "mean_1x_bps": -18.3890979576237,
+          "mean_2x_bps": -28.359097957623707,
+          "sr_2x": -0.05754811215425485
+        },
+        {
+          "entry_id": "sol-carry-mom",
+          "symbol": "SOLUSDT",
+          "n": 33,
+          "wr": 0.5151515151515151,
+          "pf_1x": 0.8980832144502808,
+          "pf_2x": 0.8530673213384747,
+          "mean_1x_bps": -20.964208354056723,
+          "mean_2x_bps": -30.934208354056736,
+          "sr_2x": -0.06225275215424141
+        },
+        {
+          "entry_id": "dog-carry-mom",
+          "symbol": "DOGEUSDT",
+          "n": 40,
+          "wr": 0.375,
+          "pf_1x": 0.3729449985474413,
+          "pf_2x": 0.267410243910335,
+          "mean_1x_bps": -206.0168511204242,
+          "mean_2x_bps": -276.01685112042423,
+          "sr_2x": -0.5208699789328168
+        },
+        {
+          "entry_id": "shi-carry-mom",
+          "symbol": "SHIBUSDT",
+          "n": 34,
+          "wr": 0.20588235294117646,
+          "pf_1x": 0.2899734142843926,
+          "pf_2x": 0.21448540795893917,
+          "mean_1x_bps": -247.69878497171933,
+          "mean_2x_bps": -317.6987849717193,
+          "sr_2x": -0.6530970369483493
+        },
+        {
+          "entry_id": "pep-carry-mom",
+          "symbol": "PEPEUSDT",
+          "n": 35,
+          "wr": 0.42857142857142855,
+          "pf_1x": 0.7017784664310464,
+          "pf_2x": 0.5642665563272266,
+          "mean_1x_bps": -111.54712702887004,
+          "mean_2x_bps": -181.54712702887002,
+          "sr_2x": -0.23055549889213872
+        },
+        {
+          "entry_id": "wif-carry-mom",
+          "symbol": "WIFUSDT",
+          "n": 0,
+          "wr": null,
+          "pf_1x": null,
+          "pf_2x": null,
+          "mean_1x_bps": null,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "bon-carry-mom",
+          "symbol": "BONKUSDT",
+          "n": 0,
+          "wr": null,
+          "pf_1x": null,
+          "pf_2x": null,
+          "mean_1x_bps": null,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.15726685689788636,
+      "dsr_neff": 0.23049996963939393,
+      "rho_bar": 0.3846469972042436,
+      "n_eff": 2.5681821422369002,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.04404009064256559,
+      "psr": 0.26344140214819123,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.9,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": true,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  },
+  {
+    "family_id": "oms1-carry-neg-long-8",
+    "season": "OMS-1",
+    "hypothesis_id": "funding-carry-neg-long",
+    "trials": 130,
+    "configs": 8,
+    "pooled": {
+      "n": 99,
+      "clusters_raw": 60,
+      "G_months": 7,
+      "wr": 0.36363636363636365,
+      "pf_1x": 0.6194503803891139,
+      "pf_2x": 0.47777625778136446,
+      "mean_1x_bps": -107.09177043646835,
+      "mean_2x_bps": -167.38995225465015,
+      "ci95_2x_bps": [
+        -289.30778407085626,
+        -45.472120438444065
+      ],
+      "t_clustered_1x": -1.9295068095095051,
+      "design_effect": 0.7973147587758574,
+      "wild_bootstrap_recommended": true,
+      "split_half_2x_bps": [
+        -116.1812487592235,
+        -217.57448168016836
+      ],
+      "mde80_bps_at_n": 155.51922815564282
+    },
+    "family_config_unit": {
+      "mean_sr_2x": -0.358126411922051,
+      "cochran_q": 1.2832172375199513,
+      "df": 6,
+      "i2": 0.0,
+      "leave_one_out_sr_range": [
+        -0.46015084079571644,
+        -0.2148258779689901
+      ],
+      "per_config": [
+        {
+          "entry_id": "btc-carry-neglong",
+          "symbol": "BTCUSDT",
+          "n": 1,
+          "wr": 0.0,
+          "pf_1x": 0.0,
+          "pf_2x": 0.0,
+          "mean_1x_bps": -73.7041241780807,
+          "mean_2x_bps": -83.67412417808072,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "eth-carry-neglong",
+          "symbol": "ETHUSDT",
+          "n": 6,
+          "wr": 0.3333333333333333,
+          "pf_1x": 0.19326283403685895,
+          "pf_2x": 0.17612902840127828,
+          "mean_1x_bps": -211.59807401260036,
+          "mean_2x_bps": -221.56807401260033,
+          "sr_2x": -0.6187291736433479
+        },
+        {
+          "entry_id": "sol-carry-neglong",
+          "symbol": "SOLUSDT",
+          "n": 9,
+          "wr": 0.4444444444444444,
+          "pf_1x": 0.7058195581131673,
+          "pf_2x": 0.6393835415102451,
+          "mean_1x_bps": -35.30281986706212,
+          "mean_2x_bps": -45.27281986706211,
+          "sr_2x": -0.1895967714466614
+        },
+        {
+          "entry_id": "dog-carry-neglong",
+          "symbol": "DOGEUSDT",
+          "n": 4,
+          "wr": 0.75,
+          "pf_1x": 3.9705319825101695,
+          "pf_2x": 1.9320370343356386,
+          "mean_1x_bps": 133.77670401607918,
+          "mean_2x_bps": 63.77670401607916,
+          "sr_2x": 0.25402016131994154
+        },
+        {
+          "entry_id": "shi-carry-neglong",
+          "symbol": "SHIBUSDT",
+          "n": 23,
+          "wr": 0.34782608695652173,
+          "pf_1x": 0.6293134655998402,
+          "pf_2x": 0.44161001589601345,
+          "mean_1x_bps": -87.89727267855609,
+          "mean_2x_bps": -157.8972726785561,
+          "sr_2x": -0.3264268488875725
+        },
+        {
+          "entry_id": "pep-carry-neglong",
+          "symbol": "PEPEUSDT",
+          "n": 24,
+          "wr": 0.20833333333333334,
+          "pf_1x": 0.5178939005516331,
+          "pf_2x": 0.42892162459171335,
+          "mean_1x_bps": -207.81855582842903,
+          "mean_2x_bps": -277.818555828429,
+          "sr_2x": -0.31472339029185364
+        },
+        {
+          "entry_id": "wif-carry-neglong",
+          "symbol": "WIFUSDT",
+          "n": 5,
+          "wr": 0.2,
+          "pf_1x": 0.010807424889539518,
+          "pf_2x": 0.0,
+          "mean_1x_bps": -557.052987932046,
+          "mean_2x_bps": -627.052987932046,
+          "sr_2x": -1.2179296156404162
+        },
+        {
+          "entry_id": "bon-carry-neglong",
+          "symbol": "BONKUSDT",
+          "n": 27,
+          "wr": 0.48148148148148145,
+          "pf_1x": 1.05023783811617,
+          "pf_2x": 0.7852183670647894,
+          "mean_1x_bps": 11.791607738217554,
+          "mean_2x_bps": -58.20839226178245,
+          "sr_2x": -0.09349924486444676
+        }
+      ]
+    },
+    "deflation": {
+      "dsr_N": 0.17934696248876592,
+      "dsr_neff": 0.20816056394172636,
+      "rho_bar": 0.05451135240235005,
+      "n_eff": 16.18533058120223,
+      "sr0_N": 0.157294302133286,
+      "sr0_neff": 0.10834372453255342,
+      "psr": 0.28084262588822795,
+      "t_independent_used": 7
+    },
+    "pbo": {
+      "value": 0.4857142857142857,
+      "months": 8,
+      "reason_if_none": null
+    },
+    "luck_ceiling_psr": null,
+    "gates": {
+      "n>=100 (n>=60 interim for slow classes)": false,
+      "2x CI lower bound > 0": false,
+      "DSR(N) >= 0.95": false,
+      "PBO <= 0.05": false,
+      "both halves positive (2x, cluster-clean)": false,
+      "PSR beats luck ceiling (ceiling is not deflated)": false,
+      "N_eff >= 25 (harness UNDER-POWERED gate)": false
+    },
+    "verdict": "NOT PROVEN"
+  }
+]
