@@ -1,0 +1,54 @@
+{
+  "family_id": "oms1-breakout7-short-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "breakout7-short",
+  "trials_declared": 194,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-breakout7-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "eth-breakout7-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "sol-breakout7-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}

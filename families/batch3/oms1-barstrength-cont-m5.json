@@ -1,0 +1,89 @@
+{
+  "family_id": "oms1-barstrength-cont-m5",
+  "season": "OMS-1",
+  "hypothesis_id": "barstrength-cont-long",
+  "trials_declared": 194,
+  "universe": "MEMECOIN (5 symbols)",
+  "configs": [
+    {
+      "entry_id": "shib-barstrength-cont-long",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "pepe-barstrength-cont-long",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "wif-barstrength-cont-long",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "bonk-barstrength-cont-long",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "doge-barstrength-cont-long",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.7
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}

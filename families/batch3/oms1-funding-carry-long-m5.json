@@ -1,0 +1,94 @@
+{
+  "family_id": "oms1-funding-carry-long-m5",
+  "season": "OMS-1",
+  "hypothesis_id": "funding-carry-long",
+  "trials_declared": 194,
+  "universe": "MEMECOIN (5 symbols)",
+  "configs": [
+    {
+      "entry_id": "shib-funding-carry-long",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "pepe-funding-carry-long",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "wif-funding-carry-long",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "bonk-funding-carry-long",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "doge-funding-carry-long",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    }
+  ]
+}
