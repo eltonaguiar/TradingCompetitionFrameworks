@@ -289,16 +289,14 @@ CONSERVATIVE_RHO = 1.0
 
 
 def deflation_inputs(matrix, months, trials):
-    """rho_bar, N_eff and the N_eff gate from the family's own measured panel.
+    """rho_bar and N_eff from the family's own measured panel.
 
     rho_bar is the mean pairwise correlation of the configs' period returns
     (month_panel needs >= 5 configs). With fewer the correlation is not
-    measurable, and a rho of 0 made N_eff exactly the declared N - so the
-    ``N_eff >= 25`` gate passed trivially for any family and told nobody
-    anything. The fallback is now the conservative 1.0 (a family is one
-    hypothesis: no independent trials, N_eff = 1) and the gate is None,
-    meaning not satisfiable, instead of True. N_eff is only ever a deflation
-    figure; DSR(N) remains the strict gate either way.
+    measurable, and a rho of 0 made N_eff exactly the declared N. The fallback
+    is the conservative 1.0 (a family is one hypothesis: no independent trials,
+    N_eff = 1). N_eff is a deflation figure only; there is no separate N_eff
+    floor since 2026-12-26 (discussion #278).
     """
     if matrix is not None:
         rho = mean_pairwise_corr(matrix)
@@ -309,11 +307,10 @@ def deflation_inputs(matrix, months, trials):
         measured = False
         source = "assumed 1.0 (conservative): %s" % months
     n_eff = stats.effective_trials(max(2, trials), rho)
-    # stats.effective_trials is None for a measured rho outside [0, 1]: the
-    # gate is not satisfiable, never a pass (a negative rho must not read as 0).
+    # stats.effective_trials is None for a measured rho outside [0, 1]; report
+    # that as unavailable (a negative rho must not read as 0).
     return {"rho_bar": rho, "rho_source": source, "n_eff": n_eff,
-            "n_eff_measured": measured,
-            "n_eff_gate": (n_eff >= 25) if measured and n_eff is not None else None}
+            "n_eff_measured": measured}
 
 
 class FamilyRefused(Exception):
@@ -564,7 +561,6 @@ def compute_report(fam, bars, trials, season=None, with_luck=True):
         "PBO <= 0.05": pbo is not None and pbo["pbo"] <= scoring.PBO_BAR,
         "both halves positive (2x, cluster-clean)": halves[0] is not None and halves[0] > 0 and halves[1] > 0,
         "PSR beats luck ceiling (ceiling is not deflated)": ceiling is not None and dsr_n["psr"] is not None and dsr_n["psr"] > ceiling,
-        "N_eff >= 25 (harness UNDER-POWERED gate)": defl["n_eff_gate"],
     }
 
     report = {

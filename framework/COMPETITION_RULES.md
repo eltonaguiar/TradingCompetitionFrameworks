@@ -103,7 +103,7 @@ No blank cells. `NO_DATA` and `NO_TEST` are verdicts, not blanks.
 |---|---|
 | PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 per (agent_id, hypothesis_id) family (PBO = 0 below 5 variants; an unmeasured family fails) AND split-half both positive AND DSR's T from entry-month clusters (never the trade count) AND luck percentile >= 0.95 (measured; an unmeasured percentile fails) AND concentration caps met AND net excess over the matched buy-and-hold > 1 bp AND a valid `pre_registration.power` block on every entry AND the delivered 2x edge is at least the pre-registered MDE with at least the pre-registered entry-month clusters |
 | NOT_PROVEN | everything measurable, gate not cleared |
-| UNDER-POWERED | n below the bar or n_eff below 25, or a family that declared power delivered fewer entry-month clusters, or a smaller 2x edge, than its own MDE |
+| UNDER-POWERED | n below the bar, or a family that declared power delivered fewer entry-month clusters, or a smaller 2x edge, than its own MDE, or the row carries no `N_eff_trials` at all |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
 | KILLED | negative expectancy at 2x cost with CI entirely below zero |
 
@@ -129,6 +129,13 @@ The luck ceiling null (`harness/scoring.py::_luck_percentile`,
 market entries on the traded symbols held under the row's own `exit_rule`
 (TP/SL and time stop), not one-bar random picks. Prospective from 2026-12-26
 (discussion #278); `framework/SCORING_AND_LUCK.md` item 7 states the pool.
+
+The `N_eff_trials >= 25` floor is dropped, prospective from 2026-12-26
+(discussion #278): it conflicted with narrow pre-registered families, where
+`N_eff = N / (1 + (N-1) rho_bar)` saturates at `1/rho_bar` and made a family of
+3-8 correlated configs `UNDER-POWERED` by construction. `N_eff_trials` stays the
+trial count DSR is deflated with and is reported on every row; a row with no
+`N_eff_trials` at all still fails closed (`UNDER-POWERED`).
 
 Every PROVEN_T2 clause fails closed: a row that does not carry the figure (no
 2x-cost range, no luck percentile, a DSR taken from the trade count) does not
