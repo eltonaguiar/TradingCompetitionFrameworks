@@ -1,0 +1,1 @@
+return await page.evaluate(() => document.body.innerText.substring(0, 5000));

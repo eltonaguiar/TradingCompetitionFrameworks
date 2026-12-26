@@ -1,0 +1,41 @@
+{
+  "agent_id": "zerou/oms1-lab",
+  "entry_id": "oms1-btc-event-monthend-long",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "event",
+    "kind": "month_end"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "invalidation": "the entry bar opens at or below the 1.5 ATR stop measured from the entry price",
+  "hypothesis_id": "btc-event-monthend-long",
+  "kill_criterion": "retire if the forward n reaches 30 resolved trades and the forward mean net at 2x CRYPTO cost (19.94bp) is <= 0; below 30 forward trades the rule is UNTESTED, not retired.",
+  "trials_declared": 1,
+  "justification": {
+    "why": "month_end is the last calendar session of the month -- a dated calendar condition no price indicator, breakout, cross, or candlestick type can express. BTC end-of-month window dressing and options-adjacent flows are the payer-side mechanism; the rule buys into that flow and cannot be tuned on price because the trigger is purely calendrical.",
+    "payer": "Sellers who hit bids into month-end illiquidity and must cover into the close, plus basis arbitrageurs selling spot against the perpetual while the basis is wide.",
+    "entry_trigger": "the bar's ts is the last calendar session of the month; fill at the next bar open.",
+    "timing": "month_end is computable from the bar's own ts at bar close; the entry is deterministic and cannot be retuned per bar.",
+    "invalidation_reason": "if the entry bar opens at or below the stop, the month-end buyers have not shown up and the thesis is void.",
+    "exit_logic": "2 ATR take-profit, 1.5 ATR stop, 5-bar time stop: a month-end squeeze is short-lived, not a trend bet.",
+    "regime": "low-vol into a dated calendar event.",
+    "timeframe": "1d signal, 1d management on daily bars."
+  },
+  "pre_registration": {
+    "known_before_filing": {
+      "in_sample_200_bars": "not yet replayed on the frozen OMS-1 snapshot; filed as a live forward test.",
+      "out_of_sample_5y": "not yet measured; filed as a live forward test.",
+      "reading": "No in-sample or out-of-sample figures are claimed. This entry is pre-registered before any replay so the result cannot be tuned to the frozen bars.",
+      "trials_note": "trials_declared 1 = a single event kind (month_end) with no parameter variants; the only free parameters are the exit levels tp_atr/sl_atr/time_stop_bars."
+    },
+    "snapshot_note": "No snapshot replay performed before filing; pre-registration is clean."
+  }
+}

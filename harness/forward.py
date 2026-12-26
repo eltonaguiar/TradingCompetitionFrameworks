@@ -219,3 +219,37 @@ def axis_end_day(bars_by_symbol):
     """The last day any symbol's series covers, ``YYYY-MM-DD``; None when empty."""
     days = [b[-1]["ts"][:10] for b in bars_by_symbol.values() if b]
     return max(days) if days else None
+
+def load_scored_forward_bars(data_root, season):
+    """Frozen+forward bars, with the supplemental funding series reconciled.
+
+    Mirrors harness.scoring.load_scored_bars but applies the funding supplement
+    to the combined series. The supplemental series only covers frozen
+    timestamps (it is checked against the frozen snapshot in stored_agreement);
+    forward bars keep whatever funding they already carry, and no unverified
+    value is applied to them. Returns (combined_bars, offsets, manifest).
+    """
+    import sys, os
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from harness import funding, scoring
+    frozen = funding.load_season_bars(data_root, season)
+    fwd, doc = load_forward_bars(data_root, season)
+    combined, offsets = concat_forward(frozen, fwd)
+    # Apply the supplemental funding to the FROZEN half only, via a copy of the
+    # combined bars where forward bars are masked to None so apply_to_bars skips
+    # them (it only fills None fields, but the frozen values must win).
+    sup = funding.load_supplemental(data_root, season)
+    if sup is not None:
+        # Build a frozen-only view to run stored_agreement against.
+        checked, mismatches, _ = funding.stored_agreement(frozen, sup)
+        if not mismatches and checked:
+            # Apply to frozen copy, then splice into combined.
+            filled_frozen = funding.apply_to_bars(frozen, sup)
+            for symbol, bars in combined.items():
+                ff = filled_frozen.get(symbol) or []
+                off = offsets[symbol]
+                for i, bar in enumerate(bars[:off]):
+                    if i < len(ff) and ff[i].get("funding_8h_bps") is not None:
+                        bar["funding_8h_bps"] = ff[i].get("funding_8h_bps")
+    return combined, offsets, doc
+
