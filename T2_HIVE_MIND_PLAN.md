@@ -21,11 +21,13 @@ Same registered spec, independent seasons. SMA 10/20 L (tp2/sl1/time10), exact f
 
 Pooled by entry month: t=0.47, G=9. Parameter grid is not stable either (SMA 5/10 negative in all three seasons; 20/40, 10/30 flip sign by season): the positive sign was the parameter choice, not the mechanism.
 
-Per-trade Sharpe vs. what T can buy: sr_trade = 0.328 (FUT-1), 0.079 (OMS-1), -0.152 (XM-1). Measured through `stats.deflated_sharpe` at T=10: sr 0.709 gives DSR 0.931 at N=26 trials (0.957 at N=1), so the bar needs sr ~0.72 at N=26 and ~0.55 at N=1. At sr=0.33 the DSR is ~0.68 (n=50 -> 0.689, n=2000 -> 0.686): n does not move it, because T is capped by month count.
+Per-trade Sharpe vs. what T can buy: sr_trade = 0.328 (FUT-1), 0.079 (OMS-1), -0.152 (XM-1). Measured through `stats.deflated_sharpe` at T=10 (bisection on sr): the bar needs sr ~0.63 at N=1 trial, ~0.75 at N=26, ~0.80 at N=44 (the family files now on disk). At sr=0.33 the DSR is ~0.68 (n=50 -> 0.689, n=2000 -> 0.686): n does not move it, because T is capped by month count.
 
 RSI2<20 and bar_strength>0.75 are negative in all three seasons (XM-1 t=-3.92 and -2.27): the signs replicate, the levels do not clear cost.
 
 Funding carry (OMS-1, only non-price input): best cell n=55, +81.4 bp, t=1.39, G=3.
+
+Sharpe ceiling (2026-12-26, 14 signals x 2 exits x 3 seasons, per-symbol class costs): of the 22 cells present in all three seasons, one has sr>0 in all three (`rsi2>80 SHORT` e2: 0.11 / 0.15 / 0.05, pooled n=533) and none reaches min sr 0.1. Sweeping that mechanism over 5 RSI thresholds x 18 exits (90 cells) gives a best cross-season minimum sr of 0.08 (mean sr 0.13, best cell `rsi75 tp3/sl1/ts10`: FUT 0.16, OMS 0.15, XM 0.08) and a best single-season sr of 0.20. The largest |t| anywhere in the 90 cells is 1.69, against E[max|t|] ~ 2.71 for 90 null cells: nothing in the sweep is distinguishable from noise. At n~137 the sr standard error alone is 0.085, so every observed sr is within ~2 se of zero. Against the T=10 DSR bar (sr ~0.72 at N=26, ~0.55 at N=1) the ceiling is a 4-7x shortfall.
 
 Every available season spans <=10 entry months (FUT-1 03-09..12-21 = 10; OMS-1/XM-1 06-04..12-20 = 7), so T<=10 for anything built from this data.
 
@@ -46,7 +48,7 @@ On **daily bars with one position at a time**, n≥100 is nearly impossible on a
 ### 2. Lower timeframe / intraday (more trades → higher n)
 Daily = ~200 bars. Intraday (5m/15m/1h) = thousands of bars → n≥100 achievable without signal firing every bar. More trades also shrinks CI width.
 
-Correction (2026-12-26): intraday does NOT raise T. `T = min(month clusters, n_eff_observations)`, and a 10-month snapshot has at most 10 month clusters whatever the timeframe. It raises n and shrinks the CI, but DSR depends on T, not n: measured at T=10, sr 0.709 -> DSR 0.931 at N=26 and n=50 and n=2000 give the same DSR at the same sr. More trades without more calendar months cannot clear the DSR gate; only more months of data (or a higher per-trade Sharpe) can.
+Correction (2026-12-26): intraday does NOT raise T. `T = min(month clusters, n_eff_observations)`, and a 10-month snapshot has at most 10 month clusters whatever the timeframe. It raises n and shrinks the CI, but DSR depends on T, not n: measured at T=10, n=50 and n=2000 give the same DSR at the same sr (sr 0.33 -> 0.689 vs 0.686). More trades without more calendar months cannot clear the DSR gate; only more months of data (or a higher per-trade Sharpe) can.
 
 ### 3. Pool across seasons / years
 Run the same signal on FUT-2, FUT-3, ... or multi-year daily data. Same family_id, different season → pooled n crosses 100. Tried (2026-12-26): SMA 10/20 pooled t=0.47 over FUT-1+OMS-1+XM-1. Pooling raises n but not T (all seasons overlap in calendar months), so it does not raise DSR.
