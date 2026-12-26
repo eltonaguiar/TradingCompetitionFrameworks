@@ -160,7 +160,7 @@ def test_each_strategy_number_is_that_entrys_own_replay_not_the_agent_aggregate(
 
 
 def test_strategy_verdict_obeys_min_resolved_and_fire_rate_matches_agent_rows(tmp_path):
-    root, _, _ = _site(tmp_path)
+    root, e1, e2 = _site(tmp_path)
     feed_mod = _load_feed()
     season, _, _, _ = feed_mod.build_competition(_comp(), argparse_namespace(root))
     agent_row = season["leaderboard"][0]
@@ -174,7 +174,19 @@ def test_strategy_verdict_obeys_min_resolved_and_fire_rate_matches_agent_rows(tm
         assert r["label"] == by_entry[r["entry_id"]]["label"]
     # the entry declares trials_declared=7 > 2 entries, so N and N_eff reflect it
     assert rows[0]["N"] == 7
-    assert rows[0]["N_eff_trials"] == round(scoring.stats.effective_trials(7, 0.02), 2)
+    # rho is MEASURED across the entries' own return series, not assumed at 0.02
+    assert rows[0]["N_eff_trials_source"] == "measured"
+    bars = scoring.load_scored_bars(os.path.join(root, "data"), SEASON)
+    series = []
+    for e in (e1, e2):
+        trades = engine.replay(e, bars[e["symbol"]], 0,
+                               scoring.cost_for(e["asset_class"]), market=bars)
+        series.append([t["net_pct"] for t in trades])
+    rho = scoring.stats.measured_avg_corr(series)
+    assert rows[0]["N_eff_trials"] == round(scoring.stats.effective_trials(7, rho), 2)
+    # the observation count is the entry's own holding-period blocks, per strategy
+    assert rows[0]["n_eff_observations"] == round(rows[0]["n"] // rows[0]["holding_bars"], 2)
+    assert rows[0]["n_eff_observations"] != rows[0]["N_eff_trials"]
 
 
 def test_rejected_entry_never_reaches_strategies(tmp_path):
