@@ -86,7 +86,7 @@ The full derivation is in `SCORING_AND_LUCK.md`. Per agent, per season:
 3. **Clustered t**: one-way cluster-robust t by entry month (calendar). Naive t is printed but never gates.
 4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`. `T` is the entry-month cluster count; with fewer than 2 clusters the DSR is unavailable (no raw-trade-count fallback) and the verdict is UNDER-POWERED.
 5. **PBO** by CSCV over splits of the season. The variant floor is 2 (2026-12-26, prospective, discussion #278): a 3-4 config family gets a number instead of None. Below 5 variants the logit grid is coarse (`m` variants give `2m-1` distinct ranks), so only `PBO = 0` is read as evidence there; at 5 or more the `0.05` bar applies as written.
-6. **Split-half**: both halves of the season must be positive.
+6. **Split-half**: both halves of the season must be positive, read at the 2x cost stress (the gate's net, like CI95_2x and DSR); the 1x pair is printed as `split_half_1x` for comparison and does not gate.
 7. **Luck ceiling**: compare against the maximum of K simulated zero-skill agents with the same number of entries and the same exposure.
 
 ## 8. Leaderboard columns

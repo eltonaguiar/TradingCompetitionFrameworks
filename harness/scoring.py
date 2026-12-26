@@ -686,8 +686,14 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
     top_net = (max(nets) / sum(nets)) if nets and sum(nets) > 0 else None
     row["top_trade_share_of_net"] = None if top_net is None else round(top_net, 4)
     row["capacity_note"] = capacity_note(n, top_net)
-    h1, h2 = stats.split_half(nets, stamps)
+    # Split-half is read at the 2x cost stress, the same net the gate is read
+    # at (CI95_2x, PF_2x, DSR on nets2): a row must be positive in both halves
+    # after the extra cost is charged, not only before it. The 1x split stays
+    # as split_half_1x for comparison and is not gated.
+    h1, h2 = stats.split_half(nets2, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
+    a1, a2 = stats.split_half(nets, stamps)
+    row["split_half_1x"] = [round(a1 * 100.0, 3), round(a2 * 100.0, 3)]
     return row
 
 

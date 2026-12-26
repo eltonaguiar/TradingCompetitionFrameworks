@@ -313,6 +313,20 @@ def test_trade_stats_without_enough_clusters_cannot_certify():
     assert scoring._verdict(row, len(nets)) != "PROVEN_T2"
 
 
+def test_split_half_is_read_at_the_2x_cost_stress():
+    # The gate's net is the 2x net (CI95_2x, PF_2x, DSR on nets2), so the
+    # split-half gate must be read there too: both halves positive at 1x is not
+    # enough when the second half is negative once the extra cost is charged.
+    trades = [{"entry_id": "s-%d" % k, "entry_ts": "2026-%02d-01T00:00" % (1 + k // 4),
+               "asset_class": "CRYPTO", "net_pct": 0.20 if k < 20 else 0.05,
+               "exit_idx": k, "bh_pct": 0.0} for k in range(40)]
+    nets = [t["net_pct"] for t in trades]
+    row = scoring._trade_stats(trades, nets, [], {}, 45.0)
+    assert row["split_half_1x"][0] > 0 and row["split_half_1x"][1] > 0
+    assert row["split_half"][0] > 0 and row["split_half"][1] < 0
+    assert any(b.startswith("split-half") for b in scoring.t2_blockers(row))
+
+
 def test_verdict_never_certifies_on_raw_trade_count_dsr():
     row = {"DSR": 0.999, "t_source": "trade_count", "t_clustered": 3.0,
            "N_eff_trials": 45.0, "PF_2x": 1.5, "CI95": [1.0, 2.0],
