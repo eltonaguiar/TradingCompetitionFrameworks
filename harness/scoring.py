@@ -38,6 +38,17 @@ PBO_BAR = 0.05
 PROVEN_N = 100
 PROVEN_N_INTERIM = 60
 LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
+# The luck simulation (stats.luck_distribution): K zero-skill runs, each with one
+# zero-skill agent that makes the same number of one-bar, random-side picks as
+# the row has resolved trades, drawn from the season's per-bar returns and
+# charged 2x the mean class cost of record (the gated DSR is computed on 2x-cost
+# nets). K and seed are fixed so a row's percentile is reproducible. n_agents=1
+# is the per-row null; best-of-leaderboard selection is charged through the DSR's
+# N_eff_trials deflation, not twice here. See framework/SCORING_AND_LUCK.md item 7.
+LUCK_K_RUNS = 10000
+LUCK_SEED = 42
+LUCK_NAGENTS = 1
+LUCK_COST_MULTIPLE = 2.0
 # Classes that do not trade around the clock, scored on quarterly seasons: the
 # only ones the interim floor is a concession to. An unlisted class is not slow
 # by default - it takes the full floor.
@@ -339,6 +350,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "power_n_eff": None, "power_shortfall": None,
             "top_trade_share_of_net": None, "capacity_note": None,
             "t2_blockers": None,
+            "luck_percentile": None,
             "verdict": "INSUFFICIENT_N",
         }
         if n == 0:
@@ -398,6 +410,11 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     ``with_entries`` adds ``entries_rows`` (see ``entry_rows``): each entry's
     own fire rate, label and replay mean, so the feed can show which rule in a
     book is exposure.
+
+    ``luck_percentile`` (set by ``_trade_stats`` via ``_luck_percentile``) is
+    the share of simulated zero-skill runs whose best DSR is below this row's
+    DSR, over the symbols this row traded; it is None when the simulation lacks
+    returns or the row has no DSR, which fails the luck gate closed.
     """
     trades = replay_agent(entries, bars_by_symbol, start_bar_of)
     nets = [t["net_pct"] for t in trades]
@@ -479,6 +496,31 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _luck_percentile(dsr, trades, bars_by_symbol):
+    """Percentile of ``dsr`` against the zero-skill best-of distribution, or None.
+
+    Pools every bar return of the symbols this row traded and runs the same
+    simulation as ``stats.luck_ceiling`` (``LUCK_K_RUNS`` runs, ``LUCK_NAGENTS``
+    zero-skill agent making ``len(trades)`` random-side one-bar picks at 2x the
+    mean class cost of record). None whenever the pool or the DSR is missing,
+    which the T2 gate treats as a failure (fails closed), never a pass.
+    """
+    if dsr is None or not trades or not bars_by_symbol:
+        return None
+    # Only the symbols this row actually traded: a per-entry row's null must come
+    # from its own market, not from every symbol in the season's snapshot.
+    symbols = sorted({t.get("symbol") for t in trades
+                       if t.get("symbol") in bars_by_symbol}) or sorted(bars_by_symbol)
+    pool = [b for s in symbols for b in bars_by_symbol[s]]
+    costs = [cost_for(t["asset_class"]) for t in trades
+             if cost_for(t["asset_class"]) is not None]
+    cost_bps = LUCK_COST_MULTIPLE * stats.mean(costs) if costs else 0.0
+    pct = stats.luck_percentile(pool, len(trades), dsr, n_agents=LUCK_NAGENTS,
+                                  k_runs=LUCK_K_RUNS, seed=LUCK_SEED,
+                                  cost_bps=cost_bps)
+    return _fmt(pct)
 
 
 def _n_eff_or_conservative(N, rho):
@@ -619,6 +661,10 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
     row["sr0"] = _fmt(d["sr0"])
     row["t_used"] = d["t_used"]
     row["t_source"] = d["t_source"]
+    # Luck ceiling (SCORING_AND_LUCK.md item 7): the observed DSR's percentile
+    # in the zero-skill best-of distribution. None (not enough bars, no DSR)
+    # stays None and the gate fails closed in t2_blockers.
+    row["luck_percentile"] = _luck_percentile(d["dsr"], trades, bars_by_symbol)
     # The family size the PBO was read over: _verdict needs it to know whether
     # the PBO is on the coarse small-family grid or the solid one.
     row["PBO_variants"] = len(entries)

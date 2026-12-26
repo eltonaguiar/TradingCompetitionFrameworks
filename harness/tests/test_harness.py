@@ -361,6 +361,27 @@ def test_luck_ceiling_range():
     assert c is None or 0.0 <= c <= 1.0
 
 
+def test_luck_percentile_is_the_rank_in_the_ceiling_distribution():
+    """observed == ceiling reads ~0.95; higher observed reads higher, lower lower."""
+    bars = _random_walk_bars(n=400)
+    ceiling = stats.luck_ceiling(bars, n_entries=20, n_agents=1, k_runs=1000, seed=7)
+    at = stats.luck_percentile(bars, 20, ceiling, n_agents=1, k_runs=1000, seed=7)
+    lo = stats.luck_percentile(bars, 20, 0.2, n_agents=1, k_runs=1000, seed=7)
+    hi = stats.luck_percentile(bars, 20, 0.999999, n_agents=1, k_runs=1000, seed=7)
+    assert 0.93 <= at <= 0.97, at
+    assert 0.0 <= lo < at < hi <= 1.0
+    assert hi == 1.0
+
+
+def test_luck_percentile_fails_closed_without_enough_data():
+    bars = _bars(n=400)
+    assert stats.luck_percentile(bars, 20, None) is None
+    assert stats.luck_percentile(bars[:10], 20, 0.5) is None
+    assert stats.luck_percentile(bars, 2, 0.5) is None
+    assert stats.luck_percentile([], 20, 0.5) is None
+    assert stats.luck_distribution(bars[:10], 20) is None
+
+
 def _random_walk_bars(n=400, seed=7):
     """Trendless random walk spanning many months (no real edge to find)."""
     import random as _random
@@ -793,17 +814,28 @@ def test_score_row_reports_2x_expectancy_and_ci():
     assert row["expectancy_bps_2x"] < row["expectancy_bps"]
 
 
-def test_a_real_row_cannot_be_proven_t2_while_luck_is_unmeasured():
-    """score_agent measures everything but the luck ceiling, so the gate must fail closed.
+def test_score_agent_measures_luck_percentile_from_the_bars():
+    """score_agent wires the luck ceiling: a real row carries its percentile.
 
     This pins the wiring, not just _verdict's arithmetic (test_verdict_gate.py):
-    a row built by the real replay carries the 2x range, t_source and its class,
-    and is never PROVEN_T2 merely because those other gates pass.
+    a row built by the real replay carries the 2x range, t_source, its class
+    and a measured luck percentile in [0, 1], and is never PROVEN_T2 merely
+    because those other gates pass.
     """
     bars = {"BTC-USD": _bars(n=400)}
     entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
     row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
     assert row["asset_class"] == "CRYPTO"
     assert row["CI95_2x"] is not None
-    assert row["luck_percentile"] is None
+    assert row["luck_percentile"] is not None
+    assert 0.0 <= row["luck_percentile"] <= 1.0
     assert row["verdict"] != "PROVEN_T2"
+
+
+def test_score_agent_leaves_luck_none_without_usable_returns():
+    """Fail closed: no bar returns -> no percentile -> the gate cannot pass."""
+    bars = {"BTC-USD": [{k: v for k, v in b.items() if k != "ret"} for b in _bars(n=400)]}
+    entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
+    row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
+    assert row["luck_percentile"] is None
+    assert any("luck" in b for b in (scoring.t2_blockers(row) or []))

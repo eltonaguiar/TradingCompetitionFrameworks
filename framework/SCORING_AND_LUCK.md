@@ -55,6 +55,22 @@ For each season:
 
 This specifically answers "what if their trades happened to win over a time period": a lucky run is capped by what luck alone produces, season by season.
 
+In the harness (`harness/stats.py::luck_distribution`, `luck_percentile`), each
+zero-skill agent draws `n_entries` one-bar returns with replacement from the
+season's per-bar `ret` pool, random side, and pays the cost per pick; its DSR is
+the undeflated `Phi(SR * sqrt(n_entries - 1))` because it is the null, not a
+candidate. `score_agent` computes `luck_percentile` in `_trade_stats` with
+`LUCK_K_RUNS = 10000`, `LUCK_SEED = 42`, `LUCK_NAGENTS = 1` (the row's own search
+is charged through `N_eff_trials`), `n_entries = n` and 2x the mean class cost of
+record of the row's trades, pooled over the symbols the row traded. The stored
+value is the share of zero-skill runs whose best DSR is below the row's DSR
+(0..1), so `observed == luck_ceiling(...)` reads ~0.95 and the gate is
+`luck_percentile >= LUCK_BAR (0.95)`. It is None - and the gate fails closed -
+when the pool has fewer than 30 returns, `n < 3`, or the row has no DSR. The
+null is a per-row, one-bar, random-side draw; it does not replay the row's own
+bracket exits or hold lengths, so it measures the chance of `n` random picks
+beating the row, not the chance of the exact same exit rule beating it.
+
 ## Verdict vocabulary
 
 | Verdict | Meaning |
