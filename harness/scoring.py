@@ -28,6 +28,16 @@ DSR_BAR = 0.95
 PBO_BAR = 0.05
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
 
+# CI95 / CI95_2x are percentile intervals from a circular block bootstrap over
+# trades in entry-time order (stats.circular_block_bootstrap_ci). The block is
+# the median number of trades open at once, so overlapping trades and a month's
+# regime stay inside a block instead of counting as independent draws. The old i.i.d.
+# normal interval (1.96 * sd / sqrt(n)) is kept beside it as CI95_iid /
+# CI95_iid_2x for comparison, never for gating. BOOT_N and BOOT_SEED are fixed
+# so a row's interval is reproducible.
+BOOT_N = 2000
+BOOT_SEED = 42
+
 # A signal firing on this share of the season's bars or more is a market proxy,
 # not a timing rule: its net is the asset's drift with extra steps, its win rate
 # and its Sharpe describe the asset rather than the rule, and buying and holding
@@ -214,6 +224,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "mean_net_bps_2x": None,
             "WR": None, "PF_1x": None, "PF_2x": None,
             "CI95": None, "CI95_2x": None,
+            "CI95_iid": None, "CI95_iid_2x": None, "ci_block": None,
             "baseline_bps": None, "excess_bps": None,
             "t_raw": None, "t_clustered": None, "n_clusters": None,
             "DSR": None, "PBO": None, "split_half": None,
@@ -303,6 +314,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "N_eff_trials": round(n_eff_trials, 2),
         "WR": None, "PF_1x": None, "PF_2x": None, "expectancy_bps": None,
         "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
+        "CI95_iid": None, "CI95_iid_2x": None, "ci_block": None,
         "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
         "baseline_bps": None, "excess_bps": None,
@@ -353,6 +365,18 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     same fields into a per-class row, so every per-class figure (WR, PF_1x/PF_2x,
     expectancy, CI95, t, DSR, PBO, split_half, baseline) is computed by the same
     code as the agent-level one.
+
+    ``CI95`` / ``CI95_2x`` are 95% percentile intervals from a circular block
+    bootstrap (``stats.circular_block_bootstrap_ci``) of the per-trade net
+    returns in entry-time order, at block length ``ci_block``: the median
+    number of trades open during a trade's window, capped at n // 4. Trades
+    that overlap share the bars they held, so resampling them one at a time
+    treats dependent draws as independent and makes the interval too narrow
+    whenever entries cluster. The interval is a percentile interval, not a
+    normal one: trade returns are skewed and capped, and ``_verdict`` reads
+    only its lower bound's sign (CI-LB > 0 for PROVEN_T2, CI entirely below
+    zero for KILLED at 2x). ``CI95_iid`` / ``CI95_iid_2x`` keep the old
+    ``1.96 * sd / sqrt(n)`` interval for comparison; nothing gates on them.
     """
     n = len(nets)
     stamps = [t["entry_ts"] for t in trades]
@@ -390,16 +414,40 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
                          if row["baseline_bps"] is not None else None)
     mean2 = stats.mean(nets2)
     row["expectancy_bps_2x"] = round(mean2 * 100.0, 2)
+    # CI95 is the block-bootstrap percentile interval, not the i.i.d. normal one:
+    # trades are resampled in entry-time order in blocks as long as the median
+    # overlap, so overlapping trades and same-month regime are not counted as
+    # independent draws. The i.i.d. interval is kept as CI95_iid for comparison.
+    order = sorted(range(n), key=lambda k: (
+        str(trades[k].get("entry_ts") or ""), str(trades[k].get("exit_ts") or "")))
+    nets_ordered = [nets[k] for k in order]
+    nets2_ordered = [nets2[k] for k in order]
+    # A block is at least the median overlap and at most n // 4, so a resample
+    # always has four independent blocks to draw from.
+    block = min(stats.overlap_block_length(
+        [trades[k].get("entry_ts") for k in order],
+        [trades[k].get("exit_ts") for k in order]), max(1, n // 4))
+    row["ci_block"] = block
+    boot = stats.circular_block_bootstrap_ci(
+        nets_ordered, block=block, n_boot=BOOT_N, seed=BOOT_SEED)
+    boot2 = stats.circular_block_bootstrap_ci(
+        nets2_ordered, block=block, n_boot=BOOT_N, seed=BOOT_SEED)
+    row["CI95"] = ([round(boot["lo"] * 100.0, 2), round(boot["hi"] * 100.0, 2)]
+                   if boot["lo"] is not None else None)
+    row["CI95_2x"] = ([round(boot2["lo"] * 100.0, 2), round(boot2["hi"] * 100.0, 2)]
+                      if boot2["lo"] is not None else None)
     sd2 = stats.stdev(nets2)
+    row["CI95_iid_2x"] = None
     if sd2 > 0:
         half2 = 1.96 * sd2 / (n ** 0.5)
-        row["CI95_2x"] = [round((mean2 - half2) * 100.0, 2),
-                          round((mean2 + half2) * 100.0, 2)]
+        row["CI95_iid_2x"] = [round((mean2 - half2) * 100.0, 2),
+                             round((mean2 + half2) * 100.0, 2)]
     sd = stats.stdev(nets)
+    row["CI95_iid"] = None
     if sd > 0:
         half = 1.96 * sd / (n ** 0.5)
-        row["CI95"] = [round((stats.mean(nets) - half) * 100.0, 2),
-                       round((stats.mean(nets) + half) * 100.0, 2)]
+        row["CI95_iid"] = [round((stats.mean(nets) - half) * 100.0, 2),
+                           round((stats.mean(nets) + half) * 100.0, 2)]
     tr = stats.t_one_sample(nets)
     row["t_raw"] = round(tr, 4) if tr is not None else None
     tc = stats.t_clustered(nets, stamps)
