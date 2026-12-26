@@ -411,7 +411,8 @@ def test_pooling_a_correlated_family_does_not_raise_observations():
 def test_verdict_n_eff_gate_fails_closed():
     # discussion #278 comment 9: an explicit None used to skip the power gate
     base = {"CI95": [1.0, 5.0], "CI95_2x": [1.0, 5.0], "PF_2x": 1.2,
-            "t_clustered": 3.0, "DSR": 0.97, "PBO": 0.02, "split_half": [0.5, 0.8]}
+            "t_clustered": 3.0, "DSR": 0.97, "PBO": 0.02, "split_half": [0.5, 0.8],
+            "luck_percentile": 0.96, "t_source": "independent"}
     assert scoring._verdict(dict(base, N_eff_trials=30), 100) == "PROVEN_T2"
     assert scoring._verdict(dict(base, N_eff_trials=None), 100) == "UNDER-POWERED"
     assert scoring._verdict(dict(base, N_eff_trials=scoring.N_EFF_FLOOR - 1), 100) == "UNDER-POWERED"

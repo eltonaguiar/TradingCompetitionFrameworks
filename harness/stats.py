@@ -160,6 +160,12 @@ def effective_trials(n_trials, avg_pairwise_corr):
     average pairwise correlation BETWEEN their return series. It is not an
     effective sample size of one strategy's observations; use
     ``effective_observations`` for that (discussion #278, finding 3).
+
+    A negative rho_bar is outside the calibration's domain: the formula would
+    return more effective trials than were declared, and clamping rho to 0
+    returns exactly N - which let an ``N_eff >= 25`` gate pass vacuously on a
+    measured rho of -0.17. Neither is a calibrated figure, so this returns None
+    and the caller must report the gate as not satisfiable.
     """
     if n_trials <= 1:
         return float(max(1, n_trials))

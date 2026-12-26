@@ -412,7 +412,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
     rho, rho_source = _family_corr(entries, trades, avg_corr)
-    n_eff_trials = stats.effective_trials(max(2, N), rho)
+    n_eff_trials = _n_eff_or_conservative(N, rho)
     n_obs, hold = entry_observations(entries, trades, bars_by_symbol)
     rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
 
@@ -479,6 +479,18 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _n_eff_or_conservative(N, rho):
+    """N_eff, or the conservative 1.0 when rho is outside the A10 calibration.
+
+    stats.effective_trials is None for a negative rho (it would exceed N, and
+    clamping it to 0 returns exactly N). One effective trial is the same
+    conservative figure used when no correlation is measurable, and it keeps
+    the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
+    """
+    n_eff = stats.effective_trials(max(2, N), rho)
+    return 1.0 if n_eff is None else n_eff
 
 
 def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
