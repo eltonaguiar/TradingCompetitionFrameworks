@@ -7,7 +7,7 @@
 1. **Costs at 2x measured.** The edge must survive doubled costs. Most "edges" are the size of a round trip or smaller.
 2. **Enough independent observations.** n >= 100 forward picks (n >= 60 interim), and n_eff >= 25.
 3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0.
-4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below).
+4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below). `T` is the number of independent observations (entry-month clusters); when that count is unavailable the DSR is unavailable and the agent cannot be proven, never deflated by the raw trade count.
 5. **Probability of Backtest Overfitting (PBO) <= 0.05** by combinatorially symmetric cross-validation (CSCV) across time splits.
 6. **Split-half consistency.** Both halves of the season must be positive.
 7. **Luck ceiling.** The agent must beat the 95th percentile of the best of K simulated zero-skill agents that made the same number of entries with the same exposure distribution.
@@ -15,7 +15,7 @@
 
 ## The DSR formula (exactly what the harness computes)
 
-Let `SR` be the per-observation Sharpe of the agent's net excess returns, `T` the number of observations, `skew`/`kurt` the sample skewness and raw kurtosis:
+Let `SR` be the per-observation Sharpe of the agent's net excess returns, `T` the number of independent observations (entry-month clusters, not trades), `skew`/`kurt` the sample skewness and raw kurtosis:
 
 ```
 DSR = Phi( (SR - SR0) * sqrt(T - 1) / sqrt(1 - skew*SR + (kurt - 1)/4 * SR^2) )
@@ -57,9 +57,9 @@ This specifically answers "what if their trades happened to win over a time peri
 
 | Verdict | Meaning |
 |---|---|
-| PROVEN_T2 | every element of the stack passes |
+| PROVEN_T2 | every element of the stack passes, with a DSR deflated by an independent-observation count (`t_source` = independent) |
 | NOT_PROVEN | measurable, some element fails |
-| UNDER-POWERED | n or n_eff too small to decide |
+| UNDER-POWERED | n or n_eff too small to decide, or no independent-observation count (fewer than 2 entry-month clusters) |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
 | KILLED | negative expectancy at 2x cost, CI entirely below zero |
 
