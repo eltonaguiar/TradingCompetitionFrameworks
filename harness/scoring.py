@@ -295,7 +295,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     # N_eff_trials is cross-strategy (multiple-testing for DSR); the
     # observation count below is per-strategy. They are never the same figure.
     rho, rho_source = _family_corr(entries, trades, avg_corr)
-    n_eff = stats.effective_trials(max(2, N), rho)
+    n_eff = _n_eff_or_conservative(max(2, N), rho)
     rows = []
     for (path, e), rate in zip(pairs, rates):
         ts = by_entry.get(e["entry_id"], [])
@@ -489,7 +489,7 @@ def _n_eff_or_conservative(N, rho):
     conservative figure used when no correlation is measurable, and it keeps
     the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
     """
-    n_eff = stats.effective_trials(max(2, N), rho)
+    n_eff = _n_eff_or_conservative(max(2, N), rho)
     return 1.0 if n_eff is None else n_eff
 
 
@@ -672,7 +672,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # report the trial count the row was charged, so a reader can see it is the
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
-            n_eff = stats.effective_trials(max(2, row["N"]), rho)
+            n_eff = _n_eff_or_conservative(max(2, row["N"]), rho)
             row["N_eff_trials"] = round(n_eff, 2)
             row["N_eff_trials_source"] = rho_source
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
