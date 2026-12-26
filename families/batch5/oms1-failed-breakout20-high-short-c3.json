@@ -1,0 +1,54 @@
+{
+  "family_id": "oms1-failed-breakout20-high-short-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "failed-breakout20-high-short",
+  "trials_declared": 258,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-failed-breakout20-high-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "failed_breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "eth-failed-breakout20-high-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "failed_breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "sol-failed-breakout20-high-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "failed_breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}
