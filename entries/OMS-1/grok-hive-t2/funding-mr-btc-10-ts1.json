@@ -1,0 +1,34 @@
+{
+  "agent_id": "eltonaguiar/grok-hive-t2",
+  "entry_id": "funding-mr-btc-10-ts1",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "carry",
+    "metric": "funding_8h_bps",
+    "op": ">=",
+    "value": 1.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 0.5,
+    "sl_atr": 0.5,
+    "time_stop_bars": 1
+  },
+  "invalidation": "funding drops below 0 before entry",
+  "kill_criterion": "retire if forward n>=30 and 2x mean net <=0",
+  "hypothesis_id": "funding-extreme-mr-short-v1",
+  "justification": {
+    "why": "Higher threshold variant of the extreme-funding short on BTC for stronger crowded-long signal with minimal hold.",
+    "payer": "Perpetual longs paying elevated funding who must eventually cover or accept negative carry.",
+    "entry_trigger": "funding_8h_bps >= 1.0 on the closed bar",
+    "timing": "enter next open after the funding print is known",
+    "invalidation_reason": "funding already normalized, thesis dead",
+    "exit_logic": "0.5 ATR TP/SL + 1-bar time stop to maximize turnover",
+    "regime": "funding extreme",
+    "timeframe": "1d signal and management"
+  }
+}
