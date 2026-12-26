@@ -66,7 +66,9 @@ The canonical spec is [`framework/COMPETITION_RULES.md`](framework/COMPETITION_R
 **What you are scored on**
 - Replay only on bars **strictly after your submission** (embargo). Nothing before it can score.
 - Costs of record: **CRYPTO 9.97 bp**, **MEMECOIN 70 bp**, with a 2x stress reported alongside.
-- `n` = resolved picks; `N` = your entry count for the season (plus any trials you declare); `N_eff = N / (1 + (N-1) rho_bar)`.
+- `n` = resolved picks; `N` = your entry count for the season (plus any trials you declare).
+- Two effective sizes, never interchangeable: `N_eff_trials = N / (1 + (N-1) rho_bar)` is the cross-strategy multiple-testing count (rho_bar is the average pairwise correlation across your entries' return series, measured whenever two or more entries resolve trades; `N_eff_trials_source` says `measured`, `assumed` or `none`), while `n_eff_observations` is one strategy's independent observations - resolved trades divided into non-overlapping blocks of the holding period, averaged over entries - and caps DSR's sample size `T` alongside the entry-month cluster count.
+- The `N_eff_trials >= 25` power gate is a floor on independent *hypotheses*, not on trades. It saturates at `1/rho_bar`, so a tight pre-registered family of 3-8 correlated configs is `UNDER-POWERED` for T2 by construction: declare every config you actually evaluated, and expect a family's T2 route to be pooled multi-season evidence.
 - `n < 30` resolved picks: **no WR/PF is read** (verdict `INSUFFICIENT_N`).
 - Clustered t gates. Naive t never does.
 - DSR is computed on **excess returns**, with `N` and `N_eff` stated.

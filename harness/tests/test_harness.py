@@ -226,6 +226,50 @@ def test_effective_trials_matches_a10():
     assert 25 <= lo <= hi <= 96
 
 
+def test_effective_observations_counts_non_overlapping_blocks():
+    # discussion #278 finding 3: one strategy's independent observations are its
+    # non-overlapping holding-period blocks, not its raw trade count
+    assert stats.effective_observations(100, holding=5) == 20
+    assert stats.effective_observations(9, holding=5) == 1
+    assert stats.effective_observations(4, holding=5) is None
+    assert stats.effective_observations(100, holding=5, span=30) == 6  # capped by bars
+    assert stats.effective_observations(0, holding=1) is None
+
+
+def test_effective_trials_and_observations_are_different_quantities():
+    # 8 variants at rho 0.5 are ~2.7 independent HYPOTHESES (cross-strategy)...
+    assert abs(stats.effective_trials(8, 0.5) - 8 / (1 + 7 * 0.5)) < 1e-12
+    # ...while 100 overlapping trades of ONE strategy at a 5-bar hold are 20
+    # independent OBSERVATIONS. Feeding the trial figure into either use is the bug.
+    assert stats.effective_observations(100, holding=5) == 20
+
+
+def test_measured_avg_corr_from_series():
+    r = stats.measured_avg_corr([[1, 2, 3, 4], [2, 4, 6, 8]])
+    assert r is not None and abs(r - 1.0) < 1e-12
+    r = stats.measured_avg_corr([[1, 2, 3, 4], [4, 3, 2, 1]])
+    assert r is not None and abs(r + 1.0) < 1e-12
+    # three series: mean of the three pairwise correlations
+    r = stats.measured_avg_corr([[1, 2, 3, 4], [2, 4, 6, 8], [4, 3, 2, 1]])
+    assert r is not None and abs(r - (1.0 + -1.0 + -1.0) / 3) < 1e-12
+    assert stats.measured_avg_corr([[1, 2, 3]]) is None            # one series: nothing to correlate
+    assert stats.measured_avg_corr([[1, 1, 1], [1, 2, 3]]) is None  # constant series has no correlation
+
+def test_measured_avg_corr_unequal_length_uses_common_prefix():
+    # The shorter series is the longer one truncated: over their common prefix
+    # they are identical, so r must be exactly 1.0. The old code took means and
+    # variances over the FULL series but the covariance over the shorter one,
+    # which made r 0.7071 here - a correlation of mismatched quantities.
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [1, 2, 3, 4]])
+    assert r is not None and abs(r - 1.0) < 1e-12
+    # unequal length, perfectly anti-correlated prefix
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [4, 3, 2, 1]])
+    assert r is not None and abs(r + 1.0) < 1e-12
+    # equal-length behaviour is unchanged
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [1, 2, 3, 4, 5]])
+    assert r is not None and abs(r - 1.0) < 1e-12
+
+
 def test_dsr_bounds_and_psr_invariant():
     d = stats.deflated_sharpe([0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2], 45, 0.06)
     assert d["dsr"] is not None and 0.0 <= d["dsr"] <= 1.0
@@ -276,20 +320,80 @@ def _random_walk_bars(n=400, seed=7):
     return bars
 
 
+def _dup_entries(k, hold=5):
+    sig = {"type": "indicator", "name": "RSI", "op": "<=", "value": 100, "window": 14}
+    return [_entry(entry_id="d-%d" % i, signal=sig,
+                   exit_rule={"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": hold})
+            for i in range(k)]
+
+
+def test_n_eff_trials_is_cross_strategy_observations_is_per_strategy():
+    # discussion #278 finding 3: the trial figure is cross-strategy (a
+    # correlation BETWEEN entries shrinks it) while the observation figure is
+    # one strategy's non-overlapping blocks (that correlation must not touch it)
+    bars = {"BTC-USD": _random_walk_bars()}
+    row = scoring.score_agent("d/d", _dup_entries(4), bars, lambda e: 0)
+    assert row["N_eff_trials_source"] == "measured"
+    assert row["N_eff_trials"] < 4          # identical variants are highly correlated
+    assert row["holding_bars"] == 5
+    per_entry = row["n"] / 4.0
+    assert row["n_eff_observations"] == round(int(per_entry) // 5, 2)
+    assert row["n_eff_observations"] != row["N_eff_trials"]
+
+
+def test_pooling_a_correlated_family_does_not_raise_observations():
+    # four copies of one rule and sixteen copies of it are the same evidence per
+    # strategy: a cross-strategy correlation may lower N_eff_trials, never raise
+    # n_eff_observations (summing entries would mint evidence from correlation)
+    bars = {"BTC-USD": _random_walk_bars()}
+    small = scoring.score_agent("d/d", _dup_entries(4), bars, lambda e: 0)
+    big = scoring.score_agent("d/d", _dup_entries(16), bars, lambda e: 0)
+    assert big["N_eff_trials"] <= small["N_eff_trials"]
+    assert big["n_eff_observations"] == small["n_eff_observations"]
+
+
+def test_verdict_n_eff_gate_fails_closed():
+    # discussion #278 comment 9: an explicit None used to skip the power gate
+    base = {"CI95": [1.0, 5.0], "CI95_2x": [1.0, 5.0], "PF_2x": 1.2,
+            "t_clustered": 3.0, "DSR": 0.97, "PBO": 0.02, "split_half": [0.5, 0.8]}
+    assert scoring._verdict(dict(base, N_eff_trials=30), 100) == "PROVEN_T2"
+    assert scoring._verdict(dict(base, N_eff_trials=None), 100) == "UNDER-POWERED"
+    assert scoring._verdict(dict(base, N_eff_trials=scoring.N_EFF_FLOOR - 1), 100) == "UNDER-POWERED"
+
+
+def test_observations_follow_holding_period_and_set_the_dsr_sample():
+    # the per-strategy observation count is the holding-period block count, and
+    # DSR's T is capped by it as well as by the entry-month cluster count
+    bars = {"BTC-USD": _random_walk_bars()}
+    short = scoring.score_agent("d/d", _dup_entries(4, hold=2), bars, lambda e: 0)
+    long = scoring.score_agent("d/d", _dup_entries(4, hold=10), bars, lambda e: 0)
+    assert short["n_eff_observations"] > long["n_eff_observations"]
+    for row in (short, long):
+        assert row["t_used"] == min(row["n_clusters"], row["n_eff_observations"])
+        assert row["t_source"] == "independent"
+    assert long["t_used"] < long["n_clusters"]   # the block count is what binds
+
+
 def test_zero_information_rule_never_passes():
     # measured exploit (pi 2026-12-20): a no-information rule with T=trade count
     # scored DSR 1.0. With T=independent clusters it must stay below the bar and
     # must not rise as duplicate variants are added.
     bars = {"BTC-USD": _random_walk_bars()}
     sig = {"type": "indicator", "name": "RSI", "op": "<=", "value": 100, "window": 14}
-    dsrs = []
+    dsrs, n_effs = [], []
     for k in (4, 16):
         entries = [_entry(entry_id="z-%d" % i, signal=sig) for i in range(k)]
         row = scoring.score_agent("z/z", entries, bars, lambda e: 0)
         assert row["t_source"] == "independent"
         dsrs.append(row["DSR"])
+        n_effs.append(row["N_eff_trials"])
     assert all(d is not None and d < 0.95 for d in dsrs)
-    assert dsrs[0] > dsrs[1]          # N penalty: more variants, lower DSR
+    # N penalty: more variants never LOWER the hurdle. With the correlation
+    # measured across the variants (rather than assumed at 0.02) identical
+    # copies are one hypothesis, so the penalty is flat, not strictly steeper,
+    # and adding duplicates cannot raise DSR beyond float noise in the moments.
+    assert n_effs[0] >= n_effs[1]
+    assert dsrs[1] <= dsrs[0] + 1e-3
 
 
 # -------------------------------------------------------------------- scoring
