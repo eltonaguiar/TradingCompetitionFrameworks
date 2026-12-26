@@ -1,0 +1,63 @@
+{
+  "family_id": "oms1-rsi2-overbought-short-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "rsi2-overbought-short",
+  "trials_declared": 194,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-rsi2-overbought-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "window": 2,
+        "op": ">",
+        "value": 80
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "eth-rsi2-overbought-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "window": 2,
+        "op": ">",
+        "value": 80
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "sol-rsi2-overbought-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "window": 2,
+        "op": ">",
+        "value": 80
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}
