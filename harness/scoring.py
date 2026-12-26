@@ -292,7 +292,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "justification": e.get("justification"),
             "n": n,
             "N": int(N),
-            "N_eff_trials": round(n_eff, 2),
+            "N_eff_trials": round(_n_eff_or_conservative(n_eff), 2),
             "N_eff_trials_source": rho_source,
             "n_eff_observations": n_obs,
             "holding_bars": hold,
@@ -312,7 +312,8 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
         if n == 0:
             rows.append(row)
             continue
-        stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff,
+        stats_row = _trade_stats(ts, nets, [e], bars_by_symbol,
+                                 _n_eff_or_conservative(n_eff),
                                  n_obs=n_obs, holding=hold)
         row.update(stats_row)
         row["mean_net_bps"] = stats_row["expectancy_bps"]
@@ -393,7 +394,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "entries": len(entries),
         "n": n,
         "N": int(N),
-        "N_eff_trials": round(n_eff_trials, 2),
+        "N_eff_trials": round(_n_eff_or_conservative(n_eff_trials), 2),
         "N_eff_trials_source": rho_source,
         "n_eff_observations": n_obs,
         "holding_bars": hold,
@@ -439,6 +440,18 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _n_eff_or_conservative(n_eff):
+    """N_eff_trials for a row, or the conservative 1.0 when it is not calibrated.
+
+    ``stats.effective_trials`` returns None for a negative measured rho: the
+    formula would exceed the declared N and clamping to 0 returns exactly N.
+    One effective trial is the same conservative figure used when no
+    correlation is measurable, and it keeps the ``N_eff >= 25`` gate failing
+    closed instead of passing vacuously (or crashing on ``round(None)``).
+    """
+    return 1.0 if n_eff is None else n_eff
 
 
 def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
@@ -604,7 +617,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
             n_eff = stats.effective_trials(max(2, row["N"]), rho)
-            row["N_eff_trials"] = round(n_eff, 2)
+            row["N_eff_trials"] = round(_n_eff_or_conservative(n_eff), 2)
             row["N_eff_trials_source"] = rho_source
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]

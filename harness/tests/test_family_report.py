@@ -213,7 +213,9 @@ def test_committed_ledgers_are_up_to_date():
         with open(path, encoding="utf-8", newline="") as fh:
             current = fh.read()
         text = json.dumps(fl.build_ledger(path, bars), indent=2, ensure_ascii=False) + "\n"
-        if current != text.replace("\n", "\r\n"):
+        # Compare line-ending-insensitively: the ledger's content is the claim,
+        # and a checkout's CRLF conversion is not a stale ledger.
+        if current.replace("\r\n", "\n") != text:
             stale.append(name)
     assert stale == [], "stale: %s - run python tools/family_ledger.py" % stale
 

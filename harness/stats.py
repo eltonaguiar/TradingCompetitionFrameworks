@@ -154,12 +154,18 @@ def circular_block_bootstrap_ci(values, block=1, n_boot=2000, alpha=0.05,
 def effective_trials(n_trials, avg_pairwise_corr):
     """A10 calibration: N_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1].
 
+    This is ``N_eff_trials`` - the effective number of independent hypotheses
+    for a multiple-testing correction (DSR/PBO) - and it is CROSS-strategy:
+    ``n_trials`` counts the variants evaluated and ``avg_pairwise_corr`` is the
+    average pairwise correlation BETWEEN their return series. It is not an
+    effective sample size of one strategy's observations; use
+    ``effective_observations`` for that (discussion #278, finding 3).
+
     A negative rho_bar is outside the calibration's domain: the formula would
     return more effective trials than were declared, and clamping rho to 0
     returns exactly N - which let an ``N_eff >= 25`` gate pass vacuously on a
     measured rho of -0.17. Neither is a calibrated figure, so this returns None
     and the caller must report the gate as not satisfiable.
-    """A10 calibration: N_eff = N / (1 + (N-1) * max(0, rho_bar)).
 
     This is ``N_eff_trials`` - the effective number of independent hypotheses
     for a multiple-testing correction (DSR/PBO) - and it is CROSS-strategy:
