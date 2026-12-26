@@ -43,12 +43,14 @@ _spec = importlib.util.spec_from_file_location(
 fr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fr)
 
-# ledger file -> the batch's family directory
+# ledger file -> (the batch's family directory, the season its entries are scored on).
+# The season is per group: the batch2..5 families are OMS-1 entries, the FUT-1
+# families are FUTURES entries and must be scored on the FUT-1 bars.
 LEDGERS = {
-    "ledger-2026-12-26-batch2.json": os.path.join(ROOT, "families", "batch2"),
-    "ledger-2026-12-26-batch3.json": os.path.join(ROOT, "families", "batch3"),
-    "ledger-2026-12-26-batch4.json": os.path.join(ROOT, "families", "batch4"),
-    "ledger-2026-12-26-batch5.json": os.path.join(ROOT, "families", "batch5"),
+    "ledger-2026-12-26-batch2.json": (os.path.join(ROOT, "families", "batch2"), "OMS-1"),
+    "ledger-2026-12-26-batch3.json": (os.path.join(ROOT, "families", "batch3"), "OMS-1"),
+    "ledger-2026-12-26-batch4.json": (os.path.join(ROOT, "families", "batch4"), "OMS-1"),
+    "ledger-2026-12-26-batch5.json": (os.path.join(ROOT, "families", "batch5"), "OMS-1"),
 }
 
 NOTES = {
@@ -146,11 +148,12 @@ def family_record(fam, old, bars):
     return rec
 
 
-def build_ledger(path, bars):
+def build_ledger(path, bars_by_season):
     with open(path, encoding="utf-8") as fh:
         old = json.load(fh)
     old_by_id = {f["family_id"]: f for f in old["families"]}
-    fam_dir = LEDGERS[os.path.basename(path)]
+    fam_dir, season = LEDGERS[os.path.basename(path)]
+    bars = bars_by_season[season]
     families = []
     for name in sorted(os.listdir(fam_dir)):
         if not name.endswith(".json"):
@@ -170,11 +173,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="exit 1 if a ledger differs from the rebuild")
     args = ap.parse_args()
-    bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), "OMS-1")
+    bars_by_season = {season: scoring.load_scored_bars(os.path.join(ROOT, "data"), season)
+                      for season in sorted({s for _, s in LEDGERS.values()})}
     stale = []
     for name in LEDGERS:
         path = os.path.join(ROOT, name)
-        new = build_ledger(path, bars)
+        new = build_ledger(path, bars_by_season)
         with open(path, encoding="utf-8", newline="") as fh:
             current = fh.read()
         text = json.dumps(new, indent=2, ensure_ascii=False) + "\n"
