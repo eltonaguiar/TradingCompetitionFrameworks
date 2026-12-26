@@ -1,0 +1,84 @@
+{
+  "family_id": "oms1-breakout20-short-m5",
+  "season": "OMS-1",
+  "hypothesis_id": "breakout20-short",
+  "trials_declared": 226,
+  "universe": "MEMECOIN (5 symbols)",
+  "configs": [
+    {
+      "entry_id": "shib-breakout20-short",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "pepe-breakout20-short",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "wif-breakout20-short",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "bonk-breakout20-short",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    },
+    {
+      "entry_id": "doge-breakout20-short",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "breakout",
+        "lookback": 20
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 2
+      }
+    }
+  ]
+}
