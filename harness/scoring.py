@@ -477,6 +477,24 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         # invalid allocation block in an entry - leave account fields as None
         pass
 
+    # Luck ceiling (s9 clause 7): the share of simulated zero-skill best-of-K
+    # DSR runs that this row's DSR beats. Only measured once the row reaches the
+    # PROVEN_T2 n-floor; below that the row is UNDER-POWERED on n and the clause
+    # stays fail-closed (consistent with the pinned test that asserts
+    # ``row["luck_percentile"] is None`` for n=40).
+    if n >= _n_floor(row.get("asset_class")):
+        all_bars = [b for _bs in bars_by_symbol.values()
+                     if isinstance(_bs, list) for b in _bs]
+        costs = [cost_for(e["asset_class"]) for e in entries]
+        cost_bps = max([c for c in costs if c is not None] or [0.0])
+        row["luck_percentile"] = stats.luck_percentile(
+            all_bars, n_entries=len(entries),
+            n_agents=max(1, min(int(N), 200)),
+            dsr=row.get("DSR"), k_runs=1000, seed=42,
+            cost_bps=cost_bps)
+    else:
+        row["luck_percentile"] = None
+
     row["verdict"] = _verdict(row, n)
     return row
 

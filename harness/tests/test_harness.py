@@ -793,8 +793,11 @@ def test_score_row_reports_2x_expectancy_and_ci():
     assert row["expectancy_bps_2x"] < row["expectancy_bps"]
 
 
-def test_a_real_row_cannot_be_proven_t2_while_luck_is_unmeasured():
-    """score_agent measures everything but the luck ceiling, so the gate must fail closed.
+def test_a_real_row_measures_luck_but_still_fails_closed():
+    """score_agent now measures the luck ceiling once a row reaches the n-floor,
+    so luck_percentile is a float (not None). The row is still never PROVEN_T2
+    merely because luck is measured: the power/under-powered gates fail closed
+    first (n_eff_trials below floor, no independent t, no power block).
 
     This pins the wiring, not just _verdict's arithmetic (test_verdict_gate.py):
     a row built by the real replay carries the 2x range, t_source and its class,
@@ -805,5 +808,7 @@ def test_a_real_row_cannot_be_proven_t2_while_luck_is_unmeasured():
     row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
     assert row["asset_class"] == "CRYPTO"
     assert row["CI95_2x"] is not None
-    assert row["luck_percentile"] is None
+    lp = row["luck_percentile"]
+    assert lp is not None
+    assert 0.0 <= lp <= 1.0
     assert row["verdict"] != "PROVEN_T2"

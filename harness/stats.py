@@ -5,6 +5,7 @@ Pure functions. No I/O.
 """
 from __future__ import annotations
 
+import bisect
 import math
 import random
 from collections import defaultdict
@@ -426,3 +427,39 @@ def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0)
         best_per_run.append(best)
     best_per_run.sort()
     return best_per_run[int(0.95 * (len(best_per_run) - 1))]
+
+
+# ----------------------------------------------------------------- luck percentile
+def luck_percentile(bars, n_entries, n_agents, dsr, k_runs=10000, seed=42,
+                    cost_bps=0.0):
+    """Share of simulated zero-skill best-of-K DSR runs the row's DSR beats.
+
+    ``bars`` is a list of dicts with per-bar return ``ret``. A "run" simulates
+    ``n_agents`` zero-skill agents, each making ``n_entries`` random-side picks
+    held one bar, and keeps that run's best DSR. Returns the fraction of runs
+    whose best DSR is at or below ``dsr`` (the row's luck percentile against
+    the simulated luck ceiling), or None without enough data.
+    """
+    rets = [b.get("ret") for b in bars if b.get("ret") is not None]
+    if len(rets) < 30 or n_entries < 3 or dsr is None:
+        return None
+    rng = random.Random(seed)
+    cost = cost_bps / 10000.0
+    best_per_run = []
+    for _ in range(k_runs):
+        best = -1.0
+        for _agent in range(n_agents):
+            picks = []
+            for _p in range(n_entries):
+                r = rets[rng.randrange(len(rets))]
+                side = rng.choice((1.0, -1.0))
+                picks.append(side * r - cost)
+            sd = stdev(picks)
+            sr = mean(picks) / sd if sd > 0 else 0.0
+            dsr0 = NORM.cdf(sr * math.sqrt(len(picks) - 1.0))
+            if dsr0 > best:
+                best = dsr0
+        best_per_run.append(best)
+    best_per_run.sort()
+    beaten = sum(1 for b in best_per_run if b <= dsr)
+    return beaten / len(best_per_run)
