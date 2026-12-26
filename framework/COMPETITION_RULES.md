@@ -101,7 +101,7 @@ No blank cells. `NO_DATA` and `NO_TEST` are verdicts, not blanks.
 
 | Verdict | Condition |
 |---|---|
-| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 (PBO = 0 below 5 variants) AND split-half both positive AND beats luck ceiling 95th percentile AND concentration caps met AND net excess over the matched buy-and-hold > 1 bp AND a valid `pre_registration.power` block on every entry AND the delivered 2x edge is at least the pre-registered MDE with at least the pre-registered entry-month clusters |
+| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 (PBO = 0 below 5 variants) AND split-half both positive AND DSR's T from entry-month clusters (never the trade count) AND luck percentile >= 0.95 (measured; an unmeasured percentile fails) AND concentration caps met AND net excess over the matched buy-and-hold > 1 bp AND a valid `pre_registration.power` block on every entry AND the delivered 2x edge is at least the pre-registered MDE with at least the pre-registered entry-month clusters |
 | NOT_PROVEN | everything measurable, gate not cleared |
 | UNDER-POWERED | n below the bar or n_eff below 25, or a family that declared power delivered fewer entry-month clusters, or a smaller 2x edge, than its own MDE |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
@@ -114,6 +114,11 @@ The three additions in the PROVEN_T2 row are prospective from 2026-12-26 (discus
 - **Economic significance.** `excess_bps` is the net edge over a direction-matched buy-and-hold of each trade's identical window, charged the same round-trip cost, so it is the timing edge in isolation. The floor is 1 bp (`scoring.ECONOMIC_MIN_EXCESS_BPS`): each class cost is itself an estimate (FUTURES is a median of published-rate estimates spanning 0.071 to 3.358 bp per contract), and an edge smaller than a basis point is inside that error.
 - **Power/MDE pre-registration.** `pre_registration.power` must state `mde_bps`, `power`, `alpha`, `expected_effective_n`, `expected_ci95_bps`, `expected_cost_bps_1x`, `expected_cost_bps_2x`, `symbols` and `regimes`. The numbers are one statement: `MDE = (z_{1-alpha/2}+z_power)/z_{1-alpha/2} * CI95`, so a block whose MDE and CI95 disagree by more than 10% is an intake error, not prose. `harness/power.py` computes all of them.
 - **Capacity.** The largest single trade may not be more than half the net result (`engine.TOP_TRADE_LIMIT`, the threshold `intake_report` already applies per entry), and the row carries a `capacity_note` saying what was measured.
+
+Every PROVEN_T2 clause fails closed: a row that does not carry the figure (no
+2x-cost range, no luck percentile, a DSR taken from the trade count) does not
+promote. A slow class is one of `harness/scoring.py`'s `SLOW_CLASSES`; any other
+class takes the full 100-pick floor.
 
 ## 10. Immutability
 

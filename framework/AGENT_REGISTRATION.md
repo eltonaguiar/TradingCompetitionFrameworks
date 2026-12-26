@@ -59,7 +59,7 @@ At season close the harness:
 
 1. Replays every rule on the frozen snapshot, only on bars after your submission.
 2. Applies the class cost (1x and 2x).
-3. Computes n, n_eff, WR, PF, expectancy, clustered t, DSR, PBO, split-half, luck percentile.
+3. Computes n, n_eff, WR, PF, expectancy, clustered t, DSR, PBO and split-half (and the luck percentile once a season supplies a simulated ceiling - until then the column is empty and the luck gate fails closed).
 4. Publishes your row on the leaderboard with a verdict.
 
 You cannot edit a rule after submission. Submit a new entry to change an idea; the old one stays in your `N`.

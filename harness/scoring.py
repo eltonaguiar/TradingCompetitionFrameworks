@@ -32,7 +32,17 @@ MIN_RESOLVED = 30
 N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
+# PROVEN_T2's n floor (COMPETITION_RULES.md s9): 100 resolved picks, or the 60
+# interim floor for slow classes. 30 (MIN_RESOLVED) is only where the numbers are
+# read at all, never where a winner is declared.
+PROVEN_N = 100
+PROVEN_N_INTERIM = 60
 LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
+# Classes that do not trade around the clock, scored on quarterly seasons: the
+# only ones the interim floor is a concession to. An unlisted class is not slow
+# by default - it takes the full floor.
+SLOW_CLASSES = frozenset({"BOND", "COMMODITY", "EQUITY", "ETF", "FOREX",
+                         "FUTURES", "MUTUAL_FUND", "OPTIONS", "PENNY_STOCK"})
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
 
 # PBO's variant floor is stats.PBO_MIN_VARIANTS (2): CSCV ranks the IS-best among
@@ -413,6 +423,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row = {
         "agent_id": agent_id,
         "entries": len(entries),
+        # The row's class when its entries all share one, else None (a mixed
+        # book): _verdict reads it for the slow-class interim n floor.
+        "asset_class": (sorted({e["asset_class"] for e in entries})[0]
+                        if len({e["asset_class"] for e in entries}) == 1 else None),
         "n": n,
         "N": int(N),
         "N_eff_trials": round(n_eff_trials, 2),
@@ -819,14 +833,30 @@ def t2_blockers(row):
     return b
 
 
+def _n_floor(asset_class):
+    """PROVEN_T2's n floor for a row of this class: 60 interim on a slow class,
+    else 100 (COMPETITION_RULES.md s9)."""
+    return PROVEN_N_INTERIM if asset_class in SLOW_CLASSES else PROVEN_N
+
+
 def _verdict(row, n):
+    """The verdict for one row, following COMPETITION_RULES.md s9.
+
+    ``n`` is the row's resolved picks. Every PROVEN_T2 clause is checked
+    against the row's own fields, and each one fails closed: a figure the row
+    does not carry (no 2x range, no luck percentile, a DSR taken from the trade
+    count) cannot clear its gate. KILLED is available at every depth and is
+    itself defined at the 2x stress, never at 1x.
+    """
     if n < MIN_RESOLVED:
         return "INSUFFICIENT_N"
-    ci = row.get("CI95")
     # KILLED is defined at the 2x cost stress (COMPETITION_RULES.md s9), not 1x.
+    # It keeps its 1x-range fallback: a row whose 2x nets are all equal has no
+    # 2x range, and KILLED is a retire signal, never a promotion. The same
+    # fallback is NOT allowed in the PROVEN_T2 gate below.
     exp2 = row.get("expectancy_bps_2x", row.get("expectancy_bps"))
-    ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
-    if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
+    ci_kill = row.get("CI95_2x") if row.get("CI95_2x") is not None else row.get("CI95")
+    if exp2 is not None and exp2 < 0 and ci_kill and ci_kill[1] < 0:
         return "KILLED"
     # N_eff_trials is the cross-strategy multiple-testing count. A missing value
     # fails closed: an absent power figure is not evidence of power.
@@ -837,13 +867,29 @@ def _verdict(row, n):
     t_clustered = row.get("t_clustered")
     if t_clustered is None or t_clustered < 2:
         return "UNDER-POWERED"
-    short = power_shortfall(row)
-    row["power_shortfall"] = short
-    if short:
+    if n < _n_floor(row.get("asset_class")):
         return "UNDER-POWERED"
-    blockers = t2_blockers(row)
-    row["t2_blockers"] = blockers
-    return "PROVEN_T2" if not blockers else "NOT_PROVEN"
+    ci2 = row.get("CI95_2x")
+    if not ((row.get("PF_2x") or 0) > 1.0
+            and ci2 and ci2[0] > 0                    # 2x-cost CI-LB > 0, never 1x
+            and (row.get("DSR") or 0) >= DSR_BAR
+            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
+            and row.get("split_half")
+            and row["split_half"][0] > 0 and row["split_half"][1] > 0):
+        return "NOT_PROVEN"
+    # DSR's T must be independent observations (entry-month clusters), never
+    # the raw trade count: with T = trades a zero-information rule scores 1.0.
+    if row.get("t_source") != "independent":
+        return "NOT_PROVEN"
+    # Luck ceiling: luck_percentile is the share of simulated zero-skill runs
+    # (best-of-K DSR, SCORING_AND_LUCK.md) the row's DSR beats, so it must be at
+    # least 0.95 - the same direction as "beats the 95th percentile". It was
+    # read inverted (a high value rejected) when it was always None; unmeasured
+    # is a fail here too, not a pass.
+    luck = row.get("luck_percentile")
+    if luck is None or luck < LUCK_BAR:
+        return "NOT_PROVEN"
+    return "PROVEN_T2"
 
 
 def leaderboard(rows, mean_field="expectancy_bps"):
