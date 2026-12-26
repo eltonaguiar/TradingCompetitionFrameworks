@@ -49,6 +49,25 @@ must differ in symbol or side (no near-copies).
    symbol draws from a pooled distribution whose mean excess is negative, at a 1-in-76
    confirmation rate. Not evidence of edge.
 
-Family verdict: CLOSED. No entry filed. The type is proposed for the harness (PR #274) as
+Family verdict: CLOSED. No entry filed. The type was proposed for the harness (PR #274) as
 a closed vocabulary member only; it is redundant with `bar_strength` and a follow-up
 should either delete it or state a real difference.
+
+## Resolution (PR #274 review follow-up)
+
+The type implementation was deleted; only this research record remains. Evidence:
+
+- Formula: `bar_strength` (`harness/engine.py`, `_signal_fires`) computes
+  `(close - low) / (high - low)` on the bar's own low/high, the same value as
+  `range_position`; both return `False` on a flat bar (`high == low`). No field named
+  `open` is read.
+- Empirical: over all 8 OMS-1 files x 4 ops x 9 values (`0.0,0.1,0.2,0.3,0.5,0.7,0.8,0.9,1.0`)
+  x 200 bars = 57,600 comparisons, `bar_strength` and `range_position` fired on the
+  identical bars with 0 diffs; ETHUSDT `> 0.8` fires 37 times for each.
+- The only difference was on malformed bars with a missing `high`/`low`/`close`:
+  `range_position` returned `False`, `bar_strength` raises (`KeyError`). The bar schema
+  always carries those fields, so this is not a mechanism difference.
+
+The pre-registration claim that "`bar_strength` cannot express this because it reads close
+against OPEN" was wrong; it is left unedited above as part of the frozen pre-registration,
+and the correction is recorded here.
