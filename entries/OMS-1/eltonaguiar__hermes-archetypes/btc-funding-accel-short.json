@@ -1,0 +1,41 @@
+{
+  "agent_id": "eltonaguiar/hermes-archetypes",
+  "entry_id": "btc-funding-accel-short",
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "funding_acceleration",
+    "op": ">",
+    "value": 0.05
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) from the entry price; no other invalidation is executed",
+  "hypothesis_id": "funding-accel-short",
+  "trials_declared": 130,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired; kill if mean net at the CRYPTO cost of record (9.97 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold.",
+  "justification": {
+    "why": "Funding acceleration is the change in the funding print, not its level: a jump above 0.05 means longs are adding leverage faster than the basis justifies. Fading that is a bet on the late entrant. On the frozen snapshot this cell resolves 32 trades: WR 59.4%, PF 1.12 at 1x and 1.05 at 2x, mean net +17.2 bp at 1x and +7.2 bp at 2x, clustered t 0.20, DSR 0.366 at the declared 130 trials, split halves -86.4 / +120.7 bp.",
+    "payer": "Late leveraged longs who pay up for entries after the move, and the liquidation engine behind them.",
+    "entry_trigger": "funding_acceleration > 0.05 on the closed bar",
+    "timing": "the signal is read on the closed bar; the entry is the next open",
+    "invalidation_reason": "a gap through the stop means the entry was already dead",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 5-bar time stop: the acceleration print decays within a few bars or not at all.",
+    "regime": "high-leverage crypto",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "32 trade(s) on the frozen snapshot; mean net +17.2 bp at 1x and +7.2 bp at 2x, win rate 59.4%; PF 1.12 at 1x and 1.05 at 2x; clustered t 0.20; DSR 0.366 at the declared 130 trials; first half -86.4 bp, second half +120.7 bp. In-sample replay, not forward proof.",
+    "null_test": "Matched-signal circular-shift null, 200 rotations (seed 7): observed +17.2 bp sits at percentile 97.0 of its own null, whose maximum is +69.2 bp. It does NOT clear the null maximum.",
+    "multiple_testing": "trials_declared=130 is every cell this sweep evaluated on the frozen OMS-1 snapshot (9 families x symbols x exits: breakout, failed breakout, carry, funding acceleration, RSI2 reversal, bar-strength fade, MA cross, gap reclaim, volume spike). It is declared once here rather than per entry because all 130 cells were run before any of them was selected. A declaration can only raise the DSR bar: K=130 implies an expected maximum |Z| of 2.62 (harness/stats.py expected_max_sharpe) and no measured cell reaches t=1.0. DSR is quoted at N_eff = 130, the declared count: the scoring path (harness/scoring.py score_agent -> stats.effective_trials with its default avg_corr = 0.02) would give N_eff 36.31 and a higher DSR, so the stricter figure is used.",
+    "snapshot_note": "In-sample replay on the frozen OMS-1 snapshot only (185 usable bars per symbol). No out-of-sample history was measured. It is not forward proof.",
+    "split_halves": "The two halves disagree in sign (-86.4 / +120.7 bp). That is recorded as a failure to demonstrate consistency, not as a win: PBO cannot be computed on one entry and split-half is the only consistency check available."
+  },
+  "submitted_at": null
+}
