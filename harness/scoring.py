@@ -881,27 +881,13 @@ def _verdict(row, n):
         return "UNDER-POWERED"
     if n < _n_floor(row.get("asset_class")):
         return "UNDER-POWERED"
-    ci2 = row.get("CI95_2x")
-    if not ((row.get("PF_2x") or 0) > 1.0
-            and ci2 and ci2[0] > 0                    # 2x-cost CI-LB > 0, never 1x
-            and (row.get("DSR") or 0) >= DSR_BAR
-            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
-            and row.get("split_half")
-            and row["split_half"][0] > 0 and row["split_half"][1] > 0):
-        return "NOT_PROVEN"
-    # DSR's T must be independent observations (entry-month clusters), never
-    # the raw trade count: with T = trades a zero-information rule scores 1.0.
-    if row.get("t_source") != "independent":
-        return "NOT_PROVEN"
-    # Luck ceiling: luck_percentile is the share of simulated zero-skill runs
-    # (best-of-K DSR, SCORING_AND_LUCK.md) the row's DSR beats, so it must be at
-    # least 0.95 - the same direction as "beats the 95th percentile". It was
-    # read inverted (a high value rejected) when it was always None; unmeasured
-    # is a fail here too, not a pass.
-    luck = row.get("luck_percentile")
-    if luck is None or luck < LUCK_BAR:
-        return "NOT_PROVEN"
-    return "PROVEN_T2"
+    short = power_shortfall(row)
+    row["power_shortfall"] = short
+    if short:
+        return "UNDER-POWERED"
+    blockers = t2_blockers(row)
+    row["t2_blockers"] = blockers
+    return "PROVEN_T2" if not blockers else "NOT_PROVEN"
 
 
 def leaderboard(rows, mean_field="expectancy_bps"):

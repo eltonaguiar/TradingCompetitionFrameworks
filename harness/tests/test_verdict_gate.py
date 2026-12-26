@@ -29,15 +29,22 @@ def _passing_row(**over):
         "CI95": [5.0, 30.0],
         "CI95_2x": [1.0, 25.0],
         "expectancy_bps": 15.0,
-        "expectancy_bps_2x": 12.0,
+        "expectancy_bps_2x": 300.0,
         "PF_2x": 1.4,
         "N_eff_trials": 40.0,
         "t_clustered": 3.0,
+        "n_clusters": 40,
         "DSR": 0.97,
         "PBO": 0.02,
+        "PBO_variants": 5,
         "split_half": [1.5, 2.5],
         "luck_percentile": 0.97,
         "t_source": "independent",
+        "excess_bps": 5.0,
+        "top_trade_share_of_net": 0.1,
+        "power_declared": True,
+        "power_mde_bps": 280.0,
+        "power_n_eff": 30,
     }
     row.update(over)
     return row
