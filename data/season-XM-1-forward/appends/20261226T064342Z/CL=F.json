@@ -1,0 +1,13 @@
+[
+  {
+    "close": 81.25,
+    "funding_8h_bps": null,
+    "high": 81.25,
+    "low": 81.25,
+    "open": 81.25,
+    "padded": true,
+    "ret": 0.0,
+    "ts": "2026-12-25T00:00:00Z",
+    "volume": 0.0
+  }
+]
