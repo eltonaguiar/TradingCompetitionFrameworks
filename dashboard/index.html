@@ -478,7 +478,7 @@ function showNoteBox(id, show) {
 // with KILLED available at every depth once the 2x-cost range is entirely below zero. The constants below
 // are the gates the shipped harness applies (harness/scoring.py _verdict, framework/COMPETITION_RULES.md s9),
 // so this hover names exactly what the verdict was decided on.
-const GATES = { minResolved: 30, minN: 100, interimN: 60, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05, pboVariants: 5, luckBar: 0.95 };
+const GATES = { minResolved: 30, minN: 100, interimN: 60, minT: 2, dsrBar: 0.95, pboBar: 0.05, pboVariants: 5, luckBar: 0.95 };
 // Classes scored on quarterly seasons get the interim n floor (COMPETITION_RULES.md s9); this list
 // mirrors harness/scoring.py SLOW_CLASSES.
 const SLOW_CLASSES = ["BOND", "COMMODITY", "EQUITY", "ETF", "FOREX", "FUTURES", "MUTUAL_FUND", "OPTIONS", "PENNY_STOCK"];
@@ -501,8 +501,6 @@ function gatesFailed(r) {
   if (exp2 != null && exp2 < 0 && ci2 && ci2[1] < 0) out.push(`negative at 2x cost (${exp2.toFixed(1)} bps, range ${ci2[0]}..${ci2[1]})`);
   if (n < GATES.minResolved) return out;
   // Power gates (verdict UNDER-POWERED while any fails, as shipped).
-  const neff = r.N_eff_trials;
-  if (neff != null && neff < GATES.minNeff) out.push(`${neff} effective trials < ${GATES.minNeff}`);
   if (r.t_clustered == null) out.push("no clustered t (needs >= 2 entry-month clusters)");
   else if (r.t_clustered < GATES.minT) out.push(`clustered t ${r.t_clustered} < ${GATES.minT} (overlapping trades counted once)`);
   const nFloor = SLOW_CLASSES.includes(r.asset_class) ? GATES.interimN : GATES.minN;

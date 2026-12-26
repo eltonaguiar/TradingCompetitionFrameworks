@@ -447,8 +447,11 @@ def test_pooling_a_correlated_family_does_not_raise_observations():
     assert big["n_eff_observations"] == small["n_eff_observations"]
 
 
-def test_verdict_n_eff_gate_fails_closed():
-    # discussion #278 comment 9: an explicit None used to skip the power gate
+def test_verdict_has_no_n_eff_25_floor_but_missing_n_eff_fails_closed():
+    # discussion #278 (prospective 2026-12-26): N_eff_trials >= 25 is no longer
+    # a gate, so a narrow pre-registered family is not UNDER-POWERED by
+    # construction. N_eff_trials stays the DSR trial count; a row without the
+    # figure at all still fails closed.
     base = {"CI95": [1.0, 5.0], "CI95_2x": [1.0, 5.0], "PF_2x": 1.2,
             "t_clustered": 3.0, "n_clusters": 40,
             "expectancy_bps_2x": 300.0, "DSR": 0.97, "PBO": 0.02,
@@ -457,8 +460,8 @@ def test_verdict_n_eff_gate_fails_closed():
             "excess_bps": 5.0, "top_trade_share_of_net": 0.1,
             "power_declared": True, "power_mde_bps": 280.0, "power_n_eff": 30}
     assert scoring._verdict(dict(base, N_eff_trials=30), 100) == "PROVEN_T2"
+    assert scoring._verdict(dict(base, N_eff_trials=5), 100) == "PROVEN_T2"
     assert scoring._verdict(dict(base, N_eff_trials=None), 100) == "UNDER-POWERED"
-    assert scoring._verdict(dict(base, N_eff_trials=scoring.N_EFF_FLOOR - 1), 100) == "UNDER-POWERED"
 
 
 def test_observations_follow_holding_period_and_set_the_dsr_sample():

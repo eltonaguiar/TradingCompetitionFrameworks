@@ -165,9 +165,9 @@ def effective_trials(n_trials, avg_pairwise_corr):
 
     A negative rho_bar is outside the calibration's domain: the formula would
     return more effective trials than were declared, and clamping rho to 0
-    returns exactly N - which let an ``N_eff >= 25`` gate pass vacuously on a
-    measured rho of -0.17. Neither is a calibrated figure, so this returns None
-    and the caller must report the gate as not satisfiable.
+    returns exactly N - which would have let the retired ``N_eff >= 25`` gate
+    pass vacuously on a measured rho of -0.17. Neither is a calibrated figure,
+    so this returns None and the caller reports N_eff as unavailable.
     """
     if n_trials <= 1:
         return float(max(1, n_trials))

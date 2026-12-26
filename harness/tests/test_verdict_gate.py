@@ -93,7 +93,7 @@ def test_a_dsr_taken_from_the_trade_count_is_not_proven():
 @pytest.mark.parametrize("verdict,over,n", [
     ("INSUFFICIENT_N", {}, 20),
     ("KILLED", {"expectancy_bps_2x": -50.0, "CI95_2x": [-80.0, -10.0]}, 100),
-    ("UNDER-POWERED", {"N_eff_trials": 5}, 100),
+    ("UNDER-POWERED", {"N_eff_trials": None}, 100),
     ("UNDER-POWERED", {"t_clustered": 0.5}, 100),
     ("UNDER-POWERED", {"N_eff_trials": 60, "t_clustered": 3.0}, 99),
     ("UNDER-POWERED", {"power_declared": True, "power_mde_bps": 500.0,
