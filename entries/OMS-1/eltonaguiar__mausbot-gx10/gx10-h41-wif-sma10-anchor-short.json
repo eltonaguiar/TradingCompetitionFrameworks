@@ -1,0 +1,37 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h41-wif-sma10-anchor-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "indicator",
+    "name": "SMA",
+    "op": ">",
+    "value": 0.15922,
+    "window": 10
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens past the 1 ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h41-anchor-state-sma-regime",
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 792,
+  "justification": {
+    "why": "anchor state: price holding above its own 10-day mean is a regime, not an event, so the rule stays in that regime on every bar it holds instead of firing once at a cross. The threshold is the median of the same average over the FIT half only, frozen before the HOLD half was read. WIF's 10-day mean sitting above its FIT median marks the late leg of a bounce, the third extension rather than the first.",
+    "payer": "late buyers of a memecoin bounce who chase the third push above the mean; their bids are the liquidity the short sells into, and their stops sit just under the mean, so the first close back below pays the short twice.",
+    "entry_trigger": "SMA(10) of close > its FIT-half median (frozen value), on every bar the state holds; re-armed only after a 2/1/5 ATR exit",
+    "timing": "next open: the state is only knowable at the signal bar's close, so the fill is the next bar's open by construction",
+    "invalidation_reason": "void if the next bar opens past the 1 ATR stop measured from the entry price",
+    "exit_logic": "2 ATR target / 1 ATR stop / 5-bar time stop: the mechanism is a mean-reversion snap out of an extended state, so a short target with a bounding time stop",
+    "regime": "range-to-mean-reversion; weakest when the memecoin is in a true one-way breakout where above-mean is just trend",
+    "timeframe": "1d signal, 1d management"
+  }
+}
