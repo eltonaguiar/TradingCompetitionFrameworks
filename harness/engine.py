@@ -13,7 +13,7 @@ import hashlib
 import json
 from collections.abc import Mapping
 
-from . import indicators
+from . import indicators, power
 
 ASSET_CLASSES = {"CRYPTO", "MEMECOIN", "EQUITY", "ETF", "FOREX", "FUTURES",
                  "COMMODITY", "BOND", "PENNY_STOCK", "MUTUAL_FUND", "OPTIONS"}
@@ -802,6 +802,15 @@ def validate_entry(entry, universe=None, bars=None):
             from . import portfolio
             alloc_errors = portfolio.validate_allocation(alloc)
             errors.extend(alloc_errors)
+
+    # pre_registration is free text by contract, with one structured exception:
+    # its power block, when present, is a computable claim (MDE, power, alpha,
+    # expected n_eff, expected CI width) and inconsistent numbers there are an
+    # error, not prose. Absent is not an error -- entries filed before the block
+    # existed have none -- but T2 requires one (harness/scoring.py::_verdict).
+    prereg = entry.get("pre_registration")
+    if isinstance(prereg, dict) and prereg.get("power") is not None:
+        errors.extend("pre_registration.power: " + x for x in power.errors(prereg["power"]))
 
     # Captured before the roll notice is appended: the notices below are gated on
     # the entry being otherwise valid, and the roll notice is itself a notice, so
