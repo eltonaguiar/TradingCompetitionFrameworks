@@ -1,0 +1,265 @@
+{
+  "ledger": "2026-12-26-batch5",
+  "declared_at": "2026-12-26 05:19:31 EST",
+  "declared_commit": "a772fe5b5707ee5c196b106b39dfd8dbd45a4e23",
+  "prior_trials": 226,
+  "program_note": "trials_declared = 226 (batches 1-4) + 32 (batch-5 cells) = 258 per family",
+  "families": [
+    {
+      "family_id": "oms1-barstrength-weak-short-m5",
+      "definition_sha256": "da8a0e7d5c95dbb5afe9f34fc744c934966fe36bb1b8433e25b60d8a2204e4dd",
+      "hypothesis_id": "barstrength-weak-short",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 258,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-barstrength-weak-short",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "f86c3efa0e3bbc8d3082df8191a2a106b0ddfdfdc61ff534fcdc0cd26529a157"
+        },
+        {
+          "entry_id": "pepe-barstrength-weak-short",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "6086efcab708357ef9da6438a86d69788fa1d6e0b9a84f8d8bb4c8790fcda05d"
+        },
+        {
+          "entry_id": "wif-barstrength-weak-short",
+          "symbol": "WIFUSDT",
+          "rule_hash": "6a0394909254ebcc323eaa98bfe502997034f58970e3248b113ad50ee94c6341"
+        },
+        {
+          "entry_id": "bonk-barstrength-weak-short",
+          "symbol": "BONKUSDT",
+          "rule_hash": "452058521ccf927ad83cab9e61560dcabb4a6c02b7d53b3410ec293a5bdb6c8e"
+        },
+        {
+          "entry_id": "doge-barstrength-weak-short",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "1e5ed87311bf5c61d835a43aecc81c5fc3b98c195104c1294e6a236239f26334"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-breakout14-short-m5",
+      "definition_sha256": "80bb50da210c9c5317b74142c9782962776210a2e7757cdb331fe1de8e4b86ff",
+      "hypothesis_id": "breakout14-short",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 258,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-breakout14-short",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "a5a0e5ed1e083bb199df99a364d0dfc61a9c2b9ed9887d1d22d73bf1cf3b2884"
+        },
+        {
+          "entry_id": "pepe-breakout14-short",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "f9e8a6b8d5c46706ed849e52e2595298daeb83ede960176fb97ea35f20840b4c"
+        },
+        {
+          "entry_id": "wif-breakout14-short",
+          "symbol": "WIFUSDT",
+          "rule_hash": "ee30125d8bfe866478bb904decbb1ab0e361d14d8a4ea40793827779f0789977"
+        },
+        {
+          "entry_id": "bonk-breakout14-short",
+          "symbol": "BONKUSDT",
+          "rule_hash": "032199b3202ff61b1c19c3c02bb272b60a2fdc00d9c1fd2fdbf548532228c16d"
+        },
+        {
+          "entry_id": "doge-breakout14-short",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "54b6a2fdb1d3e2ba8abc6c80aa9e0cd2388cb5a028badc3512ce36d309b096e5"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-failed-breakout20-high-short-c3",
+      "definition_sha256": "d3db541632f1144f49991010709cb16d4bd53546c7304b68f732cdd6b64d25fd",
+      "hypothesis_id": "failed-breakout20-high-short",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 258,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-failed-breakout20-high-short",
+          "symbol": "BTCUSDT",
+          "rule_hash": "89c4d5fcbd16fd04a6c794abb9ab3093c60b8908a6721d5ea798af3f8ac4541c"
+        },
+        {
+          "entry_id": "eth-failed-breakout20-high-short",
+          "symbol": "ETHUSDT",
+          "rule_hash": "7e0ee3644a5c8cef0284725aff64739912ad0cb12341d2bde5bda5075cd494e4"
+        },
+        {
+          "entry_id": "sol-failed-breakout20-high-short",
+          "symbol": "SOLUSDT",
+          "rule_hash": "443dd88b85ed8385e9b099f9938a0cf8d602d7260ef0fa2b4b83d3308dc18692"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-failed-breakout3-low-long-m5",
+      "definition_sha256": "438a45b24e3a538b2e81675019312505d9952037ed5aa150ee4a98db449dea4e",
+      "hypothesis_id": "failed-breakout3-low-long",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 258,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-failed-breakout3-low-long",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "e6d955ad0e7649013d00fd0f96e69e9218f51f55a3ea6a0f3b357821b9278498"
+        },
+        {
+          "entry_id": "pepe-failed-breakout3-low-long",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "39830eae439273faf5836a0d53543bb9e8f812493e50b6ce377f201eaefba3bf"
+        },
+        {
+          "entry_id": "wif-failed-breakout3-low-long",
+          "symbol": "WIFUSDT",
+          "rule_hash": "f3602e745fd1d2a116b16a11b58c8e688800389c7feba382202084b40e3870ec"
+        },
+        {
+          "entry_id": "bonk-failed-breakout3-low-long",
+          "symbol": "BONKUSDT",
+          "rule_hash": "9753e268b288b983082a6354872b9694e0fa7850ba0dcd1d9353b0b6bda2b016"
+        },
+        {
+          "entry_id": "doge-failed-breakout3-low-long",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "eb6aa73dc3dbd4443bb23f66acf5a278dab6336059a515c50cc11e18688eb082"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-gap-reclaim-up-short-c3",
+      "definition_sha256": "44648e3523cff92c0691e974ef98946b8d7acde3f4567a2a50b1b0c1d96115a5",
+      "hypothesis_id": "gap-reclaim-up-short",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 258,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-gap-reclaim-up-short",
+          "symbol": "BTCUSDT",
+          "rule_hash": "72db848c6547c38600f643037e0b13346a45b9eb10f63893af03612be4c97613"
+        },
+        {
+          "entry_id": "eth-gap-reclaim-up-short",
+          "symbol": "ETHUSDT",
+          "rule_hash": "95834ace93c27dd154b0747f6442ab239fd4b2720b3a4e40f88dd62b748c2775"
+        },
+        {
+          "entry_id": "sol-gap-reclaim-up-short",
+          "symbol": "SOLUSDT",
+          "rule_hash": "c9f02612b7698dff47740550e4600824a5e6e9b2c340284cd719632aa8ac7315"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-relvol-spike3-fade-m5",
+      "definition_sha256": "3b5c13e9fc65cf038e2168ef5858c159a78504acc29b05a6e8b0ed30208b14a3",
+      "hypothesis_id": "relvol-spike3-fade-short",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 258,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-relvol-spike3-fade-short",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "192a76c52763377855321d00ffa2e12ba96018814aed6b31043a7add342a2fb5"
+        },
+        {
+          "entry_id": "pepe-relvol-spike3-fade-short",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "4ff06ba51ff48e17ff62f221be465118b8353b0714fc44bdb9167b32e3ea0fb9"
+        },
+        {
+          "entry_id": "wif-relvol-spike3-fade-short",
+          "symbol": "WIFUSDT",
+          "rule_hash": "fb61b8dc7a4a0de4a5835f68eb589df49648a71adf0615025b09d9b0cc69edaf"
+        },
+        {
+          "entry_id": "bonk-relvol-spike3-fade-short",
+          "symbol": "BONKUSDT",
+          "rule_hash": "9bd091c715a75be1a9e3e4af240c591fe60a32bdd29e425ed3b141f3dd781f32"
+        },
+        {
+          "entry_id": "doge-relvol-spike3-fade-short",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "789b1d737f7aa8e18bb88d8ee6fa107af372147c9cb5d8ed04a856083432ec63"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-rsi14-30-long-c3",
+      "definition_sha256": "28964a28cee5f5afd0e898b78a6a4f20ff3d5929f0bcdcb51e940a78903a09df",
+      "hypothesis_id": "rsi14-30-long",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 258,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-rsi14-30-long",
+          "symbol": "BTCUSDT",
+          "rule_hash": "27afcd357f94c9e2d474f6ca67c3dc592fa268570fe080144009649c43306ff3"
+        },
+        {
+          "entry_id": "eth-rsi14-30-long",
+          "symbol": "ETHUSDT",
+          "rule_hash": "932eb9d13a5745b8853f9379a6f91fb3027304548d948d65eb97b5e6cee1597a"
+        },
+        {
+          "entry_id": "sol-rsi14-30-long",
+          "symbol": "SOLUSDT",
+          "rule_hash": "adbeb1f9a36ca1972154501f23dc8237f166f7b63e820fde3b28f1ae3ff75399"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    },
+    {
+      "family_id": "oms1-sma-cross-10-50-long-c3",
+      "definition_sha256": "5b610e4a68af47ced09d5e16c842484ba874a03b4bf20f40a3311054dd5004fb",
+      "hypothesis_id": "sma-cross-10-50-long",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 258,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-sma-cross-10-50-long",
+          "symbol": "BTCUSDT",
+          "rule_hash": "41a613ccaf2c5a61e6a76ffea52f40873f13430c0cd3336e8ce1dfdae2dd69e5"
+        },
+        {
+          "entry_id": "eth-sma-cross-10-50-long",
+          "symbol": "ETHUSDT",
+          "rule_hash": "3fe3ef2addb6f655251ba85b406abb84b53bb48e48910500dbd374f31e7ad1e2"
+        },
+        {
+          "entry_id": "sol-sma-cross-10-50-long",
+          "symbol": "SOLUSDT",
+          "rule_hash": "9cb632cdc86083869226792f5eb13dd6eb0378974e937bca00b4c6d1b3f384e4"
+        }
+      ],
+      "cells": [],
+      "outcome": null
+    }
+  ]
+}
