@@ -522,6 +522,10 @@ def _verdict(row, n):
     t_clustered = row.get("t_clustered")
     if t_clustered is None or t_clustered < 2:
         return "UNDER-POWERED"
+    # A DSR deflated by the raw trade count certifies luck as skill (overlapping
+    # trades are not independent draws), so such a row can never certify.
+    if row.get("t_source") == "trade_count":
+        return "NOT_PROVEN"
     if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR             and row.get("PBO") is not None and row["PBO"] <= PBO_BAR             and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
         # Also check the luck ceiling: DSR must exceed the luck threshold
         luck = row.get("luck_percentile")

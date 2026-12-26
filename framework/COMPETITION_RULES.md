@@ -84,7 +84,7 @@ The full derivation is in `SCORING_AND_LUCK.md`. Per agent, per season:
 1. **Net returns** per pick after class cost (1x and 2x).
 2. **n** = number of resolved picks. Fewer than 30 resolved picks: no WR/PF is read (INSUFFICIENT_N).
 3. **Clustered t**: one-way cluster-robust t by entry month (calendar). Naive t is printed but never gates.
-4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`.
+4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`. `T` is the entry-month cluster count; with fewer than 2 clusters the DSR is unavailable (no raw-trade-count fallback) and the verdict is UNDER-POWERED.
 5. **PBO** by CSCV over splits of the season.
 6. **Split-half**: both halves of the season must be positive.
 7. **Luck ceiling**: compare against the maximum of K simulated zero-skill agents with the same number of entries and the same exposure.

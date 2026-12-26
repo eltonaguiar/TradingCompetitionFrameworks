@@ -227,10 +227,66 @@ def test_effective_trials_matches_a10():
 
 
 def test_dsr_bounds_and_psr_invariant():
-    d = stats.deflated_sharpe([0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2], 45, 0.06)
+    d = stats.deflated_sharpe([0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2], 45, 0.06,
+                              t_independent=12)
     assert d["dsr"] is not None and 0.0 <= d["dsr"] <= 1.0
     assert d["dsr"] <= d["psr"] + 1e-12        # STAT-02 invariant
     assert d["sr0"] >= 0
+    assert d["t_used"] == 12 and d["t_source"] == "independent"
+
+
+def test_dsr_has_no_raw_trade_count_fallback():
+    # discussion #278 finding 2: with no independent count, T=trades turns a
+    # zero-information rule into DSR 1.0. The DSR must be unavailable instead.
+    rets = [0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2]
+    for t in (None, 0, 1):
+        d = stats.deflated_sharpe(rets, 45, 0.06, t_independent=t)
+        assert d["dsr"] is None and d["psr"] is None, (t, d)
+        assert d["t_source"] == "unavailable" and d["t_used"] is None, (t, d)
+        assert d["n"] == len(rets) and d["n_trials"] == 45   # diagnostics kept
+    # too few clusters to deflate with (T >= 3 is required) is also unavailable
+    d = stats.deflated_sharpe(rets, 45, 0.06, t_independent=2)
+    assert d["dsr"] is None and d["t_source"] == "independent" and d["t_used"] == 2
+    # a normal independent count still computes the DSR exactly as before
+    d = stats.deflated_sharpe(rets, 45, 0.06, t_independent=5)
+    assert d["dsr"] is not None and 0.0 <= d["dsr"] <= 1.0
+    assert d["dsr"] <= d["psr"] + 1e-12
+
+
+def _trades(n=40, months=12):
+    return [{"entry_id": "t-%d" % k, "entry_ts": "2026-%02d-01T00:00" % (1 + k % months),
+             "asset_class": "CRYPTO", "net_pct": 0.6 if k % 3 == 0 else -0.4,
+             "exit_idx": k, "bh_pct": 0.1} for k in range(n)]
+
+
+def test_trade_stats_without_enough_clusters_cannot_certify():
+    # every trade in one entry month -> G == 1 -> no independent count, no DSR
+    trades = _trades(months=1)
+    nets = [t["net_pct"] for t in trades]
+    row = scoring._trade_stats(trades, nets, [], {}, 45.0)
+    assert row["n_clusters"] == 1
+    assert row["DSR"] is None and row["t_source"] == "unavailable"
+    assert scoring._verdict(row, len(nets)) != "PROVEN_T2"
+
+
+def test_verdict_never_certifies_on_raw_trade_count_dsr():
+    row = {"DSR": 0.999, "t_source": "trade_count", "t_clustered": 3.0,
+           "N_eff_trials": 45.0, "PF_2x": 1.5, "CI95": [1.0, 2.0],
+           "PBO": 0.01, "split_half": [1.0, 2.0]}
+    assert scoring._verdict(row, 100) != "PROVEN_T2"
+
+
+def test_trade_stats_with_independent_clusters_computes_dsr():
+    trades = _trades()
+    nets = [t["net_pct"] for t in trades]
+    row = scoring._trade_stats(trades, nets, [], {}, 45.0)
+    assert row["n_clusters"] == 12 and row["t_source"] == "independent"
+    assert row["t_used"] == 12 and row["DSR"] is not None
+    # the DSR is read at the 2x cost stress, so compare against nets2
+    cost = scoring.cost_for("CRYPTO") / 100.0
+    nets2 = [x - cost for x in nets]
+    direct = stats.deflated_sharpe(nets2, 45.0, scoring.DSR_POOL_STD, t_independent=12)
+    assert row["DSR"] == round(direct["dsr"], 6)
 
 
 def test_pbo_needs_matrix():

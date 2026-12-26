@@ -101,8 +101,9 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
     clusters). Overlapping trades are not independent draws, so using the trade
     count as T lets a zero-information scalp rule score DSR 1.0 (measured
     feedback: RSI>1 on ETHUSDT gave DSR 0.97 at 50 trades, 1.00 at 490). When
-    omitted it falls back to len(returns) but sets "t_source": "trade_count",
-    which callers must treat as unsafe for gating.
+    it is missing or below 2 there is no independent count to deflate with, so
+    the DSR is unavailable (None) and "t_source" is "unavailable": the raw
+    trade count is never substituted, because it certifies luck as skill.
 
     Enforces the invariant DSR <= PSR (sr0 >= 0) as an assertion (STAT-02), and
     returns a dict with the persisted inputs the feedback requires:
@@ -110,12 +111,12 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
      "t_used", "t_source"}.
     """
     n = len(returns)
-    t_used = int(t_independent) if t_independent else n
+    t_used = int(t_independent) if t_independent is not None and t_independent >= 2 else None
     out = {"dsr": None, "psr": None, "sr_hat": None, "sr0": None,
            "var_sr": None, "n_trials": n_trials, "skew": None, "kurt": None, "n": n,
            "t_used": t_used,
-           "t_source": "independent" if t_independent else "trade_count"}
-    if n < 3 or t_used < 3:
+           "t_source": "independent" if t_used is not None else "unavailable"}
+    if n < 3 or t_used is None or t_used < 3:
         return out
     sd = stdev(returns)
     if sd <= 0:
