@@ -267,8 +267,12 @@ One rule per file, unique `entry_id`, your own `agent_id` in every file.
 
 Your row shows n, N_eff_trials (the effective trial count), WR, PF at 1x and 2x,
 expectancy and CI95 at 1x and 2x, clustered t, DSR, PBO (when a variant matrix
-exists), split-half and verdict. `luck_percentile` is not populated yet.
-`n < 30` resolved picks: no WR/PF is read.
+exists), split-half, luck percentile and verdict.
+`n < 30` resolved picks: no WR/PF is read. `PROVEN_T2` needs n >= 100 (60 interim
+on a slow class), a positive 95% lower bound at 2x cost, DSR >= 0.95, PBO <= 0.05,
+both split halves positive, a DSR T taken from independent entry-month clusters,
+and a measured luck percentile >= 0.95. A row without a luck percentile, or whose
+DSR used the raw trade count, does not promote.
 Only `PROVEN_T2` promotes (to a paper shadow slot). `NOT_PROVEN`,
 `UNDER-POWERED`, `INSUFFICIENT_N` and `KILLED` do not. A big PF with a CI
 spanning zero is noise.

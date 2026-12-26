@@ -32,6 +32,17 @@ MIN_RESOLVED = 30
 N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
+# PROVEN_T2's n floor (COMPETITION_RULES.md s9): 100 resolved picks, or the 60
+# interim floor for slow classes. 30 (MIN_RESOLVED) is only where the numbers are
+# read at all, never where a winner is declared.
+PROVEN_N = 100
+PROVEN_N_INTERIM = 60
+LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
+# Classes that do not trade around the clock, scored on quarterly seasons: the
+# only ones the interim floor is a concession to. An unlisted class is not slow
+# by default - it takes the full floor.
+SLOW_CLASSES = frozenset({"BOND", "COMMODITY", "EQUITY", "ETF", "FOREX",
+                         "FUTURES", "MUTUAL_FUND", "OPTIONS", "PENNY_STOCK"})
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
 
 # A signal firing on this share of the season's bars or more is a market proxy,
@@ -257,7 +268,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     # N_eff_trials is cross-strategy (multiple-testing for DSR); the
     # observation count below is per-strategy. They are never the same figure.
     rho, rho_source = _family_corr(entries, trades, avg_corr)
-    n_eff = stats.effective_trials(max(2, N), rho)
+    n_eff = _n_eff_or_conservative(N, rho)
     rows = []
     for (path, e), rate in zip(pairs, rates):
         ts = by_entry.get(e["entry_id"], [])
@@ -369,7 +380,7 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = n_trials if n_trials is not None else max([len(entries)] + declared)
     rho, rho_source = _family_corr(entries, trades, avg_corr)
-    n_eff_trials = stats.effective_trials(max(2, N), rho)
+    n_eff_trials = _n_eff_or_conservative(N, rho)
     n_obs, hold = entry_observations(entries, trades, bars_by_symbol)
     rates = list(fire_rates) if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
 
@@ -380,6 +391,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     row = {
         "agent_id": agent_id,
         "entries": len(entries),
+        # The row's class when its entries all share one, else None (a mixed
+        # book): _verdict reads it for the slow-class interim n floor.
+        "asset_class": (sorted({e["asset_class"] for e in entries})[0]
+                        if len({e["asset_class"] for e in entries}) == 1 else None),
         "n": n,
         "N": int(N),
         "N_eff_trials": round(n_eff_trials, 2),
@@ -391,6 +406,9 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
         "baseline_bps": None, "excess_bps": None,
+        # Not measured by any pipeline yet. The gate keeps the clause and fails
+        # CLOSED on it (an unmeasured percentile is not a pass), so no row can
+        # be PROVEN_T2 until a season-simulated ceiling is wired in here.
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
         # account-level columns (portfolio sim)
         "allocation": None, "equity_final": None, "max_dd": None,
@@ -427,6 +445,18 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
 
     row["verdict"] = _verdict(row, n)
     return row
+
+
+def _n_eff_or_conservative(N, rho):
+    """N_eff, or the conservative 1.0 when rho is outside the A10 calibration.
+
+    stats.effective_trials is None for a negative rho (it would exceed N, and
+    clamping it to 0 returns exactly N). One effective trial is the same
+    conservative figure used when no correlation is measurable, and it keeps
+    the ``N_eff >= 25`` gate failing closed instead of passing vacuously.
+    """
+    n_eff = stats.effective_trials(max(2, N), rho)
+    return 1.0 if n_eff is None else n_eff
 
 
 def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
@@ -556,7 +586,7 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             # report the trial count the row was charged, so a reader can see it is the
             # agent's total and not this class's own entry count
             row["N"] = int(max(len(entries), declared_floor))
-            n_eff = stats.effective_trials(max(2, row["N"]), rho)
+            n_eff = _n_eff_or_conservative(row["N"], rho)
             row["N_eff_trials"] = round(n_eff, 2)
             row["N_eff_trials_source"] = rho_source
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
@@ -611,31 +641,63 @@ def _pbo(entries, trades, bars_by_symbol):
     return None if res is None else _fmt(res["pbo"])
 
 
+def _n_floor(asset_class):
+    """PROVEN_T2's n floor for a row of this class: 60 interim on a slow class,
+    else 100 (COMPETITION_RULES.md s9)."""
+    return PROVEN_N_INTERIM if asset_class in SLOW_CLASSES else PROVEN_N
+
+
 def _verdict(row, n):
+    """The verdict for one row, following COMPETITION_RULES.md s9.
+
+    ``n`` is the row's resolved picks. Every PROVEN_T2 clause is checked
+    against the row's own fields, and each one fails closed: a figure the row
+    does not carry (no 2x range, no luck percentile, a DSR taken from the trade
+    count) cannot clear its gate. KILLED is available at every depth and is
+    itself defined at the 2x stress, never at 1x.
+    """
     if n < MIN_RESOLVED:
         return "INSUFFICIENT_N"
-    ci = row.get("CI95")
     # KILLED is defined at the 2x cost stress (COMPETITION_RULES.md s9), not 1x.
+    # It keeps its 1x-range fallback: a row whose 2x nets are all equal has no
+    # 2x range, and KILLED is a retire signal, never a promotion. The same
+    # fallback is NOT allowed in the PROVEN_T2 gate below.
     exp2 = row.get("expectancy_bps_2x", row.get("expectancy_bps"))
-    ci2 = row.get("CI95_2x") if row.get("CI95_2x") is not None else ci
-    if exp2 is not None and exp2 < 0 and ci2 and ci2[1] < 0:
+    ci_kill = row.get("CI95_2x") if row.get("CI95_2x") is not None else row.get("CI95")
+    if exp2 is not None and exp2 < 0 and ci_kill and ci_kill[1] < 0:
         return "KILLED"
     # N_eff_trials is the cross-strategy multiple-testing count. A missing value
     # fails closed: an absent power figure is not evidence of power.
     n_eff = row.get("N_eff_trials")
-    if n_eff is None or n_eff < N_EFF_FLOOR:
+    if n_eff is None or n_eff < N_EFF_FLOOR:  # an unknown N_eff fails closed, never passes
         return "UNDER-POWERED"
     # clustered t must be at least 2 for PROVEN_T2
     t_clustered = row.get("t_clustered")
     if t_clustered is None or t_clustered < 2:
         return "UNDER-POWERED"
-    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR             and row.get("PBO") is not None and row["PBO"] <= PBO_BAR             and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
-        # Also check the luck ceiling: DSR must exceed the luck threshold
-        luck = row.get("luck_percentile")
-        if luck is not None and luck >= 0.95:
-            return "NOT_PROVEN"  # exceeded luck ceiling
-        return "PROVEN_T2"
-    return "NOT_PROVEN"
+    if n < _n_floor(row.get("asset_class")):
+        return "UNDER-POWERED"
+    ci2 = row.get("CI95_2x")
+    if not ((row.get("PF_2x") or 0) > 1.0
+            and ci2 and ci2[0] > 0                    # 2x-cost CI-LB > 0, never 1x
+            and (row.get("DSR") or 0) >= DSR_BAR
+            and row.get("PBO") is not None and row["PBO"] <= PBO_BAR
+            and row.get("split_half")
+            and row["split_half"][0] > 0 and row["split_half"][1] > 0):
+        return "NOT_PROVEN"
+    # DSR's T must be independent observations (entry-month clusters), never
+    # the raw trade count: with T = trades a zero-information rule scores 1.0.
+    if row.get("t_source") != "independent":
+        return "NOT_PROVEN"
+    # Luck ceiling: luck_percentile is the share of simulated zero-skill runs
+    # (best-of-K DSR, SCORING_AND_LUCK.md) the row's DSR beats, so it must be at
+    # least 0.95 - the same direction as "beats the 95th percentile". It was
+    # read inverted (a high value rejected) when it was always None; unmeasured
+    # is a fail here too, not a pass.
+    luck = row.get("luck_percentile")
+    if luck is None or luck < LUCK_BAR:
+        return "NOT_PROVEN"
+    return "PROVEN_T2"
 
 
 def leaderboard(rows, mean_field="expectancy_bps"):

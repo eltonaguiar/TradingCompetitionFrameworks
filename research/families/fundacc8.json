@@ -1,0 +1,136 @@
+{
+  "family_id": "oms1-funding-accel-8",
+  "season": "OMS-1",
+  "hypothesis_id": "funding-accel-short",
+  "trials_declared": 130,
+  "configs": [
+    {
+      "entry_id": "btc-fundacc-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eth-fundacc-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "sol-fundacc-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "dog-fundacc-short",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "shi-fundacc-short",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "pep-fundacc-short",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "wif-fundacc-short",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "bon-fundacc-short",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "funding_acceleration",
+        "op": ">",
+        "value": 0.05
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "family_id": "oms1-ma-cross-trend-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "ma-cross-trend-long",
+  "trials_declared": 162,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-cross",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 5,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eth-cross",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 5,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "sol-cross",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 5,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

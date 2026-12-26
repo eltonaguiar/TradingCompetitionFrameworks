@@ -84,7 +84,7 @@ The full derivation is in `SCORING_AND_LUCK.md`. Per agent, per season:
 1. **Net returns** per pick after class cost (1x and 2x).
 2. **n** = number of resolved picks. Fewer than 30 resolved picks: no WR/PF is read (INSUFFICIENT_N).
 3. **Clustered t**: one-way cluster-robust t by entry month (calendar). Naive t is printed but never gates.
-4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`.
+4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`. `T` is the entry-month cluster count; with fewer than 2 clusters the DSR is unavailable (no raw-trade-count fallback) and the verdict is UNDER-POWERED.
 5. **PBO** by CSCV over splits of the season.
 6. **Split-half**: both halves of the season must be positive.
 7. **Luck ceiling**: compare against the maximum of K simulated zero-skill agents with the same number of entries and the same exposure.
@@ -101,13 +101,18 @@ No blank cells. `NO_DATA` and `NO_TEST` are verdicts, not blanks.
 
 | Verdict | Condition |
 |---|---|
-| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 AND split-half both positive AND beats luck ceiling 95th percentile AND concentration caps met |
+| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 AND split-half both positive AND DSR's T from entry-month clusters (never the trade count) AND luck percentile >= 0.95 (measured; an unmeasured percentile fails) AND concentration caps met |
 | NOT_PROVEN | everything measurable, gate not cleared |
 | UNDER-POWERED | n below the bar or n_eff below 25 |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
 | KILLED | negative expectancy at 2x cost with CI entirely below zero |
 
 Only PROVEN_T2 promotes. Nothing promotes from a backtest; forward marks only.
+
+Every PROVEN_T2 clause fails closed: a row that does not carry the figure (no
+2x-cost range, no luck percentile, a DSR taken from the trade count) does not
+promote. A slow class is one of `harness/scoring.py`'s `SLOW_CLASSES`; any other
+class takes the full 100-pick floor.
 
 ## 10. Immutability
 

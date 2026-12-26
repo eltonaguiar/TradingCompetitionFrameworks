@@ -76,7 +76,7 @@ def t_clustered(values, timestamps, min_clusters=MIN_CLUSTERS):
 
 
 def effective_trials(n_trials, avg_pairwise_corr):
-    """A10 calibration: N_eff = N / (1 + (N-1) * max(0, rho_bar)).
+    """A10 calibration: N_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1].
 
     This is ``N_eff_trials`` - the effective number of independent hypotheses
     for a multiple-testing correction (DSR/PBO) - and it is CROSS-strategy:
@@ -84,10 +84,19 @@ def effective_trials(n_trials, avg_pairwise_corr):
     average pairwise correlation BETWEEN their return series. It is not an
     effective sample size of one strategy's observations; use
     ``effective_observations`` for that (discussion #278, finding 3).
+
+    A negative rho_bar is outside the calibration's domain: the formula would
+    return more effective trials than were declared, and clamping rho to 0
+    returns exactly N - which let an ``N_eff >= 25`` gate pass vacuously on a
+    measured rho of -0.17. Neither is a calibrated figure, so this returns None
+    and the caller must report the gate as not satisfiable.
     """
     if n_trials <= 1:
         return float(max(1, n_trials))
-    rho = max(0.0, min(1.0, float(avg_pairwise_corr)))
+    rho = float(avg_pairwise_corr)
+    if math.isnan(rho) or rho < 0.0:
+        return None
+    rho = min(1.0, rho)
     return float(n_trials) / (1.0 + (n_trials - 1.0) * rho)
 
 
@@ -159,8 +168,9 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
     clusters). Overlapping trades are not independent draws, so using the trade
     count as T lets a zero-information scalp rule score DSR 1.0 (measured
     feedback: RSI>1 on ETHUSDT gave DSR 0.97 at 50 trades, 1.00 at 490). When
-    omitted it falls back to len(returns) but sets "t_source": "trade_count",
-    which callers must treat as unsafe for gating.
+    it is missing or below 2 there is no independent count to deflate with, so
+    the DSR is unavailable (None) and "t_source" is "unavailable": the raw
+    trade count is never substituted, because it certifies luck as skill.
 
     Enforces the invariant DSR <= PSR (sr0 >= 0) as an assertion (STAT-02), and
     returns a dict with the persisted inputs the feedback requires:
@@ -168,12 +178,12 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
      "t_used", "t_source"}.
     """
     n = len(returns)
-    t_used = int(t_independent) if t_independent else n
+    t_used = int(t_independent) if t_independent is not None and t_independent >= 2 else None
     out = {"dsr": None, "psr": None, "sr_hat": None, "sr0": None,
            "var_sr": None, "n_trials": n_trials, "skew": None, "kurt": None, "n": n,
            "t_used": t_used,
-           "t_source": "independent" if t_independent else "trade_count"}
-    if n < 3 or t_used < 3:
+           "t_source": "independent" if t_used is not None else "unavailable"}
+    if n < 3 or t_used is None or t_used < 3:
         return out
     sd = stdev(returns)
     if sd <= 0:
