@@ -394,6 +394,10 @@ def test_luck_percentile_fails_closed_without_enough_data():
     assert stats.luck_percentile(bars, 2, 0.5) is None
     assert stats.luck_percentile([], 20, 0.5) is None
     assert stats.luck_distribution(bars[:10], 20) is None
+    # an explicit signed pool follows the same guard
+    assert stats.luck_percentile(None, 20, 0.5, signed_pool=[0.01] * 10) is None
+    assert stats.luck_percentile(None, 20, 0.5, signed_pool=[]) is None
+    assert stats.luck_percentile(None, 2, 0.5, signed_pool=[0.01] * 100) is None
 
 
 def _random_walk_bars(n=400, seed=7):
@@ -846,10 +850,40 @@ def test_score_agent_measures_luck_percentile_from_the_bars():
     assert row["verdict"] != "PROVEN_T2"
 
 
-def test_score_agent_leaves_luck_none_without_usable_returns():
-    """Fail closed: no bar returns -> no percentile -> the gate cannot pass."""
-    bars = {"BTC-USD": [{k: v for k, v in b.items() if k != "ret"} for b in _bars(n=400)]}
+def test_score_agent_leaves_luck_none_without_usable_returns(monkeypatch):
+    """Fail closed: no exit-replay pool -> no percentile -> the gate cannot pass."""
+    bars = {"BTC-USD": _bars(n=400)}
     entries = [_entry(entry_id="e-%d" % k) for k in range(40)]
+    monkeypatch.setattr(engine, "exit_outcomes", lambda *a, **k: [])
     row = scoring.score_agent("test/agent", entries, bars, lambda e: 0)
     assert row["luck_percentile"] is None
     assert any("luck" in b for b in (scoring.t2_blockers(row) or []))
+
+
+def test_exit_outcomes_matches_replay_gross_returns():
+    """The luck-null pool is the replay's own exit mechanics, both sides."""
+    bars = _bars(n=200)
+    e = _entry()
+    trades = engine.replay(e, bars, start_bar=0, cost_bps=0.0)
+    pool = engine.exit_outcomes(bars, e["exit_rule"])
+    assert trades and pool
+    assert len(pool) == 2 * (len(bars) - 16)  # one value per (bar, side)
+    for t in trades:
+        assert any(abs(t["gross_pct"] / 100.0 - x) < 1e-12 for x in pool)
+
+
+def test_luck_null_replays_the_rows_own_exit_rule(monkeypatch):
+    """The null draws from the row's exit geometry, not one-bar returns."""
+    monkeypatch.setattr(scoring, "LUCK_K_RUNS", 500)
+    bars = {"BTC-USD": _bars(n=200)}
+    e_wide = _entry(exit_rule={"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 8})
+    e_one = _entry(exit_rule={"tp_atr": 3.0, "sl_atr": 1.5, "time_stop_bars": 1})
+    t_wide = scoring.replay_agent([e_wide], bars, lambda e: 0)
+    t_one = scoring.replay_agent([e_one], bars, lambda e: 0)
+    pool_wide = scoring._luck_exit_pool(t_wide, bars, [e_wide])
+    pool_one = scoring._luck_exit_pool(t_one, bars, [e_one])
+    assert pool_wide and pool_one and pool_wide != pool_one
+    p_wide = scoring._luck_percentile(0.9, t_wide, bars, entries=[e_wide])
+    p_one = scoring._luck_percentile(0.9, t_one, bars, entries=[e_one])
+    assert p_wide is not None and p_one is not None
+    assert p_wide != p_one

@@ -56,20 +56,27 @@ For each season:
 This specifically answers "what if their trades happened to win over a time period": a lucky run is capped by what luck alone produces, season by season.
 
 In the harness (`harness/stats.py::luck_distribution`, `luck_percentile`), each
-zero-skill agent draws `n_entries` one-bar returns with replacement from the
-season's per-bar `ret` pool, random side, and pays the cost per pick; its DSR is
-the undeflated `Phi(SR * sqrt(n_entries - 1))` because it is the null, not a
-candidate. `score_agent` computes `luck_percentile` in `_trade_stats` with
-`LUCK_K_RUNS = 10000`, `LUCK_SEED = 42`, `LUCK_NAGENTS = 1` (the row's own search
-is charged through `N_eff_trials`), `n_entries = n` and 2x the mean class cost of
-record of the row's trades, pooled over the symbols the row traded. The stored
-value is the share of zero-skill runs whose best DSR is below the row's DSR
-(0..1), so `observed == luck_ceiling(...)` reads ~0.95 and the gate is
+zero-skill agent makes `n_entries` random-side picks with replacement and pays
+the cost per pick; its DSR is the undeflated `Phi(SR * sqrt(n_entries - 1))`
+because it is the null, not a candidate. `score_agent` computes
+`luck_percentile` in `_trade_stats` with `LUCK_K_RUNS = 10000`,
+`LUCK_SEED = 42`, `LUCK_NAGENTS = 1` (the row's own search is charged through
+`N_eff_trials`), `n_entries = n` and 2x the mean class cost of record of the
+row's trades. The pick pool is the row's own exit geometry
+(`engine.exit_outcomes`): for each symbol the row traded and each `exit_rule` of
+the row's entries that produced trades, a market entry at the next bar's open,
+either side, held under that rule's TP/SL (ATR or %) and time stop, with the
+same mechanics as `replay()` (stop-first in one bar, a gap through the stop
+fills at the open, the time stop waits for a trusted close). The null therefore
+measures the chance of `n` random-side entries held under the same exit rule
+beating the row, not one-bar random picks. The stored value is the share of
+zero-skill runs whose best DSR is below the row's DSR (0..1), so
+`observed == luck_ceiling(...)` reads ~0.95 and the gate is
 `luck_percentile >= LUCK_BAR (0.95)`. It is None - and the gate fails closed -
-when the pool has fewer than 30 returns, `n < 3`, or the row has no DSR. The
-null is a per-row, one-bar, random-side draw; it does not replay the row's own
-bracket exits or hold lengths, so it measures the chance of `n` random picks
-beating the row, not the chance of the exact same exit rule beating it.
+when the pool has fewer than 30 pick outcomes, `n < 3`, or the row has no DSR.
+(Changed 2026-12-26, discussion #278: the null previously drew from the
+season's per-bar `ret` pool as one-bar holds; that pool remains the default of
+`stats.luck_distribution` for callers without an exit rule.)
 
 ## Verdict vocabulary
 

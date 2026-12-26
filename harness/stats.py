@@ -404,17 +404,17 @@ LUCK_MIN_BARS = 30
 LUCK_MIN_ENTRIES = 3
 
 
-def _zero_skill_best_distribution(rets, n_entries, n_agents, k_runs, seed, cost_bps):
+def _zero_skill_best_distribution(signed, n_entries, n_agents, k_runs, seed, cost_bps):
     """Sorted best-of-``n_agents`` zero-skill DSR per run (one item per run).
 
-    ``rets`` is a tuple of per-bar returns (fraction). Each zero-skill agent
-    makes ``n_entries`` random-side one-bar picks drawn with replacement from
-    ``rets`` and pays ``cost_bps`` per pick; its DSR is the undeflated
+    ``signed`` is a tuple of per-pick returns (fraction, already both sides:
+    every value is a random-side outward return of one pick). Each zero-skill
+    agent makes ``n_entries`` picks drawn with replacement from ``signed`` and
+    pays ``cost_bps`` per pick; its DSR is the undeflated
     ``Phi(SR * sqrt(n_entries - 1))`` because this is the null, not a
     candidate. Memoised: the distribution depends only on its arguments.
     """
     rng = random.Random(seed)
-    signed = list(rets) + [-r for r in rets]
     choices = rng.choices
     cdf = NORM.cdf
     sqrt_n1 = math.sqrt(n_entries - 1.0)
@@ -445,20 +445,27 @@ _LUCK_DIST_CACHE = functools.lru_cache(maxsize=256)(_zero_skill_best_distributio
 
 
 def luck_distribution(bars, n_entries, n_agents=1, k_runs=10000, seed=42,
-                       cost_bps=0.0):
+                       cost_bps=0.0, signed_pool=None):
     """Sorted best-of-``n_agents`` zero-skill DSR for each of ``k_runs`` runs.
 
     ``bars`` is a list of dicts carrying a per-bar return ``ret`` (fraction).
     Each zero-skill agent makes ``n_entries`` random-side one-bar picks from
-    that return pool and pays ``cost_bps`` per pick. None when the pool has
-    fewer than 30 returns or ``n_entries`` is below 3 - the same guard as
+    that return pool and pays ``cost_bps`` per pick. ``signed_pool`` replaces
+    the one-bar pool with an explicit list of already-signed per-pick returns
+    (fraction), e.g. the random-side entries of ``engine.exit_outcomes`` held
+    under the row's own exit rule; ``bars`` is then ignored. None when the pool
+    has fewer than 30 returns or ``n_entries`` is below 3 - the same guard as
     :func:`luck_ceiling`. Cached because the result depends only on its
     arguments.
     """
-    rets = tuple(b.get("ret") for b in bars if b.get("ret") is not None)
-    if len(rets) < LUCK_MIN_BARS or n_entries < LUCK_MIN_ENTRIES:
+    if signed_pool is not None:
+        signed = tuple(signed_pool)
+    else:
+        rets = tuple(b.get("ret") for b in (bars or []) if b.get("ret") is not None)
+        signed = rets + tuple(-r for r in rets)
+    if len(signed) < LUCK_MIN_BARS or n_entries < LUCK_MIN_ENTRIES:
         return None
-    return _LUCK_DIST_CACHE(rets, int(n_entries), int(n_agents), int(k_runs),
+    return _LUCK_DIST_CACHE(signed, int(n_entries), int(n_agents), int(k_runs),
                              int(seed), float(cost_bps))
 
 
@@ -475,8 +482,9 @@ def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0)
     return dist[int(0.95 * (len(dist) - 1))]
 
 
-def luck_percentile(bars, n_entries, observed_dsr=None, n_agents=1,
-                      k_runs=10000, seed=42, cost_bps=0.0, dsr=None):
+def luck_percentile(bars=None, n_entries=None, observed_dsr=None, n_agents=1,
+                      k_runs=10000, seed=42, cost_bps=0.0, dsr=None,
+                      signed_pool=None):
     """Share of zero-skill best-of runs whose best DSR is below ``observed_dsr``.
 
     A number in [0, 1]: the percentile of ``observed_dsr`` in the same
@@ -487,6 +495,9 @@ def luck_percentile(bars, n_entries, observed_dsr=None, n_agents=1,
     (same guard as :func:`luck_ceiling`) or the observed DSR is None - the
     gate treats None as a failure, never a pass.
 
+    ``signed_pool`` replaces the one-bar pool with explicit already-signed
+    per-pick returns (see :func:`luck_distribution`); ``bars`` is then ignored.
+
     ``dsr`` is accepted as a keyword alias for ``observed_dsr`` so callers
     using the earlier signature keep working.
     """
@@ -494,7 +505,8 @@ def luck_percentile(bars, n_entries, observed_dsr=None, n_agents=1,
         observed_dsr = dsr
     if observed_dsr is None:
         return None
-    dist = luck_distribution(bars, n_entries, n_agents, k_runs, seed, cost_bps)
+    dist = luck_distribution(bars, n_entries, n_agents, k_runs, seed, cost_bps,
+                             signed_pool=signed_pool)
     if dist is None:
         return None
     return bisect_left(dist, observed_dsr) / len(dist)
