@@ -515,7 +515,7 @@ function gatesFailed(r) {
   if (!ci2) out.push("no 95% range at 2x cost");
   else if (!(ci2[0] > 0)) out.push(`95% range at 2x cost reaches ${ci2[0]} bps (must stay above 0)`);
   if (!((r.DSR ?? 0) >= GATES.dsrBar)) out.push(`DSR ${r.DSR == null ? "unavailable" : r.DSR.toFixed(2)} < ${GATES.dsrBar} (edge vs luck, charged for N=${r.N ?? "?"} trials)`);
-  if (r.PBO == null) out.push(`PBO unavailable (needs >= ${GATES.pboVariants} entry variants and >= 8 periods)`);
+  if (r.PBO == null) out.push(`PBO unavailable (needs >= 2 entry variants and >= 8 periods)`);
   else if (r.PBO > (r.PBO_variants != null && r.PBO_variants < GATES.pboVariants ? 0 : GATES.pboBar))
     out.push(`PBO ${r.PBO.toFixed(2)} > ${r.PBO_variants != null && r.PBO_variants < GATES.pboVariants ? 0 : GATES.pboBar} (in-sample best does not hold out of sample; below ${GATES.pboVariants} variants only 0 counts)`);
   if (r.split_half && !(r.split_half[0] > 0 && r.split_half[1] > 0)) out.push(`split-half ${r.split_half[0]} / ${r.split_half[1]} is not positive in both halves`);
