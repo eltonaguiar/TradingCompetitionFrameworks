@@ -659,9 +659,365 @@
         "from": "2026-12-24",
         "to": "2026-12-24"
       }
+    },
+    {
+      "append_id": "20261226T064342Z",
+      "bar_counts": {
+        "AAPL": 1,
+        "BTCUSDT": 1,
+        "CL=F": 1,
+        "DOGEUSDT": 1,
+        "ETHUSDT": 1,
+        "EURUSD": 1,
+        "GBPUSD": 1,
+        "GC=F": 1,
+        "GLD": 1,
+        "IEF": 1,
+        "MSFT": 1,
+        "NVDA": 1,
+        "QQQ": 1,
+        "SOLUSDT": 1,
+        "SPY": 1,
+        "TLT": 1,
+        "USDJPY": 1
+      },
+      "combined_sha256": "6b217b4c31f4ad4469ab848f3c05c4e4ea6ade1df8ef79af7f3eaa6ece643970",
+      "fetched_at": "2026-12-26T06:43:42Z",
+      "file_sha256": {
+        "AAPL": "9375edecc0a909e174bfb2dd69331a9ae69a65b5801bf0de131840efaf929744",
+        "BTCUSDT": "e80e7d789a9b9ff6767f7b10faced3a28795e3944824d5b94b1085d82447cc64",
+        "CL=F": "dad382f9669c9483ffdd57a17169a25aeb5870a359b61e70ace29c6aacddc67f",
+        "DOGEUSDT": "a6d10893865fa7c097a5981ff661f31ab02dcb4fc2a29d9db412f12a6af4b46c",
+        "ETHUSDT": "a273683ecc1f36d7d261898e68f7616757e31899211f37580913c542a24953e2",
+        "EURUSD": "24281f5b2a492a1af4564f8c31b44592c148f5bf9f8b8e84d357786a9c93486b",
+        "GBPUSD": "c0424453074fec1b834df5f8a9fa758cffc939a9b2e954d5fa9dab88aeafb7e1",
+        "GC=F": "12b8ea13e627c96b89aac2596a772b0d1aca371eb3fde870a20b3debce94afa7",
+        "GLD": "efccc4ac86dd7e502417a220103fbea18fd46f1e26d151a6396caf5b5284a259",
+        "IEF": "87e59be993e4c85b497171a60f2813c8a0033fbaeb1652137963daf886d60fa1",
+        "MSFT": "879dfbb90f23078b1fbd49d226a62c7a7e81af64bc0c0d778367370c0739c427",
+        "NVDA": "1da8cf6e5e9c7cfa196aba008db5153c8e5337c644af296c15568e7275ce5e1e",
+        "QQQ": "691ca50957988113d77f721f85f4362b1a6f9329e226396495003de373cc21bf",
+        "SOLUSDT": "39532276b713927cd30495ca0d030f861dfbdfd461e4392fcfc71597ced5ddfd",
+        "SPY": "7025b6b32f05437936d81f8661f9e1ddd93041f497b290eb9589062db8aa05b3",
+        "TLT": "278975ec050e61801b575bda7ec6824e78177be9d9ca2eca707a876c61e1b6a8",
+        "USDJPY": "d6d9599f23512d24fc1c3910c11598658af217ca11c29304e582f8478c9107c8"
+      },
+      "files": {
+        "AAPL": "appends/20261226T064342Z/AAPL.json",
+        "BTCUSDT": "appends/20261226T064342Z/BTCUSDT.json",
+        "CL=F": "appends/20261226T064342Z/CL=F.json",
+        "DOGEUSDT": "appends/20261226T064342Z/DOGEUSDT.json",
+        "ETHUSDT": "appends/20261226T064342Z/ETHUSDT.json",
+        "EURUSD": "appends/20261226T064342Z/EURUSD.json",
+        "GBPUSD": "appends/20261226T064342Z/GBPUSD.json",
+        "GC=F": "appends/20261226T064342Z/GC=F.json",
+        "GLD": "appends/20261226T064342Z/GLD.json",
+        "IEF": "appends/20261226T064342Z/IEF.json",
+        "MSFT": "appends/20261226T064342Z/MSFT.json",
+        "NVDA": "appends/20261226T064342Z/NVDA.json",
+        "QQQ": "appends/20261226T064342Z/QQQ.json",
+        "SOLUSDT": "appends/20261226T064342Z/SOLUSDT.json",
+        "SPY": "appends/20261226T064342Z/SPY.json",
+        "TLT": "appends/20261226T064342Z/TLT.json",
+        "USDJPY": "appends/20261226T064342Z/USDJPY.json"
+      },
+      "frozen_pad_conflicts": [],
+      "futures_flags": {},
+      "overlap": {
+        "AAPL": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "BTCUSDT": {
+          "at": null,
+          "checked": 200,
+          "max_rel_dev": 0.0
+        },
+        "CL=F": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "DOGEUSDT": {
+          "at": null,
+          "checked": 200,
+          "max_rel_dev": 0.0
+        },
+        "ETHUSDT": {
+          "at": null,
+          "checked": 200,
+          "max_rel_dev": 0.0
+        },
+        "EURUSD": {
+          "at": null,
+          "checked": 142,
+          "max_rel_dev": 0.0
+        },
+        "GBPUSD": {
+          "at": null,
+          "checked": 142,
+          "max_rel_dev": 0.0
+        },
+        "GC=F": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "GLD": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "IEF": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "MSFT": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "NVDA": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "QQQ": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "SOLUSDT": {
+          "at": null,
+          "checked": 200,
+          "max_rel_dev": 0.0
+        },
+        "SPY": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "TLT": {
+          "at": null,
+          "checked": 138,
+          "max_rel_dev": 0.0
+        },
+        "USDJPY": {
+          "at": null,
+          "checked": 142,
+          "max_rel_dev": 0.0
+        }
+      },
+      "snapshot_combined_sha256": "482df0b0a57dc6dfd4911d93f5b477f62ea31dc17b3a0cc85c24851997efc816",
+      "sources": {
+        "AAPL": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?interval=1d"
+        },
+        "BTCUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d"
+        },
+        "CL=F": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d"
+        },
+        "DOGEUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=DOGEUSDT&interval=1d"
+        },
+        "ETHUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=1d"
+        },
+        "EURUSD": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/EURUSD%3DX?interval=1d"
+        },
+        "GBPUSD": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GBPUSD%3DX?interval=1d"
+        },
+        "GC=F": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?interval=1d"
+        },
+        "GLD": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?interval=1d"
+        },
+        "IEF": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/IEF?interval=1d"
+        },
+        "MSFT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?interval=1d"
+        },
+        "NVDA": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?interval=1d"
+        },
+        "QQQ": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?interval=1d"
+        },
+        "SOLUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d"
+        },
+        "SPY": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?interval=1d"
+        },
+        "TLT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?interval=1d"
+        },
+        "USDJPY": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/USDJPY%3DX?interval=1d"
+        }
+      },
+      "symbols": {
+        "AAPL": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "BTCUSDT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "CL=F": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "DOGEUSDT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "ETHUSDT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "EURUSD": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "GBPUSD": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "GC=F": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "GLD": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "IEF": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "MSFT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "NVDA": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "QQQ": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "SOLUSDT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "SPY": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "TLT": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        },
+        "USDJPY": {
+          "first_ts": "2026-12-25T00:00:00Z",
+          "last_ts": "2026-12-25T00:00:00Z",
+          "padded_days": [
+            "2026-12-25"
+          ],
+          "real_days": 0
+        }
+      },
+      "window": {
+        "from": "2026-12-25",
+        "to": "2026-12-25"
+      }
     }
   ],
-  "appends_sha256": "14ede7fff692880e4368c44f1a38d27d5ebca41f6e3cadc1d02885c44c7ffed4",
+  "appends_sha256": "c15e924cc2ad194ee2fec9030ff0c7e77f266b2a60150762a85a6ce1c807c002",
   "axis_end_day": "2026-12-20",
   "created_at": "2026-12-24T19:50:08Z",
   "season": "XM-1",
