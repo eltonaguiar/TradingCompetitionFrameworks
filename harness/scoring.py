@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from collections import Counter, defaultdict
 
-from . import engine, portfolio, stats
+from . import engine, portfolio, power, stats
 
 CLASS_COST_BP = {
     "BOND": 1.21, "COMMODITY": 6.32, "ETF": 6.71, "FOREX": 7.533,
@@ -26,7 +26,25 @@ MIN_RESOLVED = 30
 N_EFF_FLOOR = 25
 DSR_BAR = 0.95
 PBO_BAR = 0.05
+LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
 DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured dispersion
+
+# PBO's variant floor is stats.PBO_MIN_VARIANTS (2): CSCV ranks the IS-best among
+# the OOS variants, which is defined from two variants up, so a 3-4 config family
+# gets a number instead of None (discussion #278, point 3). Below this count the
+# logit grid is coarse -- m variants give 2m-1 distinct ranks -- so a NONZERO PBO
+# there is indistinguishable from a coin flip and only a zero is read as evidence:
+# the gate's bar is PBO_BAR at or above PBO_SOLID_VARIANTS and 0.0 below it.
+PBO_SOLID_VARIANTS = 5
+
+# Minimum net excess over the direction-matched buy-and-hold, in bp per trade.
+# The matched hold is charged the same round-trip cost, so excess is the entry/
+# exit TIMING edge in isolation. One bp is the smallest edge the harness can call
+# economic: every class cost is itself an estimate (FUTURES is a median of
+# published-rate estimates spanning 0.071 to 3.358 bp per contract), and an edge
+# smaller than a basis point is inside that estimate's error -- it is the hold
+# with extra steps, not a timing edge worth promoting.
+ECONOMIC_MIN_EXCESS_BPS = 1.0
 
 # A signal firing on this share of the season's bars or more is a market proxy,
 # not a timing rule: its net is the asset's drift with extra steps, its win rate
@@ -217,6 +235,10 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "baseline_bps": None, "excess_bps": None,
             "t_raw": None, "t_clustered": None, "n_clusters": None,
             "DSR": None, "PBO": None, "split_half": None,
+            "PBO_variants": None, "power_declared": None, "power_mde_bps": None,
+            "power_n_eff": None, "power_shortfall": None,
+            "top_trade_share_of_net": None, "capacity_note": None,
+            "t2_blockers": None,
             "verdict": "INSUFFICIENT_N",
         }
         if n == 0:
@@ -306,6 +328,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "t_raw": None, "t_clustered": None,
         "DSR": None, "PBO": None, "split_half": None,
         "baseline_bps": None, "excess_bps": None,
+        "PBO_variants": None, "power_declared": None, "power_mde_bps": None,
+        "power_n_eff": None, "power_shortfall": None,
+        "top_trade_share_of_net": None, "capacity_note": None,
+        "t2_blockers": None,
         "luck_percentile": None, "verdict": "INSUFFICIENT_N",
         # account-level columns (portfolio sim)
         "allocation": None, "equity_final": None, "max_dd": None,
@@ -417,7 +443,23 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials):
     row["sr0"] = _fmt(d["sr0"])
     row["t_used"] = d["t_used"]
     row["t_source"] = d["t_source"]
+    # The family size the PBO was read over: _verdict needs it to know whether
+    # the PBO is on the coarse small-family grid or the solid one.
+    row["PBO_variants"] = len(entries)
     row["PBO"] = _pbo(entries, trades, bars_by_symbol)
+    # The family's power declaration is the weakest member's (min n_eff, max
+    # MDE): a book of ten entries with one power block is not ten pre-registered
+    # entries, and power.family_power names the ones that carry none.
+    fp = power.family_power(entries)
+    row["power_declared"] = fp["declared"]
+    row["power_mde_bps"] = fp["mde_bps"]
+    row["power_n_eff"] = fp["n_eff"]
+    # Capacity: the same net-concentration reading engine.intake_report flags a
+    # single-entry book with, on the agent's own net. A positive net is required
+    # for a share of it to mean anything.
+    top_net = (max(nets) / sum(nets)) if nets and sum(nets) > 0 else None
+    row["top_trade_share_of_net"] = None if top_net is None else round(top_net, 4)
+    row["capacity_note"] = capacity_note(n, top_net)
     h1, h2 = stats.split_half(nets, stamps)
     row["split_half"] = [round(h1 * 100.0, 3), round(h2 * 100.0, 3)]
     return row
@@ -456,6 +498,12 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             n_eff = stats.effective_trials(max(2, row["N"]), avg_corr)
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
+            # same family reading as the agent row, over this class's entries
+            row["PBO_variants"] = len(cls_entries)
+            fp = power.family_power(cls_entries)
+            row["power_declared"] = fp["declared"]
+            row["power_mde_bps"] = fp["mde_bps"]
+            row["power_n_eff"] = fp["n_eff"]
         row["verdict"] = _verdict(row, len(nets))
         rows[cls] = row
     return rows
@@ -488,9 +536,11 @@ def _pbo(entries, trades, bars_by_symbol):
     timeline, and a cell is that entry's net return resolved on that bar. PBO
     asks whether the in-sample best variant is below median out-of-sample, so
     it needs several variants and several periods (stats.pbo_cscv enforces
-    >= 5 variants and >= 8 periods and returns None below that).
+    >= PBO_MIN_VARIANTS = 2 variants and >= 8 periods and returns None below
+    that). A 3-4 config family therefore gets a number, on a coarse grid whose
+    steepness _verdict accounts for (PBO_SOLID_VARIANTS).
     """
-    if len(entries) < 5 or not trades:
+    if len(entries) < stats.PBO_MIN_VARIANTS or not trades:
         return None
     ids = [e["entry_id"] for e in entries]
     pos = {eid: k for k, eid in enumerate(ids)}
@@ -504,6 +554,116 @@ def _pbo(entries, trades, bars_by_symbol):
             matrix[k][j] += t["net_pct"]
     res = stats.pbo_cscv(matrix)
     return None if res is None else _fmt(res["pbo"])
+
+
+def capacity_note(n, top_share_of_net):
+    """One line stating what an edge is measured at, for a book of ``n`` trades.
+
+    ``top_share_of_net`` is the largest single trade's share of the net result.
+    A positive net is a prerequisite: on a losing book the "best" trade is a
+    loss and the share says nothing, so the note says the reading is undefined
+    rather than quoting 0. The cap is engine.TOP_TRADE_LIMIT, the same half of
+    the result engine.intake_report flags per entry - one threshold for one
+    question, not a second number to keep in sync.
+    """
+    if top_share_of_net is None:
+        return "no capacity reading: net is not positive, so a share of it is undefined"
+    if n < engine.MIN_TRADES_FOR_CONCENTRATION:
+        return ("no capacity reading below %d trades: a share cannot be diluted yet"
+                % engine.MIN_TRADES_FOR_CONCENTRATION)
+    pct = 100.0 * top_share_of_net
+    if top_share_of_net > engine.TOP_TRADE_LIMIT:
+        return ("CAPACITY CAPPED: one trade is %.0f%% of net (cap %.0f%%); "
+                "the edge rests on one print, so it is shown for size only"
+                % (pct, 100.0 * engine.TOP_TRADE_LIMIT))
+    return ("largest trade is %.0f%% of net (cap %.0f%%); per unit notional, "
+            "the cost of record is not a fill study" % (pct, 100.0 * engine.TOP_TRADE_LIMIT))
+
+
+def power_shortfall(row):
+    """Why the delivered season cannot decide the pre-registered effect, or None.
+
+    Two ways, both only when the family declared a power block (a family that
+    declared none is NOT_PROVEN on pre-registration, not UNDER-POWERED):
+    fewer entry-month clusters than the block expected, or a 2x-stressed edge
+    smaller than the MDE it said it could detect. Either means the season
+    produced less independent evidence than the design assumed, which is the
+    UNDER-POWERED case the verdict vocabulary already names.
+    """
+    if not row.get("power_declared"):
+        return None
+    exp = row.get("expectancy_bps_2x")
+    mde = row.get("power_mde_bps")
+    if mde is not None and exp is not None and 0 < exp < mde:
+        return ("2x edge %.2f bp is below the pre-registered MDE %.2f bp: the "
+                "sample cannot tell it from zero" % (exp, mde))
+    want = row.get("power_n_eff")
+    got = row.get("n_clusters")
+    if want is not None and got is not None and got < want:
+        return ("delivered %d entry-month clusters, pre-registered %d"
+                % (got, want))
+    return None
+
+
+def t2_blockers(row):
+    """Every gate a row misses for PROVEN_T2, one short reason each; [] = none.
+
+    _verdict returns PROVEN_T2 exactly when this is empty, so the list is the
+    verdict's explanation and the dashboard's "still short of" line at once.
+    The PBO bar depends on the family size: at or above PBO_SOLID_VARIANTS the
+    logit grid is fine enough that PBO_BAR is read literally, below it the grid
+    is coarse (m variants give 2m-1 ranks) and only a zero PBO is evidence.
+    """
+    b = []
+    pbo = row.get("PBO")
+    variants = row.get("PBO_variants") or 0
+    pbo_bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
+    if pbo is None:
+        b.append("PBO unavailable (%d variants)" % variants)
+    elif pbo > pbo_bar:
+        b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))
+    if (row.get("PF_2x") or 0) <= 1.0:
+        b.append("2x profit factor %s <= 1" % row.get("PF_2x"))
+    ci = row.get("CI95")
+    if not ci or ci[0] <= 0:
+        b.append("1x CI95 lower bound %s <= 0" % (ci[0] if ci else None))
+    ci2 = row.get("CI95_2x")
+    if not ci2 or ci2[0] <= 0:
+        b.append("2x CI95 lower bound %s <= 0" % (ci2[0] if ci2 else None))
+    if (row.get("DSR") or 0) < DSR_BAR:
+        b.append("DSR %s < %.2f" % (row.get("DSR"), DSR_BAR))
+    sh = row.get("split_half")
+    if not sh or not (sh[0] > 0 and sh[1] > 0):
+        b.append("split-half %s not positive in both halves" % (sh,))
+    # DSR's T must be independent observations (entry-month clusters), never
+    # the raw trade count: with T = trades a zero-information rule scores 1.0.
+    if row.get("t_source") != "independent":
+        b.append("DSR T source %s is not independent observations"
+                 % row.get("t_source"))
+    # Luck ceiling: luck_percentile is the share of simulated zero-skill runs
+    # (best-of-K DSR, SCORING_AND_LUCK.md) the row's DSR beats, so it must be at
+    # least LUCK_BAR - the same direction as "beats the 95th percentile". It was
+    # read inverted (a high value rejected) when it was always None; unmeasured
+    # is a fail here too, not a pass.
+    luck = row.get("luck_percentile")
+    if luck is None:
+        b.append("luck percentile not measured")
+    elif luck < LUCK_BAR:
+        b.append("luck percentile %.2f < %.2f" % (luck, LUCK_BAR))
+    if not row.get("power_declared"):
+        b.append("no pre_registration.power block on every entry (MDE, power, alpha)")
+    excess = row.get("excess_bps")
+    if excess is None:
+        b.append("no buy-and-hold baseline to measure excess against")
+    elif excess <= ECONOMIC_MIN_EXCESS_BPS:
+        b.append("excess %.2f bp <= the %.1f bp economic floor"
+                 % (excess, ECONOMIC_MIN_EXCESS_BPS))
+    top = row.get("top_trade_share_of_net")
+    if row.get("n", 0) >= engine.MIN_TRADES_FOR_CONCENTRATION \
+            and top is not None and top > engine.TOP_TRADE_LIMIT:
+        b.append("one trade is %.0f%% of net (cap %.0f%%)"
+                 % (100.0 * top, 100.0 * engine.TOP_TRADE_LIMIT))
+    return b
 
 
 def _verdict(row, n):
@@ -522,13 +682,13 @@ def _verdict(row, n):
     t_clustered = row.get("t_clustered")
     if t_clustered is None or t_clustered < 2:
         return "UNDER-POWERED"
-    if (row.get("PF_2x") or 0) > 1.0 and ci and ci[0] > 0 and (row.get("DSR") or 0) >= DSR_BAR             and row.get("PBO") is not None and row["PBO"] <= PBO_BAR             and row.get("split_half") and row["split_half"][0] > 0 and row["split_half"][1] > 0:
-        # Also check the luck ceiling: DSR must exceed the luck threshold
-        luck = row.get("luck_percentile")
-        if luck is not None and luck >= 0.95:
-            return "NOT_PROVEN"  # exceeded luck ceiling
-        return "PROVEN_T2"
-    return "NOT_PROVEN"
+    short = power_shortfall(row)
+    row["power_shortfall"] = short
+    if short:
+        return "UNDER-POWERED"
+    blockers = t2_blockers(row)
+    row["t2_blockers"] = blockers
+    return "PROVEN_T2" if not blockers else "NOT_PROVEN"
 
 
 def leaderboard(rows, mean_field="expectancy_bps"):

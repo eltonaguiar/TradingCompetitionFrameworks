@@ -139,6 +139,12 @@ def deflated_sharpe(returns, n_trials, sr_pool_std, t_independent=None, assert_l
 
 
 # ------------------------------------------------------------------------ PBO
+# Two variants are the floor at which a CSCV rank is defined: the IS-best is
+# either above or below the other OOS, so PBO is the share of complements where
+# it comes out below. A one-variant matrix has no rank to take.
+PBO_MIN_VARIANTS = 2
+
+
 def _rank_logit(r, m):
     """Logit of rank r among m items, with ranks in [1, m]."""
     p = r / (m + 1.0)
@@ -183,11 +189,24 @@ def pbo_cscv(perf_matrix, s_blocks=16, max_combos=None, seed=42):
     zerou/fut-lab 0.5105 -> 0.5912).
 
     Returns dict: {"pbo", "prob_loss", "S", "combos", "sampled"} or None when the
-    matrix is too small (needs >= 5 variants and >= 4 periods per the feedback).
+    matrix cannot carry the statistic: fewer than 4 periods (S must be even and
+    >= 4) or fewer than 2 variants (a rank among one item is always median).
+
+    The variant floor is ``PBO_MIN_VARIANTS`` = 2, not 5. CSCV ranks the IS-best
+    variant among the OOS ones, and that rank is well defined from two variants
+    up, so a 3-4 configuration family -- which a single agent's book usually is
+    -- gets a number instead of None. What shrinks with the family is the
+    resolution, not the definition: with m variants the logit is
+    log(r/(m+1)/(1-r/(m+1))), so m=2 has 3 distinct values, m=3 has 5, m=4 has 7,
+    and PBO is reported in steps of 1/combos over that grid. Small families are
+    noisy, not undefined, and the companion evidence is the combos count
+    (``combos``) that produced the number. Below 5 variants a caller that gates
+    on PBO should treat it as weak: see scoring's
+    ``PBO_MIN_VARIANTS_FOR_GATE``.
     """
     n_var = len(perf_matrix) if perf_matrix else 0
     n_per = len(perf_matrix[0]) if n_var else 0
-    if n_var < 5 or n_per < 8:
+    if n_var < PBO_MIN_VARIANTS or n_per < 8:
         return None
     s = min(s_blocks, n_per)
     if s % 2:
