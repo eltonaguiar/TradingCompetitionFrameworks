@@ -151,3 +151,52 @@ Definitions at `d3b8181a`, ledger `ledger-2026-12-26-batch4.json` anchored at `f
 | rsi2-20-long-ts5 (crypto) | 65 | +19.6 | [-111, +150] | 0.371 | - |
 
 **0 of 8 is T2. Running total: 0 of 32 families.** `breakout20-short` is KILLED (-327 bp, interval entirely below zero) and joins the negative-results registry. Both `gap` families resolved zero trades on the snapshot, so the `gap` signal is effectively dead in OMS-1 while `gap_reclaim` does fire - worth knowing before anyone pre-registers a gap family again.
+
+## Batch 5 (pre-registered)
+
+Definitions at `a772fe5b`, ledger `ledger-2026-12-26-batch5.json` anchored at `2daa5e7d`. `trials_declared = 258` (226 prior + 32).
+
+| family | n | mean 2x bp | 2x CI | DSR(N) | PBO |
+|---|---|---|---|---|---|
+| barstrength-weak (meme, short) | 0 | - | - | - | - |
+| breakout14-short (meme) | 47 | -301.0 | [-525, -77] | 0.045 | 0.27 |
+| failed-breakout20-high (crypto, short) | 17 | -46.2 | [-221, +128] | 0.296 | - |
+| failed-breakout3-low (meme, long) | 115 | -105.6 | [-269, +58] | 0.180 | 0.81 |
+| gap-reclaim-up (crypto, short) | 0 | - | - | - | - |
+| relvol-spike3-fade (meme, short) | 45 | -294.9 | [-469, -121] | 0.057 | 0.40 |
+| rsi14-30-long (crypto) | 26 | -29.3 | [-290, +231] | 0.383 | - |
+| sma-cross-10-50-long (crypto) | 2 | +522.5 | [+354, +691] | - | - |
+
+**0 of 8 is T2. Running total: 0 of 40 families.** `breakout14-short` and `relvol-spike3-fade` are KILLED and join the negative-results registry. The SMA 10/50 family is the extreme power trap: a 2x interval of [+354, +691] bp on **two trades**, with no DSR at G < 2 - a positive interval that narrow can only be noise at that n and must not be filed.
+
+## Still under-powered
+
+Families with resolved trades whose 80%-power MDE at their n exceeds 200 bp - i.e. they could not detect an edge of the size the program is looking for even if it were there:
+
+| family | batch | n | MDE80 bp |
+|---|---|---|---|
+| oms1-failed-breakdown-low-m5 | b2 | 75 | 245 |
+| oms1-gap-reclaim-down-m5 | b2 | 38 | 556 |
+| oms1-ma-cross-trend-c3 | b2 | 11 | 413 |
+| oms1-breakout7-short-c3 | b3 | 34 | 277 |
+| oms1-ema-cross-trend-m5 | b3 | 16 | 768 |
+| oms1-funding-carry-long-m5 | b3 | 109 | 219 |
+| oms1-gap-down-fade-m5 | b3 | 71 | 271 |
+| oms1-relvol-spike-cont-c3 | b3 | 32 | 217 |
+| oms1-breakout20-long-m5 | b4 | 12 | 397 |
+| oms1-breakout20-short-m5 | b4 | 36 | 340 |
+| oms1-carry-strong-short-m5 | b4 | 3 | 664 |
+| oms1-ema-cross-downtrend-c3 | b4 | 7 | 286 |
+| oms1-ma-cross-downtrend-m5 | b4 | 21 | 433 |
+| oms1-breakout14-short-m5 | b5 | 47 | 320 |
+| oms1-failed-breakout20-high-short-c3 | b5 | 17 | 249 |
+| oms1-failed-breakout3-low-long-m5 | b5 | 115 | 233 |
+| oms1-relvol-spike3-fade-m5 | b5 | 45 | 248 |
+| oms1-rsi14-30-long-c3 | b5 | 26 | 372 |
+| oms1-sma-cross-10-50-long-c3 | b5 | 2 | 241 |
+
+Every family in the program is also `UNDER-POWERED` in the harness sense (`N_eff = 3-5 < 25`), which is the `N_eff >= 25` conflict already documented in the protocol - not a per-family defect.
+
+## Next pre-registered definitions (batch 5)
+
+`oms1-rsi14-30-long-c3`, `oms1-failed-breakout20-high-short-c3`, `oms1-failed-breakout3-low-long-m5`, `oms1-gap-reclaim-up-short-c3`, `oms1-relvol-spike3-fade-m5`, `oms1-barstrength-weak-short-m5`, `oms1-sma-cross-10-50-long-c3`, `oms1-breakout14-short-m5`.
