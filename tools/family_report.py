@@ -50,9 +50,10 @@ Reading the output:
     below zero (scoring._verdict at the family level).
   - PBO is CSCV over a config x calendar-month balanced panel (needs >= 5
     configs and >= 8 months, otherwise it is None and T2 is unreachable).
-  - The luck ceiling is a PSR ceiling (no deflation), so it is compared with
-    PSR, not DSR. The harness's own luck gate is inert today (luck_percentile
-    is never populated), so do not treat "beats luck ceiling" as enforced.
+  - The luck ceiling here is a PSR ceiling (no deflation), so it is compared with
+    PSR, not DSR. The harness's own luck gate now populates `luck_percentile`
+    as the DSR percentile against the same undeflated zero-skill distribution
+    (harness/scoring.py::_luck_percentile); compare like with like.
 
 Paper only. Nothing here places an order.
 """

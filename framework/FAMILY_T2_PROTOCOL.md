@@ -92,7 +92,7 @@ A family protocol that is not machine-checkable is a prose promise. The minimum:
 - Reject `agent_id` that is not the registered owner of the config, and a folder that disagrees with `agent_id`.
 - Reject pooled configs whose seasons overlap; enforce global `entry_id` uniqueness.
 - Compute `rho_bar` from the family's measured pairwise returns - the harness uses a fixed 0.02 today.
-- Either populate `luck_percentile` (the harness never sets it) or state that the luck gate is not applied.
+- The harness now populates `luck_percentile` (see `framework/SCORING_AND_LUCK.md`, "The luck ceiling in detail"); `tools/family_report.py` compares PSR to the same without-deflation ceiling, so compare like with like (DSR vs DSR) before reading its luck gate.
 - A reviewer recomputes: ledger cells = filed + excluded, every filed entry appears with an owner, no cell appears after its own result, and the pooled verdict is re-derived per season with every component's split-half reported.
 
 ## Known conflicts to settle with the maintainers

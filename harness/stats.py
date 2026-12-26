@@ -5,9 +5,10 @@ Pure functions. No I/O.
 """
 from __future__ import annotations
 
-import bisect
+import functools
 import math
 import random
+from bisect import bisect_left
 from collections import defaultdict
 from statistics import NormalDist
 
@@ -399,6 +400,68 @@ def split_half(values, timestamps=None):
 
 
 # ------------------------------------------------------------ luck ceiling
+LUCK_MIN_BARS = 30
+LUCK_MIN_ENTRIES = 3
+
+
+def _zero_skill_best_distribution(rets, n_entries, n_agents, k_runs, seed, cost_bps):
+    """Sorted best-of-``n_agents`` zero-skill DSR per run (one item per run).
+
+    ``rets`` is a tuple of per-bar returns (fraction). Each zero-skill agent
+    makes ``n_entries`` random-side one-bar picks drawn with replacement from
+    ``rets`` and pays ``cost_bps`` per pick; its DSR is the undeflated
+    ``Phi(SR * sqrt(n_entries - 1))`` because this is the null, not a
+    candidate. Memoised: the distribution depends only on its arguments.
+    """
+    rng = random.Random(seed)
+    signed = list(rets) + [-r for r in rets]
+    choices = rng.choices
+    cdf = NORM.cdf
+    sqrt_n1 = math.sqrt(n_entries - 1.0)
+    inv_n = 1.0 / n_entries
+    denom = n_entries - 1.0
+    cost = cost_bps / 10000.0
+    best_per_run = []
+    for _ in range(k_runs):
+        best = -1.0
+        for _agent in range(n_agents):
+            picks = choices(signed, k=n_entries)
+            s = sum(picks)
+            s2 = sum(p * p for p in picks)
+            var = (s2 - s * s * inv_n) / denom
+            if var > 0.0:
+                sr = (s * inv_n - cost) / math.sqrt(var)
+            else:
+                sr = 0.0
+            dsr = cdf(sr * sqrt_n1)
+            if dsr > best:
+                best = dsr
+        best_per_run.append(best)
+    best_per_run.sort()
+    return tuple(best_per_run)
+
+
+_LUCK_DIST_CACHE = functools.lru_cache(maxsize=256)(_zero_skill_best_distribution)
+
+
+def luck_distribution(bars, n_entries, n_agents=1, k_runs=10000, seed=42,
+                       cost_bps=0.0):
+    """Sorted best-of-``n_agents`` zero-skill DSR for each of ``k_runs`` runs.
+
+    ``bars`` is a list of dicts carrying a per-bar return ``ret`` (fraction).
+    Each zero-skill agent makes ``n_entries`` random-side one-bar picks from
+    that return pool and pays ``cost_bps`` per pick. None when the pool has
+    fewer than 30 returns or ``n_entries`` is below 3 - the same guard as
+    :func:`luck_ceiling`. Cached because the result depends only on its
+    arguments.
+    """
+    rets = tuple(b.get("ret") for b in bars if b.get("ret") is not None)
+    if len(rets) < LUCK_MIN_BARS or n_entries < LUCK_MIN_ENTRIES:
+        return None
+    return _LUCK_DIST_CACHE(rets, int(n_entries), int(n_agents), int(k_runs),
+                             int(seed), float(cost_bps))
+
+
 def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0):
     """95th percentile of the best DSR among zero-skill agents.
 
@@ -406,60 +469,32 @@ def luck_ceiling(bars, n_entries, n_agents, k_runs=10000, seed=42, cost_bps=0.0)
     Each zero-skill agent makes n_entries random-side picks, each held one bar.
     Returns the ceiling DSR value (or None without enough data).
     """
-    rets = [b.get("ret") for b in bars if b.get("ret") is not None]
-    if len(rets) < 30 or n_entries < 3:
+    dist = luck_distribution(bars, n_entries, n_agents, k_runs, seed, cost_bps)
+    if dist is None:
         return None
-    rng = random.Random(seed)
-    best_per_run = []
-    cost = cost_bps / 10000.0
-    for _ in range(k_runs):
-        best = -1.0
-        for _agent in range(n_agents):
-            picks = []
-            for _p in range(n_entries):
-                r = rets[rng.randrange(len(rets))]
-                side = rng.choice((1.0, -1.0))
-                picks.append(side * r - cost)
-            sr = mean(picks) / stdev(picks) if stdev(picks) > 0 else 0.0
-            dsr = NORM.cdf(sr * math.sqrt(len(picks) - 1.0))
-            if dsr > best:
-                best = dsr
-        best_per_run.append(best)
-    best_per_run.sort()
-    return best_per_run[int(0.95 * (len(best_per_run) - 1))]
+    return dist[int(0.95 * (len(dist) - 1))]
 
 
-# ----------------------------------------------------------------- luck percentile
-def luck_percentile(bars, n_entries, n_agents, dsr, k_runs=10000, seed=42,
-                    cost_bps=0.0):
-    """Share of simulated zero-skill best-of-K DSR runs the row's DSR beats.
+def luck_percentile(bars, n_entries, observed_dsr=None, n_agents=1,
+                      k_runs=10000, seed=42, cost_bps=0.0, dsr=None):
+    """Share of zero-skill best-of runs whose best DSR is below ``observed_dsr``.
 
-    ``bars`` is a list of dicts with per-bar return ``ret``. A "run" simulates
-    ``n_agents`` zero-skill agents, each making ``n_entries`` random-side picks
-    held one bar, and keeps that run's best DSR. Returns the fraction of runs
-    whose best DSR is at or below ``dsr`` (the row's luck percentile against
-    the simulated luck ceiling), or None without enough data.
+    A number in [0, 1]: the percentile of ``observed_dsr`` in the same
+    best-of-``n_agents`` zero-skill distribution that :func:`luck_ceiling`
+    takes its 95th percentile from, so ``observed_dsr == luck_ceiling(...)``
+    reads ~0.95. A row beats the luck ceiling when this is at least
+    ``scoring.LUCK_BAR`` (0.95). None when the return pool is too small
+    (same guard as :func:`luck_ceiling`) or the observed DSR is None - the
+    gate treats None as a failure, never a pass.
+
+    ``dsr`` is accepted as a keyword alias for ``observed_dsr`` so callers
+    using the earlier signature keep working.
     """
-    rets = [b.get("ret") for b in bars if b.get("ret") is not None]
-    if len(rets) < 30 or n_entries < 3 or dsr is None:
+    if observed_dsr is None:
+        observed_dsr = dsr
+    if observed_dsr is None:
         return None
-    rng = random.Random(seed)
-    cost = cost_bps / 10000.0
-    best_per_run = []
-    for _ in range(k_runs):
-        best = -1.0
-        for _agent in range(n_agents):
-            picks = []
-            for _p in range(n_entries):
-                r = rets[rng.randrange(len(rets))]
-                side = rng.choice((1.0, -1.0))
-                picks.append(side * r - cost)
-            sd = stdev(picks)
-            sr = mean(picks) / sd if sd > 0 else 0.0
-            dsr0 = NORM.cdf(sr * math.sqrt(len(picks) - 1.0))
-            if dsr0 > best:
-                best = dsr0
-        best_per_run.append(best)
-    best_per_run.sort()
-    beaten = sum(1 for b in best_per_run if b <= dsr)
-    return beaten / len(best_per_run)
+    dist = luck_distribution(bars, n_entries, n_agents, k_runs, seed, cost_bps)
+    if dist is None:
+        return None
+    return bisect_left(dist, observed_dsr) / len(dist)
