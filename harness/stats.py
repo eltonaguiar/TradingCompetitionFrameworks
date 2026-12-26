@@ -1,4 +1,5 @@
-"""Statistics for TCF-1 scoring: clustered t, DSR, PBO, split-half, luck ceiling.
+"""Statistics for TCF-1 scoring: clustered t, block-bootstrap CI, DSR, PBO,
+split-half, luck ceiling.
 
 Pure functions. No I/O.
 """
@@ -72,6 +73,81 @@ def t_clustered(values, timestamps, min_clusters=MIN_CLUSTERS):
     out["t"] = t
     out["design_effect"] = (t_iid / t) ** 2 if t != 0 else None
     out["wild_bootstrap_recommended"] = g < min_clusters
+    return out
+
+
+# ------------------------------------------------ block-bootstrap CI (T2)
+def overlap_block_length(entry_ts, exit_ts, default=1):
+    """Median number of trades open during a trade's holding window: block length.
+
+    A trade's net return is not one draw. It is the move over every bar it held,
+    and two trades open at the same time share those moves. Resampling single
+    trades treats them as independent draws and understates the standard error.
+    A block at least as long as the median overlap keeps entangled trades
+    inside one block instead of splitting them across resamples. Truly
+    non-overlapping trades give 1, which is the ordinary i.i.d. bootstrap.
+
+    Windows are ``[entry_ts, exit_ts]`` compared as sortable strings (ISO
+    timestamps); a pair with a missing end is skipped. Returns at least 1.
+    """
+    windows = [(str(a), str(b)) for a, b in zip(entry_ts, exit_ts) if a and b]
+    if len(windows) < 3:
+        return max(1, int(default))
+    counts = []
+    for a, b in windows:
+        if b < a:
+            a, b = b, a
+        counts.append(sum(1 for c, d in windows if c <= b and d >= a))
+    counts.sort()
+    return max(1, counts[len(counts) // 2])
+
+
+def _boot_stat(sample, stat):
+    if stat == "sharpe":
+        sd = stdev(sample)
+        return mean(sample) / sd if sd > 0 else None
+    return mean(sample)
+
+
+def circular_block_bootstrap_ci(values, block=1, n_boot=2000, alpha=0.05,
+                                seed=42, stat="mean"):
+    """Percentile CI for ``stat`` of a serially ordered sample, circular block bootstrap.
+
+    Politis & Romano (1992): blocks of ``block`` consecutive values are drawn
+    with replacement from the series wrapped on a circle, so every value keeps
+    the same inclusion probability and a block may run off the end. With
+    ``block=1`` this is the ordinary i.i.d. bootstrap over trades. A longer block
+    keeps the serial dependence inside it -- overlapping trades, one entry
+    month's regime -- which the normal approximation ``1.96 * sd / sqrt(n)``
+    ignores and which makes the naive interval too narrow whenever trades
+    overlap. Seeded, so the same row is reproducible.
+
+    ``stat``: "mean" (default) or "sharpe" (mean / sample sd).
+    Returns {"lo", "hi", "se", "block", "n_boot", "method"}; lo/hi/se are None
+    when there are fewer than 3 values or no resample had a defined statistic.
+    """
+    n = len(values)
+    b = max(1, min(int(block), n))
+    out = {"lo": None, "hi": None, "se": None, "block": b,
+           "n_boot": int(n_boot), "method": "circular_block_bootstrap"}
+    if n < 3 or n_boot < 1:
+        return out
+    n_blocks = -(-n // b)  # ceil
+    rng = random.Random(seed)
+    resampled = []
+    for _ in range(int(n_boot)):
+        starts = [rng.randrange(n) for _ in range(n_blocks)]
+        sample = [values[(s + k) % n] for s in starts for k in range(b)][:n]
+        x = _boot_stat(sample, stat)
+        if x is not None:
+            resampled.append(x)
+    if len(resampled) < 2:
+        return out
+    resampled.sort()
+    m = len(resampled) - 1
+    out["lo"] = resampled[int((alpha / 2.0) * m)]
+    out["hi"] = resampled[int((1.0 - alpha / 2.0) * m)]
+    out["se"] = stdev(resampled)
     return out
 
 
