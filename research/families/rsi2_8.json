@@ -1,0 +1,152 @@
+{
+  "family_id": "oms1-rsi2-20-8",
+  "season": "OMS-1",
+  "hypothesis_id": "rsi2-reversal-long",
+  "trials_declared": 130,
+  "configs": [
+    {
+      "entry_id": "btc-rsi2-20-ts1",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "eth-rsi2-20-ts1",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "sol-rsi2-20-ts1",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "dog-rsi2-20-ts1",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "shi-rsi2-20-ts1",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "pep-rsi2-20-ts1",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "wif-rsi2-20-ts1",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "bon-rsi2-20-ts1",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1,
+        "sl_atr": 1,
+        "time_stop_bars": 1
+      }
+    }
+  ]
+}

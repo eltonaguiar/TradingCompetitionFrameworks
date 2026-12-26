@@ -1,0 +1,57 @@
+{
+  "family_id": "oms1-gap-reclaim-up-short-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "gap-reclaim-up-short",
+  "trials_declared": 258,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-gap-reclaim-up-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "up",
+        "min_gap": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1.5,
+        "sl_atr": 1,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "eth-gap-reclaim-up-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "up",
+        "min_gap": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1.5,
+        "sl_atr": 1,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "sol-gap-reclaim-up-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "up",
+        "min_gap": 0.002
+      },
+      "exit_rule": {
+        "tp_atr": 1.5,
+        "sl_atr": 1,
+        "time_stop_bars": 3
+      }
+    }
+  ]
+}

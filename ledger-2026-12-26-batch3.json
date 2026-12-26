@@ -1,0 +1,813 @@
+{
+  "ledger": "2026-12-26-batch3",
+  "declared_at": "2026-12-26 02:47:40 EST",
+  "declared_commit": "399e942b55ebe8b9127b9c6f2310c63decd70956",
+  "prior_trials": 162,
+  "program_note": "trials_declared = 162 (batches 1-2) + 32 (batch-3 cells) = 194 per family",
+  "hash_note": "rule_hash = harness.engine.rule_hash (20 hex over the rule fields); entry_hash = harness.engine.entry_hash (64 hex, rebuilds the exact entry). definition_sha256 = sha256 of the compact sorted-keys family JSON (parsed, not file bytes).",
+  "ci_note": "ci95_2x_bps is CLUSTERED by entry month (design effect from stats.t_clustered, floored at 1.0); ci95_2x_iid_bps is the unclustered normal interval and gates nothing.",
+  "n_eff_note": "n_eff = N / (1 + (N-1) * rho_bar), for a measured rho_bar in [0, 1]. rho_bar is the measured mean pairwise config correlation when the family has a panel (>= 5 configs); otherwise it is the conservative 1.0. A rho_bar below 0 is outside the calibration, so n_eff is null there. The N_eff gate is null (not satisfiable) whenever n_eff is null, never a pass.",
+  "verdict_note": "verdict is T2, KILLED or NOT PROVEN, KILLED first as in scoring._verdict: n >= 30, negative 2x mean and the clustered 2x CI entirely below zero.",
+  "families": [
+    {
+      "family_id": "oms1-barstrength-cont-m5",
+      "definition_sha256": "d9f90954c2e287e364831f67603bdf0cda833eab55358ee7897a63ac962c02ef",
+      "hypothesis_id": "barstrength-cont-long",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 194,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-barstrength-cont-long",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "07d383c8747671692ff3",
+          "entry_hash": "43ee430f5fe24b86be5db7a9da7ae367892f8996d0dc773aae5b5282bf0b003a"
+        },
+        {
+          "entry_id": "pepe-barstrength-cont-long",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "81dce52ed80678d581fd",
+          "entry_hash": "973b03b4fd024511dcd4d39c9d7ac93c2317ca84b12a0ecc1cb166b2e08a4b7a"
+        },
+        {
+          "entry_id": "wif-barstrength-cont-long",
+          "symbol": "WIFUSDT",
+          "rule_hash": "6a0247101dabce10dadc",
+          "entry_hash": "a3d4f2c4d03370acf6022a69201fbc290bf2cfe70b753398372c00c2c4af9175"
+        },
+        {
+          "entry_id": "bonk-barstrength-cont-long",
+          "symbol": "BONKUSDT",
+          "rule_hash": "18ed3322d2b9190f0b42",
+          "entry_hash": "a914503001ef948c5ce9c6bb775975f91dfcdf1b44c8f6f4993452489734a36f"
+        },
+        {
+          "entry_id": "doge-barstrength-cont-long",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "b79e9766933baa87dc19",
+          "entry_hash": "74002e44d8794abdb0bd6e9d58e4bd5bc9003b2689997f5827102bb2df232ad4"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "shib-barstrength-cont-long",
+          "rule_hash": "07d383c8747671692ff3",
+          "entry_hash": "43ee430f5fe24b86be5db7a9da7ae367892f8996d0dc773aae5b5282bf0b003a",
+          "n": 35,
+          "mean_2x_bps": -111.86,
+          "sr_2x": -0.3121
+        },
+        {
+          "entry_id": "pepe-barstrength-cont-long",
+          "rule_hash": "81dce52ed80678d581fd",
+          "entry_hash": "973b03b4fd024511dcd4d39c9d7ac93c2317ca84b12a0ecc1cb166b2e08a4b7a",
+          "n": 27,
+          "mean_2x_bps": -20.04,
+          "sr_2x": -0.0324
+        },
+        {
+          "entry_id": "wif-barstrength-cont-long",
+          "rule_hash": "6a0247101dabce10dadc",
+          "entry_hash": "a3d4f2c4d03370acf6022a69201fbc290bf2cfe70b753398372c00c2c4af9175",
+          "n": 31,
+          "mean_2x_bps": -68.55,
+          "sr_2x": -0.1349
+        },
+        {
+          "entry_id": "bonk-barstrength-cont-long",
+          "rule_hash": "18ed3322d2b9190f0b42",
+          "entry_hash": "a914503001ef948c5ce9c6bb775975f91dfcdf1b44c8f6f4993452489734a36f",
+          "n": 33,
+          "mean_2x_bps": -107.28,
+          "sr_2x": -0.1731
+        },
+        {
+          "entry_id": "doge-barstrength-cont-long",
+          "rule_hash": "b79e9766933baa87dc19",
+          "entry_hash": "74002e44d8794abdb0bd6e9d58e4bd5bc9003b2689997f5827102bb2df232ad4",
+          "n": 35,
+          "mean_2x_bps": -172.12,
+          "sr_2x": -0.5056
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 161,
+        "G": 7,
+        "mean_2x_bps": -100.28,
+        "ci95_2x_bps": [
+          -210.07,
+          9.5
+        ],
+        "ci95_2x_iid_bps": [
+          -176.21,
+          -24.35
+        ],
+        "design_effect": 2.091,
+        "t_clustered_1x": -0.541,
+        "split_half_2x_bps": [
+          -115.11,
+          -86.0
+        ],
+        "mde80_bps": 156.8
+      },
+      "deflation": {
+        "dsr_N": 0.1895,
+        "dsr_neff": 0.2688,
+        "rho_bar": 0.303,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 3.26,
+        "n_eff_measured": true
+      },
+      "pbo": 0.7571,
+      "family_sr_2x": -0.2316,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-breakout7-long-c3",
+      "definition_sha256": "6f16a7fb28973ad4e810c8a4663cd258709271391818ae40ee973681f225d7ef",
+      "hypothesis_id": "breakout7-long",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 194,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-breakout7-long",
+          "symbol": "BTCUSDT",
+          "rule_hash": "056be0d2a5dbeb14794a",
+          "entry_hash": "cffd1d16cd033ad1bdcd4e7835d5a76f6a2af2dfb1246fcfdf12dfb8df23ac38"
+        },
+        {
+          "entry_id": "eth-breakout7-long",
+          "symbol": "ETHUSDT",
+          "rule_hash": "a28873e61d3538063faf",
+          "entry_hash": "922477abf7aa70f182e4f6bf924e659ceee24eb2e2e77e4ddf891eac30971192"
+        },
+        {
+          "entry_id": "sol-breakout7-long",
+          "symbol": "SOLUSDT",
+          "rule_hash": "02cbe319caa2a4706c9b",
+          "entry_hash": "be15ede0401ce71e5c8a9d9b65c5fe74d368fde1b11440287f430a69ed788aeb"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "btc-breakout7-long",
+          "rule_hash": "056be0d2a5dbeb14794a",
+          "entry_hash": "cffd1d16cd033ad1bdcd4e7835d5a76f6a2af2dfb1246fcfdf12dfb8df23ac38",
+          "n": 8,
+          "mean_2x_bps": -77.52,
+          "sr_2x": -0.3158
+        },
+        {
+          "entry_id": "eth-breakout7-long",
+          "rule_hash": "a28873e61d3538063faf",
+          "entry_hash": "922477abf7aa70f182e4f6bf924e659ceee24eb2e2e77e4ddf891eac30971192",
+          "n": 7,
+          "mean_2x_bps": -34.0,
+          "sr_2x": -0.0879
+        },
+        {
+          "entry_id": "sol-breakout7-long",
+          "rule_hash": "02cbe319caa2a4706c9b",
+          "entry_hash": "be15ede0401ce71e5c8a9d9b65c5fe74d368fde1b11440287f430a69ed788aeb",
+          "n": 10,
+          "mean_2x_bps": -119.27,
+          "sr_2x": -0.3873
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 25,
+        "G": 6,
+        "mean_2x_bps": -82.03,
+        "ci95_2x_bps": [
+          -206.05,
+          41.98
+        ],
+        "ci95_2x_iid_bps": [
+          -200.84,
+          36.77
+        ],
+        "design_effect": 1.09,
+        "t_clustered_1x": -1.139,
+        "split_half_2x_bps": [
+          62.63,
+          -215.57
+        ],
+        "mde80_bps": 177.2
+      },
+      "deflation": {
+        "dsr_N": 0.1718,
+        "dsr_neff": 0.256,
+        "rho_bar": 1.0,
+        "rho_source": "assumed 1.0 (conservative): PBO needs >= 5 configs (got 3)",
+        "n_eff": 1.0,
+        "n_eff_measured": false
+      },
+      "pbo": null,
+      "family_sr_2x": -0.2636,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-breakout7-short-c3",
+      "definition_sha256": "3bc3efb6614f489cdbf42c993c480cd04f17475bd9dc4f3ca7744d3e4c2e8877",
+      "hypothesis_id": "breakout7-short",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 194,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-breakout7-short",
+          "symbol": "BTCUSDT",
+          "rule_hash": "1e8e97c235dac7931626",
+          "entry_hash": "e5d6acccd078cd3af4bfc2414cd95b3fe6b4651419bc0821ebddb78694980efc"
+        },
+        {
+          "entry_id": "eth-breakout7-short",
+          "symbol": "ETHUSDT",
+          "rule_hash": "daf86cc957681698a230",
+          "entry_hash": "6fbb85b61696491370979a421a6633d7abb6c539dd255f4174d2175549bcb99d"
+        },
+        {
+          "entry_id": "sol-breakout7-short",
+          "symbol": "SOLUSDT",
+          "rule_hash": "7dccf19f075175e7c669",
+          "entry_hash": "3288043b3db799775b9d607ee880afd7314d3cc63fb6f903512d7b93f52d968b"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "btc-breakout7-short",
+          "rule_hash": "1e8e97c235dac7931626",
+          "entry_hash": "e5d6acccd078cd3af4bfc2414cd95b3fe6b4651419bc0821ebddb78694980efc",
+          "n": 11,
+          "mean_2x_bps": 84.27,
+          "sr_2x": 0.2904
+        },
+        {
+          "entry_id": "eth-breakout7-short",
+          "rule_hash": "daf86cc957681698a230",
+          "entry_hash": "6fbb85b61696491370979a421a6633d7abb6c539dd255f4174d2175549bcb99d",
+          "n": 10,
+          "mean_2x_bps": 165.43,
+          "sr_2x": 0.3779
+        },
+        {
+          "entry_id": "sol-breakout7-short",
+          "rule_hash": "7dccf19f075175e7c669",
+          "entry_hash": "3288043b3db799775b9d607ee880afd7314d3cc63fb6f903512d7b93f52d968b",
+          "n": 13,
+          "mean_2x_bps": -23.2,
+          "sr_2x": -0.0526
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 34,
+        "G": 7,
+        "mean_2x_bps": 67.05,
+        "ci95_2x_bps": [
+          -127.08,
+          261.17
+        ],
+        "ci95_2x_iid_bps": [
+          -65.18,
+          199.27
+        ],
+        "design_effect": 2.155,
+        "t_clustered_1x": 0.778,
+        "split_half_2x_bps": [
+          -86.01,
+          220.11
+        ],
+        "mde80_bps": 277.3
+      },
+      "deflation": {
+        "dsr_N": 0.505,
+        "dsr_neff": 0.6324,
+        "rho_bar": 1.0,
+        "rho_source": "assumed 1.0 (conservative): PBO needs >= 5 configs (got 3)",
+        "n_eff": 1.0,
+        "n_eff_measured": false
+      },
+      "pbo": null,
+      "family_sr_2x": 0.2052,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-ema-cross-trend-m5",
+      "definition_sha256": "6dbb4c5c2d9524a31ff43da3acd49381c1e975a0b7934d31f1962ee77ab7b179",
+      "hypothesis_id": "ema-cross-trend-long",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 194,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-ema-cross-trend-long",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "35c0f7c29f6b74beebfa",
+          "entry_hash": "5a5f23ceb4f2536d45ab7ffb5351ea1e98d08283ecabadb1f0bbd64d1ed732a6"
+        },
+        {
+          "entry_id": "pepe-ema-cross-trend-long",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "ed3decee1c8a72f8bfec",
+          "entry_hash": "311f01b0e0bae05942c4365cbfdbb15bdd9d6d111eacd9ce1a761bf0b4d078ca"
+        },
+        {
+          "entry_id": "wif-ema-cross-trend-long",
+          "symbol": "WIFUSDT",
+          "rule_hash": "73e72cc6f591179bfac0",
+          "entry_hash": "3bda874e0d0ce07c5838aba5b036941a2deff7d25f1f204ce2e97320b81f25d7"
+        },
+        {
+          "entry_id": "bonk-ema-cross-trend-long",
+          "symbol": "BONKUSDT",
+          "rule_hash": "2475d1788063ac6ac1c6",
+          "entry_hash": "4c9bbddbabf0a49ece15acc283165385ae3ed87421ba6bf184e4fe129354ed90"
+        },
+        {
+          "entry_id": "doge-ema-cross-trend-long",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "1e8bc1c5f60426d19945",
+          "entry_hash": "51a0fcd85695defe1ed2cfea2ac66dd4f5957d59c35bba3e4c94b96f98d5361b"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "shib-ema-cross-trend-long",
+          "rule_hash": "35c0f7c29f6b74beebfa",
+          "entry_hash": "5a5f23ceb4f2536d45ab7ffb5351ea1e98d08283ecabadb1f0bbd64d1ed732a6",
+          "n": 3,
+          "mean_2x_bps": 821.81,
+          "sr_2x": 7.3245
+        },
+        {
+          "entry_id": "pepe-ema-cross-trend-long",
+          "rule_hash": "ed3decee1c8a72f8bfec",
+          "entry_hash": "311f01b0e0bae05942c4365cbfdbb15bdd9d6d111eacd9ce1a761bf0b4d078ca",
+          "n": 5,
+          "mean_2x_bps": 497.74,
+          "sr_2x": 0.6288
+        },
+        {
+          "entry_id": "wif-ema-cross-trend-long",
+          "rule_hash": "73e72cc6f591179bfac0",
+          "entry_hash": "3bda874e0d0ce07c5838aba5b036941a2deff7d25f1f204ce2e97320b81f25d7",
+          "n": 3,
+          "mean_2x_bps": 808.04,
+          "sr_2x": 2.0359
+        },
+        {
+          "entry_id": "bonk-ema-cross-trend-long",
+          "rule_hash": "2475d1788063ac6ac1c6",
+          "entry_hash": "4c9bbddbabf0a49ece15acc283165385ae3ed87421ba6bf184e4fe129354ed90",
+          "n": 3,
+          "mean_2x_bps": -320.56,
+          "sr_2x": -0.2109
+        },
+        {
+          "entry_id": "doge-ema-cross-trend-long",
+          "rule_hash": "1e8bc1c5f60426d19945",
+          "entry_hash": "51a0fcd85695defe1ed2cfea2ac66dd4f5957d59c35bba3e4c94b96f98d5361b",
+          "n": 2,
+          "mean_2x_bps": 682.99,
+          "sr_2x": 2.1753
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 16,
+        "G": 6,
+        "mean_2x_bps": 486.41,
+        "ci95_2x_bps": [
+          -50.9,
+          1023.72
+        ],
+        "ci95_2x_iid_bps": [
+          81.48,
+          891.34
+        ],
+        "design_effect": 1.761,
+        "t_clustered_1x": 2.03,
+        "split_half_2x_bps": [
+          397.81,
+          575.01
+        ],
+        "mde80_bps": 767.6
+      },
+      "deflation": {
+        "dsr_N": 0.7618,
+        "dsr_neff": 0.7948,
+        "rho_bar": 0.081,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 11.73,
+        "n_eff_measured": true
+      },
+      "pbo": 0.9714,
+      "family_sr_2x": 2.3907,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-funding-carry-long-m5",
+      "definition_sha256": "df847b607aac7cc4f20140c484f8e5fc08fc7d9ac69934e09ffbf8c3252ed414",
+      "hypothesis_id": "funding-carry-long",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 194,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-funding-carry-long",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "2af4ec5b46a08a6a6fe5",
+          "entry_hash": "8649971b642501e973fcd8f56fb3a331f8e5e4b54af080d30149d19b22c6cf4c"
+        },
+        {
+          "entry_id": "pepe-funding-carry-long",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "94d99d3fbf795cf22e19",
+          "entry_hash": "b5f72ea87c8646bf5bb6b594d56776b647c8104b8ec67f78939cb86ea9d9a363"
+        },
+        {
+          "entry_id": "wif-funding-carry-long",
+          "symbol": "WIFUSDT",
+          "rule_hash": "97d40fd0d1b985c94e5b",
+          "entry_hash": "55b426eb19a59a2f16f38c47bc574dd2f77a8b6b5a8ea1e470e7c4d04e49d23e"
+        },
+        {
+          "entry_id": "bonk-funding-carry-long",
+          "symbol": "BONKUSDT",
+          "rule_hash": "b14e9a7a35cdcd822f41",
+          "entry_hash": "67b33839b9ca4b57ef7c1666e88c815b84f93eefddc07dffc16119629e222682"
+        },
+        {
+          "entry_id": "doge-funding-carry-long",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "78e1f78347321343591a",
+          "entry_hash": "2f340c85463d61f107492b3478d66a81c2b42765f4da86d44fb01f9f276f458a"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "shib-funding-carry-long",
+          "rule_hash": "2af4ec5b46a08a6a6fe5",
+          "entry_hash": "8649971b642501e973fcd8f56fb3a331f8e5e4b54af080d30149d19b22c6cf4c",
+          "n": 34,
+          "mean_2x_bps": -317.7,
+          "sr_2x": -0.6531
+        },
+        {
+          "entry_id": "pepe-funding-carry-long",
+          "rule_hash": "94d99d3fbf795cf22e19",
+          "entry_hash": "b5f72ea87c8646bf5bb6b594d56776b647c8104b8ec67f78939cb86ea9d9a363",
+          "n": 35,
+          "mean_2x_bps": -181.55,
+          "sr_2x": -0.2306
+        },
+        {
+          "entry_id": "wif-funding-carry-long",
+          "rule_hash": "97d40fd0d1b985c94e5b",
+          "entry_hash": "55b426eb19a59a2f16f38c47bc574dd2f77a8b6b5a8ea1e470e7c4d04e49d23e",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "bonk-funding-carry-long",
+          "rule_hash": "b14e9a7a35cdcd822f41",
+          "entry_hash": "67b33839b9ca4b57ef7c1666e88c815b84f93eefddc07dffc16119629e222682",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "doge-funding-carry-long",
+          "rule_hash": "78e1f78347321343591a",
+          "entry_hash": "2f340c85463d61f107492b3478d66a81c2b42765f4da86d44fb01f9f276f458a",
+          "n": 40,
+          "mean_2x_bps": -276.02,
+          "sr_2x": -0.5209
+        }
+      ],
+      "outcome": "not_filed: kill criterion met - n=109, 2x mean -258.7 bp, clustered 2x CI [-412.1, -105.3] entirely below zero (harness verdict KILLED); retire the mechanism, do not refile it",
+      "pooled": {
+        "n": 109,
+        "G": 7,
+        "mean_2x_bps": -258.68,
+        "ci95_2x_bps": [
+          -412.06,
+          -105.31
+        ],
+        "ci95_2x_iid_bps": [
+          -373.19,
+          -144.17
+        ],
+        "design_effect": 1.794,
+        "t_clustered_1x": -2.411,
+        "split_half_2x_bps": [
+          -163.39,
+          -352.24
+        ],
+        "mde80_bps": 219.1
+      },
+      "deflation": {
+        "dsr_N": 0.0988,
+        "dsr_neff": 0.1377,
+        "rho_bar": 0.179,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 5.47,
+        "n_eff_measured": true
+      },
+      "pbo": 0.2857,
+      "family_sr_2x": -0.4682,
+      "verdict": "KILLED"
+    },
+    {
+      "family_id": "oms1-gap-down-fade-m5",
+      "definition_sha256": "69d4bbc28e5e8e49738907596037ed049e1e4acc4b4532b4f99a59690d0774e4",
+      "hypothesis_id": "gap-down-fade-long",
+      "universe": "MEMECOIN (5 symbols)",
+      "trials_declared": 194,
+      "n_configs": 5,
+      "configs": [
+        {
+          "entry_id": "shib-gap-down-fade-long",
+          "symbol": "SHIBUSDT",
+          "rule_hash": "6befeac570973d4a5360",
+          "entry_hash": "7ecbfb98a92091413b42da8213df24901fbffc5fadbf336598251164fc74210a"
+        },
+        {
+          "entry_id": "pepe-gap-down-fade-long",
+          "symbol": "PEPEUSDT",
+          "rule_hash": "6f4cde940bbf5bc229b5",
+          "entry_hash": "c934fff4ec0fb5de386fb861792358cbcea06914c90bd523ca4b1f3be114d8d7"
+        },
+        {
+          "entry_id": "wif-gap-down-fade-long",
+          "symbol": "WIFUSDT",
+          "rule_hash": "d4c841eecc25c40df09c",
+          "entry_hash": "88d9b8b433dad5815fafe729c9507dac27a1dbdeb0448f161d675957cc0d9d65"
+        },
+        {
+          "entry_id": "bonk-gap-down-fade-long",
+          "symbol": "BONKUSDT",
+          "rule_hash": "bf82be9f69a3951375e4",
+          "entry_hash": "e6f8070dda803d90834fae66cb8f0d07f11567c64d4edce9639269236d1d8ec9"
+        },
+        {
+          "entry_id": "doge-gap-down-fade-long",
+          "symbol": "DOGEUSDT",
+          "rule_hash": "7e64ee124dbf9c683b7b",
+          "entry_hash": "1564a70de34c9620e9125e15276e28210d661c79d3aecd86d7254794473c66bc"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "shib-gap-down-fade-long",
+          "rule_hash": "6befeac570973d4a5360",
+          "entry_hash": "7ecbfb98a92091413b42da8213df24901fbffc5fadbf336598251164fc74210a",
+          "n": 17,
+          "mean_2x_bps": -154.66,
+          "sr_2x": -0.3764
+        },
+        {
+          "entry_id": "pepe-gap-down-fade-long",
+          "rule_hash": "6f4cde940bbf5bc229b5",
+          "entry_hash": "c934fff4ec0fb5de386fb861792358cbcea06914c90bd523ca4b1f3be114d8d7",
+          "n": 25,
+          "mean_2x_bps": -45.05,
+          "sr_2x": -0.0869
+        },
+        {
+          "entry_id": "wif-gap-down-fade-long",
+          "rule_hash": "d4c841eecc25c40df09c",
+          "entry_hash": "88d9b8b433dad5815fafe729c9507dac27a1dbdeb0448f161d675957cc0d9d65",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "bonk-gap-down-fade-long",
+          "rule_hash": "bf82be9f69a3951375e4",
+          "entry_hash": "e6f8070dda803d90834fae66cb8f0d07f11567c64d4edce9639269236d1d8ec9",
+          "n": 29,
+          "mean_2x_bps": -165.86,
+          "sr_2x": -0.257
+        },
+        {
+          "entry_id": "doge-gap-down-fade-long",
+          "rule_hash": "7e64ee124dbf9c683b7b",
+          "entry_hash": "1564a70de34c9620e9125e15276e28210d661c79d3aecd86d7254794473c66bc",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 71,
+        "G": 7,
+        "mean_2x_bps": -120.64,
+        "ci95_2x_bps": [
+          -310.64,
+          69.37
+        ],
+        "ci95_2x_iid_bps": [
+          -248.12,
+          6.84
+        ],
+        "design_effect": 2.221,
+        "t_clustered_1x": -0.522,
+        "split_half_2x_bps": [
+          12.28,
+          -249.86
+        ],
+        "mde80_bps": 271.4
+      },
+      "deflation": {
+        "dsr_N": 0.1753,
+        "dsr_neff": 0.2714,
+        "rho_bar": 0.577,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 1.73,
+        "n_eff_measured": true
+      },
+      "pbo": 0.7571,
+      "family_sr_2x": -0.2401,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-relvol-spike-cont-c3",
+      "definition_sha256": "5603b838080493b451f66a9b729845ef06fc8e36a26a5742762fc0bcb7bcbecb",
+      "hypothesis_id": "relvol-spike-cont-long",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 194,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-relvol-spike-cont-long",
+          "symbol": "BTCUSDT",
+          "rule_hash": "c2de1ac9ef74c39590a2",
+          "entry_hash": "b304de8bf06dfc9ce3e11721ae7b253b13feaa33552e7685f53488f09ebd46d0"
+        },
+        {
+          "entry_id": "eth-relvol-spike-cont-long",
+          "symbol": "ETHUSDT",
+          "rule_hash": "dc1ceb170545b64d97c1",
+          "entry_hash": "e28e8c539ffadb160d40915e27df0ec8c2b3e4f3823066f83abedf0e1b91039f"
+        },
+        {
+          "entry_id": "sol-relvol-spike-cont-long",
+          "symbol": "SOLUSDT",
+          "rule_hash": "289094ef05bd0b83de2c",
+          "entry_hash": "7f1d7b248f4225dae876ab9f81f84cfc6e395cc4cce3c384b6431a4cc2dd9fdd"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "btc-relvol-spike-cont-long",
+          "rule_hash": "c2de1ac9ef74c39590a2",
+          "entry_hash": "b304de8bf06dfc9ce3e11721ae7b253b13feaa33552e7685f53488f09ebd46d0",
+          "n": 10,
+          "mean_2x_bps": -47.95,
+          "sr_2x": -0.1108
+        },
+        {
+          "entry_id": "eth-relvol-spike-cont-long",
+          "rule_hash": "dc1ceb170545b64d97c1",
+          "entry_hash": "e28e8c539ffadb160d40915e27df0ec8c2b3e4f3823066f83abedf0e1b91039f",
+          "n": 10,
+          "mean_2x_bps": 82.63,
+          "sr_2x": 0.1922
+        },
+        {
+          "entry_id": "sol-relvol-spike-cont-long",
+          "rule_hash": "289094ef05bd0b83de2c",
+          "entry_hash": "7f1d7b248f4225dae876ab9f81f84cfc6e395cc4cce3c384b6431a4cc2dd9fdd",
+          "n": 12,
+          "mean_2x_bps": -34.52,
+          "sr_2x": -0.0727
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 32,
+        "G": 5,
+        "mean_2x_bps": -2.1,
+        "ci95_2x_bps": [
+          -153.71,
+          149.5
+        ],
+        "ci95_2x_iid_bps": [
+          -153.71,
+          149.5
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": 0.163,
+        "split_half_2x_bps": [
+          10.42,
+          -14.63
+        ],
+        "mde80_bps": 216.6
+      },
+      "deflation": {
+        "dsr_N": 0.367,
+        "dsr_neff": 0.4713,
+        "rho_bar": 1.0,
+        "rho_source": "assumed 1.0 (conservative): PBO needs >= 5 configs (got 3)",
+        "n_eff": 1.0,
+        "n_eff_measured": false
+      },
+      "pbo": null,
+      "family_sr_2x": 0.0029,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "oms1-rsi2-overbought-short-c3",
+      "definition_sha256": "68f94797f5cc6e94aaf34859773273eabe8b590c712796539a14f58a14de63d7",
+      "hypothesis_id": "rsi2-overbought-short",
+      "universe": "CRYPTO (3 symbols)",
+      "trials_declared": 194,
+      "n_configs": 3,
+      "configs": [
+        {
+          "entry_id": "btc-rsi2-overbought-short",
+          "symbol": "BTCUSDT",
+          "rule_hash": "392129ab2810b2f6d5d1",
+          "entry_hash": "1a2a135ced05bd51698eda3f7e8f04461bcfa6c54bc04cde802486c039b93db9"
+        },
+        {
+          "entry_id": "eth-rsi2-overbought-short",
+          "symbol": "ETHUSDT",
+          "rule_hash": "91ee88fa49d9fcc243b9",
+          "entry_hash": "c0ef6dcfbde0b3356f6fcfbd0d5803ffbf60e9933b9442a3fb860ed1fbafbcac"
+        },
+        {
+          "entry_id": "sol-rsi2-overbought-short",
+          "symbol": "SOLUSDT",
+          "rule_hash": "100646ba46099b60e4b2",
+          "entry_hash": "21966ea0e1dc403d3078703cf3067863ca76b047ac8f30d1a28ba960bf952b40"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "btc-rsi2-overbought-short",
+          "rule_hash": "392129ab2810b2f6d5d1",
+          "entry_hash": "1a2a135ced05bd51698eda3f7e8f04461bcfa6c54bc04cde802486c039b93db9",
+          "n": 22,
+          "mean_2x_bps": 72.02,
+          "sr_2x": 0.2754
+        },
+        {
+          "entry_id": "eth-rsi2-overbought-short",
+          "rule_hash": "91ee88fa49d9fcc243b9",
+          "entry_hash": "c0ef6dcfbde0b3356f6fcfbd0d5803ffbf60e9933b9442a3fb860ed1fbafbcac",
+          "n": 21,
+          "mean_2x_bps": 16.83,
+          "sr_2x": 0.0664
+        },
+        {
+          "entry_id": "sol-rsi2-overbought-short",
+          "rule_hash": "100646ba46099b60e4b2",
+          "entry_hash": "21966ea0e1dc403d3078703cf3067863ca76b047ac8f30d1a28ba960bf952b40",
+          "n": 20,
+          "mean_2x_bps": -38.19,
+          "sr_2x": -0.1337
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "pooled": {
+        "n": 63,
+        "G": 7,
+        "mean_2x_bps": 18.64,
+        "ci95_2x_bps": [
+          -105.91,
+          143.19
+        ],
+        "ci95_2x_iid_bps": [
+          -47.13,
+          84.41
+        ],
+        "design_effect": 3.587,
+        "t_clustered_1x": 0.45,
+        "split_half_2x_bps": [
+          -80.5,
+          114.68
+        ],
+        "mde80_bps": 177.9
+      },
+      "deflation": {
+        "dsr_N": 0.4078,
+        "dsr_neff": 0.5378,
+        "rho_bar": 1.0,
+        "rho_source": "assumed 1.0 (conservative): PBO needs >= 5 configs (got 3)",
+        "n_eff": 1.0,
+        "n_eff_measured": false
+      },
+      "pbo": null,
+      "family_sr_2x": 0.0694,
+      "verdict": "NOT PROVEN"
+    }
+  ]
+}

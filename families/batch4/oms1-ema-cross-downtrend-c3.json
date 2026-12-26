@@ -1,0 +1,60 @@
+{
+  "family_id": "oms1-ema-cross-downtrend-c3",
+  "season": "OMS-1",
+  "hypothesis_id": "ema-cross-downtrend-short",
+  "trials_declared": 226,
+  "universe": "CRYPTO (3 symbols)",
+  "configs": [
+    {
+      "entry_id": "btc-ema-cross-downtrend-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eth-ema-cross-downtrend-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "sol-ema-cross-downtrend-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "cross",
+        "kind": "EMA",
+        "fast": 8,
+        "slow": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

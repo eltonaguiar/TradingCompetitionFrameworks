@@ -1,0 +1,144 @@
+{
+  "family_id": "oms1-carry-momentum-8",
+  "season": "OMS-1",
+  "hypothesis_id": "funding-carry-momentum-long",
+  "trials_declared": 130,
+  "configs": [
+    {
+      "entry_id": "btc-carry-mom",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "eth-carry-mom",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "sol-carry-mom",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "dog-carry-mom",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "shi-carry-mom",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "pep-carry-mom",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "wif-carry-mom",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "bon-carry-mom",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "LONG",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    }
+  ]
+}

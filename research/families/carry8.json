@@ -1,0 +1,144 @@
+{
+  "family_id": "oms1-funding-carry-8",
+  "season": "OMS-1",
+  "hypothesis_id": "funding-carry-short",
+  "trials_declared": 130,
+  "configs": [
+    {
+      "entry_id": "btc-carry-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "eth-carry-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "sol-carry-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "dog-carry-short",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "shi-carry-short",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "pep-carry-short",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "wif-carry-short",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    },
+    {
+      "entry_id": "bon-carry-short",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "carry",
+        "metric": "funding_8h_bps",
+        "op": ">",
+        "value": 0.5
+      },
+      "exit_rule": {
+        "tp_atr": 2,
+        "sl_atr": 1.5,
+        "time_stop_bars": 3
+      }
+    }
+  ]
+}
