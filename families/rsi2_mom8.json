@@ -1,0 +1,152 @@
+{
+  "family_id": "oms1-rsi2-momentum-8",
+  "season": "OMS-1",
+  "hypothesis_id": "rsi2-momentum-short",
+  "trials_declared": 130,
+  "configs": [
+    {
+      "entry_id": "btc-rsi2-momentum-short-short",
+      "symbol": "BTCUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "eth-rsi2-momentum-short-short",
+      "symbol": "ETHUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "sol-rsi2-momentum-short-short",
+      "symbol": "SOLUSDT",
+      "asset_class": "CRYPTO",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "dog-rsi2-momentum-short-short",
+      "symbol": "DOGEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "shi-rsi2-momentum-short-short",
+      "symbol": "SHIBUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "pep-rsi2-momentum-short-short",
+      "symbol": "PEPEUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "wif-rsi2-momentum-short-short",
+      "symbol": "WIFUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    },
+    {
+      "entry_id": "bon-rsi2-momentum-short-short",
+      "symbol": "BONKUSDT",
+      "asset_class": "MEMECOIN",
+      "side": "SHORT",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 20,
+        "window": 2
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 1
+      }
+    }
+  ]
+}
