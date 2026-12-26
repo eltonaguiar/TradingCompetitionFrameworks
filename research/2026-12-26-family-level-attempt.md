@@ -134,3 +134,20 @@ Four defects were found reviewing the batch-3 head and are fixed in `tools/famil
 4. **`KILLED` was unreachable.** The verdict is now T2, KILLED or NOT PROVEN in the harness's order: KILLED when `n >= 30`, the 2x mean is negative and the clustered 2x CI is entirely below zero.
 
 Document-only, not fixed: trial accounting is not itemised per cell (`trials_total`, `exclusions[]` from the protocol); the anti-gaming schema is not implemented; `definition_sha256` is over the parsed JSON, not the file bytes.
+
+## Batch 4 (pre-registered)
+
+Definitions at `d3b8181a`, ledger `ledger-2026-12-26-batch4.json` anchored at `f15b95d1`. `trials_declared = 226` (194 prior + 32).
+
+| family | n | mean 2x bp | 2x CI | DSR(N) | PBO |
+|---|---|---|---|---|---|
+| breakout20-long (meme) | 12 | +163.3 | [-114, +441] | 0.599 | 0.39 |
+| breakout20-short (meme) | 36 | -326.8 | [-565, -89] | 0.035 | 0.71 |
+| carry-strong-short (meme, >= 2.0) | 3 | -249.3 | [-714, +215] | - | 1.00 |
+| ema-cross-downtrend (crypto, short) | 7 | -27.0 | [-227, +173] | 0.348 | - |
+| gap-down-cont (crypto) | 0 | - | - | - | - |
+| gap-up-cont (crypto) | 0 | - | - | - | - |
+| ma-cross-downtrend (meme, short) | 21 | +53.2 | [-250, +356] | 0.439 | 0.69 |
+| rsi2-20-long-ts5 (crypto) | 65 | +19.6 | [-111, +150] | 0.371 | - |
+
+**0 of 8 is T2. Running total: 0 of 32 families.** `breakout20-short` is KILLED (-327 bp, interval entirely below zero) and joins the negative-results registry. Both `gap` families resolved zero trades on the snapshot, so the `gap` signal is effectively dead in OMS-1 while `gap_reclaim` does fire - worth knowing before anyone pre-registers a gap family again.
