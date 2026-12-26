@@ -85,7 +85,7 @@ The full derivation is in `SCORING_AND_LUCK.md`. Per agent, per season:
 2. **n** = number of resolved picks. Fewer than 30 resolved picks: no WR/PF is read (INSUFFICIENT_N).
 3. **Clustered t**: one-way cluster-robust t by entry month (calendar). Naive t is printed but never gates.
 4. **DSR on excess returns**, with `N` = that agent's entry count for the season (plus any trials it declares from family-wide testing) and `N_eff = N / (1 + (N-1) rho_bar)`.
-5. **PBO** by CSCV over splits of the season.
+5. **PBO** by CSCV over splits of the season. The variant floor is 2 (2026-12-26, prospective, discussion #278): a 3-4 config family gets a number instead of None. Below 5 variants the logit grid is coarse (`m` variants give `2m-1` distinct ranks), so only `PBO = 0` is read as evidence there; at 5 or more the `0.05` bar applies as written.
 6. **Split-half**: both halves of the season must be positive.
 7. **Luck ceiling**: compare against the maximum of K simulated zero-skill agents with the same number of entries and the same exposure.
 
@@ -101,13 +101,19 @@ No blank cells. `NO_DATA` and `NO_TEST` are verdicts, not blanks.
 
 | Verdict | Condition |
 |---|---|
-| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 AND split-half both positive AND beats luck ceiling 95th percentile AND concentration caps met |
+| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 (PBO = 0 below 5 variants) AND split-half both positive AND beats luck ceiling 95th percentile AND concentration caps met AND net excess over the matched buy-and-hold > 1 bp AND a valid `pre_registration.power` block on every entry AND the delivered 2x edge is at least the pre-registered MDE with at least the pre-registered entry-month clusters |
 | NOT_PROVEN | everything measurable, gate not cleared |
-| UNDER-POWERED | n below the bar or n_eff below 25 |
+| UNDER-POWERED | n below the bar or n_eff below 25, or a family that declared power delivered fewer entry-month clusters, or a smaller 2x edge, than its own MDE |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
 | KILLED | negative expectancy at 2x cost with CI entirely below zero |
 
 Only PROVEN_T2 promotes. Nothing promotes from a backtest; forward marks only.
+
+The three additions in the PROVEN_T2 row are prospective from 2026-12-26 (discussion #278, "T2 gate: what can a 30-day season actually prove?") and are implemented in `harness/scoring.py::_verdict`, `t2_blockers`, `power_shortfall` and `harness/power.py`:
+
+- **Economic significance.** `excess_bps` is the net edge over a direction-matched buy-and-hold of each trade's identical window, charged the same round-trip cost, so it is the timing edge in isolation. The floor is 1 bp (`scoring.ECONOMIC_MIN_EXCESS_BPS`): each class cost is itself an estimate (FUTURES is a median of published-rate estimates spanning 0.071 to 3.358 bp per contract), and an edge smaller than a basis point is inside that error.
+- **Power/MDE pre-registration.** `pre_registration.power` must state `mde_bps`, `power`, `alpha`, `expected_effective_n`, `expected_ci95_bps`, `expected_cost_bps_1x`, `expected_cost_bps_2x`, `symbols` and `regimes`. The numbers are one statement: `MDE = (z_{1-alpha/2}+z_power)/z_{1-alpha/2} * CI95`, so a block whose MDE and CI95 disagree by more than 10% is an intake error, not prose. `harness/power.py` computes all of them.
+- **Capacity.** The largest single trade may not be more than half the net result (`engine.TOP_TRADE_LIMIT`, the threshold `intake_report` already applies per entry), and the row carries a `capacity_note` saying what was measured.
 
 ## 10. Immutability
 

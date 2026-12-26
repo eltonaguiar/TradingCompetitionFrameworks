@@ -206,9 +206,11 @@ function updateLeaderBanner(data, seasonId) {
     // Say exactly which gate is keeping them off PROVEN_T2, so the caveat is
     // actionable rather than a blanket disclaimer.
     const missing = [];
-    if (top.PBO != null && top.PBO > 0.05) missing.push('PBO ' + Number(top.PBO).toFixed(2) + ' > 0.05');
+    const pboBar = (top.PBO_variants != null && top.PBO_variants < GATES.pboVariants) ? 0 : GATES.pboBar;
+    if (top.PBO != null && top.PBO > pboBar) missing.push('PBO ' + Number(top.PBO).toFixed(2) + ' > ' + pboBar);
     if (top.DSR != null && Number(top.DSR) < 0.95) missing.push('DSR ' + Number(top.DSR).toFixed(2) + ' < 0.95');
-    if (top.excess_bps != null && top.excess_bps <= 0) missing.push('does not beat buy-and-hold (' + top.excess_bps.toFixed(1) + ' bps excess)');
+    const excessFloor = (seasons.find(x => x.economic_min_excess_bps != null) || {}).economic_min_excess_bps ?? 1;
+    if (top.excess_bps != null && top.excess_bps <= excessFloor) missing.push('does not beat buy-and-hold by ' + excessFloor + ' bp (' + top.excess_bps.toFixed(1) + ' bps excess)');
     if (top.n != null && top.n < 100) missing.push('only ' + top.n + ' trades');
     elNote.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet. '
       + 'This is the leader on paper, not a validated strategy'
@@ -473,7 +475,7 @@ function showNoteBox(id, show) {
 // with KILLED available at every depth once the 2x-cost range is entirely below zero. The constants below
 // are the gates the shipped harness applies (harness/scoring.py _verdict). n >= 100 is the doctrine bar
 // in framework/SCORING_AND_LUCK.md, reported separately because the harness does not enforce it yet.
-const GATES = { minResolved: 30, minN: 100, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05 };
+const GATES = { minResolved: 30, minN: 100, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05, pboVariants: 5 };
 const VERDICT_MEANING = {
   PROVEN_T2: "Proven: passed every check (enough trades, real edge after costs, robust to luck). The only verdict that can lead to a shadow slot.",
   NOT_PROVEN: "Judged, but not convincing: at least one gate failed, so the edge is not separated from luck. The hover names which one.",
@@ -496,12 +498,16 @@ function gatesFailed(r) {
   if (neff != null && neff < GATES.minNeff) out.push(`${neff} effective trials < ${GATES.minNeff}`);
   if (r.t_clustered == null) out.push("no clustered t (needs >= 2 entry-month clusters)");
   else if (r.t_clustered < GATES.minT) out.push(`clustered t ${r.t_clustered} < ${GATES.minT} (overlapping trades counted once)`);
-  // Proof gates.
+  if (r.power_shortfall) out.push(r.power_shortfall);
+  // Proof gates: the harness's own list when the feed carries it (scoring.t2_blockers),
+  // so the page cannot disagree with the verdict it explains. Older feeds fall back below.
+  if (Array.isArray(r.t2_blockers)) return out.concat(r.t2_blockers);
   if (!((r.PF_2x ?? 0) > 1)) out.push(`profit factor at 2x cost ${r.PF_2x == null ? "unavailable" : r.PF_2x} is not above 1`);
   if (ci2 && !(ci2[0] > 0)) out.push(`95% range at 2x cost reaches ${ci2[0]} bps (must stay above 0)`);
   if (!((r.DSR ?? 0) >= GATES.dsrBar)) out.push(`DSR ${r.DSR == null ? "unavailable" : r.DSR.toFixed(2)} < ${GATES.dsrBar} (edge vs luck, charged for N=${r.N ?? "?"} trials)`);
-  if (r.PBO == null) out.push("PBO unavailable (needs >= 5 entry variants and >= 8 periods)");
-  else if (r.PBO > GATES.pboBar) out.push(`PBO ${r.PBO.toFixed(2)} > ${GATES.pboBar} (in-sample best does not hold out of sample)`);
+  if (r.PBO == null) out.push(`PBO unavailable (needs >= ${GATES.pboVariants} entry variants and >= 8 periods)`);
+  else if (r.PBO > (r.PBO_variants != null && r.PBO_variants < GATES.pboVariants ? 0 : GATES.pboBar))
+    out.push(`PBO ${r.PBO.toFixed(2)} > ${r.PBO_variants != null && r.PBO_variants < GATES.pboVariants ? 0 : GATES.pboBar} (in-sample best does not hold out of sample; below ${GATES.pboVariants} variants only 0 counts)`);
   if (r.split_half && !(r.split_half[0] > 0 && r.split_half[1] > 0)) out.push(`split-half ${r.split_half[0]} / ${r.split_half[1]} is not positive in both halves`);
   return out;
 }

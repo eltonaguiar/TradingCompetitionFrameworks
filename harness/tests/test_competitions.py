@@ -320,6 +320,7 @@ def test_feed_publishes_the_exposure_threshold_and_labels_the_proxy_rows(feed_mo
     feed = _feed(feed_mod, site, [])
     for s in feed["seasons"]:
         assert s["exposure_fire_rate"] == scoring.EXPOSURE_FIRE_RATE == 0.70
+        assert s["economic_min_excess_bps"] == scoring.ECONOMIC_MIN_EXCESS_BPS == 1.0
         assert s["leaderboard"], s["season"]
         for row in s["leaderboard"]:
             assert row["fire_rate"] == pytest.approx(186 / 200)
