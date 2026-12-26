@@ -210,6 +210,9 @@ function updateLeaderBanner(data, seasonId) {
     if (top.DSR != null && Number(top.DSR) < 0.95) missing.push('DSR ' + Number(top.DSR).toFixed(2) + ' < 0.95');
     if (top.excess_bps != null && top.excess_bps <= 0) missing.push('does not beat buy-and-hold (' + top.excess_bps.toFixed(1) + ' bps excess)');
     if (top.n != null && top.n < 100) missing.push('only ' + top.n + ' trades');
+    if (top.t_source !== 'independent') missing.push('DSR T from the trade count, not independent clusters');
+    if (top.luck_percentile == null) missing.push('luck percentile not measured');
+    else if (top.luck_percentile < 0.95) missing.push('luck percentile ' + Number(top.luck_percentile).toFixed(2) + ' < 0.95');
     elNote.textContent = 'No one is \u2018winning\u2019 in the sense of a proven edge yet. '
       + 'This is the leader on paper, not a validated strategy'
       + (missing.length ? ' \u2014 still short of PROVEN_T2 on: ' + missing.join('; ') + '.' : '.');
@@ -471,9 +474,12 @@ function showNoteBox(id, show) {
 }
 // The five verdicts are a ladder, not a score: INSUFFICIENT_N -> UNDER-POWERED -> NOT_PROVEN -> PROVEN_T2,
 // with KILLED available at every depth once the 2x-cost range is entirely below zero. The constants below
-// are the gates the shipped harness applies (harness/scoring.py _verdict). n >= 100 is the doctrine bar
-// in framework/SCORING_AND_LUCK.md, reported separately because the harness does not enforce it yet.
-const GATES = { minResolved: 30, minN: 100, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05 };
+// are the gates the shipped harness applies (harness/scoring.py _verdict, framework/COMPETITION_RULES.md s9),
+// so this hover names exactly what the verdict was decided on.
+const GATES = { minResolved: 30, minN: 100, interimN: 60, minNeff: 25, minT: 2, dsrBar: 0.95, pboBar: 0.05, luckBar: 0.95 };
+// Classes scored on quarterly seasons get the interim n floor (COMPETITION_RULES.md s9); this list
+// mirrors harness/scoring.py SLOW_CLASSES.
+const SLOW_CLASSES = ["BOND", "COMMODITY", "EQUITY", "ETF", "FOREX", "FUTURES", "MUTUAL_FUND", "OPTIONS", "PENNY_STOCK"];
 const VERDICT_MEANING = {
   PROVEN_T2: "Proven: passed every check (enough trades, real edge after costs, robust to luck). The only verdict that can lead to a shadow slot.",
   NOT_PROVEN: "Judged, but not convincing: at least one gate failed, so the edge is not separated from luck. The hover names which one.",
@@ -487,22 +493,29 @@ function gatesFailed(r) {
   const out = [];
   const n = r.n ?? 0;
   const exp2 = r.expectancy_bps_2x ?? r.expectancy_bps;
-  const ci2 = r.CI95_2x || r.CI95;
+  // The 2x range only: a 1x range is never a stand-in for the stress gate.
+  const ci2 = r.CI95_2x;
   if (n < GATES.minResolved) out.push(`n ${n} < ${GATES.minResolved} trades`);
   if (exp2 != null && exp2 < 0 && ci2 && ci2[1] < 0) out.push(`negative at 2x cost (${exp2.toFixed(1)} bps, range ${ci2[0]}..${ci2[1]})`);
   if (n < GATES.minResolved) return out;
-  // Power gates (verdict UNDER-POWERED while either fails, as shipped).
+  // Power gates (verdict UNDER-POWERED while any fails, as shipped).
   const neff = r.N_eff_trials;
   if (neff != null && neff < GATES.minNeff) out.push(`${neff} effective trials < ${GATES.minNeff}`);
   if (r.t_clustered == null) out.push("no clustered t (needs >= 2 entry-month clusters)");
   else if (r.t_clustered < GATES.minT) out.push(`clustered t ${r.t_clustered} < ${GATES.minT} (overlapping trades counted once)`);
+  const nFloor = SLOW_CLASSES.includes(r.asset_class) ? GATES.interimN : GATES.minN;
+  if (n < nFloor) out.push(`n ${n} < ${nFloor}${nFloor === GATES.interimN ? " (interim floor for a slow class)" : ""}`);
   // Proof gates.
   if (!((r.PF_2x ?? 0) > 1)) out.push(`profit factor at 2x cost ${r.PF_2x == null ? "unavailable" : r.PF_2x} is not above 1`);
-  if (ci2 && !(ci2[0] > 0)) out.push(`95% range at 2x cost reaches ${ci2[0]} bps (must stay above 0)`);
+  if (!ci2) out.push("no 95% range at 2x cost");
+  else if (!(ci2[0] > 0)) out.push(`95% range at 2x cost reaches ${ci2[0]} bps (must stay above 0)`);
   if (!((r.DSR ?? 0) >= GATES.dsrBar)) out.push(`DSR ${r.DSR == null ? "unavailable" : r.DSR.toFixed(2)} < ${GATES.dsrBar} (edge vs luck, charged for N=${r.N ?? "?"} trials)`);
   if (r.PBO == null) out.push("PBO unavailable (needs >= 5 entry variants and >= 8 periods)");
   else if (r.PBO > GATES.pboBar) out.push(`PBO ${r.PBO.toFixed(2)} > ${GATES.pboBar} (in-sample best does not hold out of sample)`);
   if (r.split_half && !(r.split_half[0] > 0 && r.split_half[1] > 0)) out.push(`split-half ${r.split_half[0]} / ${r.split_half[1]} is not positive in both halves`);
+  if (r.t_source !== "independent") out.push(`DSR T taken from the trade count (${r.t_source ?? "unknown"}), not independent clusters`);
+  if (r.luck_percentile == null) out.push("luck percentile not measured");
+  else if (r.luck_percentile < GATES.luckBar) out.push(`luck percentile ${r.luck_percentile.toFixed(2)} < ${GATES.luckBar}`);
   return out;
 }
 
@@ -534,8 +547,9 @@ function verdictTip(r) {
   const base = VERDICT_MEANING[r.verdict] || r.verdict || "";
   const fail = gatesFailed(r);
   const n = r.n ?? 0;
-  const doctrine = n < GATES.minN
-    ? ` Doctrine bar is ${GATES.minN} resolved picks; this row has ${n}, so even a clean pass here is provisional.`
+  const nFloor = SLOW_CLASSES.includes(r.asset_class) ? GATES.interimN : GATES.minN;
+  const doctrine = n < nFloor
+    ? ` Promotion floor is ${nFloor} resolved picks${nFloor === GATES.interimN ? " (interim, slow class)" : ""}; this row has ${n}, so even a clean pass here is provisional.`
     : "";
   const tier = r.verdict === "PROVEN_T2" ? "Top tier: every gate passed."
     : fail.length ? `${fail.length} gate${fail.length === 1 ? "" : "s"} short: ${fail.join("; ")}.`

@@ -101,13 +101,18 @@ No blank cells. `NO_DATA` and `NO_TEST` are verdicts, not blanks.
 
 | Verdict | Condition |
 |---|---|
-| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 AND split-half both positive AND beats luck ceiling 95th percentile AND concentration caps met |
+| PROVEN_T2 | n_ge_100 (n_ge_60 interim for slow classes) AND 2x-cost CI-LB > 0 AND DSR >= 0.95 AND PBO <= 0.05 AND split-half both positive AND DSR's T from entry-month clusters (never the trade count) AND luck percentile >= 0.95 (measured; an unmeasured percentile fails) AND concentration caps met |
 | NOT_PROVEN | everything measurable, gate not cleared |
 | UNDER-POWERED | n below the bar or n_eff below 25 |
 | INSUFFICIENT_N | fewer than 30 resolved picks |
 | KILLED | negative expectancy at 2x cost with CI entirely below zero |
 
 Only PROVEN_T2 promotes. Nothing promotes from a backtest; forward marks only.
+
+Every PROVEN_T2 clause fails closed: a row that does not carry the figure (no
+2x-cost range, no luck percentile, a DSR taken from the trade count) does not
+promote. A slow class is one of `harness/scoring.py`'s `SLOW_CLASSES`; any other
+class takes the full 100-pick floor.
 
 ## 10. Immutability
 

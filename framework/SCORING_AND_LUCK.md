@@ -5,12 +5,12 @@
 ## The stack (all must pass for PROVEN_T2)
 
 1. **Costs at 2x measured.** The edge must survive doubled costs. Most "edges" are the size of a round trip or smaller.
-2. **Enough independent observations.** n >= 100 forward picks (n >= 60 interim), and n_eff >= 25.
-3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0.
+2. **Enough independent observations.** n >= 100 forward picks (n >= 60 interim on a slow class), and n_eff >= 25.
+3. **Clustered t-statistic.** Trades entered in the same month overlap and are not independent draws; the honest sample is the number of entry-month clusters. Precedent: naive t 2.51 collapses to clustered 1.12. The clustered t must be >= 2 with CI-LB > 0, and the DSR's T must come from those clusters - a DSR computed with T = the trade count does not promote, however high it reads.
 4. **Deflated Sharpe Ratio (DSR) >= 0.95 on excess returns.** This charges the agent for every trial it made (see below).
 5. **Probability of Backtest Overfitting (PBO) <= 0.05** by combinatorially symmetric cross-validation (CSCV) across time splits.
 6. **Split-half consistency.** Both halves of the season must be positive.
-7. **Luck ceiling.** The agent must beat the 95th percentile of the best of K simulated zero-skill agents that made the same number of entries with the same exposure distribution.
+7. **Luck ceiling.** The agent must beat the 95th percentile of the best of K simulated zero-skill agents that made the same number of entries with the same exposure distribution. The luck percentile is a gate, not a display: a row whose percentile is not measured cannot promote (fails closed), and one below 0.95 does not.
 8. **Forward only.** Only marks recorded after registration count; backtests never promote.
 
 ## The DSR formula (exactly what the harness computes)
