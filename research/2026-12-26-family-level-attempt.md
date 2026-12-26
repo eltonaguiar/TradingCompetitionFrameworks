@@ -92,3 +92,34 @@ Eight more families were declared, hashed and committed **before** any run (`fam
 | relvol-spike-fade (meme, short) | 76 | -266.6 | [-377, -156] | 0.064 | 0.59 | worst of the batch, loses at 2x |
 
 **0 of 8 is T2. Running total: 0 of 16 families.** The only positive cell (MA cross, +204 bp) has 11 trades - exactly the power wall the first batch documented - and must not be read as a signal. Two families are reliably negative at 2x (failed-breakdown-long, relvol-spike-fade) and should not be filed.
+
+## Batch 3 (pre-registered)
+
+Definitions hashed and committed before any run (`families/batch3/`, definitions at `399e942b`, ledger `ledger-2026-12-26-batch3.json` anchored at `6e041aaa`). `trials_declared = 194` per family (162 prior + 32 batch-3 cells).
+
+| family | n | mean 2x bp | 2x CI | DSR(N) | PBO |
+|---|---|---|---|---|---|
+| barstrength-cont (meme, long) | 161 | -100.3 | [-176, -24] | 0.190 | 0.76 |
+| breakout7-long (crypto) | 25 | -82.0 | [-201, +37] | 0.172 | - |
+| breakout7-short (crypto) | 34 | +67.1 | [-65, +199] | 0.505 | - |
+| ema-cross-trend (meme, long) | 16 | +486.4 | [+81, +891] | 0.762 | 0.97 |
+| funding-carry-long (meme, long) | 109 | -258.7 | [-373, -144] | 0.099 | 0.29 |
+| gap-down-fade (meme, long) | 71 | -120.6 | [-248, +7] | 0.175 | 0.76 |
+| relvol-spike-cont (crypto, long) | 32 | -2.1 | [-154, +150] | 0.367 | - |
+| rsi2-overbought-short (crypto) | 63 | +18.6 | [-47, +84] | 0.408 | - |
+
+**0 of 8 is T2. Running total: 0 of 24 families.**
+
+The EMA-cross family is the clearest power trap yet: its 2x CI excludes zero (+81 to +891 bp) on 16 trades, but DSR is 0.76 against 0.95 with `N = 194`, and PBO is 0.97 - the in-sample winner is almost always the out-of-sample loser. A positive interval on 16 trades is not evidence, and this family should not be filed.
+
+## Negative results (keep - do not refile)
+
+Families whose 2x interval is entirely below zero. These are results: the mechanism as specified loses money after doubled costs, and refiling them under a new name would only inflate `N`.
+
+| family | batch | n | mean 2x bp | 2x CI |
+|---|---|---|---|---|
+| relvol-spike-fade (meme, short) | 2 | 76 | -266.6 | [-377, -156] |
+| failed-breakdown-low (meme, long) | 2 | 75 | -178.0 | [-296, -59] |
+| funding-extreme-squeeze (meme, long) | 2 | 77 | -158.7 | [-232, -85] |
+| funding-carry-long (meme, long) | 3 | 109 | -258.7 | [-373, -144] |
+| barstrength-cont (meme, long) | 3 | 161 | -100.3 | [-176, -24] |
