@@ -255,6 +255,20 @@ def test_measured_avg_corr_from_series():
     assert stats.measured_avg_corr([[1, 2, 3]]) is None            # one series: nothing to correlate
     assert stats.measured_avg_corr([[1, 1, 1], [1, 2, 3]]) is None  # constant series has no correlation
 
+def test_measured_avg_corr_unequal_length_uses_common_prefix():
+    # The shorter series is the longer one truncated: over their common prefix
+    # they are identical, so r must be exactly 1.0. The old code took means and
+    # variances over the FULL series but the covariance over the shorter one,
+    # which made r 0.7071 here - a correlation of mismatched quantities.
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [1, 2, 3, 4]])
+    assert r is not None and abs(r - 1.0) < 1e-12
+    # unequal length, perfectly anti-correlated prefix
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [4, 3, 2, 1]])
+    assert r is not None and abs(r + 1.0) < 1e-12
+    # equal-length behaviour is unchanged
+    r = stats.measured_avg_corr([[1, 2, 3, 4, 5], [1, 2, 3, 4, 5]])
+    assert r is not None and abs(r - 1.0) < 1e-12
+
 
 def test_dsr_bounds_and_psr_invariant():
     d = stats.deflated_sharpe([0.5, -0.3, 0.8, 0.2, 0.1, 0.6, -0.2], 45, 0.06)

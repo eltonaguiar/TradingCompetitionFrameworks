@@ -94,8 +94,11 @@ def effective_trials(n_trials, avg_pairwise_corr):
 def measured_avg_corr(series):
     """Average pairwise Pearson correlation across strategies, or None.
 
-    ``series`` is one return sequence per strategy (equal-length lists, e.g. the
-    per-period net returns of each variant in a family). Only pairs that vary in
+    ``series`` is one return sequence per strategy (e.g. the per-period net
+    returns of each variant in a family). Series need not be equal length: a
+    pair is compared over its common prefix (the first ``min(len(a), len(b))``
+    points), with the means, variances and covariance all computed over that
+    same prefix, so each pair yields a valid Pearson r. Only pairs that vary in
     both members are counted. None when fewer than two usable series - the
     caller then has no measured correlation and must say so rather than invent
     one, because a fabricated rho silently sets N_eff_trials.
@@ -106,12 +109,14 @@ def measured_avg_corr(series):
     rs = []
     for i, a in enumerate(xs):
         for b in xs[i + 1:]:
-            ma, mb = mean(a), mean(b)
-            va = sum((x - ma) ** 2 for x in a)
-            vb = sum((y - mb) ** 2 for y in b)
+            n = min(len(a), len(b))
+            ma = sum(a[k] for k in range(n)) / n
+            mb = sum(b[k] for k in range(n)) / n
+            va = sum((a[k] - ma) ** 2 for k in range(n))
+            vb = sum((b[k] - mb) ** 2 for k in range(n))
             if va <= 0 or vb <= 0:
                 continue
-            cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+            cov = sum((a[k] - ma) * (b[k] - mb) for k in range(n))
             rs.append(cov / math.sqrt(va * vb))
     return mean(rs) if rs else None
 
