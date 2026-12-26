@@ -88,3 +88,29 @@ def test_a_luck_percentile_below_the_ceiling_is_not_proven():
 def test_a_dsr_taken_from_the_trade_count_is_not_proven():
     """T = trades over-counts overlapping picks; only independent clusters gate."""
     assert scoring._verdict(_passing_row(t_source="trade_count"), 100) != "PROVEN_T2"
+
+
+@pytest.mark.parametrize("verdict,over,n", [
+    ("INSUFFICIENT_N", {}, 20),
+    ("KILLED", {"expectancy_bps_2x": -50.0, "CI95_2x": [-80.0, -10.0]}, 100),
+    ("UNDER-POWERED", {"N_eff_trials": 5}, 100),
+    ("UNDER-POWERED", {"t_clustered": 0.5}, 100),
+    ("UNDER-POWERED", {"N_eff_trials": 60, "t_clustered": 3.0}, 99),
+    ("UNDER-POWERED", {"power_declared": True, "power_mde_bps": 500.0,
+                        "power_n_eff": 10, "expectancy_bps_2x": 300.0}, 100),
+    ("NOT_PROVEN", {"PBO": 0.5}, 100),
+    ("PROVEN_T2", {}, 100),
+])
+def test_t2_blockers_is_set_on_every_verdict_path(verdict, over, n):
+    """Every row carries its explanation, whichever branch _verdict returns from.
+
+    For a row that reached the proof gates (NOT_PROVEN / PROVEN_T2) the list is
+    empty exactly when the verdict is PROVEN_T2. A row that stopped earlier
+    (INSUFFICIENT_N, KILLED, UNDER-POWERED) may still have no proof-gate
+    blockers - the verdict came from the earlier gate - but the list must be set.
+    """
+    row = _passing_row(**over)
+    assert scoring._verdict(row, n) == verdict
+    assert isinstance(row["t2_blockers"], list)
+    if verdict in ("PROVEN_T2", "NOT_PROVEN"):
+        assert (row["t2_blockers"] == []) == (verdict == "PROVEN_T2")

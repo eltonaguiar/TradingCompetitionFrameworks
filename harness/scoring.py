@@ -354,6 +354,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "verdict": "INSUFFICIENT_N",
         }
         if n == 0:
+            row["t2_blockers"] = t2_blockers(row)
             rows.append(row)
             continue
         stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff,
@@ -471,6 +472,9 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "by_class": by_class,
     }
     if n < MIN_RESOLVED:
+        # Same explanation field on every row: below the floor the verdict is
+        # INSUFFICIENT_N, and the blockers say every other clause it misses too.
+        row["t2_blockers"] = t2_blockers(row)
         return row
 
     row.update(_trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
@@ -905,9 +909,18 @@ def _verdict(row, n):
     does not carry (no 2x range, no luck percentile, a DSR taken from the trade
     count) cannot clear its gate. KILLED is available at every depth and is
     itself defined at the 2x stress, never at 1x.
+
+    ``row["t2_blockers"]`` is set on EVERY return path (see ``_finish``), so a
+    row that stopped early (INSUFFICIENT_N, KILLED, UNDER-POWERED) still carries
+    the full list of clauses it falls short of and the dashboard never has to
+    re-implement the gates in JavaScript.
     """
+    def _finish(verdict):
+        row["t2_blockers"] = t2_blockers(row)
+        return verdict
+
     if n < MIN_RESOLVED:
-        return "INSUFFICIENT_N"
+        return _finish("INSUFFICIENT_N")
     # KILLED is defined at the 2x cost stress (COMPETITION_RULES.md s9), not 1x.
     # It keeps its 1x-range fallback: a row whose 2x nets are all equal has no
     # 2x range, and KILLED is a retire signal, never a promotion. The same
@@ -915,22 +928,22 @@ def _verdict(row, n):
     exp2 = row.get("expectancy_bps_2x", row.get("expectancy_bps"))
     ci_kill = row.get("CI95_2x") if row.get("CI95_2x") is not None else row.get("CI95")
     if exp2 is not None and exp2 < 0 and ci_kill and ci_kill[1] < 0:
-        return "KILLED"
+        return _finish("KILLED")
     # N_eff_trials is the cross-strategy multiple-testing count. A missing value
     # fails closed: an absent power figure is not evidence of power.
     n_eff = row.get("N_eff_trials")
     if n_eff is None or n_eff < N_EFF_FLOOR:
-        return "UNDER-POWERED"
+        return _finish("UNDER-POWERED")
     # clustered t must be at least 2 for PROVEN_T2
     t_clustered = row.get("t_clustered")
     if t_clustered is None or t_clustered < 2:
-        return "UNDER-POWERED"
+        return _finish("UNDER-POWERED")
     if n < _n_floor(row.get("asset_class")):
-        return "UNDER-POWERED"
+        return _finish("UNDER-POWERED")
     short = power_shortfall(row)
     row["power_shortfall"] = short
     if short:
-        return "UNDER-POWERED"
+        return _finish("UNDER-POWERED")
     blockers = t2_blockers(row)
     row["t2_blockers"] = blockers
     return "PROVEN_T2" if not blockers else "NOT_PROVEN"
