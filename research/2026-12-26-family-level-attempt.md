@@ -26,16 +26,16 @@ Reproduce: `python tools/family_report.py --family research/families/<name>.json
 
 ## Results (corrected)
 
-| family | n | G | mean 2x bp | 2x CI | DSR(N) | PBO | mean config SR | MDE80 bp |
+| family | n | G | mean 2x bp | 2x CI (clustered) | DSR(N) | PBO | mean config SR | MDE80 bp |
 |---|---|---|---|---|---|---|---|---|
-| oms1-funding-carry-8 | 218 | 7 | -57.7 | [-132, +17] | 0.261 | 0.286 | -0.077 | 167 |
-| oms1-funding-accel-8 | 218 | 7 | -27.3 | [-124, +69] | 0.316 | 0.400 | -0.012 | 303 |
-| oms1-rsi2-20-8 | 268 | 7 | -108.8 | [-153, -65] | 0.125 | 0.429 | -0.284 | 54 |
-| oms1-barstrength-8 | 394 | 7 | -100.2 | [-133, -68] | 0.122 | 0.643 | -0.335 | 88 |
-| oms1-rsi2-momentum-8 | 268 | 7 | -84.3 | [-128, -41] | 0.180 | 0.786 | -0.226 | 57 |
-| oms1-rsi2-momentum-8-ts3 | 194 | 7 | -62.5 | [-139, +14] | 0.257 | 0.871 | -0.106 | 158 |
-| oms1-carry-momentum-8 | 214 | 7 | -145.4 | [-218, -72] | 0.157 | 0.900 | -0.266 | 162 |
-| oms1-carry-neg-long-8 | 99 | 7 | -167.4 | [-289, -46] | 0.179 | 0.486 | -0.358 | 156 |
+| oms1-funding-carry-8 | 218 | 7 | -57.7 | [-175, +59] | 0.261 | 0.286 | -0.077 | 167 |
+| oms1-funding-accel-8 | 218 | 7 | -27.3 | [-239, +185] | 0.316 | 0.400 | -0.012 | 303 |
+| oms1-rsi2-20-8 | 268 | 7 | -108.8 | [-153, -65] | 0.125 | 0.429 | -0.284 | 63 |
+| oms1-barstrength-8 | 394 | 7 | -100.2 | [-162, -39] | 0.122 | 0.643 | -0.335 | 88 |
+| oms1-rsi2-momentum-8 | 268 | 7 | -84.3 | [-128, -41] | 0.180 | 0.786 | -0.226 | 62 |
+| oms1-rsi2-momentum-8-ts3 | 194 | 7 | -62.5 | [-173, +48] | 0.257 | 0.871 | -0.106 | 158 |
+| oms1-carry-momentum-8 | 214 | 7 | -145.4 | [-259, -32] | 0.157 | 0.900 | -0.266 | 162 |
+| oms1-carry-neg-long-8 | 99 | 7 | -167.4 | [-289, -46] | 0.179 | 0.486 | -0.358 | 174 |
 
 Every family is `NOT PROVEN`. **No family passes any gate except `n`** (and none reaches the `n>=60` interim form either - the best is 394 but that is the only gate it passes). DSR is 0.12-0.32 against a 0.95 bar, PBO is 0.29-0.90 against 0.05, and every 2x CI either contains zero or is entirely negative.
 
@@ -80,46 +80,57 @@ The arithmetic says not this season, not this class. BOND (1.21 bp), FUTURES (1.
 
 Eight more families were declared, hashed and committed **before** any run (`families/batch2/`, definitions at commit `7efdede2`, ledger `ledger-2026-12-26-batch2.json` anchored at `cea87c8f`). Each family is class-homogeneous on purpose: CRYPTO families use BTC/ETH/SOL (9.97 bp) and MEMECOIN families use the five meme symbols (70 bp), because a family that mixes classes is decided by cost alone. `trials_declared = 162` for every family: 130 from batch 1 plus all 32 batch-2 cells - every evaluated cell counts for every family in the program.
 
-| family | n | mean 2x bp | 2x CI | DSR(N) | PBO | verdict |
+| family | n | mean 2x bp | 2x CI (clustered) | DSR(N) | PBO | verdict |
 |---|---|---|---|---|---|---|
-| failed-breakdown-low (meme, long) | 75 | -178.0 | [-296, -59] | 0.113 | 0.10 | loses at 2x, reliably negative |
+| failed-breakdown-low (meme, long) | 75 | -178.0 | [-350, -6] | 0.113 | 0.10 | KILLED - loses at 2x |
 | failed-breakout-high (crypto, short) | 30 | +0.7 | [-117, +119] | 0.361 | - | flat, no evidence |
 | funding-extreme-mr (crypto, short) | 64 | -43.3 | [-90, +3] | 0.184 | - | slightly negative, not proven |
-| funding-extreme-squeeze (meme, long) | 77 | -158.7 | [-232, -85] | 0.066 | 0.77 | loses at 2x |
-| gap-reclaim-down (meme, long) | 38 | -77.1 | [-273, +119] | 0.246 | 0.87 | negative, uninformative |
+| funding-extreme-squeeze (meme, long) | 77 | -158.7 | [-246, -71] | 0.066 | 0.77 | KILLED - loses at 2x |
+| gap-reclaim-down (meme, long) | 38 | -77.1 | [-467, +312] | 0.246 | 0.87 | negative, uninformative |
 | gap-up-fade (crypto, short) | 0 | - | - | - | - | zero trades - unjudgeable |
-| ma-cross-trend (crypto, long) | 11 | +204.3 | [-56, +464] | 0.726 | - | +204 bp on 11 trades - unjudgeable, not evidence |
-| relvol-spike-fade (meme, short) | 76 | -266.6 | [-377, -156] | 0.064 | 0.59 | worst of the batch, loses at 2x |
+| ma-cross-trend (crypto, long) | 11 | +204.3 | [-85, +494] | 0.726 | - | +204 bp on 11 trades - unjudgeable, not evidence |
+| relvol-spike-fade (meme, short) | 76 | -266.6 | [-403, -131] | 0.064 | 0.59 | KILLED - worst of the batch |
 
-**0 of 8 is T2. Running total: 0 of 16 families.** The only positive cell (MA cross, +204 bp) has 11 trades - exactly the power wall the first batch documented - and must not be read as a signal. Two families are reliably negative at 2x (failed-breakdown-long, relvol-spike-fade) and should not be filed.
+**0 of 8 is T2. Running total: 0 of 16 families.** The only positive cell (MA cross, +204 bp) has 11 trades - exactly the power wall the first batch documented - and must not be read as a signal. Three families are killed at 2x (failed-breakdown-long, funding-extreme-squeeze, relvol-spike-fade: clustered 2x CI entirely below zero with `n >= 30`) and should not be filed. The three 3-config families have no panel, so `N_eff` is the conservative 1.0 and the `N_eff >= 25` gate is reported as not satisfiable rather than passed.
 
 ## Batch 3 (pre-registered)
 
 Definitions hashed and committed before any run (`families/batch3/`, definitions at `399e942b`, ledger `ledger-2026-12-26-batch3.json` anchored at `6e041aaa`). `trials_declared = 194` per family (162 prior + 32 batch-3 cells).
 
-| family | n | mean 2x bp | 2x CI | DSR(N) | PBO |
-|---|---|---|---|---|---|
-| barstrength-cont (meme, long) | 161 | -100.3 | [-176, -24] | 0.190 | 0.76 |
-| breakout7-long (crypto) | 25 | -82.0 | [-201, +37] | 0.172 | - |
-| breakout7-short (crypto) | 34 | +67.1 | [-65, +199] | 0.505 | - |
-| ema-cross-trend (meme, long) | 16 | +486.4 | [+81, +891] | 0.762 | 0.97 |
-| funding-carry-long (meme, long) | 109 | -258.7 | [-373, -144] | 0.099 | 0.29 |
-| gap-down-fade (meme, long) | 71 | -120.6 | [-248, +7] | 0.175 | 0.76 |
-| relvol-spike-cont (crypto, long) | 32 | -2.1 | [-154, +150] | 0.367 | - |
-| rsi2-overbought-short (crypto) | 63 | +18.6 | [-47, +84] | 0.408 | - |
+| family | n | mean 2x bp | 2x CI (clustered) | DSR(N) | PBO | verdict |
+|---|---|---|---|---|---|---|
+| barstrength-cont (meme, long) | 161 | -100.3 | [-210, +10] | 0.189 | 0.757 | NOT PROVEN |
+| breakout7-long (crypto) | 25 | -82.0 | [-206, +42] | 0.172 | - | NOT PROVEN |
+| breakout7-short (crypto) | 34 | +67.1 | [-127, +261] | 0.505 | - | NOT PROVEN |
+| ema-cross-trend (meme, long) | 16 | +486.4 | [-51, +1024] | 0.762 | 0.971 | NOT PROVEN |
+| funding-carry-long (meme, long) | 109 | -258.7 | [-412, -105] | 0.099 | 0.286 | KILLED |
+| gap-down-fade (meme, long) | 71 | -120.6 | [-311, +69] | 0.175 | 0.757 | NOT PROVEN |
+| relvol-spike-cont (crypto, long) | 32 | -2.1 | [-154, +150] | 0.367 | - | NOT PROVEN |
+| rsi2-overbought-short (crypto) | 63 | +18.6 | [-106, +143] | 0.408 | - | NOT PROVEN |
 
 **0 of 8 is T2. Running total: 0 of 24 families.**
 
-The EMA-cross family is the clearest power trap yet: its 2x CI excludes zero (+81 to +891 bp) on 16 trades, but DSR is 0.76 against 0.95 with `N = 194`, and PBO is 0.97 - the in-sample winner is almost always the out-of-sample loser. A positive interval on 16 trades is not evidence, and this family should not be filed.
+The EMA-cross family is the clearest power trap yet: on the iid interval its 2x CI excludes zero (+81 to +891 bp) on 16 trades, but the clustered interval does not ([-51, +1024], design effect 1.76), DSR is 0.76 against 0.95 with `N = 194`, and PBO is 0.97 - the in-sample winner is almost always the out-of-sample loser. A positive interval on 16 trades is not evidence, and this family should not be filed. funding-carry-long is KILLED: 109 trades, 2x mean -258.7 bp, clustered 2x CI [-412, -105].
 
 ## Negative results (keep - do not refile)
 
-Families whose 2x interval is entirely below zero. These are results: the mechanism as specified loses money after doubled costs, and refiling them under a new name would only inflate `N`.
+Families whose **clustered** 2x interval is entirely below zero (the interval the tool now reports; the iid one was narrower and put barstrength-cont here wrongly). These are results: the mechanism as specified loses money after doubled costs, and refiling them under a new name would only inflate `N`. All five have `n >= 30` and a negative 2x mean, so the harness's own `score_agent` verdict for them is KILLED.
 
-| family | batch | n | mean 2x bp | 2x CI |
-|---|---|---|---|---|
-| relvol-spike-fade (meme, short) | 2 | 76 | -266.6 | [-377, -156] |
-| failed-breakdown-low (meme, long) | 2 | 75 | -178.0 | [-296, -59] |
-| funding-extreme-squeeze (meme, long) | 2 | 77 | -158.7 | [-232, -85] |
-| funding-carry-long (meme, long) | 3 | 109 | -258.7 | [-373, -144] |
-| barstrength-cont (meme, long) | 3 | 161 | -100.3 | [-176, -24] |
+| family | batch | n | mean 2x bp | 2x CI (clustered) | verdict |
+|---|---|---|---|---|---|
+| relvol-spike-fade (meme, short) | 2 | 76 | -266.6 | [-403, -131] | KILLED |
+| failed-breakdown-low (meme, long) | 2 | 75 | -178.0 | [-350, -6] | KILLED |
+| funding-extreme-squeeze (meme, long) | 2 | 77 | -158.7 | [-246, -71] | KILLED |
+| funding-carry-long (meme, long) | 3 | 109 | -258.7 | [-412, -105] | KILLED |
+| barstrength-cont (meme, long) | 3 | 161 | -100.3 | [-210, +10] | not killed - CI touches zero |
+
+## Tool changes from the batch-3 review (2026-12-26)
+
+Four defects were found reviewing the batch-3 head and are fixed in `tools/family_report.py`:
+
+1. **Ledger `rule_hash` was not `engine.rule_hash`.** The ledgers stored 64-hex private hashes that nothing in the repo generated (0/32 batch-3, 0/32 batch-2 matched the engine). The ledger entries now carry `rule_hash` = `harness.engine.rule_hash` (20 hex, the rule only) and `entry_hash` = `harness.engine.entry_hash` (64 hex, the exact entry), and `python tools/family_report.py --ledger <ledger>` checks every cell against the definitions. `tools/family_ledger.py` rebuilds the ledgers from the definitions.
+2. **`N_eff` was exactly the declared N when a family had fewer than 5 configs** (rho fell back to 0.0), so the `N_eff >= 25` gate passed vacuously. With no panel rho is now the conservative 1.0 (`N_eff = 1`) and the gate is reported as not satisfiable (`null`), never as a pass. DSR(N) stays the strict gate.
+3. **The 2x CI was the iid normal interval.** It is now clustered by entry month (design effect from `stats.t_clustered`, floored at 1.0); the iid interval is kept as `ci95_2x_iid_bps` and gates nothing. Every interval above is the clustered one, and this registry is rebuilt from it.
+4. **`KILLED` was unreachable.** The verdict is now T2, KILLED or NOT PROVEN in the harness's order: KILLED when `n >= 30`, the 2x mean is negative and the clustered 2x CI is entirely below zero.
+
+Document-only, not fixed: trial accounting is not itemised per cell (`trials_total`, `exclusions[]` from the protocol); the anti-gaming schema is not implemented; `definition_sha256` is over the parsed JSON, not the file bytes.

@@ -10,6 +10,9 @@ cross-check (the config, not the trade, is the unit of inference).
 Usage:
   python tools/family_report.py --family path/to/family.json
   python tools/family_report.py --family family.json --data data --trials 130 --json
+  python tools/family_report.py --family family.json --definitions   # definition sha256 + engine hashes
+  python tools/family_report.py --ledger ledger-2026-12-26-batch3.json
+      # checks every ledger config/cell hash against the family definitions (exit 1 on a mismatch)
 
 family.json:
   {
@@ -32,6 +35,17 @@ Reading the output:
   - DSR is deflated by the declared N (the strict gate) and by N_eff
     (the harness's calibrated figure); t_independent is the clustered G,
     never the raw trade count.
+  - The 2x CI is CLUSTERED by entry month: the iid normal half-width is
+    widened by the design effect from stats.t_clustered (floored at 1.0;
+    G<30 clusters makes it noisy, see wild_bootstrap_recommended). The iid
+    interval is reported beside it as ci95_2x_iid_bps and gates nothing.
+  - N_eff needs the mean pairwise config correlation, which needs a panel
+    (>= 5 configs). With fewer configs rho is not measurable: it falls back
+    to the conservative 1.0 (N_eff = 1) and the N_eff gate is reported as
+    not satisfiable (null), never as a pass.
+  - The verdict is T2, KILLED or NOT PROVEN, in the harness's order: KILLED
+    when n >= 30, the 2x mean is negative and the clustered 2x CI is entirely
+    below zero (scoring._verdict at the family level).
   - PBO is CSCV over a config x calendar-month balanced panel (needs >= 5
     configs and >= 8 months, otherwise it is None and T2 is unreachable).
   - The luck ceiling is a PSR ceiling (no deflation), so it is compared with
@@ -43,6 +57,7 @@ Paper only. Nothing here places an order.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -73,13 +88,109 @@ def build_entry(cfg, family_id, hypothesis_id):
     }
 
 
-def mean_ci(values):
-    """Normal-approximation 95% CI of the mean. Does NOT cluster - see t_clustered."""
+def definition_sha256(fam):
+    """Canonical family-definition hash: sha256 of the compact sorted-keys JSON.
+
+    Over the parsed document, not the file bytes - reformatting a definition
+    changes the file but not this hash. The ledgers' definition_sha256 is this.
+    """
+    payload = json.dumps(fam, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def config_hashes(fam):
+    """Per-config hashes of the entry the harness actually replays.
+
+    rule_hash is harness.engine.rule_hash (20 hex over the rule fields);
+    entry_hash is harness.engine.entry_hash (64 hex, also covering agent_id,
+    entry_id, invalidation and hypothesis_id). Both are needed: rule_hash
+    answers "is this the same rule?", entry_hash rebuilds the exact entry.
+    """
+    hyp = fam.get("hypothesis_id", fam["family_id"])
+    out = []
+    for cfg in fam["configs"]:
+        e = build_entry(cfg, fam["family_id"], hyp)
+        out.append({"entry_id": cfg["entry_id"], "symbol": cfg["symbol"],
+                    "rule_hash": engine.rule_hash(e), "entry_hash": engine.entry_hash(e)})
+    return out
+
+
+def check_ledger(ledger, families_by_hash):
+    """Problems in one ledger's definition and engine hashes ([] when clean).
+
+    families_by_hash maps definition_sha256 -> family document. A ledger family
+    that resolves to no definition, whose configs disagree with the engine's
+    hashes, or whose cells name unknown entries is reported.
+    """
+    problems = []
+    for led in ledger.get("families", []):
+        fid = led.get("family_id")
+        fam = families_by_hash.get(led.get("definition_sha256"))
+        if fam is None:
+            problems.append("%s: definition_sha256 %s matches no family definition"
+                            % (fid, led.get("definition_sha256")))
+            continue
+        if fam.get("family_id") != fid:
+            problems.append("%s: definition belongs to family %r" % (fid, fam.get("family_id")))
+            continue
+        want = {c["entry_id"]: c for c in config_hashes(fam)}
+        for key in ("configs", "cells"):
+            for cell in led.get(key) or []:
+                w = want.get(cell.get("entry_id"))
+                if w is None:
+                    problems.append("%s/%s: %s entry is not in the family definition"
+                                    % (fid, cell.get("entry_id"), key))
+                    continue
+                if "rule_hash" in cell and cell["rule_hash"] != w["rule_hash"]:
+                    problems.append("%s/%s: %s rule_hash %r != engine.rule_hash %r"
+                                    % (fid, cell["entry_id"], key, cell["rule_hash"], w["rule_hash"]))
+                if "entry_hash" in cell and cell["entry_hash"] != w["entry_hash"]:
+                    problems.append("%s/%s: %s entry_hash %r != engine.entry_hash %r"
+                                    % (fid, cell["entry_id"], key, cell["entry_hash"], w["entry_hash"]))
+    return problems
+
+
+def load_families(*dirs):
+    """{definition_sha256: family} for every *.json family under the given dirs."""
+    out = {}
+    for d in dirs:
+        for base, _sub, files in os.walk(d):
+            for name in sorted(files):
+                if not name.endswith(".json"):
+                    continue
+                with open(os.path.join(base, name), encoding="utf-8") as fh:
+                    fam = json.load(fh)
+                if isinstance(fam, dict) and "configs" in fam and "family_id" in fam:
+                    out[definition_sha256(fam)] = fam
+    return out
+
+
+def clustered_se(values, design_effect=None):
+    """SE of the mean, widened by the clustered design effect from stats.t_clustered.
+
+    The design effect is floored at 1.0. With G < 30 entry-month clusters it is a
+    noisy estimate (the harness sets wild_bootstrap_recommended), and a design
+    effect below 1 means negative within-cluster correlation - not something a
+    T2 gate may cash in as a narrower interval. ``None`` means no design effect
+    was supplied and the plain iid SE is returned.
+    """
     n = len(values)
     if n < 2:
+        return None
+    de = max(1.0, float(design_effect)) if design_effect is not None else 1.0
+    return stats.stdev(values) / (n ** 0.5) * math.sqrt(de)
+
+
+def ci_mean(values, design_effect=None):
+    """Normal-approximation 95% CI of the mean.
+
+    With a design effect this is the CLUSTERED interval (entry-month clusters,
+    see stats.t_clustered); without one it is the iid interval.
+    """
+    se = clustered_se(values, design_effect)
+    if se is None:
         return (None, None)
     m = stats.mean(values)
-    se = stats.stdev(values) / (n ** 0.5)
     return (m - 1.96 * se, m + 1.96 * se)
 
 
@@ -171,23 +282,191 @@ def cluster_split_half(values, stamps):
     return (stats.mean(vals[:h]), stats.mean(vals[h:]))
 
 
+CONSERVATIVE_RHO = 1.0
+
+
+def deflation_inputs(matrix, months, trials):
+    """rho_bar, N_eff and the N_eff gate from the family's own measured panel.
+
+    rho_bar is the mean pairwise correlation of the configs' period returns
+    (month_panel needs >= 5 configs). With fewer the correlation is not
+    measurable, and a rho of 0 made N_eff exactly the declared N - so the
+    ``N_eff >= 25`` gate passed trivially for any family and told nobody
+    anything. The fallback is now the conservative 1.0 (a family is one
+    hypothesis: no independent trials, N_eff = 1) and the gate is None,
+    meaning not satisfiable, instead of True. N_eff is only ever a deflation
+    figure; DSR(N) remains the strict gate either way.
+    """
+    if matrix is not None:
+        rho = mean_pairwise_corr(matrix)
+        measured = True
+        source = "measured: mean pairwise config correlation over %d periods" % len(months)
+    else:
+        rho = CONSERVATIVE_RHO
+        measured = False
+        source = "assumed 1.0 (conservative): %s" % months
+    n_eff = stats.effective_trials(max(2, trials), rho)
+    return {"rho_bar": rho, "rho_source": source, "n_eff": n_eff,
+            "n_eff_measured": measured,
+            "n_eff_gate": (n_eff >= 25) if measured else None}
+
+
+class FamilyRefused(Exception):
+    """A config failed engine validation; the family is not partially scored."""
+
+    def __init__(self, errors):
+        super().__init__("%d invalid config(s)" % len(errors))
+        self.errors = errors
+
+
+def verdict_for(n, mean_2x, ci_hi, gates):
+    """T2, KILLED or NOT PROVEN - KILLED first, in the harness's order.
+
+    Mirrors scoring._verdict: KILLED needs n >= MIN_RESOLVED, a negative 2x mean
+    and a 2x CI entirely below zero. Read here on the family's clustered 2x
+    interval, so a family can be killed as a whole even when one cell is
+    positive. ``gates`` values may be None (not satisfiable), which never pass.
+    """
+    if n >= scoring.MIN_RESOLVED and mean_2x < 0 and ci_hi is not None and ci_hi < 0:
+        return "KILLED"
+    return "T2" if all(g is True for g in gates.values()) else "NOT PROVEN"
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--family", required=True, help="family JSON (schema in the module docstring)")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--family", help="family JSON (schema in the module docstring)")
+    src.add_argument("--ledger", help="check a ledger's hashes against the family definitions")
+    ap.add_argument("--families-dir", nargs="+", default=[os.path.join(ROOT, "families"),
+                                                          os.path.join(ROOT, "research", "families")],
+                    help="directories of family definitions the ledger resolves against")
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--season", default=None, help="override the family's season")
     ap.add_argument("--trials", type=int, default=None, help="override trials_declared")
     ap.add_argument("--no-luck", action="store_true", help="skip the luck ceiling (slow)")
     ap.add_argument("--json", action="store_true", help="print one machine-readable JSON report")
+    ap.add_argument("--definitions", action="store_true",
+                    help="print the family's definition sha256 and per-config engine hashes")
     args = ap.parse_args()
 
+    if args.ledger:
+        with open(args.ledger, encoding="utf-8") as fh:
+            ledger = json.load(fh)
+        families = load_families(*args.families_dir)
+        problems = check_ledger(ledger, families)
+        if args.json:
+            print(json.dumps({"ledger": args.ledger, "families_resolved":
+                              sum(1 for f in ledger.get("families", [])
+                                  if f.get("definition_sha256") in families),
+                              "problems": problems}, indent=2))
+        elif problems:
+            print("%d problem(s) in %s:" % (len(problems), args.ledger))
+            for p in problems:
+                print(" ", p)
+        else:
+            print("%s: %d families, definition and engine hashes all match"
+                  % (args.ledger, len(ledger.get("families", []))))
+        return 0 if not problems else 1
+
     fam = json.load(open(args.family, encoding="utf-8"))
-    season = args.season or fam["season"]
     family_id = fam["family_id"]
-    hyp = fam.get("hypothesis_id", family_id)
     trials = args.trials or fam.get("trials_declared") or len(fam["configs"])
 
-    bars = scoring.load_scored_bars(args.data, season)
+    if args.definitions:
+        out = {"family_id": family_id, "definition_sha256": definition_sha256(fam),
+               "configs": config_hashes(fam)}
+        print(json.dumps(out, indent=2) if args.json else
+              "%s  definition_sha256=%s\n" % (family_id, out["definition_sha256"]) +
+              "\n".join("  %-26s %-9s rule_hash=%s entry_hash=%s" % (
+                  c["entry_id"], c["symbol"], c["rule_hash"], c["entry_hash"])
+                  for c in out["configs"]))
+        return 0
+
+    bars = scoring.load_scored_bars(args.data, args.season or fam["season"])
+    try:
+        report = compute_report(fam, bars, trials,
+                                season=args.season, with_luck=not args.no_luck)
+    except FamilyRefused as exc:
+        print("INVALID configs (family refused):")
+        for eid, errs in exc.errors:
+            print(" ", eid, errs)
+        return 2
+    if report is None:
+        if args.json:
+            # Same shape as a ledger record with nothing measured: no verdict.
+            print(json.dumps({"family_id": family_id, "season": args.season or fam["season"],
+                              "hypothesis_id": fam.get("hypothesis_id", family_id),
+                              "trials": trials, "configs": len(fam["configs"]),
+                              "pooled": None, "verdict": None,
+                              "note": "no trades - nothing to report"}, indent=2))
+        else:
+            print("no trades - nothing to report")
+        return 1
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+        return 0
+
+    pooled = report["pooled"]
+    M = report["configs"]
+    print("family:", family_id, "| season:", report["season"], "| hypothesis:", report["hypothesis_id"])
+    print("configs:", M, "| trials declared:", trials)
+    print()
+    print("%-22s %-9s %5s %6s %6s %6s %9s %9s %7s" % ("config", "symbol", "n", "WR", "PF1", "PF2", "mean1 bp", "mean2 bp", "SR2"))
+    for c in report["family_config_unit"]["per_config"]:
+        print("%-22s %-9s %5d %6s %6s %6s %9s %9s %7s" % (
+            c["entry_id"], c["symbol"], c["n"],
+            "%.2f" % c["wr"] if c["wr"] is not None else "-",
+            "%.2f" % c["pf_1x"] if c["pf_1x"] else "-",
+            "%.2f" % c["pf_2x"] if c["pf_2x"] else "-",
+            "%.1f" % c["mean_1x_bps"] if c["mean_1x_bps"] is not None else "-",
+            "%.1f" % c["mean_2x_bps"] if c["mean_2x_bps"] is not None else "-",
+            "%.2f" % c["sr_2x"] if c["sr_2x"] is not None else "-"))
+
+    print()
+    print("pooled (harness's current unit = the trade):")
+    print("  n=%d  G=%d months  WR=%.2f  PF1=%.2f  PF2=%.2f" % (
+        pooled["n"], pooled["G_months"], pooled["wr"], pooled["pf_1x"] or 0, pooled["pf_2x"] or 0))
+    print("  mean 2x=%.1f bp clustered CI[%.1f, %.1f] (iid CI[%.1f, %.1f])  clustered t(1x)=%.2f  design effect=%.2f  MDE80@n=%.0f bp" % (
+        pooled["mean_2x_bps"], pooled["ci95_2x_bps"][0], pooled["ci95_2x_bps"][1],
+        pooled["ci95_2x_iid_bps"][0], pooled["ci95_2x_iid_bps"][1], pooled["t_clustered_1x"] or float("nan"),
+        pooled["design_effect_used"], pooled["mde80_bps_at_n"] or float("nan")))
+    print("  split halves 2x=[%.1f, %.1f] bp" % tuple(pooled["split_half_2x_bps"]))
+    d = report["deflation"]
+    print("  DSR(N=%d)=%.3f  DSR(N_eff=%.1f, rho=%.2f [%s])=%.3f  PSR=%.3f" % (
+        trials, d["dsr_N"], d["n_eff"], d["rho_bar"], d["rho_source"], d["dsr_neff"], d["psr"]))
+    print()
+    fc = report["family_config_unit"]
+    print("family (config unit - recommended):")
+    print("  mean per-config SR(2x)=%s  Cochran Q=%s (df=%d, I2=%s)" % (
+        "%.3f" % fc["mean_sr_2x"] if fc["mean_sr_2x"] is not None else None,
+        "%.2f" % fc["cochran_q"] if fc["cochran_q"] is not None else None, fc["df"],
+        "%.2f" % fc["i2"] if fc["i2"] is not None else None))
+    print("  leave-one-out SR range=%s" % (
+        "[%.3f, %.3f]" % tuple(fc["leave_one_out_sr_range"]) if fc["leave_one_out_sr_range"] else None))
+    print()
+    print("PBO=%s%s" % ("%.3f" % report["pbo"]["value"] if report["pbo"]["value"] is not None else None,
+                        "" if report["pbo"]["value"] is not None else "  (%s)" % report["pbo"]["reason_if_none"]))
+    print("luck ceiling (zero-skill 95th pct PSR, not DSR)=%s" % report["luck_ceiling_psr"])
+    print()
+    for name, ok in report["gates"].items():
+        print("  [%s] %s" % ("x" if ok is True else ("?" if ok is None else " "), name))
+    print()
+    print("verdict:", report["verdict"])
+    return 0
+
+
+def compute_report(fam, bars, trials, season=None, with_luck=True):
+    """The report dict for one family on already-loaded bars.
+
+    None when the family produced no trades. Raises FamilyRefused when a config
+    fails the engine's validation (the family is refused, not partially scored).
+    The CLI prints this dict; tools/family_ledger.py rebuilds the ledgers with it,
+    so a ledger figure and a CLI figure can never drift apart.
+    """
+    season = season or fam["season"]
+    family_id = fam["family_id"]
+    hyp = fam.get("hypothesis_id", family_id)
     universe = sorted(bars)
 
     trades_by_cfg, errors = {}, []
@@ -199,12 +478,8 @@ def main():
             errors.append((cfg["entry_id"], real))
             continue
         trades_by_cfg[cfg["entry_id"]] = scoring.replay_agent([e], bars, lambda _e: 0)
-
     if errors:
-        print("INVALID configs (family refused):")
-        for eid, errs in errors:
-            print(" ", eid, errs)
-        return 2
+        raise FamilyRefused(errors)
 
     cfg_by_id = {c["entry_id"]: c for c in fam["configs"]}
     per_cfg, pooled, pooled2, stamps = [], [], [], []
@@ -224,31 +499,29 @@ def main():
         stamps += [t["entry_ts"] for t in trades]
 
     if not pooled:
-        print("no trades - nothing to report")
-        return 1
+        return None
 
     n = len(pooled)
     M = len(per_cfg)
-    lo, hi = mean_ci(pooled2)
     t_raw = stats.t_clustered(pooled, stamps)
     G = t_raw["G"]
+    lo_iid, hi_iid = ci_mean(pooled2)
+    lo, hi = ci_mean(pooled2, t_raw["design_effect"])
     dsr_n = stats.deflated_sharpe(pooled2, trials, scoring.DSR_POOL_STD, t_independent=G)
     matrix, months = month_panel(trades_by_cfg)
     pbo = stats.pbo_cscv(matrix) if matrix else None
-    rho = mean_pairwise_corr(matrix) if matrix else 0.0
-    n_eff = stats.effective_trials(max(2, trials), rho)
+    defl = deflation_inputs(matrix, months, trials)
+    rho, n_eff = defl["rho_bar"], defl["n_eff"]
     dsr_neff = stats.deflated_sharpe(pooled2, n_eff, scoring.DSR_POOL_STD, t_independent=G)
     halves = cluster_split_half(pooled2, stamps)
     srs = [c["sr_2x"] for c in per_cfg if c["sr_2x"] is not None and c["n"] >= 2]
     family_sr = stats.mean(srs) if srs else None
     q, i2, qdf = cochran_q(srs)
     loo = [stats.mean([s for j, s in enumerate(srs) if j != i]) for i in range(len(srs))] if len(srs) > 1 else []
-    sd2 = stats.stdev(pooled2)
-    design_effect = t_raw["design_effect"] or 1.0
-    se_cl = sd2 * math.sqrt(design_effect / n) if n > 0 else None
+    se_cl = clustered_se(pooled2, t_raw["design_effect"])
     mde80 = 2.8 * se_cl if se_cl else None
     ceiling = None
-    if not args.no_luck:
+    if with_luck:
         first = fam["configs"][0]
         ceiling = stats.luck_ceiling(bars[first["symbol"]], n_entries=n, n_agents=M,
                                      cost_bps=scoring.cost_for(first["asset_class"]))
@@ -260,7 +533,7 @@ def main():
         "PBO <= 0.05": pbo is not None and pbo["pbo"] <= scoring.PBO_BAR,
         "both halves positive (2x, cluster-clean)": halves[0] is not None and halves[0] > 0 and halves[1] > 0,
         "PSR beats luck ceiling (ceiling is not deflated)": ceiling is not None and dsr_n["psr"] is not None and dsr_n["psr"] > ceiling,
-        "N_eff >= 25 (harness UNDER-POWERED gate)": n_eff >= 25,
+        "N_eff >= 25 (harness UNDER-POWERED gate)": defl["n_eff_gate"],
     }
 
     report = {
@@ -272,7 +545,9 @@ def main():
             "pf_1x": profit_factor(pooled), "pf_2x": profit_factor(pooled2),
             "mean_1x_bps": 100 * stats.mean(pooled), "mean_2x_bps": 100 * stats.mean(pooled2),
             "ci95_2x_bps": [100 * lo, 100 * hi] if lo is not None else None,
+            "ci95_2x_iid_bps": [100 * lo_iid, 100 * hi_iid] if lo_iid is not None else None,
             "t_clustered_1x": t_raw["t"], "design_effect": t_raw["design_effect"],
+            "design_effect_used": max(1.0, t_raw["design_effect"] or 1.0),
             "wild_bootstrap_recommended": t_raw["wild_bootstrap_recommended"],
             "split_half_2x_bps": [100 * halves[0], 100 * halves[1]] if halves[0] is not None else None,
             "mde80_bps_at_n": 100 * mde80 if mde80 else None,
@@ -284,62 +559,18 @@ def main():
         },
         "deflation": {
             "dsr_N": dsr_n["dsr"], "dsr_neff": dsr_neff["dsr"],
-            "rho_bar": rho, "n_eff": n_eff, "sr0_N": dsr_n["sr0"], "sr0_neff": dsr_neff["sr0"],
+            "rho_bar": rho, "rho_source": defl["rho_source"],
+            "n_eff": n_eff, "n_eff_measured": defl["n_eff_measured"],
+            "sr0_N": dsr_n["sr0"], "sr0_neff": dsr_neff["sr0"],
             "psr": dsr_n["psr"], "t_independent_used": G,
         },
         "pbo": {"value": pbo["pbo"] if pbo else None, "months": len(months) if matrix else None,
                 "reason_if_none": None if matrix else months},
         "luck_ceiling_psr": ceiling,
         "gates": gates,
-        "verdict": "T2" if all(gates.values()) else "NOT PROVEN",
+        "verdict": verdict_for(n, 100 * stats.mean(pooled2), 100 * hi if hi is not None else None, gates),
     }
-
-    if args.json:
-        print(json.dumps(report, indent=2))
-        return 0
-
-    print("family:", family_id, "| season:", season, "| hypothesis:", hyp)
-    print("configs:", M, "| trials declared:", trials)
-    print()
-    print("%-22s %-9s %5s %6s %6s %6s %9s %9s %7s" % ("config", "symbol", "n", "WR", "PF1", "PF2", "mean1 bp", "mean2 bp", "SR2"))
-    for c in per_cfg:
-        print("%-22s %-9s %5d %6s %6s %6s %9s %9s %7s" % (
-            c["entry_id"], c["symbol"], c["n"],
-            "%.2f" % c["wr"] if c["wr"] is not None else "-",
-            "%.2f" % c["pf_1x"] if c["pf_1x"] else "-",
-            "%.2f" % c["pf_2x"] if c["pf_2x"] else "-",
-            "%.1f" % c["mean_1x_bps"] if c["mean_1x_bps"] is not None else "-",
-            "%.1f" % c["mean_2x_bps"] if c["mean_2x_bps"] is not None else "-",
-            "%.2f" % c["sr_2x"] if c["sr_2x"] is not None else "-"))
-
-    print()
-    print("pooled (harness's current unit = the trade):")
-    print("  n=%d  G=%d months  WR=%.2f  PF1=%.2f  PF2=%.2f" % (
-        n, G, report["pooled"]["wr"], report["pooled"]["pf_1x"] or 0, report["pooled"]["pf_2x"] or 0))
-    print("  mean 2x=%.1f bp CI[%.1f, %.1f]  clustered t(1x)=%.2f  design effect=%.2f  MDE80@n=%.0f bp" % (
-        100 * stats.mean(pooled2), 100 * lo, 100 * hi, t_raw["t"] or float("nan"),
-        t_raw["design_effect"] or 1.0, 100 * mde80 if mde80 else float("nan")))
-    print("  split halves 2x=[%.1f, %.1f] bp" % (100 * halves[0], 100 * halves[1]))
-    print("  DSR(N=%d)=%.3f  DSR(N_eff=%.1f, rho=%.2f)=%.3f  PSR=%.3f" % (
-        trials, dsr_n["dsr"], n_eff, rho, dsr_neff["dsr"], dsr_n["psr"]))
-    print()
-    print("family (config unit - recommended):")
-    print("  mean per-config SR(2x)=%s  Cochran Q=%s (df=%d, I2=%s)" % (
-        "%.3f" % family_sr if family_sr is not None else None,
-        "%.2f" % q if q is not None else None, qdf,
-        "%.2f" % i2 if i2 is not None else None))
-    print("  leave-one-out SR range=%s" % (
-        "[%.3f, %.3f]" % (min(loo), max(loo)) if loo else None))
-    print()
-    print("PBO=%s%s" % ("%.3f" % pbo["pbo"] if pbo else None,
-                        "" if pbo else "  (%s)" % months))
-    print("luck ceiling (zero-skill 95th pct PSR, not DSR)=%s" % ceiling)
-    print()
-    for name, ok in gates.items():
-        print("  [%s] %s" % ("x" if ok else " ", name))
-    print()
-    print("T2:", report["verdict"])
-    return 0
+    return report
 
 
 if __name__ == "__main__":
