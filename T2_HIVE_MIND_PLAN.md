@@ -45,6 +45,8 @@ Every documented signal type x 3 exits x 2 sides on all 8 FUT-1 symbols: 309 cel
 - Best replicating cell: `bar_strength > 0.75` SHORT tp3/sl1/ts10, sr/trade 0.23 / 0.14 / 0.08 across FUT-1 / OMS-1 / XM-1; pooled n=568, T=10, +74.2 bp, t=1.02, DSR(N=309, T=10)=0.371 vs the 0.95 bar.
 - Lesson: report the cluster count next to every clustered t; a t of 6 from 3 monthly clusters is not evidence.
 
+Breadth filter on the 4 best mechanisms (breadth w20 >0.6 / <0.4, same exits): the only setting that helps is breadth<0.4 on `bar_strength > 0.75` SHORT - sr/trade 0.35 (FUT-1, t=4.81) / 0.15 / 0.12, pooled n=297 over 9 months, +103.7 bp, sr 0.168, t=1.09, DSR(N~321, T=9)=0.420 with sr0=0.233. The filter raises per-trade Sharpe (0.23 -> 0.35 on FUT-1), which is the only lever that matters, but the observed sr is still BELOW the expected max Sharpe of a zero-skill sweep of that size: DSR < 0.5. Every other filtered cell was neutral or worse (breadth>0.6 flips `bar_strength>0.75` SHORT to -0.16 on FUT-1).
+
 ## Root cause (structural, not signal-specific)
 
 On **daily bars with one position at a time**, n≥100 is nearly impossible on a 200-bar snapshot unless the signal fires every bar. The two signals with n≈170 (RSI, bar_strength) both have **negative expectancy** — the signal that trades most is the worst. CI widths are hundreds of bp (variance too high). PBO > 0.2 on all → data-snooping risk even if one passed.
