@@ -58,6 +58,49 @@ def test_score_agent_reports_pbo_for_a_three_variant_family():
     assert row["PBO_variants"] == 3
 
 
+def test_pbo_is_scored_per_hypothesis_family_not_the_agent_book():
+    """Unrelated hypothesis ids are never pooled into one PBO family (#278)."""
+    from test_harness import _bars, _entry
+    bars = {"BTC-USD": _bars()}
+    entries = [_entry(entry_id="e-%d" % i, hypothesis_id="fam-a",
+                      exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5})
+               for i in range(3)]
+    entries.append(_entry(entry_id="e-lone", hypothesis_id="fam-b"))
+    row = scoring.score_agent("a/b", entries, bars, lambda s: 0)
+    fams = {f["hypothesis_id"]: f for f in row["PBO_families"]}
+    assert set(fams) == {"fam-a", "fam-b"}
+    assert fams["fam-a"]["variants"] == 3 and fams["fam-a"]["pbo"] is not None
+    assert fams["fam-b"]["variants"] == 1 and fams["fam-b"]["pbo"] is None
+    # below 5 variants only a zero PBO passes the coarse grid
+    assert fams["fam-a"]["pass"] == (fams["fam-a"]["pbo"] == 0.0)
+    assert fams["fam-b"]["pass"] is False
+    # the row shows the measured family; the lone family still blocks T2
+    assert row["PBO"] == fams["fam-a"]["pbo"] and row["PBO_variants"] == 3
+    blockers = scoring.t2_blockers(row)
+    assert any("PBO unavailable for 1 of 2 hypothesis families" in x for x in blockers)
+
+
+def test_pbo_family_pools_symbols_on_one_time_axis():
+    """A family spans symbols: both entries sit on the 8-block shared clock."""
+    from test_harness import _entry
+    assert scoring.PBO_BLOCKS == 8
+    bars = {"AAA": [{"ts": "2026-01-%02d" % (i + 1)} for i in range(8)],
+            "BBB": [{"ts": "2026-01-%02d" % (i + 9)} for i in range(8)]}
+    entries = [_entry(entry_id="a1", hypothesis_id="h", symbol="AAA"),
+               _entry(entry_id="b1", hypothesis_id="h", symbol="BBB")]
+    trades = [{"entry_id": "a1", "exit_ts": "2026-01-01", "net_pct": 1.0},
+              {"entry_id": "b1", "exit_ts": "2026-01-16", "net_pct": 2.0}]
+    fams = scoring._pbo_families(entries, trades, bars)
+    assert len(fams) == 1
+    assert fams[0]["hypothesis_id"] == "h" and fams[0]["variants"] == 2
+    assert fams[0]["pbo"] is not None and 0.0 <= fams[0]["pbo"] <= 1.0
+    # different hypothesis ids on the same symbols are two unmeasured families
+    apart = [dict(entries[0], hypothesis_id="h1"), dict(entries[1], hypothesis_id="h2")]
+    fams = scoring._pbo_families(apart, trades, bars)
+    assert [f["hypothesis_id"] for f in fams] == ["h1", "h2"]
+    assert all(f["pbo"] is None and f["variants"] == 1 for f in fams)
+
+
 # --------------------------------------------------------------------- (b) power
 def test_mde_ci_and_required_n_are_one_statement():
     """MDE = (z_{1-a/2}+z_power)*sd/sqrt(n); CI95 = z_{1-a/2}*sd/sqrt(n)."""

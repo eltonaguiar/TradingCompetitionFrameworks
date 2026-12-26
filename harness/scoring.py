@@ -67,6 +67,15 @@ DSR_POOL_STD = 0.06  # cross-sectional SR std, from the paper estate's measured 
 # the gate's bar is PBO_BAR at or above PBO_SOLID_VARIANTS and 0.0 below it.
 PBO_SOLID_VARIANTS = 5
 
+# PBO is scored at the (agent_id, hypothesis_id) family - the declared search
+# family - not at the whole agent book (discussion #278: pooling unrelated
+# hypothesis ids into one family makes PBO uninterpretable). Each family's
+# matrix has one row per entry of the family and PBO_BLOCKS columns: contiguous,
+# non-overlapping time blocks of the union of the family's symbols' bar
+# timestamps, each cell that entry's summed net in the block. A family with
+# fewer than PBO_MIN_VARIANTS entries with bars has no PBO and fails closed.
+PBO_BLOCKS = 8
+
 # Minimum net excess over the direction-matched buy-and-hold, in bp per trade.
 # The matched hold is charged the same round-trip cost, so excess is the entry/
 # exit TIMING edge in isolation. One bp is the smallest edge the harness can call
@@ -349,7 +358,8 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "baseline_bps": None, "excess_bps": None,
             "t_raw": None, "t_clustered": None, "n_clusters": None,
             "DSR": None, "PBO": None, "split_half": None,
-            "PBO_variants": None, "power_declared": None, "power_mde_bps": None,
+            "PBO_variants": None, "PBO_families": None,
+            "power_declared": None, "power_mde_bps": None,
             "power_n_eff": None, "power_shortfall": None,
             "top_trade_share_of_net": None, "capacity_note": None,
             "t2_blockers": None,
@@ -458,9 +468,10 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
         "expectancy_bps_2x": None, "CI95": None, "CI95_2x": None,
         "CI95_iid": None, "CI95_iid_2x": None, "ci_block": None,
         "t_raw": None, "t_clustered": None,
-        "DSR": None, "PBO": None, "split_half": None,
-        "baseline_bps": None, "excess_bps": None,
-        "PBO_variants": None, "power_declared": None, "power_mde_bps": None,
+                    "DSR": None, "PBO": None, "split_half": None,
+            "baseline_bps": None, "excess_bps": None,
+            "PBO_variants": None, "PBO_families": None,
+            "power_declared": None, "power_mde_bps": None,
         "power_n_eff": None, "power_shortfall": None,
         "top_trade_share_of_net": None, "capacity_note": None,
         "t2_blockers": None,
@@ -703,10 +714,20 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
     # stays None and the gate fails closed in t2_blockers.
     row["luck_percentile"] = _luck_percentile(d["dsr"], trades, bars_by_symbol,
                                                  entries=entries)
-    # The family size the PBO was read over: _verdict needs it to know whether
-    # the PBO is on the coarse small-family grid or the solid one.
-    row["PBO_variants"] = len(entries)
-    row["PBO"] = _pbo(entries, trades, bars_by_symbol)
+    # PBO is read per (agent_id, hypothesis_id) family, the declared search
+    # unit: one dict per family, each with its own bar (coarse below
+    # PBO_SOLID_VARIANTS). The row's PBO/PBO_variants show the worst measured
+    # family for display; the gate in t2_blockers reads every family.
+    families = _pbo_families(entries, trades, bars_by_symbol)
+    row["PBO_families"] = families
+    measured = [f for f in families if f["pbo"] is not None]
+    if measured:
+        worst = max(measured, key=lambda f: (f["pbo"], -f["variants"]))
+        row["PBO"] = worst["pbo"]
+        row["PBO_variants"] = worst["variants"]
+    else:
+        row["PBO"] = None
+        row["PBO_variants"] = max([f["variants"] for f in families], default=len(entries))
     # The family's power declaration is the weakest member's (min n_eff, max
     # MDE): a book of ten entries with one power block is not ten pre-registered
     # entries, and power.family_power names the ones that carry none.
@@ -767,8 +788,9 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             row["N_eff_trials_source"] = rho_source
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
-            # same family reading as the agent row, over this class's entries
-            row["PBO_variants"] = len(cls_entries)
+            # PBO, PBO_variants and PBO_families are set by _trade_stats over
+            # this class's entries; the power block is the same family reading
+            # as the agent row, over this class's entries.
             fp = power.family_power(cls_entries)
             row["power_declared"] = fp["declared"]
             row["power_mde_bps"] = fp["mde_bps"]
@@ -798,31 +820,69 @@ def _fmt(x):
     return None if x is None else round(float(x), 6)
 
 
-def _pbo(entries, trades, bars_by_symbol):
-    """PBO via CSCV over a strategy x period matrix, or None when unavailable.
+def _pbo_family(entries, trades, bars_by_symbol):
+    """PBO for one hypothesis family: ``(pbo, variants)``; pbo None if unmeasured.
 
-    Rows are the agent's entries, columns are bar indices of the shared snapshot
-    timeline, and a cell is that entry's net return resolved on that bar. PBO
-    asks whether the in-sample best variant is below median out-of-sample, so
-    it needs several variants and several periods (stats.pbo_cscv enforces
-    >= PBO_MIN_VARIANTS = 2 variants and >= 8 periods and returns None below
-    that). A 3-4 config family therefore gets a number, on a coarse grid whose
-    steepness _verdict accounts for (PBO_SOLID_VARIANTS).
+    Variants are the family's entries whose symbol has bars. Columns are
+    PBO_BLOCKS contiguous, non-overlapping blocks of the union of the family's
+    symbols' bar timestamps (pooled across symbols on one clock), and a cell is
+    the entry's summed net over the trades that closed in that block. PBO asks
+    whether the in-sample best variant is below median out of sample, so it
+    needs >= PBO_MIN_VARIANTS variants and >= PBO_BLOCKS periods;
+    stats.pbo_cscv cuts the 8 blocks further into its own S (8 here) and
+    returns None below its floors.
     """
-    if len(entries) < stats.PBO_MIN_VARIANTS or not trades:
-        return None
-    ids = [e["entry_id"] for e in entries]
+    fam = [e for e in entries if e.get("symbol") in bars_by_symbol]
+    variants = len(fam)
+    if variants < stats.PBO_MIN_VARIANTS or not trades:
+        return None, variants
+    ids = [e["entry_id"] for e in fam]
     pos = {eid: k for k, eid in enumerate(ids)}
-    spans = [len(bars_by_symbol[e["symbol"]]) for e in entries if e.get("symbol") in bars_by_symbol]
-    if not spans:
-        return None
-    matrix = [[0.0] * max(spans) for _ in ids]
-    for t in trades:
-        k, j = pos.get(t["entry_id"]), t["exit_idx"]
-        if k is not None and j is not None and j < len(matrix[k]):
-            matrix[k][j] += t["net_pct"]
-    res = stats.pbo_cscv(matrix)
-    return None if res is None else _fmt(res["pbo"])
+    fam_trades = [t for t in trades if t.get("entry_id") in pos]
+    if not fam_trades:
+        return None, variants
+    syms = {e["symbol"] for e in fam}
+    axis = sorted({b.get("ts") for s in syms for b in bars_by_symbol[s]
+                   if b.get("ts") is not None})
+    if len(axis) < PBO_BLOCKS:
+        return None, variants
+    blk_of = {ts: min(PBO_BLOCKS - 1, (j * PBO_BLOCKS) // len(axis))
+              for j, ts in enumerate(axis)}
+    matrix = [[0.0] * PBO_BLOCKS for _ in ids]
+    for t in fam_trades:
+        k, blk = pos.get(t.get("entry_id")), blk_of.get(t.get("exit_ts"))
+        if k is not None and blk is not None:
+            matrix[k][blk] += t["net_pct"]
+    res = stats.pbo_cscv(matrix, s_blocks=PBO_BLOCKS)
+    return (None if res is None else _fmt(res["pbo"])), variants
+
+
+def _pbo_families(entries, trades, bars_by_symbol):
+    """PBO per (agent_id, hypothesis_id) family: one dict per family in the book.
+
+    Each dict is {"hypothesis_id", "variants", "pbo", "bar", "pass"}. ``bar``
+    is PBO_BAR at PBO_SOLID_VARIANTS variants or more and 0.0 below it (the
+    coarse grid). A family whose PBO is unavailable - fewer than two entries
+    with bars, or no resolved trades - has pbo None and pass False, so the gate
+    fails closed. An agent row promotes only when every family passes its own
+    bar. Entries sharing a hypothesis_id are variants of one idea; entries with
+    different hypothesis_id are never pooled into one PBO family.
+    """
+    groups = {}
+    for e in entries:
+        groups.setdefault(e.get("hypothesis_id"), []).append(e)
+    out = []
+    for hid in sorted(groups, key=lambda h: (h is None, str(h))):
+        pbo, variants = _pbo_family(groups[hid], trades, bars_by_symbol)
+        bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
+        out.append({
+            "hypothesis_id": hid,
+            "variants": variants,
+            "pbo": pbo,
+            "bar": bar,
+            "pass": pbo is not None and pbo <= bar,
+        })
+    return out
 
 
 def capacity_note(n, top_share_of_net):
@@ -884,13 +944,35 @@ def t2_blockers(row):
     is coarse (m variants give 2m-1 ranks) and only a zero PBO is evidence.
     """
     b = []
-    pbo = row.get("PBO")
-    variants = row.get("PBO_variants") or 0
-    pbo_bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
-    if pbo is None:
-        b.append("PBO unavailable (%d variants)" % variants)
-    elif pbo > pbo_bar:
-        b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))
+    families = row.get("PBO_families")
+    if isinstance(families, list):
+        # Per (agent_id, hypothesis_id) family: every family must pass its own
+        # bar, and an unmeasured family fails closed. Unmeasured families are
+        # listed as one count so a book of many single-entry ideas stays a
+        # readable blocker list.
+        if not families:
+            b.append("PBO unavailable (0 hypothesis families)")
+        unmeasured = [f for f in families if f.get("pbo") is None]
+        if unmeasured:
+            b.append("PBO unavailable for %d of %d hypothesis families "
+                     "(fewer than 2 entry variants or no resolved trades)"
+                     % (len(unmeasured), len(families)))
+        for f in families:
+            if f.get("pbo") is None:
+                continue
+            hid = f.get("hypothesis_id") or "(no hypothesis_id)"
+            bar = f.get("bar", 0.0)
+            if f["pbo"] > bar:
+                b.append("PBO %.2f > %.2f for hypothesis %s (%d variants)"
+                         % (f["pbo"], bar, hid, f.get("variants") or 0))
+    else:
+        pbo = row.get("PBO")
+        variants = row.get("PBO_variants") or 0
+        pbo_bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
+        if pbo is None:
+            b.append("PBO unavailable (%d variants)" % variants)
+        elif pbo > pbo_bar:
+            b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))
     if (row.get("PF_2x") or 0) <= 1.0:
         b.append("2x profit factor %s <= 1" % row.get("PF_2x"))
     ci = row.get("CI95")
