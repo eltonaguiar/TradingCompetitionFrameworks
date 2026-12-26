@@ -46,6 +46,8 @@ On **daily bars with one position at a time**, n≥100 is nearly impossible on a
 ### 2. Lower timeframe / intraday (more trades → higher n)
 Daily = ~200 bars. Intraday (5m/15m/1h) = thousands of bars → n≥100 achievable without signal firing every bar. More trades also shrinks CI width.
 
+Correction (2026-12-26): intraday does NOT raise T. `T = min(month clusters, n_eff_observations)`, and a 10-month snapshot has at most 10 month clusters whatever the timeframe. It raises n and shrinks the CI, but the DSR requirement `sr >= sr0 + 1.645/sqrt(T-1)` stays at its T=10 value (1.26 at N=26). More trades without more calendar months cannot clear the DSR gate; only more months of data can.
+
 ### 3. Pool across seasons / years
 Run the same signal on FUT-2, FUT-3, ... or multi-year daily data. Same family_id, different season → pooled n crosses 100. Tried (2026-12-26): SMA 10/20 pooled t=0.47 over FUT-1+OMS-1+XM-1. Pooling raises n but not T (all seasons overlap in calendar months), so it does not raise DSR.
 
