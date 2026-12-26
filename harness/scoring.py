@@ -6,6 +6,7 @@ handed to it, and the one loader (`load_scored_bars`) that builds those bars.
 """
 from __future__ import annotations
 
+import json
 import os
 from collections import Counter, defaultdict
 
@@ -39,12 +40,14 @@ PROVEN_N = 100
 PROVEN_N_INTERIM = 60
 LUCK_BAR = 0.95  # s9: the row must beat the luck ceiling's 95th percentile
 # The luck simulation (stats.luck_distribution): K zero-skill runs, each with one
-# zero-skill agent that makes the same number of one-bar, random-side picks as
-# the row has resolved trades, drawn from the season's per-bar returns and
-# charged 2x the mean class cost of record (the gated DSR is computed on 2x-cost
-# nets). K and seed are fixed so a row's percentile is reproducible. n_agents=1
-# is the per-row null; best-of-leaderboard selection is charged through the DSR's
-# N_eff_trials deflation, not twice here. See framework/SCORING_AND_LUCK.md item 7.
+# zero-skill agent that makes the same number of random-side picks as the row
+# has resolved trades, drawn from the row's own exit geometry (engine.exit_outcomes:
+# a market entry at a random bar of the traded symbols, either side, held under
+# the row's own exit_rule - TP/SL and time stop) and charged 2x the mean class
+# cost of record (the gated DSR is computed on 2x-cost nets). K and seed are
+# fixed so a row's percentile is reproducible. n_agents=1 is the per-row null;
+# best-of-leaderboard selection is charged through the DSR's N_eff_trials
+# deflation, not twice here. See framework/SCORING_AND_LUCK.md item 7.
 LUCK_K_RUNS = 10000
 LUCK_SEED = 42
 LUCK_NAGENTS = 1
@@ -502,28 +505,58 @@ def score_agent(agent_id, entries, bars_by_symbol, start_bar_of,
     return row
 
 
-def _luck_percentile(dsr, trades, bars_by_symbol):
+def _luck_exit_pool(trades, bars_by_symbol, entries):
+    """Gross-return pool of random-side entries held under the row's own exits.
+
+    One pool value per (bar, side) of each traded symbol, under the exit_rule of
+    each entry of the row that produced trades (engine.exit_outcomes). Entries
+    that share a symbol and an exit_rule are read once, so a family of variants
+    on one rule does not weight its own geometry more heavily than a single
+    entry's. Empty when no traded entry has a usable rule or bars - the caller
+    returns None and the luck gate fails closed.
+    """
+    traded = {t.get("entry_id") for t in trades}
+    seen = set()
+    pool = []
+    for e in entries or []:
+        if e.get("entry_id") not in traded:
+            continue
+        sym = e.get("symbol")
+        if sym not in bars_by_symbol:
+            continue
+        key = (sym, json.dumps(e.get("exit_rule") or {}, sort_keys=True, default=str))
+        if key in seen:
+            continue
+        seen.add(key)
+        pool.extend(engine.exit_outcomes(bars_by_symbol[sym], e.get("exit_rule") or {}))
+    return pool
+
+
+def _luck_percentile(dsr, trades, bars_by_symbol, entries=None):
     """Percentile of ``dsr`` against the zero-skill best-of distribution, or None.
 
-    Pools every bar return of the symbols this row traded and runs the same
-    simulation as ``stats.luck_ceiling`` (``LUCK_K_RUNS`` runs, ``LUCK_NAGENTS``
-    zero-skill agent making ``len(trades)`` random-side one-bar picks at 2x the
-    mean class cost of record). None whenever the pool or the DSR is missing,
-    which the T2 gate treats as a failure (fails closed), never a pass.
+    The null draws ``len(trades)`` picks from the row's own exit geometry: a
+    market entry at a random bar of the symbols this row traded, either side,
+    held under the row's own exit_rule (TP/SL and time stop, via
+    ``engine.exit_outcomes``), charged 2x the mean class cost of record. It runs
+    the same simulation as ``stats.luck_ceiling`` (``LUCK_K_RUNS`` runs,
+    ``LUCK_NAGENTS`` zero-skill agent). None whenever the pool or the DSR is
+    missing, which the T2 gate treats as a failure (fails closed), never a pass.
     """
     if dsr is None or not trades or not bars_by_symbol:
         return None
-    # Only the symbols this row actually traded: a per-entry row's null must come
-    # from its own market, not from every symbol in the season's snapshot.
-    symbols = sorted({t.get("symbol") for t in trades
-                       if t.get("symbol") in bars_by_symbol}) or sorted(bars_by_symbol)
-    pool = [b for s in symbols for b in bars_by_symbol[s]]
+    # Only the symbols this row actually traded and its own exit rules: a
+    # per-entry row's null must come from its own market and its own exits, not
+    # from every symbol in the season's snapshot or a one-bar hold.
+    pool = _luck_exit_pool(trades, bars_by_symbol, entries)
+    if not pool:
+        return None
     costs = [cost_for(t["asset_class"]) for t in trades
              if cost_for(t["asset_class"]) is not None]
     cost_bps = LUCK_COST_MULTIPLE * stats.mean(costs) if costs else 0.0
-    pct = stats.luck_percentile(pool, len(trades), dsr, n_agents=LUCK_NAGENTS,
+    pct = stats.luck_percentile(None, len(trades), dsr, n_agents=LUCK_NAGENTS,
                                   k_runs=LUCK_K_RUNS, seed=LUCK_SEED,
-                                  cost_bps=cost_bps)
+                                  cost_bps=cost_bps, signed_pool=pool)
     return _fmt(pct)
 
 
@@ -668,7 +701,8 @@ def _trade_stats(trades, nets, entries, bars_by_symbol, n_eff_trials,
     # Luck ceiling (SCORING_AND_LUCK.md item 7): the observed DSR's percentile
     # in the zero-skill best-of distribution. None (not enough bars, no DSR)
     # stays None and the gate fails closed in t2_blockers.
-    row["luck_percentile"] = _luck_percentile(d["dsr"], trades, bars_by_symbol)
+    row["luck_percentile"] = _luck_percentile(d["dsr"], trades, bars_by_symbol,
+                                                 entries=entries)
     # The family size the PBO was read over: _verdict needs it to know whether
     # the PBO is on the coarse small-family grid or the solid one.
     row["PBO_variants"] = len(entries)

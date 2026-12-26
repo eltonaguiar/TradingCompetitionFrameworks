@@ -1955,6 +1955,84 @@ def signal_fire_rate(entry, bars):
     return fired / len(bars)
 
 
+def _exit_levels(exit_rule, entry_px, side, atr):
+    """(tp, sl, time_stop) for one position: the bracket replay() enforces."""
+    if "tp_atr" in exit_rule:
+        tp = entry_px + side * exit_rule["tp_atr"] * atr
+    else:
+        tp = entry_px * (1.0 + side * exit_rule["tp_pct"] / 100.0)
+    if "sl_atr" in exit_rule:
+        sl = entry_px - side * exit_rule["sl_atr"] * atr
+    else:
+        sl = entry_px * (1.0 - side * exit_rule["sl_pct"] / 100.0)
+    time_stop = max(1, int(exit_rule.get("time_stop_bars", 10) or 1))
+    return tp, sl, time_stop
+
+
+def _resolve_exit(bars, entry_idx, side, tp, sl, time_stop):
+    """(exit_idx, exit_px, reason) for a position open from ``entry_idx``.
+
+    Stop-first precedence when both levels sit inside one bar, a bar that
+    opens beyond the stop fills at its open (worse than the stop), and the
+    time stop closes at the first trusted close at or after the limit.
+    """
+    n = len(bars)
+    for j in range(entry_idx, min(entry_idx + time_stop, n)):
+        b = bars[j]
+        hit_sl = (b["low"] <= sl) if side > 0 else (b["high"] >= sl)
+        hit_tp = (b["high"] >= tp) if side > 0 else (b["low"] <= tp)
+        if hit_sl:
+            sl_px = sl
+            if side > 0 and b["open"] < sl:
+                sl_px = b["open"]
+            elif side < 0 and b["open"] > sl:
+                sl_px = b["open"]
+            return j, sl_px, "SL"
+        if hit_tp:
+            return j, tp, "TP"
+    exit_idx = min(entry_idx + time_stop - 1, n - 1)
+    while exit_idx + 1 < n and untrusted_bar(bars[exit_idx]):
+        exit_idx += 1
+    return exit_idx, bars[exit_idx]["close"], "TIME"
+
+
+def exit_outcomes(bars, exit_rule, start_bar=0):
+    """Gross returns of random-side entries held under ``exit_rule``.
+
+    One value per (bar, side): enter at the next trusted bar's open, leave when
+    the rule's TP/SL (ATR or %) or time stop closes the position, with the
+    same mechanics as replay() (stop-first in one bar, a gap through the stop
+    fills at the open, the time stop waits for a trusted close). A pick whose
+    entry bar opens beyond its stop is void, as in replay(). Returns fractions
+    (0.01 = 1%), gross of cost. This is the return pool the luck null draws
+    from, so the zero-skill null carries the row's own exit geometry instead
+    of a one-bar hold.
+    """
+    start = max(int(start_bar), 15)
+    n = len(bars)
+    atr_series = indicators.atr(bars, 14)
+    out = []
+    for i in range(start, n - 1):
+        a = atr_series[i]
+        if a is None or a <= 0:
+            continue
+        entry_idx = i + 1
+        if untrusted_bar(bars[entry_idx]):
+            continue
+        entry_px = bars[entry_idx]["open"]
+        if entry_px <= 0:
+            continue
+        for side in (1.0, -1.0):
+            tp, sl, time_stop = _exit_levels(exit_rule, entry_px, side, a)
+            if side > 0 and entry_px <= sl:
+                continue
+            if side < 0 and entry_px >= sl:
+                continue
+            _idx, exit_px, _reason = _resolve_exit(bars, entry_idx, side, tp, sl, time_stop)
+            out.append(side * (exit_px - entry_px) / entry_px)
+    return out
+
+
 def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
     """Replay one entry's rule over bars[start_bar:].
 
@@ -2060,15 +2138,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
             i += 1
             continue
 
-        if "tp_atr" in exit_rule:
-            tp = entry_px + side * exit_rule["tp_atr"] * a
-        else:
-            tp = entry_px * (1.0 + side * exit_rule["tp_pct"] / 100.0)
-        if "sl_atr" in exit_rule:
-            sl = entry_px - side * exit_rule["sl_atr"] * a
-        else:
-            sl = entry_px * (1.0 - side * exit_rule["sl_pct"] / 100.0)
-        time_stop = max(1, int(exit_rule.get("time_stop_bars", 10) or 1))
+        tp, sl, time_stop = _exit_levels(exit_rule, entry_px, side, a)
 
         # invalidation (no look-ahead): if the entry bar OPENS beyond the stop we
         # would fill at the open, worse than the stop - the pick is void. Using the
@@ -2080,33 +2150,7 @@ def replay(entry, bars, start_bar=0, cost_bps=0.0, *, market=None):
             i += 1
             continue
 
-        exit_idx, exit_px, reason = None, None, None
-        for j in range(entry_idx, min(entry_idx + time_stop, n)):
-            b = bars[j]
-            hit_sl = (b["low"] <= sl) if side > 0 else (b["high"] >= sl)
-            hit_tp = (b["high"] >= tp) if side > 0 else (b["low"] <= tp)
-            # stop-first precedence when both are inside the same bar
-            if hit_sl:
-                # if the bar opens beyond the stop, the realistic fill is the
-                # open (worse than the stop), never the stop price itself
-                sl_px = sl
-                if side > 0 and b["open"] < sl:
-                    sl_px = b["open"]
-                elif side < 0 and b["open"] > sl:
-                    sl_px = b["open"]
-                exit_idx, exit_px, reason = j, sl_px, "SL"
-                break
-            if hit_tp:
-                exit_idx, exit_px, reason = j, tp, "TP"
-                break
-        if exit_idx is None:
-            # The time limit ends the trade at a bar's close. An untrusted bar
-            # (padded non-session, or thin near-zero volume) has no close the
-            # market set, so the exit waits for the next real bar.
-            exit_idx = min(entry_idx + time_stop - 1, n - 1)
-            while exit_idx + 1 < n and untrusted_bar(bars[exit_idx]):
-                exit_idx += 1
-            exit_px, reason = bars[exit_idx]["close"], "TIME"
+        exit_idx, exit_px, reason = _resolve_exit(bars, entry_idx, side, tp, sl, time_stop)
 
         gross = side * (exit_px - entry_px) / entry_px * 100.0
         net = gross - cost_bps / 100.0

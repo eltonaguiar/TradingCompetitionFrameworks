@@ -115,6 +115,12 @@ The three additions in the PROVEN_T2 row are prospective from 2026-12-26 (discus
 - **Power/MDE pre-registration.** `pre_registration.power` must state `mde_bps`, `power`, `alpha`, `expected_effective_n`, `expected_ci95_bps`, `expected_cost_bps_1x`, `expected_cost_bps_2x`, `symbols` and `regimes`. The numbers are one statement: `MDE = (z_{1-alpha/2}+z_power)/z_{1-alpha/2} * CI95`, so a block whose MDE and CI95 disagree by more than 10% is an intake error, not prose. `harness/power.py` computes all of them.
 - **Capacity.** The largest single trade may not be more than half the net result (`engine.TOP_TRADE_LIMIT`, the threshold `intake_report` already applies per entry), and the row carries a `capacity_note` saying what was measured.
 
+The luck ceiling null (`harness/scoring.py::_luck_percentile`,
+`harness/engine.py::exit_outcomes`) is the row's own exit geometry: random-side
+market entries on the traded symbols held under the row's own `exit_rule`
+(TP/SL and time stop), not one-bar random picks. Prospective from 2026-12-26
+(discussion #278); `framework/SCORING_AND_LUCK.md` item 7 states the pool.
+
 Every PROVEN_T2 clause fails closed: a row that does not carry the figure (no
 2x-cost range, no luck percentile, a DSR taken from the trade count) does not
 promote. A slow class is one of `harness/scoring.py`'s `SLOW_CLASSES`; any other
