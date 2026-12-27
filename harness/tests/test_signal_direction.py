@@ -10,7 +10,7 @@ entry:
 2. a rule whose own naming claims a `fade` while its op/side pair resolves to the
    continuation -- `<` with SHORT, `>` with LONG -- is misnamed outright.
 
-These tests pin the census the notices are calibrated against (603 entries, 299
+These tests pin the census the notices are calibrated against (608 entries, 304
 side-blind, 3 misnamed fades) by running over `entries/`, and pin that what fires
 is exactly what fired before the notices existed.
 """
@@ -187,7 +187,7 @@ def _book():
 
 
 def test_the_census_the_notices_are_calibrated_against():
-    """603 entries; 299 indicator/carry/gap/gap_reclaim/funding_acceleration/bar_strength/relative_volume (side inert); exactly 3 misnamed fades.
+    """608 entries; 304 indicator/carry/gap/gap_reclaim/funding_acceleration/bar_strength/relative_volume (side inert); exactly 3 misnamed fades.
 
     56 entries claim a `fade`; 52 of them are comparison signals (the type the
     notice applies to) and split 49 honest fades, 3 continuations. A list that
@@ -209,10 +209,10 @@ def test_the_census_the_notices_are_calibrated_against():
             named_fade += 1
             if engine.side_inert_notice(entry):
                 named_fade_inert += 1
-    assert total == 603, total
-    assert inert == 299, inert
-    assert named_fade == 56, named_fade
-    assert named_fade_inert == 52, named_fade_inert
+    assert total == 608, total
+    assert inert == 304, inert
+    assert named_fade == 61, named_fade
+    assert named_fade_inert == 57, named_fade_inert
     assert misnamed == 3, misnamed
     assert misnamed_paths == {
         os.path.join("entries", "OMS-1", "eltonaguiar__omp-oms1-m3",
