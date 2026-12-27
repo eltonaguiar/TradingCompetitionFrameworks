@@ -19,7 +19,8 @@ Refusals (exit 2, nothing written):
   * a crypto, memecoin or futures symbol has no bar for a day its siblings have
   * a non-crypto symbol misses a weekday session that other markets traded
   * an appended crypto bar has no 00:00 UTC funding print while that symbol's
-    frozen file carries funding (SHIB/PEPE/BONK have no perp and no funding)
+    frozen file or funding supplement carries funding (BONK/PEPE/SHIB use their
+    1000x perp symbols)
 
 Completeness: a bar is only accepted once its own calendar day has passed - UTC
 day for Binance, the exchange's local day for Yahoo (a futures bar labelled with
@@ -51,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freeze_snapshot  # noqa: E402
 import freeze_snapshot_fut  # noqa: E402
 import freeze_snapshot_xm  # noqa: E402
-from harness import engine, forward  # noqa: E402
+from harness import engine, forward, funding  # noqa: E402
 
 COMPETITIONS_FILE = "competitions.json"
 YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d&interval=1d"
@@ -342,6 +343,8 @@ def plan_season(win, now, fetchers, covered_until=None):
     # perp printing six times a day would otherwise exceed the page limit and
     # silently truncate the newest prints.
     funding_from = axis_end or first_day
+    supp_doc = win.get("funding_supplement") or {}
+    supp_symbols = set((supp_doc.get("bars") or {}).keys())
     for symbol in symbols:
         cls = engine.SYMBOL_CLASS.get(symbol)
         if cls is None:
@@ -349,7 +352,8 @@ def plan_season(win, now, fetchers, covered_until=None):
         ticker = (freeze_snapshot_xm.UNIVERSE.get(symbol) or (None, symbol))[1]
         if cls in CRYPTO_CLASSES:
             bars = fetchers["crypto_bars"](symbol, first_day, now)
-            funding_maps[symbol] = fetchers["funding_map"](symbol, funding_from, now)
+            funding_ticker = funding.PERP_SYMBOL.get(symbol, symbol)
+            funding_maps[symbol] = fetchers["funding_map"](funding_ticker, funding_from, now)
         else:
             if symbol in freeze_snapshot_fut.YAHOO:
                 ticker = freeze_snapshot_fut.YAHOO[symbol]
@@ -408,12 +412,14 @@ def plan_season(win, now, fetchers, covered_until=None):
                               % (season, symbol, day, cls))
 
     # Funding: an appended crypto bar carries the 00:00 UTC print. A symbol whose
-    # frozen file has funding must not lose it; a symbol without a perp has none.
+    # frozen file or funding supplement carries funding must not lose it; a symbol
+    # without a perp has none.
     for symbol in symbols:
         if engine.SYMBOL_CLASS[symbol] not in CRYPTO_CLASSES:
             continue
         stamped = funding_maps.get(symbol) or {}
-        had_funding = any(b.get("funding_8h_bps") is not None for b in frozen[symbol])
+        had_funding = (any(b.get("funding_8h_bps") is not None for b in frozen[symbol])
+                       or symbol in supp_symbols)
         for day in axis:
             key = day + "T00:00:00Z"
             if key not in stamped and had_funding:
@@ -563,6 +569,8 @@ def run_season(win, data_root, now, dry_run, fetchers):
     doc = forward.load_manifest(data_root, season) or {}
     covered = max((a.get("window", {}).get("to") or ""
                    for a in doc.get("appends") or []), default=None)
+    if not win.get("funding_supplement"):
+        win = dict(win, funding_supplement=funding.load_supplemental(data_root, season))
     plan = plan_season(win, now, fetchers, covered_until=covered or None)
     if plan.get("closed"):
         print("%-6s season closed (%s) - nothing to append" % (season, win["closes"]))

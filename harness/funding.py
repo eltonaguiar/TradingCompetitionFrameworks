@@ -16,6 +16,7 @@ import os
 import sys
 
 SUPPLEMENTAL_NAME = "funding_8h_bps.json"
+PERP_SYMBOL = {"BONKUSDT": "1000BONKUSDT", "PEPEUSDT": "1000PEPEUSDT", "SHIBUSDT": "1000SHIBUSDT"}
 
 
 def supplemental_path(data_root, season):

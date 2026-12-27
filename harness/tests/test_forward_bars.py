@@ -82,6 +82,46 @@ class ForwardSeriesTests(unittest.TestCase):
     def test_axis_end_day_is_the_last_frozen_day(self):
         self.assertEqual(forward.axis_end_day({"A": _frozen(), "B": _frozen()}), "2026-12-19")
 
+    def test_concat_refuses_unreconciled_forward_funding(self):
+        frozen = {"BTCUSDT": [_bar("2026-12-18", 100.0, funding_8h_bps=1.0),
+                               _bar("2026-12-19", 101.0, funding_8h_bps=1.0)]}
+        new = {"BTCUSDT": [_bar(DAY, 200.0)]}
+        with self.assertRaises(forward.ForwardDataError) as ctx:
+            forward.concat_forward(frozen, new)
+        self.assertIn("forward funding is unreconciled", str(ctx.exception))
+
+    def test_padded_forward_bar_is_exempt_from_funding_reconciliation(self):
+        frozen = {"BTCUSDT": [_bar("2026-12-18", 100.0, funding_8h_bps=1.0)]}
+        new = {"BTCUSDT": [_bar(DAY, 100.0, padded=True)]}
+        combined, _ = forward.concat_forward(frozen, new)
+        self.assertIsNone(combined["BTCUSDT"][-1]["funding_8h_bps"])
+
+    def test_funding_supplement_fills_missing_forward_funding_after_agreement(self):
+        frozen = {"BTCUSDT": [_bar("2026-12-18", 100.0, funding_8h_bps=1.0)],
+                  "BONKUSDT": [_bar("2026-12-18", 1.0, funding_8h_bps=2.0)]}
+        new = {"BTCUSDT": [_bar(DAY, 101.0, funding_8h_bps=1.5)],
+               "BONKUSDT": [_bar(DAY, 2.0)]}
+        doc = {"season": "OMS-1", "bars": {
+            "BTCUSDT": {DAY + "T00:00:00Z": 1.5},
+            "BONKUSDT": {DAY + "T00:00:00Z": 2.5}}}
+        combined, _ = forward.concat_forward(frozen, new, funding_doc=doc)
+        self.assertEqual(combined["BONKUSDT"][-1]["funding_8h_bps"], 2.5)
+        self.assertIsNone(new["BONKUSDT"][-1]["funding_8h_bps"])
+
+    def test_funding_supplement_mismatch_is_refused(self):
+        new = {"BTCUSDT": [_bar(DAY, 101.0, funding_8h_bps=1.5)]}
+        doc = {"season": "OMS-1", "bars": {"BTCUSDT": {DAY + "T00:00:00Z": 1.6}}}
+        with self.assertRaises(forward.ForwardDataError) as ctx:
+            forward.apply_funding_supplement(new, doc)
+        self.assertIn("disagrees with stored bars", str(ctx.exception))
+
+    def test_funding_supplement_without_stored_agreement_is_refused(self):
+        new = {"BONKUSDT": [_bar(DAY, 2.0)]}
+        doc = {"season": "OMS-1", "bars": {"BONKUSDT": {DAY + "T00:00:00Z": 2.5}}}
+        with self.assertRaises(forward.ForwardDataError) as ctx:
+            forward.apply_funding_supplement(new, doc)
+        self.assertIn("no stored forward print", str(ctx.exception))
+
     def test_combine_hash_matches_the_freezer_recipe(self):
         pairs = [("A", "aa"), ("B", "bb")]
         self.assertEqual(forward.combine_hash(pairs), freezer.combine_hash(pairs))
@@ -290,13 +330,23 @@ class PlanTests(unittest.TestCase):
             appender.plan_season(_win(frozen=frozen), self.now, fakes.as_dict())
         self.assertIn("no 00:00 funding print", str(ctx.exception))
 
-    def test_a_symbol_without_a_perp_needs_no_funding(self):
+    def test_a_symbol_without_funding_anywhere_needs_no_funding(self):
         frozen = {"SHIBUSDT": _frozen(days=("2026-12-21",))}
         fakes = FakeFetchers(crypto={"SHIBUSDT": [_bar("2026-12-21", 100.0),
                                                   _bar(DAY, 101.0)]})
         plan = appender.plan_season(_win(universe=("SHIBUSDT",), frozen=frozen),
                                     self.now, fakes.as_dict())
         self.assertIsNone(plan["new_bars"]["SHIBUSDT"][0]["funding_8h_bps"])
+
+    def test_a_supplemented_memecoin_uses_its_1000x_perp_funding(self):
+        frozen = {"SHIBUSDT": _frozen(days=("2026-12-21",))}
+        fakes = FakeFetchers(
+            crypto={"SHIBUSDT": [_bar("2026-12-21", 100.0), _bar(DAY, 101.0)]},
+            funding={"1000SHIBUSDT": {DAY + "T00:00:00Z": 4.0}})
+        win = _win(universe=("SHIBUSDT",), frozen=frozen)
+        win["funding_supplement"] = {"bars": {"SHIBUSDT": {DAY + "T00:00:00Z": 4.0}}}
+        plan = appender.plan_season(win, self.now, fakes.as_dict())
+        self.assertEqual(plan["new_bars"]["SHIBUSDT"][0]["funding_8h_bps"], 4.0)
 
     def test_a_covered_day_is_not_appended_twice(self):
         frozen = {"BTCUSDT": _frozen(days=("2026-12-21",))}
