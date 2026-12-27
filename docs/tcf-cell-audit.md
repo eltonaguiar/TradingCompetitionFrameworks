@@ -1,4 +1,4 @@
-# Cell audit — all 35 surviving cells, per class (updated 2026-12-25 after gap PR)
+# Cell audit — all 40 surviving cells, per class (updated 2026-12-27 after H47 PR)
 
 Read-only research. Companion to `research/2026-12-24-top-by-asset-class.md` (which ranks
 the cells) and `docs/tcf-mechanism-findings.md` (which verdicts the mechanisms); this
@@ -42,7 +42,7 @@ Verdicts are mechanical, in this order: **KILL** if the market control fails the
 
 Mechanism: **1 · funding-carry SHORT** — contradicted as a level ([janorium.com/articles/funding-rate-signal-backtest](https://janorium.com/articles/funding-rate-signal-backtest)); the class also holds **10 · ATR expansion / compression**, **3 · short-window RSI**, **5 · candlestick reversal**, **6 · breadth breakdown**. Every row above is judged on its own replay; the mechanism verdict is carried from `docs/tcf-mechanism-findings.md` and is never the reason a row is KEEP.
 
-### MEMECOIN — 9 cells, cost of record 70.00 bp  (3 KEEP · 4 NOISE · 2 KILL)
+### MEMECOIN — 10 cells, cost of record 70.00 bp  (4 KEEP · 4 NOISE · 2 KILL)
 
 | # | entry | symbol / side | rule as executed | n | net 2x | excess | t | fire | exits TP/SL/TIME | top trade | prose vs rule | verdict |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
@@ -52,9 +52,10 @@ Mechanism: **1 · funding-carry SHORT** — contradicted as a level ([janorium.c
 | 4 | `oms1-m3-doge-cannot-rally-fade-short` | DOGEUSDT / SHORT | RSI(14) < 40 · limit 0.5atr above GTC 3h | 11 | +3.87 % | **+3.03 %** | 1.70 | 44.5 % | 2/0/9 | 20 % | named a fade; the rule resolves to the **continuation**; control n=13 net2 +3.34 exc +0.59; GTC: engine reads 3 bars n=11 net2 +3.87 exc +3.03; 3 h on a daily bar = 1 bars n=11 net2 +4.61 exc +3.13; fires on 44.5 % of bars, closer to an exposure than a signal | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
 | 5 | `5cb4a304-31af-4a1b-bf1e-eb5d7b3d7c91` | PEPEUSDT / LONG | RSI(7) < 35 · limit 1.5% below GTC 48h | 5 | +8.38 % | **+1.87 %** | 0.66 | 18.5 % | 2/2/1 | 35 % | control n=7 net2 +15.61 exc -4.48; GTC: engine reads 48 bars n=5 net2 +8.38 exc +1.87; 48 h on a daily bar = 2 bars n=4 net2 -0.02 exc -4.43 | **KILL** — excess is the limit fill, not the signal: control excess -4.48; the gate pass exists only in the 48-bar reading of `GTC 48h`: at 2 bars net2 -0.02 excess -4.43 |
 | 6 | `omp-sw-cdl-wif-shootingstar-short` | WIFUSDT / SHORT | SHOOTINGSTAR · market | 12 | +4.40 % | **+0.77 %** | 2.75 | 7.5 % | 11/1/0 | 14 % | prose matches the rule | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
-| 7 | `h6-carry-doge-funding-extreme` | DOGEUSDT / SHORT | funding > 0.5 · market | 25 | +0.83 % | **+0.54 %** | 0.55 | 49.5 % | 1/4/20 | 16 % | fires on 49.5 % of bars, closer to an exposure than a signal | **NOISE** — excess +53.8 bp is not above the class cost of record 70.0 bp; t = 0.55 over 25 trades |
-| 8 | `omp-sw-cur-doge-carry-high-breadth-high-short` | DOGEUSDT / SHORT | funding > 0.5 ∧ breadth(10) > 0.5 · market | 20 | +0.45 % | **+0.25 %** | 0.40 | 49.5 % | 12/2/6 | 12 % | fires on 49.5 % of bars, closer to an exposure than a signal | **NOISE** — excess +24.6 bp is not above the class cost of record 70.0 bp; t = 0.40 over 20 trades |
-| 9 | `oms1-buffy2-wif-shooting-star-short` | WIFUSDT / SHORT | SHOOTINGSTAR · market | 11 | +0.73 % | **+0.13 %** | 0.48 | 7.5 % | 0/1/10 | 24 % | prose matches the rule | **NOISE** — excess +12.6 bp is not above the class cost of record 70.0 bp; t = 0.48 over 11 trades |
+| 7 | `gx10-h47-wif-funding-long-crowd-flip-short` | WIFUSDT / SHORT | streak(carry funding_8h_bps > 0, flip) · market | 14 | +2.98 % | **+0.75 %** | 1.34 | 11.5 % | 3/3/8 | 17 % | prose matches the rule | **KEEP** — clears the gate, the prose, the control, the exit mix and the concentration check |
+| 8 | `h6-carry-doge-funding-extreme` | DOGEUSDT / SHORT | funding > 0.5 · market | 25 | +0.83 % | **+0.54 %** | 0.55 | 49.5 % | 1/4/20 | 16 % | fires on 49.5 % of bars, closer to an exposure than a signal | **NOISE** — excess +53.8 bp is not above the class cost of record 70.0 bp; t = 0.55 over 25 trades |
+| 9 | `omp-sw-cur-doge-carry-high-breadth-high-short` | DOGEUSDT / SHORT | funding > 0.5 ∧ breadth(10) > 0.5 · market | 20 | +0.45 % | **+0.25 %** | 0.40 | 49.5 % | 12/2/6 | 12 % | fires on 49.5 % of bars, closer to an exposure than a signal | **NOISE** — excess +24.6 bp is not above the class cost of record 70.0 bp; t = 0.40 over 20 trades |
+| 10 | `oms1-buffy2-wif-shooting-star-short` | WIFUSDT / SHORT | SHOOTINGSTAR · market | 11 | +0.73 % | **+0.13 %** | 0.48 | 7.5 % | 0/1/10 | 24 % | prose matches the rule | **NOISE** — excess +12.6 bp is not above the class cost of record 70.0 bp; t = 0.48 over 11 trades |
 
 Mechanism: **5 · candlestick reversal** — venue-split and negative in both venues measured ([tickfloor.com/research/claims/candlestick-patterns](https://tickfloor.com/research/claims/candlestick-patterns)); the class also holds **1 · funding-carry SHORT**, **3 · short-window RSI**, **6 · breadth breakdown**, **8 · trend / breakout continuation**. Every row above is judged on its own replay; the mechanism verdict is carried from `docs/tcf-mechanism-findings.md` and is never the reason a row is KEEP.
 
