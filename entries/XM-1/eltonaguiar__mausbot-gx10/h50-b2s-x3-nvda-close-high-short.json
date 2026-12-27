@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "h50-b2s-x3-nvda-close-high-short",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "SHORT",
+  "signal": {
+    "type": "bar_strength",
+    "op": ">",
+    "value": 0.8
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_pct": 2.0,
+    "sl_pct": 1.0,
+    "time_stop_bars": 2
+  },
+  "invalidation": "the entry bar opens past the 1% stop measured from the entry price",
+  "hypothesis_id": "gx10-h50-short-horizon-percent-bracket",
+  "justification": {
+    "why": "A close pinned near the high of its own bar (IBS > 0.8) is a chase into the close: buyers paid up at the end of the session and the close is at the top of the range. In NVDA, where flow concentrates in the last hour, that imbalance is positional and is reversed in the next one to two sessions, so the trade is SHORT with a percent bracket that ends in at most two bars instead of a five-bar ATR hold. The book has one NVDA bar_strength entry (LONG, IBS < 0.15) and no NVDA SHORT bar_strength entry; no entry anywhere on main uses a percent bracket.",
+    "payer": "The late buyer who lifted the close to the top of the bar and must sell into the next session, plus the momentum flow that chases the close print.",
+    "entry_trigger": "NVDA daily bar closes with (close - low) / (high - low) > 0.8, read at the close; entry SHORT at the next bar open.",
+    "timing": "The close location is known only when the bar closes; the fill is at the next bar open, never on the signal bar.",
+    "invalidation_reason": "The entry bar opens beyond the 1% stop measured from the entry price, i.e. the chase was a real breakout before the fill.",
+    "exit_logic": "2% target, 1% stop, 2-bar time stop at the EQUITY cost of record 12.07 bp round trip (2x stress 24.14 bp). Short horizon because the payer transacts in the next session; the pre-registered H50 census found no edge on main beyond two bars for this read.",
+    "regime": "Any regime. The mechanism is the intraday close imbalance, not a level or a trend; measured only on the frozen XM-1 snapshot.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching MIN_RESOLVED = 30; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 946
+}

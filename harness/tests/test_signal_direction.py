@@ -209,8 +209,8 @@ def test_the_census_the_notices_are_calibrated_against():
             named_fade += 1
             if engine.side_inert_notice(entry):
                 named_fade_inert += 1
-    assert total == 846, total
-    assert inert == 470, inert
+    assert total == 848, total
+    assert inert == 472, inert
     assert named_fade == 61, named_fade
     assert named_fade_inert == 57, named_fade_inert
     assert misnamed == 3, misnamed

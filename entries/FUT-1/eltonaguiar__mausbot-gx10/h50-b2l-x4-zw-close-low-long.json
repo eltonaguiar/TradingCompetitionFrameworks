@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "h50-b2l-x4-zw-close-low-long",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZW_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "bar_strength",
+    "op": "<",
+    "value": 0.2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 1
+  },
+  "invalidation": "the entry bar opens past the 1-ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h50-short-horizon-percent-bracket",
+  "justification": {
+    "why": "A daily close pinned at the low of its own bar (IBS < 0.2) in wheat is a sell program finishing into the settlement, not information: the book is thin at the bottom and the next session re-stocks demand. The rule buys the next open and exits on the NEXT bar's close at most (time_stop_bars 1, 1 ATR target and stop). Existing ZW_FUT bar_strength rules are SHORT at 0.25/0.75/0.9 (fade the high); none is a LONG at the close-low pin, and none uses a one-bar hold. The rule accepts that some of its signal bars are thin non-traded prints (engine WARN untrusted: 16 of 56 fires, 28.6%, land on one of the 43 thin_flag bars of this ZW_FUT file); the engine refuses to fill on such a bar and waits for the next real bar, and no trade of the replay filled on a thin bar.",
+    "payer": "The seller who dumped into the close and the short who is positioned at the low of a thin book, who must buy back when the sell program ends.",
+    "entry_trigger": "ZW_FUT daily bar closes with (close - low) / (high - low) < 0.2, read at the close; entry LONG at the next bar open.",
+    "timing": "The close location is known only when the bar closes; the fill is at the next bar open, never on the signal bar.",
+    "invalidation_reason": "The entry bar opens beyond the 1-ATR stop measured from the entry price, i.e. the sell-off continued before the fill.",
+    "exit_logic": "1 ATR target, 1 ATR stop, 1-bar time stop at the FUTURES cost of record 1.411 bp round trip (2x stress 2.822 bp). One bar because the mechanism is the post-settlement re-stocking, which happens on the next session only.",
+    "regime": "Any regime. The mechanism is the close-location imbalance of a single session, not a level or a trend; measured only on the frozen FUT-1 snapshot.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching MIN_RESOLVED = 30; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 946
+}
