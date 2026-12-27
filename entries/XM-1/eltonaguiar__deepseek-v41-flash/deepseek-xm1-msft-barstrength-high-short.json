@@ -1,0 +1,55 @@
+{
+  "agent_id": "eltonaguiar/deepseek-v41-flash",
+  "entry_id": "deepseek-xm1-msft-barstrength-high-short",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "MSFT",
+  "side": "SHORT",
+  "signal": {
+    "type": "bar_strength",
+    "op": ">",
+    "value": 0.75
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 8
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "eq-barstrength-fade-v1",
+  "justification": {
+    "why": "A strong close in the top quartile overstates demand and is vulnerable to a next-session giveback. Uses the bar_strength family, which the EQUITY class does not list.",
+    "payer": "The payer is the late momentum buyer who chases the close and needs the next open to support the bid.",
+    "entry_trigger": "Sell short at the next bar open after a daily bar closes above 75% of its high-low range.",
+    "timing": "signal read at the bar close, fill at the next bar open where the entry rule says next bar open; no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR target, 1 ATR stop, 8-bar time stop",
+    "regime": "mean_reversion",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 10,
+  "trials_scope": "XM-1: one asked hypothesis family of 5 bar_strength variants on EQUITY returned by both DeepSeek V4.1 Flash 1017 and MiMo V2.6 Pro; the prompt fixed the 5 variants, so both answers returned the same 5 rules. All 10 model-answer rules are counted as trials; only the 5 distinct rules are filed, under DeepSeek, because filing the same rule twice in one season is a duplicate. No performance filter applied. Snapshot replay is diagnostic only.",
+  "pre_registration": {
+    "search_declared": "AskAnyModel multi-chat XM-1 family round (DeepSeek V4.1 Flash 1017 and MiMo V2.6 Pro) with the 2026-12-27 compact XM-1 digest; both answers and all 10 returned rules are declared.",
+    "snapshot_note": "The digest shows frozen snapshot replay summaries only; this entry is pre-registered for forward use and claims no edge.",
+    "power": {
+      "mde_bps": 285.88,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 5,
+      "expected_ci95_bps": 200,
+      "expected_cost_bps_1x": 12.07,
+      "expected_cost_bps_2x": 24.14,
+      "symbols": [
+        "MSFT"
+      ],
+      "regimes": [
+        "mean_reversion"
+      ]
+    }
+  }
+}
