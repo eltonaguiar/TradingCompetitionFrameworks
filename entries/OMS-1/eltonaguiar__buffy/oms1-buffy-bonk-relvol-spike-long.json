@@ -19,7 +19,7 @@
   },
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "bonk-relvol-absorption",
-  "trials_declared": 36,
+  "trials_declared": 300,
   "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
   "justification": {
     "why": "A BONK daily bar with volume above 2.5x its trailing 20-day median marks a high-participation flush where forced sellers meet resting bids. Buying the next open uses the relative_volume family, which this MEMECOIN class does not list. BONKUSDT has no padded bars. Snapshot replay only on the frozen 200-bar season file: expected trade count n=12; no forward performance is claimed.",
@@ -34,7 +34,7 @@
   "pre_registration": {
     "snapshot_replay": "In-sample snapshot replay only: expected n=12 on the frozen 200-bar season file; no forward performance is claimed.",
     "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
-    "trials_note": "trials_declared=36 is the count of cells evaluated in this digest sweep for this competition (all candidate symbols, sides and parameter variants)."
+    "trials_note": "trials_declared=300 is the count of cells evaluated in this digest sweep for this competition (36 initial digest-pass cells + 264 variation-pass cells)."
   },
   "submitted_at": null
 }

@@ -12,13 +12,13 @@
   },
   "entry_rule": "next bar open",
   "exit_rule": {
-    "tp_atr": 2.0,
-    "sl_atr": 1.0,
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
     "time_stop_bars": 10
   },
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "cl-failed-breakout-rollover",
-  "trials_declared": 42,
+  "trials_declared": 366,
   "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
   "justification": {
     "why": "A crude futures session that sweeps above the prior 10-day high but closes back inside the range is a failed breakout. Shorting the next open uses the failed_breakout family, which this FUTURES class does not list. The rule accepts CL_FUT roll risk: the bar file holds 9 roll_flag bars and 1 thin_flag bar on an unadjusted continuous contract, and failed_breakout reads prices across bars so a roll barrier can sit in the lookback. Snapshot replay only on the frozen 200-bar season file: expected trade count n=11; no forward performance is claimed.",
@@ -26,14 +26,14 @@
     "entry_trigger": "failed_breakout lookback 10, buffer 0 ATR on the closed CL_FUT daily bar: high > prior 10-day high and close < prior 10-day high.",
     "timing": "signal on the closed daily bar; entry at the next real bar open",
     "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
-    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar stop: a failed breakout either rolls over or recovers quickly.",
+    "exit_logic": "3 ATR target, 1.5 ATR stop, 10-bar stop: a failed breakout either rolls over or recovers quickly.",
     "regime": "range / failed breakout",
     "timeframe": "1d signal, 1d management"
   },
   "pre_registration": {
     "snapshot_replay": "In-sample snapshot replay only: expected n=11 on the frozen 200-bar season file; no forward performance is claimed.",
     "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
-    "trials_note": "trials_declared=42 is the count of cells evaluated in this digest sweep for this competition (all candidate symbols, sides and parameter variants)."
+    "trials_note": "trials_declared=366 is the count of cells evaluated in this digest sweep for this competition (42 initial digest-pass cells + 324 variation-pass cells)."
   },
   "submitted_at": null
 }
