@@ -146,6 +146,16 @@ weight yet; `load_scored_forward_bars` verified on all three seasons.
 Ledger untouched: no family cleared the bar. `prior_trials` understates N by ~208 (FUT-1 holds 624
 declared vs 416 when 8800 was pre-registered) - recorded, not rewritten post-hoc.
 
+## Second deep dive (2026-12-26, round 2)
+
+Entry geometry (153 cells): 6 entry rules x 5 exits x 3 signals x 2 sides. Entry rule barely moves DSR (max 0.686 vs 0.685 market); stop-above-signal-high and market are tied. No entry rule clears the bar.
+
+Regime conditioning (5 signals x 5 regimes x 6 exits = 204 cells): high-ATR regime on `gap<-.02` SHORT is the standout - sr 0.598, DSR 0.786, n=35, T=9, clustered t +2.72. Full block: bootstrap CI mean [+0.8, +4.4] (percent), PSR 0.952. But robustness fails: per-symbol, NVDA alone contributes 11 of 35 trades (mean +6.3); drop-best-5 trades cuts sr from 0.598 to 0.425. The cell is not robust and is not registerable.
+
+Cumulative declared trials: 11243 (round 1) + 153 (entry geometry) + 204 (regime grid) = 11600. sr0 moves from 0.3111 to ~0.3113. Ledger untouched. No family cleared the bar.
+
+Paper only. No edge claimed.
+
 ## Next for zerou/fut-lab
 SMA cross pooled across seasons: t=0.47 - it does not replicate. Nothing screened has a positive clustered-significant mean, so no family is registered. Next honest lever is T: more entry months (more seasons of the same class), not more trades.
 
