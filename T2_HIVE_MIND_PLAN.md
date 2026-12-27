@@ -202,3 +202,17 @@ The three fixed primitives (breakout with real lookbacks, streak, gap_reclaim) p
 Cumulative declared trials: 22656 + 5652 = 28308. Ledger untouched. No family registered. The conclusion of round 4 is unchanged: the gate is data-limited, not search-limited.
 
 Paper only. No edge claimed.
+
+## Sixth deep dive (2026-12-26, round 6)
+
+Out-of-sample check on the forward book, plus a correction of round 4's forward measurement.
+
+Round 4 measured the forward book's month span (FUT-1 10 months, OMS-1/XM-1 7 months) and estimated the union of frozen + forward months at ~19. Measured directly this round: the forward appends overlap the frozen span almost entirely. Truly new bars after the frozen maximum are 24 (FUT-1), 32 (OMS-1) and 68 (XM-1), i.e. 3-4 bars per symbol. The month union equals the frozen span (10 / 7 / 7 months), not ~19. The forward book is a re-attested copy of the same calendar, not additional calendar.
+
+OOS replay of the 8 best round-5 cells (same signal, exit, regime and 2x cost) on the strictly-new bars: every candidate has n=0, because 3-4 new bars per symbol is below the 15-bar warmup any of these signals needs. There is no out-of-sample evidence to be had from the current data.
+
+This strengthens the round-4 conclusion and removes the one path that was believed to add clusters: neither more searching nor the existing forward book can raise G. Only genuinely new calendar data (new daily bars over new months) can.
+
+Cumulative declared trials: 28308. Ledger untouched. No family registered.
+
+Paper only. No edge claimed.
