@@ -4,58 +4,66 @@
    "2026-12-22T00:00:00Z": 0.5,
    "2026-12-23T00:00:00Z": 0.5,
    "2026-12-24T00:00:00Z": 0.5,
-   "2026-12-25T00:00:00Z": -1.7689
+   "2026-12-25T00:00:00Z": -1.7689,
+   "2026-12-26T00:00:00Z": 0.5
   },
   "BTCUSDT": {
    "2026-12-22T00:00:00Z": -0.0905,
    "2026-12-23T00:00:00Z": 1.0,
    "2026-12-24T00:00:00Z": 1.0,
-   "2026-12-25T00:00:00Z": 0.5841
+   "2026-12-25T00:00:00Z": 0.5841,
+   "2026-12-26T00:00:00Z": 0.1982
   },
   "DOGEUSDT": {
    "2026-12-22T00:00:00Z": 0.3093,
    "2026-12-23T00:00:00Z": 0.9481,
    "2026-12-24T00:00:00Z": 1.0,
-   "2026-12-25T00:00:00Z": 1.0
+   "2026-12-25T00:00:00Z": 1.0,
+   "2026-12-26T00:00:00Z": 1.0
   },
   "ETHUSDT": {
    "2026-12-22T00:00:00Z": 0.1806,
    "2026-12-23T00:00:00Z": 0.9275,
    "2026-12-24T00:00:00Z": 1.0,
-   "2026-12-25T00:00:00Z": 0.0721
+   "2026-12-25T00:00:00Z": 0.0721,
+   "2026-12-26T00:00:00Z": 0.5297
   },
   "PEPEUSDT": {
    "2026-12-22T00:00:00Z": -0.7438,
    "2026-12-23T00:00:00Z": -0.5666,
    "2026-12-24T00:00:00Z": -2.7163,
-   "2026-12-25T00:00:00Z": -4.0331
+   "2026-12-25T00:00:00Z": -4.0331,
+   "2026-12-26T00:00:00Z": -3.3373
   },
   "SHIBUSDT": {
    "2026-12-22T00:00:00Z": -2.1132,
    "2026-12-23T00:00:00Z": 1.0,
    "2026-12-24T00:00:00Z": 1.0,
-   "2026-12-25T00:00:00Z": -0.2351
+   "2026-12-25T00:00:00Z": -0.2351,
+   "2026-12-26T00:00:00Z": 1.0
   },
   "SOLUSDT": {
    "2026-12-22T00:00:00Z": 0.8405,
    "2026-12-23T00:00:00Z": 1.0,
    "2026-12-24T00:00:00Z": 1.0,
-   "2026-12-25T00:00:00Z": 0.3413
+   "2026-12-25T00:00:00Z": 0.3413,
+   "2026-12-26T00:00:00Z": 0.6424
   },
   "WIFUSDT": {
    "2026-12-22T00:00:00Z": 0.5,
    "2026-12-23T00:00:00Z": 0.5,
    "2026-12-24T00:00:00Z": 0.5,
-   "2026-12-25T00:00:00Z": 0.5
+   "2026-12-25T00:00:00Z": 0.5,
+   "2026-12-26T00:00:00Z": 0.5
   }
  },
  "convention": "Value in bps = venue funding rate at the bar's own 00:00 UTC timestamp x 10000, matching data/season-OMS-1-supplemental/funding_8h_bps.json.",
- "generated_at": "2026-12-27T00:21:07Z",
+ "generated_at": "2026-12-27T04:37:59Z",
  "purpose": "Forward funding history that the appended forward bars do not carry. Applied at read time by harness/forward.py so the append files stay byte-identical.",
  "season": "OMS-1",
  "sources": {
   "BONKUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 4,
    "note": "1000x perp symbol: the plain symbol has no funding history on Binance futures",
@@ -64,7 +72,7 @@
    "venue": "binance-futures"
   },
   "BTCUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": null,
@@ -73,7 +81,7 @@
    "venue": "binance-futures"
   },
   "DOGEUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": null,
@@ -82,7 +90,7 @@
    "venue": "binance-futures"
   },
   "ETHUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": null,
@@ -91,7 +99,7 @@
    "venue": "binance-futures"
   },
   "PEPEUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": "1000x perp symbol: the plain symbol has no funding history on Binance futures",
@@ -100,7 +108,7 @@
    "venue": "binance-futures"
   },
   "SHIBUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": "1000x perp symbol: the plain symbol has no funding history on Binance futures",
@@ -109,7 +117,7 @@
    "venue": "binance-futures"
   },
   "SOLUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 8,
    "note": null,
@@ -118,7 +126,7 @@
    "venue": "binance-futures"
   },
   "WIFUSDT": {
-   "bars_covered": 4,
+   "bars_covered": 5,
    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
    "funding_interval_hours": 4,
    "note": null,
