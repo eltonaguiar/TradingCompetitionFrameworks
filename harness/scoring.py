@@ -812,6 +812,12 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
     """
     rates = fire_rates if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
     rho, rho_source = _family_corr(entries, trades, avg_corr)
+    # PBO and the power declaration are judged on the agent's book, not on the
+    # class slice: T2 is per (agent_id, hypothesis_id) family across the book,
+    # and a family that spans two classes (one hypothesis_id on a BTC entry and
+    # a memecoin entry) is one family, not two. Same reading as the agent row.
+    book_families = _pbo_families(entries, trades, bars_by_symbol)
+    book_power = power.family_power(entries)
     rows = {}
     classes = sorted({e["asset_class"] for e in entries})
     for cls in classes:
@@ -834,12 +840,22 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
             # PBO, PBO_variants and PBO_families are set by _trade_stats over
-            # this class's entries; the power block is the same family reading
-            # as the agent row, over this class's entries.
-            fp = power.family_power(cls_entries)
-            row["power_declared"] = fp["declared"]
-            row["power_mde_bps"] = fp["mde_bps"]
-            row["power_n_eff"] = fp["n_eff"]
+            # this class's entries; override them with the agent-book reading
+            # so a family spanning classes is judged once, as one family, and
+            # the power block is the same book reading as the agent row.
+            row["PBO_families"] = book_families
+            measured = [f for f in book_families if f["pbo"] is not None]
+            if measured:
+                worst = max(measured, key=lambda f: (f["pbo"], -f["variants"]))
+                row["PBO"] = worst["pbo"]
+                row["PBO_variants"] = worst["variants"]
+            else:
+                row["PBO"] = None
+                row["PBO_variants"] = max([f["variants"] for f in book_families],
+                                         default=len(entries))
+            row["power_declared"] = book_power["declared"]
+            row["power_mde_bps"] = book_power["mde_bps"]
+            row["power_n_eff"] = book_power["n_eff"]
         row["verdict"] = _verdict(row, len(nets))
         rows[cls] = row
     return rows
@@ -1014,7 +1030,14 @@ def t2_blockers(row):
         pbo = row.get("PBO")
         variants = row.get("PBO_variants") or 0
         pbo_bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
-        if pbo is None:
+        n = row.get("n")
+        if pbo is None and n is not None and n < MIN_RESOLVED:
+            # A row below the n floor never ran the PBO family block (e.g. a
+            # class row with fewer than 30 resolved picks). Saying "0 variants"
+            # there reads like a family-size failure; name the real reason.
+            b.append("PBO not computed below %d resolved picks (n=%d)"
+                     % (MIN_RESOLVED, n))
+        elif pbo is None:
             b.append("PBO unavailable (%d variants)" % variants)
         elif pbo > pbo_bar:
             b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))

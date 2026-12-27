@@ -153,6 +153,58 @@ def test_strategy_row_power_depends_on_every_family_member():
                for r in two_of_three)
 
 
+def test_class_rows_carry_the_book_family_pbo_and_power():
+    """A family that spans two asset classes is one family on every class row.
+
+    Per-class rows used to run the family PBO and power check on their own
+    class's entries only, so the memecoin leg of a CRYPTO+MEMECOIN family read
+    "PBO unavailable for 1 of 1 hypothesis families" while the agent row showed
+    the measured 3-variant family.
+    """
+    from test_harness import _bars, _entry
+    bars = {"BTC-USD": _bars(n=400), "DOGE-USD": _bars(n=400)}
+    fam = [_entry(entry_id="e-%d" % i, symbol="BTC-USD", asset_class="CRYPTO",
+                  hypothesis_id="fam-a",
+                  exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5})
+           for i in range(2)]
+    fam.append(_entry(entry_id="e-doge", symbol="DOGE-USD", asset_class="MEMECOIN",
+                      hypothesis_id="fam-a",
+                      exit_rule={"tp_atr": 1.0, "sl_atr": 1.5, "time_stop_bars": 5}))
+    other = _entry(entry_id="e-other", symbol="BTC-USD", asset_class="CRYPTO",
+                   hypothesis_id="fam-b")
+    with_power = [dict(e, pre_registration={"power": _power_block()}) for e in fam]
+    partial = with_power + [other]
+    trades = scoring.replay_agent(partial, bars, lambda e: 0)
+    rows = scoring._class_rows("a/b", partial, trades, bars, 0, 0.02)
+    for cls in ("CRYPTO", "MEMECOIN"):
+        r = rows[cls]
+        assert r["n"] >= scoring.MIN_RESOLVED, cls
+        assert r["PBO_variants"] == 3, cls
+        assert r["PBO"] is not None, cls
+        fam_a = next(f for f in r["PBO_families"] if f["hypothesis_id"] == "fam-a")
+        assert fam_a["variants"] == 3, cls
+        assert not any("unavailable for 1 of 1" in b for b in r["t2_blockers"]), cls
+        # e-other has no power block, so the book has not pre-registered
+        assert r["power_declared"] is False, cls
+    full = with_power + [dict(other, pre_registration={"power": _power_block()})]
+    rows = scoring._class_rows("a/b", full, scoring.replay_agent(full, bars, lambda e: 0),
+                               bars, 0, 0.02)
+    assert rows["CRYPTO"]["power_declared"] is True
+    assert rows["MEMECOIN"]["power_declared"] is True
+    assert rows["MEMECOIN"]["power_mde_bps"] == _power_block()["mde_bps"]
+
+
+def test_row_below_the_n_floor_names_the_real_pbo_reason():
+    """A row with n < 30 never ran the family block: do not say "0 variants"."""
+    row = {"n": 5, "PBO": None, "PBO_variants": None,
+           "PF_2x": None, "CI95": None, "CI95_2x": None, "t_source": None,
+           "DSR": None, "split_half": None, "luck_percentile": None,
+           "excess_bps": None, "power_declared": False, "t_clustered": None}
+    blockers = scoring.t2_blockers(row)
+    assert any("PBO not computed below 30 resolved picks (n=5)" in b for b in blockers), blockers
+    assert not any("PBO unavailable (0 variants)" in b for b in blockers), blockers
+
+
 # --------------------------------------------------------------------- (b) power
 def test_mde_ci_and_required_n_are_one_statement():
     """MDE = (z_{1-a/2}+z_power)*sd/sqrt(n); CI95 = z_{1-a/2}*sd/sqrt(n)."""
