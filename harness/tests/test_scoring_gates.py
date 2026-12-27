@@ -180,6 +180,7 @@ def _t2_row(**over):
         "DSR": 0.96, "PBO": 0.01, "PBO_variants": 5,
         "split_half": [1.0, 2.0], "luck_percentile": 0.97,
         "t_source": "independent",
+        "n_eff_observations": 10.0,
         "excess_bps": 5.0, "top_trade_share_of_net": 0.1,
         "power_declared": True, "power_mde_bps": 280.0, "power_n_eff": 30,
     }

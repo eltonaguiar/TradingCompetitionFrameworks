@@ -40,6 +40,7 @@ def _passing_row(**over):
         "split_half": [1.5, 2.5],
         "luck_percentile": 0.97,
         "t_source": "independent",
+        "n_eff_observations": 10.0,
         "excess_bps": 5.0,
         "top_trade_share_of_net": 0.1,
         "power_declared": True,
@@ -88,6 +89,13 @@ def test_a_luck_percentile_below_the_ceiling_is_not_proven():
 def test_a_dsr_taken_from_the_trade_count_is_not_proven():
     """T = trades over-counts overlapping picks; only independent clusters gate."""
     assert scoring._verdict(_passing_row(t_source="trade_count"), 100) != "PROVEN_T2"
+
+
+def test_missing_n_eff_observations_is_not_proven():
+    """n_eff_observations is the independent-within-strategy count; absent fails closed."""
+    row = _passing_row(n_eff_observations=None)
+    assert scoring._verdict(row, 100) != "PROVEN_T2"
+    assert any("n_eff_observations" in b for b in row["t2_blockers"])
 
 
 @pytest.mark.parametrize("verdict,over,n", [

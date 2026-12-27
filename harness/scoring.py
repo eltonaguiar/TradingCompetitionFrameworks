@@ -982,6 +982,11 @@ def t2_blockers(row):
         b.append("2x CI95 lower bound %s <= 0" % (ci2[0] if ci2 else None))
     if (row.get("DSR") or 0) < DSR_BAR:
         b.append("DSR %s < %.2f" % (row.get("DSR"), DSR_BAR))
+    # n_eff_observations: independent within-strategy observations (non-overlapping
+    # blocks) that sets DSR's T alongside entry-month clusters. Absent means no
+    # independent count to deflate with -- the row fails closed on luck.
+    if row.get("n_eff_observations") is None:
+        b.append("n_eff_observations not measured (no resolved trades or no holding span)")
     sh = row.get("split_half")
     if not sh or not (sh[0] > 0 and sh[1] > 0):
         b.append("split-half %s not positive in both halves" % (sh,))
