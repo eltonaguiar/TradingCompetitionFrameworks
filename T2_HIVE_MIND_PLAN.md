@@ -172,3 +172,17 @@ Cost stress (20 cells): even at 4x cost (slippage 5bp), sr only falls from 0.598
 Cumulative declared trials: 11600 + 11 + 33 + 20 = 11664. sr0 ~0.3114. Ledger untouched. No family registered.
 
 Paper only. No edge claimed.
+
+## Fourth deep dive (2026-12-26, round 4)
+
+Mega-grid: 10992 cells (183 signal variants x 2 sides x 8 exits x 3 regimes), 8352 rows with n>=15. Max DSR overall 0.989 but at n=15 (sma_5_50 SHORT high-ATR); max DSR with n>=30 is 0.820 (`gap_lt_-0.020` SHORT 3/2/10 high-ATR). Exactly one cell exceeds 0.95 and it has n=15. No cell clears the bar at a usable sample size.
+
+Robustness of the top candidates: all are thin. `ema_15_100` SHORT has G=4 month clusters; `sma_5_50` SHORT high-ATR has n=15, G=6. The `gap<-.02` high-ATR cell remains NVDA-dominated (11/35 trades, NVDA mean +8.5bp at tp3).
+
+Placebo (200 draws, random entry bars on the same symbols): observed sr 0.598 vs placebo mean 0.066, p95 0.34, p99 0.477, max 0.491. The cell is at the 100th percentile of its placebo distribution - but the placebo keeps the same trade count and symbol mix, so it tests timing, not selection.
+
+Structural bottleneck: each symbol has 200 daily bars (~9 months). `stats.MIN_CLUSTERS` is 30. With ~21 trading days per month, 30 month clusters needs ~630 bars per symbol. The forward book adds 10 months (FUT-1) / 7 months (OMS-1, XM-1), reaching at most ~19 distinct months. The clustered-t gate is therefore structurally unreachable on the current data, regardless of signal quality. T is the binding constraint, confirmed by measurement.
+
+Cumulative declared trials: 11664 + 10992 = 22656. sr0 = 0.3245. Ledger untouched. No family registered.
+
+Paper only. No edge claimed.
