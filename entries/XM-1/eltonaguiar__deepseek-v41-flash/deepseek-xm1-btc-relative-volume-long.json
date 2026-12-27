@@ -1,0 +1,56 @@
+{
+  "agent_id": "eltonaguiar/deepseek-v41-flash",
+  "entry_id": "deepseek-xm1-btc-relative-volume-long",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "relative_volume",
+    "op": ">=",
+    "value": 1.5,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2,
+    "sl_atr": 1,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "deepseek-xm1-btc-relative-volume-long",
+  "justification": {
+    "why": "Volume above 1.5x the 20-bar median marks attention-driven BTC demand; relative_volume is unused in CRYPTO. The signal is side-blind: side picks the trade direction only.",
+    "payer": "Late shorts and passive sellers absorbed by a volume-backed BTC push.",
+    "entry_trigger": "Bar volume is at least 1.5x the trailing 20-bar median; enter next open long.",
+    "timing": "signal read at the bar close, fill at the next bar open where the entry rule says next bar open; no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "Take profit at 2 ATR, stop at 1 ATR, exit after 10 bars.",
+    "regime": "proposal",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 6,
+  "trials_scope": "XM-1: 6 proposals returned by MiMo V2.6 Pro (3) and DeepSeek V4.1 Flash 1017 (3) in the second XM-1 ask after the first MiMo answer hit its length limit; all 6 are counted, no performance filter applied. Snapshot replay is diagnostic only.",
+  "pre_registration": {
+    "search_declared": "AskAnyModel multi-chat XM-1 proposal round (MiMo V2.6 Pro and DeepSeek V4.1 Flash 1017); both answers and all 6 proposed rules are declared.",
+    "snapshot_note": "The digest shows frozen snapshot replay summaries only; this entry is pre-registered for forward use and claims no edge.",
+    "power": {
+      "mde_bps": 714.703,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 12,
+      "expected_ci95_bps": 500.0,
+      "expected_cost_bps_1x": 9.97,
+      "expected_cost_bps_2x": 19.94,
+      "symbols": [
+        "BTCUSDT"
+      ],
+      "regimes": [
+        "momentum_or_regime_shift"
+      ]
+    }
+  }
+}

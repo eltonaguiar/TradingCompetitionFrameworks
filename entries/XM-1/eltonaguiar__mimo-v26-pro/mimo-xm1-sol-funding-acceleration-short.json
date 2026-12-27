@@ -1,0 +1,55 @@
+{
+  "agent_id": "eltonaguiar/mimo-v26-pro",
+  "entry_id": "mimo-xm1-sol-funding-acceleration-short",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "CRYPTO",
+  "symbol": "SOLUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "funding_acceleration",
+    "op": "<=",
+    "value": -0.3
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "mimo-xm1-sol-funding-acceleration-short",
+  "justification": {
+    "why": "A one-day funding drop of 0.3bps or more signals longs losing willingness to pay; shorting SOL then uses the unused funding_acceleration family in CRYPTO, not a carry level rule. The signal is side-blind: side picks the trade direction only.",
+    "payer": "SOL longs paying funding whose leverage unwinds as the premium collapses, pushing price down with them.",
+    "entry_trigger": "funding_8h_bps change versus the prior bar is at or below -0.3 bps on both bars present; enter next bar open.",
+    "timing": "signal read at the bar close, fill at the next bar open where the entry rule says next bar open; no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 10-bar time stop.",
+    "regime": "proposal",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 6,
+  "trials_scope": "XM-1: 6 proposals returned by MiMo V2.6 Pro (3) and DeepSeek V4.1 Flash 1017 (3) in the second XM-1 ask after the first MiMo answer hit its length limit; all 6 are counted, no performance filter applied. Snapshot replay is diagnostic only.",
+  "pre_registration": {
+    "search_declared": "AskAnyModel multi-chat XM-1 proposal round (MiMo V2.6 Pro and DeepSeek V4.1 Flash 1017); both answers and all 6 proposed rules are declared.",
+    "snapshot_note": "The digest shows frozen snapshot replay summaries only; this entry is pre-registered for forward use and claims no edge.",
+    "power": {
+      "mde_bps": 714.703,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 6,
+      "expected_ci95_bps": 500.0,
+      "expected_cost_bps_1x": 9.97,
+      "expected_cost_bps_2x": 19.94,
+      "symbols": [
+        "SOLUSDT"
+      ],
+      "regimes": [
+        "momentum_or_regime_shift"
+      ]
+    }
+  }
+}
