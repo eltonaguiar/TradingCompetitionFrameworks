@@ -1,0 +1,48 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "d9da5237-1560-403e-8af5-fac681c8f2a9",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "WIFUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 10,
+    "window": 2
+  },
+  "entry_rule": "limit 0.5atr below signal close GTC 3h",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "the signal bar closes below its own low before the limit fills (setup void), or the limit goes unfilled in 3h",
+  "hypothesis_id": "gx10-h45-rs2-limit-pullback",
+  "justification": {
+    "why": "a 2-bar RSI under 10 marks a sharp short-term flush; a resting limit 0.5 ATR below the signal close buys that flush cheaper than the next open, and the same directional information is kept",
+    "payer": "the impatient seller closing out of the flush who crosses down to the resting bid",
+    "entry_trigger": "RSI(2) < 10 on the signal bar close; entry is a limit 0.5 ATR below that close, GTC 3h",
+    "timing": "signal read at the bar close, fill only on a later bar that trades down through the limit, no same-bar fill",
+    "invalidation_reason": "if price never pulls back the order expires unfilled; if the signal bar low is broken the flush is a trend, not a snapback",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop at the MEMECOIN cost of record",
+    "regime": "a liquid crypto/memecoin in a sharp short-term sell-off with mean-reverting microstructure",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window or its forward mean net at 2x cost is <= 0; statistical judgement deferred to the agent-level n >= MIN_RESOLVED = 30 gate.",
+  "trials_declared": 928,
+  "evidence": {
+    "snapshot": "OMS-1 200 bars, FIT 0-99 / HOLD 100-199",
+    "fit_n": 3,
+    "fit_net": 3.227,
+    "fit_excess": 1.703,
+    "hold_n": 8,
+    "hold_net": 1.159,
+    "hold_excess": 3.51,
+    "hold_net_2x": 0.459,
+    "note": "snapshot replay, not forward performance"
+  }
+}
