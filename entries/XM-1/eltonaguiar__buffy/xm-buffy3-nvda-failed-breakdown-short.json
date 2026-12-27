@@ -1,0 +1,55 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "xm-buffy3-nvda-failed-breakdown-short",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "SHORT",
+  "signal": {
+    "type": "failed_breakout",
+    "lookback": 15,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "nvda-sweep-reject",
+  "trials_declared": 72,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "justification": {
+    "why": "NVDA sweeps below its prior 15-day low and closes back inside the range: the breakdown fails on the close, leaving the sellers who pressed the low underwater. Shorting the next open uses the failed_breakout family, which the EQUITY class of this digest does not list. Snapshot replay only on the frozen 200-bar season file: expected trade count n=8; no forward performance is claimed.",
+    "payer": "Dip buyers and protective-stop sellers whose orders sit under the 15-day low; when the break fails and price closes back inside the range, the shorts who pressed the sweep cover and the trapped longs sell.",
+    "entry_trigger": "failed_breakout lookback 15, buffer 0 ATR: low under the prior 15-day low and close back above it on the closed NVDA daily bar.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar stop: the move is expected to revert or continue within two weeks.",
+    "regime": "failed breakdown / stop run",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: expected n=8 on the frozen 200-bar season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=72 is the count of cells evaluated in this phase's unused-family sweep for this competition (all candidate symbols, sides and parameter variants).",
+    "power_note": "pre_registration.power is a forward design statement: expected_ci95_bps = 1.96 x sd / sqrt(n_eff) with sd=319.8 bp from this rule's snapshot trade spread and n_eff=1 entry-month cluster(s) expected in the 2026-12-22..2027-01-21 forward window (n_eff=2 only when the signal fires on >=20% of bars so trades are expected in both the December 2026 stub and January 2027); mde_bps = 1.4294 x expected_ci95_bps at power 0.80, alpha 0.05. It says what the season can detect, not an out-of-sample estimate.",
+    "power": {
+      "mde_bps": 896.0,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 1,
+      "expected_ci95_bps": 626.8,
+      "expected_cost_bps_1x": 12.07,
+      "expected_cost_bps_2x": 24.14,
+      "symbols": [
+        "NVDA"
+      ],
+      "regimes": [
+        "failed breakdown / stop run"
+      ]
+    }
+  },
+  "submitted_at": null
+}
