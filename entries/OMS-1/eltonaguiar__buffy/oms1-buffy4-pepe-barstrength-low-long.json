@@ -1,0 +1,55 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "oms1-buffy4-pepe-barstrength-low-long",
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "PEPEUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "bar_strength",
+    "op": "<",
+    "value": 0.2
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "pepe-weak-close-rebound",
+  "trials_declared": 80,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "justification": {
+    "why": "A PEPEUSDT daily bar that closes in the bottom 20% of its own range marks a session where sellers stayed in control into the close. In a thin memecoin book that kind of weak close is where forced sellers and late shorts finish; the next bar open is bought for a bounce. This uses the bar_strength family, which the MEMECOIN class of this digest does not list. Snapshot replay only on the frozen 200-bar season file: expected trade count n=14; no forward performance is claimed.",
+    "payer": "Panic sellers who push PEPE to a close in the bottom fifth of its daily range and short-term momentum sellers who press that weak close; their exit supply is what the next-bar buyer absorbs.",
+    "entry_trigger": "bar_strength < 0.2 on the closed PEPEUSDT daily bar.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 10-bar stop: the move is expected to revert or continue within two weeks.",
+    "regime": "liquidation / capitulation flush",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: expected n=14 on the frozen 200-bar season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=80 is the count of cells evaluated in this phase's unused-family sweep for this competition (all candidate symbols, sides and parameter variants).",
+    "power_note": "pre_registration.power is a forward design statement: expected_ci95_bps = 1.96 x sd / sqrt(n_eff) with sd=1212.5 bp from this rule's snapshot trade spread and n_eff=1 entry-month cluster(s) expected in the 2026-12-22..2027-01-21 forward window (n_eff=2 only when the signal fires on >=20% of bars so trades are expected in both the December 2026 stub and January 2027); mde_bps = 1.4294 x expected_ci95_bps at power 0.80, alpha 0.05. It says what the season can detect, not an out-of-sample estimate.",
+    "power": {
+      "mde_bps": 3397.0,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 1,
+      "expected_ci95_bps": 2376.5,
+      "expected_cost_bps_1x": 70.0,
+      "expected_cost_bps_2x": 140.0,
+      "symbols": [
+        "PEPEUSDT"
+      ],
+      "regimes": [
+        "liquidation / capitulation flush"
+      ]
+    }
+  },
+  "submitted_at": null
+}

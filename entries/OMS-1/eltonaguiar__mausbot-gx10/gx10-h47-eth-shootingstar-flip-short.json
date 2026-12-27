@@ -1,0 +1,53 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h47-eth-shootingstar-flip-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "candlestick",
+      "patterns": [
+        "CDLSHOOTINGSTAR"
+      ],
+      "min_count": 1
+    },
+    "bars": 2,
+    "direction": "flip"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void if the next bar opens past the 1 ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h47-run-exit-flip",
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x class cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching MIN_RESOLVED = 30; below that the rule is INCONCLUSIVE, not retired.",
+  "justification": {
+    "why": "a shooting star is a failed upward auction: buyers pushed the high and could not hold it, so the 2-bar run of that rejection ENDING is the first bar the seller regains control. The flip is the trigger; the pattern is the state.",
+    "payer": "the late buyer who bought the high of the rejected tail and now has to sell the reversion; the market maker who absorbed him",
+    "entry_trigger": "streak(candlestick CDLSHOOTINGSTAR min_count 1, bars=2, direction=flip): the pattern fired on the previous bar and not on this one",
+    "timing": "signal read at the daily close; fill at the next bar open",
+    "invalidation_reason": "a close back above the shooting star's high invalidates the rejection; the 1 ATR stop bounds it",
+    "exit_logic": "2 ATR target / 1 ATR stop / 5-bar time stop at the CRYPTO cost of record",
+    "regime": "range or post-extension; weakest in a clean uptrend where the star is just a pause",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 504,
+  "evidence": {
+    "snapshot": "OMS-1 200 bars, FIT 0-99 / HOLD 100-199, cost of record",
+    "fit_n": 3,
+    "fit_net": 0.2705,
+    "fit_excess": 0.1058,
+    "hold_n": 6,
+    "hold_net": 0.834,
+    "hold_excess": 0.4554,
+    "hold_net_2x": 0.7343,
+    "note": "snapshot replay, not forward performance"
+  }
+}

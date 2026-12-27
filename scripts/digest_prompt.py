@@ -746,6 +746,9 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
     if not rows:
         lines += ["", "No entry of %s replays to a single trade in this snapshot." % competition["season"]]
     n_bars = min(len(b) for b in bars.values())
+    from harness import power, scoring, stats
+    z_alpha = power.NORM.inv_cdf(1.0 - power.DEFAULT_ALPHA / 2.0)
+    mde_per_ci = power.z_for() / z_alpha
     lines += [
         "",
         "TASK: propose 3 NEW rules for this competition, each using a MECHANISM FAMILY its class",
@@ -754,6 +757,27 @@ def render(competition, top, min_n, now=None, *, rank="shrunk", stamp=True):
         "count you expect on the %d bars of this snapshot, the honest trials_declared, and a kill" % n_bars,
         "criterion. Then name the ONE rule you would pre-register first and why. Do not claim any",
         "forward or backtested performance.",
+        "Each entry JSON must also carry a pre_registration.power block, written before any replay",
+        "(the T2 gate fails closed without one). Required fields, no others: mde_bps (number > 0),",
+        "power (in (0,1), conventionally %.2f), alpha (in (0,1), conventionally %.2f)," % (
+            power.DEFAULT_POWER, power.DEFAULT_ALPHA),
+        "expected_effective_n (int >= 1: the entry-month clusters the season is expected to",
+        "deliver), expected_ci95_bps (CI half-width, number > 0), expected_cost_bps_1x (the class",
+        "cost of record from the CLASS OF RECORD line), expected_cost_bps_2x (twice it), symbols",
+        "(list of symbols covered), regimes (list of regimes covered). The numbers are one",
+        "statement, not three: MDE = (z_{1-alpha/2} + z_{power}) / z_{1-alpha/2} * CI95, so at",
+        "power %.2f and alpha %.2f mde_bps = %.4f x expected_ci95_bps (within 10%%), e.g." % (
+            power.DEFAULT_POWER, power.DEFAULT_ALPHA, mde_per_ci),
+        "expected_ci95_bps 200 gives mde_bps %.1f; pick expected_effective_n honestly, not to" % (200 * mde_per_ci),
+        "flatter the rule.",
+        "T2 is also judged per (agent_id, hypothesis_id) family: the entries that share one",
+        "hypothesis_id are the variants of one idea. A family of one entry has no PBO and",
+        "fails the gate, and every family in the book must pass. So file the variants of one",
+        "idea under the SAME hypothesis_id - at least %d entries, %d or more for the solid PBO" % (
+            stats.PBO_MIN_VARIANTS, scoring.PBO_SOLID_VARIANTS),
+        "bar - and give unrelated ideas different hypothesis_ids. Variants must be different",
+        "rules (another symbol, side, threshold, window or exit), not a reworded copy of one",
+        "rule, which is a duplicate. Every entry of the family needs the power block above.",
     ]
     return "\n".join(lines) + "\n"
 

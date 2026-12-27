@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/buffy",
+  "entry_id": "fut-buffy3-hg-relvol-spike-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "HG_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "relative_volume",
+    "op": ">",
+    "value": 2.0,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "hg-relvol-copper-bid",
+  "trials_declared": 42,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "justification": {
+    "why": "A copper session with volume above 2x its trailing 20-day median marks a high-participation repricing where one side is forced to trade. Buying the next open uses the relative_volume family, which this FUTURES class does not list. The rule accepts HG_FUT roll risk: the bar file holds 13 roll_flag bars and 1 thin_flag bar on an unadjusted continuous contract, so a 5-bar hold can span a roll. Snapshot replay only on the frozen 200-bar season file: expected trade count n=11; no forward performance is claimed.",
+    "payer": "Macro shorts and late sellers who press a high-volume copper session pay the buyer when the forced flow exhausts.",
+    "entry_trigger": "relative_volume(20) > 2.0 on the closed HG_FUT daily bar.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar stop: a volume shock in copper resolves within a few sessions or not at all.",
+    "regime": "liquidation / high-participation reprice",
+    "timeframe": "1d signal, 1d management"
+  },
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: expected n=11 on the frozen 200-bar season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=42 is the count of cells evaluated in this digest sweep for this competition (all candidate symbols, sides and parameter variants)."
+  },
+  "submitted_at": null
+}

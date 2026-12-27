@@ -107,6 +107,26 @@ EXPOSURE_LABEL = "EXPOSURE"
 SIGNAL_LABEL = "SIGNAL"
 
 
+def scored_bars_status(data_root, season):
+    """Frozen season bars plus whether the attested supplemental series was joined.
+
+    Same gate as ``load_scored_bars``: the supplement is applied only when it
+    agreed with every stored value checked. Returns ``(bars, applied)`` so a
+    caller can fail closed when the supplement is missing or refused instead of
+    printing numbers on the frozen partial series. ``load_scored_bars`` is this
+    function's bars half, so there is still one seam.
+    """
+    from . import funding
+    bars = funding.load_season_bars(data_root, season)
+    doc = funding.load_supplemental(data_root, season)
+    if doc is None:
+        return bars, False
+    checked, mismatches, _ = funding.stored_agreement(bars, doc)
+    if mismatches or not checked:
+        return bars, False
+    return funding.apply_to_bars(bars, doc), True
+
+
 def load_scored_bars(data_root, season):
     """Frozen season bars with supplemental funding joined at read time.
 
@@ -128,15 +148,7 @@ def load_scored_bars(data_root, season):
     therefore scores on the frozen bars until it has at least one attested funding value
     to test the supplement against; it is never scored on an unreconciled backfill.
     """
-    from . import funding
-    bars = funding.load_season_bars(data_root, season)
-    doc = funding.load_supplemental(data_root, season)
-    if doc is None:
-        return bars
-    checked, mismatches, _ = funding.stored_agreement(bars, doc)
-    if mismatches or not checked:
-        return bars
-    return funding.apply_to_bars(bars, doc)
+    return scored_bars_status(data_root, season)[0]
 
 def cost_for(asset_class):
     """Measured round-trip cost in bps, or None when the class has no cost of record.
@@ -311,6 +323,38 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     by_entry = defaultdict(list)
     for t in trades:
         by_entry[t["entry_id"]].append(t)
+    # PBO and the power declaration are judged per (agent_id, hypothesis_id)
+    # family, not per entry: an entry of a 3-variant family belongs to a
+    # measured 3-variant family, and its blockers must say so. Computed once
+    # per family from the agent's own replay, then applied to every row below.
+    by_hyp = defaultdict(list)
+    for _path, e in pairs:
+        by_hyp[e.get("hypothesis_id")].append(e)
+    fam_pbo = {}
+    fam_power = {}
+    for hid, fam in by_hyp.items():
+        ids = {x.get("entry_id") for x in fam}
+        fam_trades = [t for t in trades if t["entry_id"] in ids]
+        fam_pbo[hid] = _pbo_families(fam, fam_trades, bars_by_symbol)
+        fam_power[hid] = power.family_power(fam)
+
+    def _apply_family(row, hid):
+        fams = fam_pbo.get(hid)
+        if fams is None:
+            return
+        row["PBO_families"] = fams
+        measured = [f for f in fams if f["pbo"] is not None]
+        if measured:
+            worst = max(measured, key=lambda f: (f["pbo"], -f["variants"]))
+            row["PBO"] = worst["pbo"]
+            row["PBO_variants"] = worst["variants"]
+        else:
+            row["PBO"] = None
+            row["PBO_variants"] = max([f["variants"] for f in fams], default=1)
+        fp = fam_power.get(hid) or {}
+        row["power_declared"] = fp.get("declared")
+        row["power_mde_bps"] = fp.get("mde_bps")
+        row["power_n_eff"] = fp.get("n_eff")
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = max([len(entries)] + declared)
@@ -366,7 +410,8 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "verdict": "INSUFFICIENT_N",
         }
         if n == 0:
-            row["t2_blockers"] = t2_blockers(row)
+            _apply_family(row, e.get("hypothesis_id"))
+            row["verdict"] = _verdict(row, n)
             rows.append(row)
             continue
         stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff,
@@ -374,6 +419,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
         row.update(stats_row)
         row["mean_net_bps"] = stats_row["expectancy_bps"]
         row["mean_net_bps_2x"] = stats_row["expectancy_bps_2x"]
+        _apply_family(row, e.get("hypothesis_id"))
         row["verdict"] = _verdict(row, n)
         rows.append(row)
     return rows
@@ -766,6 +812,12 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
     """
     rates = fire_rates if fire_rates is not None else entry_fire_rates(entries, bars_by_symbol)
     rho, rho_source = _family_corr(entries, trades, avg_corr)
+    # PBO and the power declaration are judged on the agent's book, not on the
+    # class slice: T2 is per (agent_id, hypothesis_id) family across the book,
+    # and a family that spans two classes (one hypothesis_id on a BTC entry and
+    # a memecoin entry) is one family, not two. Same reading as the agent row.
+    book_families = _pbo_families(entries, trades, bars_by_symbol)
+    book_power = power.family_power(entries)
     rows = {}
     classes = sorted({e["asset_class"] for e in entries})
     for cls in classes:
@@ -788,12 +840,22 @@ def _class_rows(agent_id, entries, trades, bars_by_symbol, declared_floor, avg_c
             row.update(_trade_stats(cls_trades, nets, cls_entries, bars_by_symbol, n_eff))
             row["mean_net_bps"] = row["expectancy_bps"]
             # PBO, PBO_variants and PBO_families are set by _trade_stats over
-            # this class's entries; the power block is the same family reading
-            # as the agent row, over this class's entries.
-            fp = power.family_power(cls_entries)
-            row["power_declared"] = fp["declared"]
-            row["power_mde_bps"] = fp["mde_bps"]
-            row["power_n_eff"] = fp["n_eff"]
+            # this class's entries; override them with the agent-book reading
+            # so a family spanning classes is judged once, as one family, and
+            # the power block is the same book reading as the agent row.
+            row["PBO_families"] = book_families
+            measured = [f for f in book_families if f["pbo"] is not None]
+            if measured:
+                worst = max(measured, key=lambda f: (f["pbo"], -f["variants"]))
+                row["PBO"] = worst["pbo"]
+                row["PBO_variants"] = worst["variants"]
+            else:
+                row["PBO"] = None
+                row["PBO_variants"] = max([f["variants"] for f in book_families],
+                                         default=len(entries))
+            row["power_declared"] = book_power["declared"]
+            row["power_mde_bps"] = book_power["mde_bps"]
+            row["power_n_eff"] = book_power["n_eff"]
         row["verdict"] = _verdict(row, len(nets))
         rows[cls] = row
     return rows
@@ -968,7 +1030,14 @@ def t2_blockers(row):
         pbo = row.get("PBO")
         variants = row.get("PBO_variants") or 0
         pbo_bar = PBO_BAR if variants >= PBO_SOLID_VARIANTS else 0.0
-        if pbo is None:
+        n = row.get("n")
+        if pbo is None and n is not None and n < MIN_RESOLVED:
+            # A row below the n floor never ran the PBO family block (e.g. a
+            # class row with fewer than 30 resolved picks). Saying "0 variants"
+            # there reads like a family-size failure; name the real reason.
+            b.append("PBO not computed below %d resolved picks (n=%d)"
+                     % (MIN_RESOLVED, n))
+        elif pbo is None:
             b.append("PBO unavailable (%d variants)" % variants)
         elif pbo > pbo_bar:
             b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))

@@ -113,6 +113,21 @@ def test_no_supplemental_file_returns_the_frozen_bars(tmp_path):
     assert _funding(scored, "CCCUSDT") == [None, None, None]
 
 
+def test_scored_bars_status_reports_whether_the_supplement_was_applied(tmp_path):
+    data_root = _season(tmp_path)
+    bars, applied = scoring.scored_bars_status(data_root, "TST")
+    assert applied is True
+    assert _funding(bars, "CCCUSDT") == [SERIES["CCCUSDT"][ts] for ts in STAMPS]
+
+
+def test_scored_bars_status_fails_closed_on_mismatch(tmp_path):
+    series = dict(SERIES, BBBUSDT=dict(SERIES["BBBUSDT"], **{STAMPS[1]: 9.0}))
+    data_root = _season(tmp_path, series=series)
+    bars, applied = scoring.scored_bars_status(data_root, "TST")
+    assert applied is False
+    assert bars == funding.load_season_bars(data_root, "TST")
+
+
 def test_nothing_checked_fails_closed(tmp_path):
     # No symbol stores any funding: stored_agreement reports checked == 0, mismatches == 0.
     # Nothing was verified, so the unverified series must not be applied.

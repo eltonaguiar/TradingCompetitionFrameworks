@@ -101,6 +101,110 @@ def test_pbo_family_pools_symbols_on_one_time_axis():
     assert all(f["pbo"] is None and f["variants"] == 1 for f in fams)
 
 
+def test_strategy_rows_carry_their_hypothesis_family_pbo():
+    """An entry of a 3-variant family is judged on its family, not on itself alone.
+
+    Per-strategy rows used to pass [e] to the family PBO, so every one of the
+    book's rows said "PBO unavailable for 1 of 1 hypothesis families" even when
+    the entry belonged to a measured multi-variant family.
+    """
+    from test_harness import _bars, _entry
+    bars = {"BTC-USD": _bars()}
+    variants = [_entry(entry_id="e-%d" % i, hypothesis_id="fam-a",
+                       exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5})
+                for i in range(3)]
+    lone = _entry(entry_id="e-lone", hypothesis_id="fam-b")
+    pairs = [("p-%d" % i, e) for i, e in enumerate(variants + [lone])]
+    trades = scoring.replay_agent([e for _, e in pairs], bars, lambda e: 0)
+    rows = scoring.strategy_rows("a/b", pairs, trades, bars)
+    fam_rows = [r for r in rows if r["hypothesis_id"] == "fam-a"]
+    assert len(fam_rows) == 3
+    for r in fam_rows:
+        assert r["PBO_variants"] == 3, r["entry_id"]
+        assert r["PBO"] is not None, r["entry_id"]
+        assert [(f["hypothesis_id"], f["variants"]) for f in r["PBO_families"]] == [("fam-a", 3)]
+        assert not any("1 of 1 hypothesis families" in b for b in r["t2_blockers"])
+    lone_row = next(r for r in rows if r["entry_id"] == "e-lone")
+    assert lone_row["PBO_variants"] == 1 and lone_row["PBO"] is None
+    assert any("PBO unavailable for 1 of 1 hypothesis families" in b
+               for b in lone_row["t2_blockers"])
+
+
+def test_strategy_row_power_depends_on_every_family_member():
+    """One variant with a power block does not make its siblings pre-registered."""
+    from test_harness import _bars, _entry
+    bars = {"BTC-USD": _bars()}
+
+    def _rows(blocks):
+        variants = [_entry(entry_id="e-%d" % i, hypothesis_id="fam-a",
+                           exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5},
+                           pre_registration={"power": _power_block()} if blocks[i] else None)
+                    for i in range(3)]
+        pairs = [("p-%d" % i, e) for i, e in enumerate(variants)]
+        trades = scoring.replay_agent([e for _, e in pairs], bars, lambda e: 45)
+        return scoring.strategy_rows("a/b", pairs, trades, bars)
+
+    all_three = _rows([True, True, True])
+    assert all(r["power_declared"] is True for r in all_three)
+    assert all(r["power_mde_bps"] == _power_block()["mde_bps"] for r in all_three)
+    two_of_three = _rows([True, True, False])
+    assert all(r["power_declared"] is False for r in two_of_three)
+    assert all(any("pre_registration.power" in b for b in r["t2_blockers"])
+               for r in two_of_three)
+
+
+def test_class_rows_carry_the_book_family_pbo_and_power():
+    """A family that spans two asset classes is one family on every class row.
+
+    Per-class rows used to run the family PBO and power check on their own
+    class's entries only, so the memecoin leg of a CRYPTO+MEMECOIN family read
+    "PBO unavailable for 1 of 1 hypothesis families" while the agent row showed
+    the measured 3-variant family.
+    """
+    from test_harness import _bars, _entry
+    bars = {"BTC-USD": _bars(n=400), "DOGE-USD": _bars(n=400)}
+    fam = [_entry(entry_id="e-%d" % i, symbol="BTC-USD", asset_class="CRYPTO",
+                  hypothesis_id="fam-a",
+                  exit_rule={"tp_atr": 1.0 + i, "sl_atr": 1.5, "time_stop_bars": 5})
+           for i in range(2)]
+    fam.append(_entry(entry_id="e-doge", symbol="DOGE-USD", asset_class="MEMECOIN",
+                      hypothesis_id="fam-a",
+                      exit_rule={"tp_atr": 1.0, "sl_atr": 1.5, "time_stop_bars": 5}))
+    other = _entry(entry_id="e-other", symbol="BTC-USD", asset_class="CRYPTO",
+                   hypothesis_id="fam-b")
+    with_power = [dict(e, pre_registration={"power": _power_block()}) for e in fam]
+    partial = with_power + [other]
+    trades = scoring.replay_agent(partial, bars, lambda e: 0)
+    rows = scoring._class_rows("a/b", partial, trades, bars, 0, 0.02)
+    for cls in ("CRYPTO", "MEMECOIN"):
+        r = rows[cls]
+        assert r["n"] >= scoring.MIN_RESOLVED, cls
+        assert r["PBO_variants"] == 3, cls
+        assert r["PBO"] is not None, cls
+        fam_a = next(f for f in r["PBO_families"] if f["hypothesis_id"] == "fam-a")
+        assert fam_a["variants"] == 3, cls
+        assert not any("unavailable for 1 of 1" in b for b in r["t2_blockers"]), cls
+        # e-other has no power block, so the book has not pre-registered
+        assert r["power_declared"] is False, cls
+    full = with_power + [dict(other, pre_registration={"power": _power_block()})]
+    rows = scoring._class_rows("a/b", full, scoring.replay_agent(full, bars, lambda e: 0),
+                               bars, 0, 0.02)
+    assert rows["CRYPTO"]["power_declared"] is True
+    assert rows["MEMECOIN"]["power_declared"] is True
+    assert rows["MEMECOIN"]["power_mde_bps"] == _power_block()["mde_bps"]
+
+
+def test_row_below_the_n_floor_names_the_real_pbo_reason():
+    """A row with n < 30 never ran the family block: do not say "0 variants"."""
+    row = {"n": 5, "PBO": None, "PBO_variants": None,
+           "PF_2x": None, "CI95": None, "CI95_2x": None, "t_source": None,
+           "DSR": None, "split_half": None, "luck_percentile": None,
+           "excess_bps": None, "power_declared": False, "t_clustered": None}
+    blockers = scoring.t2_blockers(row)
+    assert any("PBO not computed below 30 resolved picks (n=5)" in b for b in blockers), blockers
+    assert not any("PBO unavailable (0 variants)" in b for b in blockers), blockers
+
+
 # --------------------------------------------------------------------- (b) power
 def test_mde_ci_and_required_n_are_one_statement():
     """MDE = (z_{1-a/2}+z_power)*sd/sqrt(n); CI95 = z_{1-a/2}*sd/sqrt(n)."""

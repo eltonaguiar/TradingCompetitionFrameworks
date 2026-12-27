@@ -143,8 +143,15 @@ def main(argv=None):
         if doc is None:
             print("%s: no supplemental funding, skipped" % season)
             continue
-        bars_by = funding.apply_to_bars(
-            funding.load_season_bars(args.data_root, season), doc)
+        # Fail closed on the same attestation gate as scoring: the supplement is
+        # only joined when it agrees with stored values. A refused supplement
+        # means the frozen bars carry only partial funding, so skip the season
+        # rather than measure events on a biased subset.
+        bars_by, applied = scoring.scored_bars_status(args.data_root, season)
+        if not applied:
+            print("%s: supplemental funding failed its stored-value attestation, skipped"
+                  % season)
+            continue
         intervals = {s: v.get("funding_interval_hours")
                      for s, v in (doc.get("sources") or {}).items()}
         print("\n=== %s  (event test frozen: W=%d z>=%.1f H=%d tail=%.0f%%)"
