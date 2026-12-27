@@ -107,6 +107,26 @@ EXPOSURE_LABEL = "EXPOSURE"
 SIGNAL_LABEL = "SIGNAL"
 
 
+def scored_bars_status(data_root, season):
+    """Frozen season bars plus whether the attested supplemental series was joined.
+
+    Same gate as ``load_scored_bars``: the supplement is applied only when it
+    agreed with every stored value checked. Returns ``(bars, applied)`` so a
+    caller can fail closed when the supplement is missing or refused instead of
+    printing numbers on the frozen partial series. ``load_scored_bars`` is this
+    function's bars half, so there is still one seam.
+    """
+    from . import funding
+    bars = funding.load_season_bars(data_root, season)
+    doc = funding.load_supplemental(data_root, season)
+    if doc is None:
+        return bars, False
+    checked, mismatches, _ = funding.stored_agreement(bars, doc)
+    if mismatches or not checked:
+        return bars, False
+    return funding.apply_to_bars(bars, doc), True
+
+
 def load_scored_bars(data_root, season):
     """Frozen season bars with supplemental funding joined at read time.
 
@@ -128,15 +148,7 @@ def load_scored_bars(data_root, season):
     therefore scores on the frozen bars until it has at least one attested funding value
     to test the supplement against; it is never scored on an unreconciled backfill.
     """
-    from . import funding
-    bars = funding.load_season_bars(data_root, season)
-    doc = funding.load_supplemental(data_root, season)
-    if doc is None:
-        return bars
-    checked, mismatches, _ = funding.stored_agreement(bars, doc)
-    if mismatches or not checked:
-        return bars
-    return funding.apply_to_bars(bars, doc)
+    return scored_bars_status(data_root, season)[0]
 
 def cost_for(asset_class):
     """Measured round-trip cost in bps, or None when the class has no cost of record.
