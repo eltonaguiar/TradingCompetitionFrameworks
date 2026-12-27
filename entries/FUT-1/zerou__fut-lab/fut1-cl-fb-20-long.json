@@ -1,0 +1,40 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "cl-fb-20-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "failed_breakout",
+    "lookback": 20,
+    "buffer_atr": 0.0
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "failedbreakout-20-long",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "A failed breakdown (price sweeps below the 20-bar low then closes back inside) is a bear trap; buying the reclaim captures mean reversion as trapped shorts cover.",
+    "payer": "breakout sellers who entered below the prior range low and get squeezed when the move fails",
+    "entry_trigger": "Bar's low below the 20-bar prior low and close back above that low on the closed signal bar; fill at the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry; target one ATR for 1:1; five-session time stop.",
+    "regime": "Range-bound or choppy markets; fails in strong trends.",
+    "timeframe": "1d signal on daily session bars, 1d management; 20 bars are 20 weekday sessions."
+  },
+  "pre_registration": {
+    "family_id": "fut1-failedbreakout-20-long-8",
+    "hypothesis_id": "failedbreakout-20-long",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: failed_breakout lookback=20 buffer_atr=0.0 long, next-bar-open entry, tp_atr=1.0, sl_atr=1.0, time_stop_bars=5, replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1."
+  }
+}

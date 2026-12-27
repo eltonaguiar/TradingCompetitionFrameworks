@@ -206,7 +206,9 @@ def test_committed_ledgers_are_up_to_date():
     fl = importlib.util.module_from_spec(spec_l)
     spec_l.loader.exec_module(fl)
     from harness import scoring
-    bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), "OMS-1")
+    seasons = {s for _, s in fl.LEDGERS.values()}
+    bars = {season: scoring.load_scored_bars(os.path.join(ROOT, "data"), season)
+            for season in seasons}
     stale = []
     for name in fl.LEDGERS:
         path = os.path.join(ROOT, name)

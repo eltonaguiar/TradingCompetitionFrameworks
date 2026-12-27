@@ -1,0 +1,161 @@
+{
+  "family_id": "fut1-fbo-20-8",
+  "season": "FUT-1",
+  "hypothesis_id": "failed-breakout-20-long",
+  "trials": 104,
+  "configs": 8,
+  "pooled": {
+    "n": 69,
+    "clusters_raw": 52,
+    "G_months": 9,
+    "wr": 0.4492753623188406,
+    "pf_1x": 0.7809615352853427,
+    "pf_2x": 0.7685018857162134,
+    "mean_1x_bps": -21.642684681640283,
+    "mean_2x_bps": -23.05368468164027,
+    "ci95_2x_bps": [
+      -83.29184362413167,
+      37.184474260851125
+    ],
+    "ci95_2x_iid_bps": [
+      -79.645959062755,
+      33.53858969947447
+    ],
+    "t_clustered_1x": -0.7041991774103268,
+    "design_effect": 1.132997845259262,
+    "design_effect_used": 1.132997845259262,
+    "wild_bootstrap_recommended": true,
+    "split_half_2x_bps": [
+      2.362429949953211,
+      -47.743624609473926
+    ],
+    "mde80_bps_at_n": 86.0545127749877
+  },
+  "family_config_unit": {
+    "mean_sr_2x": -0.039865411334519645,
+    "cochran_q": 0.42836783312938526,
+    "df": 7,
+    "i2": 0.0,
+    "leave_one_out_sr_range": [
+      -0.09430715460157264,
+      0.013712531615221195
+    ],
+    "per_config": [
+      {
+        "entry_id": "fut1-es-fbo-20-long",
+        "symbol": "ES_FUT",
+        "n": 8,
+        "wr": 0.5,
+        "pf_1x": 1.1662367300810992,
+        "pf_2x": 1.1438260853131854,
+        "mean_1x_bps": 11.219130636976022,
+        "mean_2x_bps": 9.80813063697602,
+        "sr_2x": 0.06051006520476862
+      },
+      {
+        "entry_id": "fut1-cl-fbo-20-long",
+        "symbol": "CL_FUT",
+        "n": 8,
+        "wr": 0.25,
+        "pf_1x": 0.40142466864330184,
+        "pf_2x": 0.39931451075110364,
+        "mean_1x_bps": -219.93148934415183,
+        "mean_2x_bps": -221.3424893441518,
+        "sr_2x": -0.41491101198270547
+      },
+      {
+        "entry_id": "fut1-gc-fbo-20-long",
+        "symbol": "GC_FUT",
+        "n": 10,
+        "wr": 0.5,
+        "pf_1x": 1.3818512220511885,
+        "pf_2x": 1.3639271438160099,
+        "mean_1x_bps": 35.52944794797263,
+        "mean_2x_bps": 34.11844794797262,
+        "sr_2x": 0.13767984273262798
+      },
+      {
+        "entry_id": "fut1-hg-fbo-20-long",
+        "symbol": "HG_FUT",
+        "n": 3,
+        "wr": 0.6666666666666666,
+        "pf_1x": 2.328568044057769,
+        "pf_2x": 2.293277460056312,
+        "mean_1x_bps": 76.01856589724196,
+        "mean_2x_bps": 74.60756589724194,
+        "sr_2x": 0.34122679153485136
+      },
+      {
+        "entry_id": "fut1-zw-fbo-20-long",
+        "symbol": "ZW_FUT",
+        "n": 10,
+        "wr": 0.5,
+        "pf_1x": 0.873671868320842,
+        "pf_2x": 0.8626794464625112,
+        "mean_1x_bps": -15.10225596240829,
+        "mean_2x_bps": -16.51325596240829,
+        "sr_2x": -0.0657127652643147
+      },
+      {
+        "entry_id": "fut1-zb-fbo-20-long",
+        "symbol": "ZB_FUT",
+        "n": 9,
+        "wr": 0.3333333333333333,
+        "pf_1x": 0.6145520173107994,
+        "pf_2x": 0.5948927341537049,
+        "mean_1x_bps": -20.193213058364858,
+        "mean_2x_bps": -21.60421305836486,
+        "sr_2x": -0.23801911400858897
+      },
+      {
+        "entry_id": "fut1-eurusd-fbo-20-long",
+        "symbol": "EURUSD_FUT",
+        "n": 13,
+        "wr": 0.46153846153846156,
+        "pf_1x": 0.6316825645781509,
+        "pf_2x": 0.5936137875313733,
+        "mean_1x_bps": -10.664232929453112,
+        "mean_2x_bps": -12.07523292945311,
+        "sr_2x": -0.24182072337731667
+      },
+      {
+        "entry_id": "fut1-jpyusd-fbo-20-long",
+        "symbol": "JPYUSD_FUT",
+        "n": 8,
+        "wr": 0.5,
+        "pf_1x": 1.3337953476999793,
+        "pf_2x": 1.267463510001874,
+        "mean_1x_bps": 8.04999433562904,
+        "mean_2x_bps": 6.63899433562904,
+        "sr_2x": 0.10212362448452067
+      }
+    ]
+  },
+  "deflation": {
+    "dsr_N": 0.2398802637684665,
+    "dsr_neff": null,
+    "rho_bar": -0.014672157157919145,
+    "rho_source": "measured: mean pairwise config correlation over 9 periods",
+    "n_eff": null,
+    "n_eff_measured": true,
+    "sr0_N": 0.15266228623609654,
+    "sr0_neff": null,
+    "psr": 0.39241215126909224,
+    "t_independent_used": 9
+  },
+  "pbo": {
+    "value": 0.7571428571428571,
+    "months": 9,
+    "reason_if_none": null
+  },
+  "luck_ceiling_psr": 0.991489006005702,
+  "gates": {
+    "n>=100 (n>=60 interim for slow classes)": false,
+    "2x CI lower bound > 0": false,
+    "DSR(N) >= 0.95": false,
+    "PBO <= 0.05": false,
+    "both halves positive (2x, cluster-clean)": false,
+    "PSR beats luck ceiling (ceiling is not deflated)": false
+  },
+  "verdict": "NOT PROVEN"
+}

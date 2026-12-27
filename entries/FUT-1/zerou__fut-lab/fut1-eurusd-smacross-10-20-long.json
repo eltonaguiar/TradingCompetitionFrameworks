@@ -5,28 +5,19 @@
   "asset_class": "FUTURES",
   "symbol": "EURUSD_FUT",
   "side": "LONG",
-  "signal": {
-    "type": "cross",
-    "kind": "SMA",
-    "fast": 10,
-    "slow": 20
-  },
+  "signal": {"type": "cross", "kind": "SMA", "fast": 10, "slow": 20},
   "entry_rule": "next bar open",
-  "exit_rule": {
-    "tp_atr": 2.0,
-    "sl_atr": 1.0,
-    "time_stop_bars": 10
-  },
+  "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
   "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "sma-cross-10-20-long",
   "trials_declared": 104,
   "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "justification": {
     "why": "SMA(10) crossing above SMA(20) identifies a bullish trend regime change; buying at the next session open captures momentum continuation as the shorter average confirms the longer average has turned up.",
-    "payer": "breakdown sellers trapped below the cross, and mean-reversion shorts who must cover as the trend establishes.",
+    "payer": "breakout sellers trapped below the cross, and mean-reversion shorts who must cover as the uptrend establishes.",
     "entry_trigger": "SMA(10) crosses above SMA(20) on the signal bar close; read at the signal bar close, never the entry bar; fill at the next session open.",
     "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
-    "exit_logic": "Stop one ATR below entry: a trend that gives back a full ATR has broken down. Target two ATRs for 2:1 reward/risk. Ten-session time stop: trend flow from a cross is front-loaded into two weeks of sessions.",
+    "exit_logic": "Stop one ATR below entry: an uptrend that retraces a full ATR has broken down. Target two ATRs for 2:1 reward/risk. Ten-session time stop: uptrend flow from a cross is front-loaded into two weeks of sessions.",
     "regime": "Best in trending regimes; SMA cross is a continuation/trend-following signal, not mean reversion.",
     "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
   },

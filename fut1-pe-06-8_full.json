@@ -1,0 +1,161 @@
+{
+  "family_id": "fut1-pe-06-8",
+  "season": "FUT-1",
+  "hypothesis_id": "path-efficiency-06-long",
+  "trials": 104,
+  "configs": 8,
+  "pooled": {
+    "n": 5,
+    "clusters_raw": 5,
+    "G_months": 3,
+    "wr": 0.8,
+    "pf_1x": 2.268319257446138,
+    "pf_2x": 2.228688630600141,
+    "mean_1x_bps": 56.2537236708357,
+    "mean_2x_bps": 54.84272367083568,
+    "ci95_2x_bps": [
+      -93.71661065797737,
+      203.40205799964872
+    ],
+    "ci95_2x_iid_bps": [
+      -93.71661065797737,
+      203.40205799964872
+    ],
+    "t_clustered_1x": 1.3305679794299865,
+    "design_effect": 0.31112912578712243,
+    "design_effect_used": 1.0,
+    "wild_bootstrap_recommended": true,
+    "split_half_2x_bps": [
+      77.26589833199674,
+      39.89394056339498
+    ],
+    "mde80_bps_at_n": 212.22762046973293
+  },
+  "family_config_unit": {
+    "mean_sr_2x": 0.8974981136686219,
+    "cochran_q": 1.6092509690067351,
+    "df": 1,
+    "i2": 0.37859288621884635,
+    "leave_one_out_sr_range": [
+      0.0004889250293038834,
+      1.7945073023079399
+    ],
+    "per_config": [
+      {
+        "entry_id": "fut1-es-pe-06-long",
+        "symbol": "ES_FUT",
+        "n": 3,
+        "wr": 1.0,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": 92.71259247790269,
+        "mean_2x_bps": 91.30159247790267,
+        "sr_2x": 1.7945073023079399
+      },
+      {
+        "entry_id": "fut1-cl-pe-06-long",
+        "symbol": "CL_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      },
+      {
+        "entry_id": "fut1-gc-pe-06-long",
+        "symbol": "GC_FUT",
+        "n": 2,
+        "wr": 0.5,
+        "pf_1x": 1.0141178417082874,
+        "pf_2x": 1.0013838456671977,
+        "mean_1x_bps": 1.5654204602352007,
+        "mean_2x_bps": 0.15442046023519396,
+        "sr_2x": 0.0004889250293038834
+      },
+      {
+        "entry_id": "fut1-hg-pe-06-long",
+        "symbol": "HG_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      },
+      {
+        "entry_id": "fut1-zw-pe-06-long",
+        "symbol": "ZW_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      },
+      {
+        "entry_id": "fut1-zb-pe-06-long",
+        "symbol": "ZB_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      },
+      {
+        "entry_id": "fut1-eurusd-pe-06-long",
+        "symbol": "EURUSD_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      },
+      {
+        "entry_id": "fut1-jpyusd-pe-06-long",
+        "symbol": "JPYUSD_FUT",
+        "n": 0,
+        "wr": null,
+        "pf_1x": null,
+        "pf_2x": null,
+        "mean_1x_bps": null,
+        "mean_2x_bps": null,
+        "sr_2x": null
+      }
+    ]
+  },
+  "deflation": {
+    "dsr_N": 0.5862136915536797,
+    "dsr_neff": null,
+    "rho_bar": -0.002361737762632327,
+    "rho_source": "measured: mean pairwise config correlation over 8 periods",
+    "n_eff": null,
+    "n_eff_measured": true,
+    "sr0_N": 0.15266228623609654,
+    "sr0_neff": null,
+    "psr": 0.6599621845677945,
+    "t_independent_used": 3
+  },
+  "pbo": {
+    "value": 0.34285714285714286,
+    "months": 8,
+    "reason_if_none": null
+  },
+  "luck_ceiling_psr": 0.9996322129033945,
+  "gates": {
+    "n>=100 (n>=60 interim for slow classes)": false,
+    "2x CI lower bound > 0": false,
+    "DSR(N) >= 0.95": false,
+    "PBO <= 0.05": false,
+    "both halves positive (2x, cluster-clean)": true,
+    "PSR beats luck ceiling (ceiling is not deflated)": false
+  },
+  "verdict": "NOT PROVEN"
+}

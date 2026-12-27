@@ -1,0 +1,32 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "fut1-cl-rsi2-10-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "CL_FUT",
+  "side": "LONG",
+  "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+  "entry_rule": "next bar open",
+  "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "rsi2-extreme-oversold-long",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "RSI(2) below 10 identifies an extremely oversold daily futures session; buying at the next session open captures a sharper mean-reversion bounce as short-covering and value buyers re-enter after an extreme drop.",
+    "payer": "oversold momentum sellers and volatility-target funds forced to de-lever after an extreme two-day drop, who must buy back into the bounce",
+    "entry_trigger": "Wilder RSI(2) on the closed signal session closes below 10; read at the signal bar, never the entry bar; fill at the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry: a mean-reversion bounce that gives back a full ATR has lost its flow. Target one ATR for 1:1. Five-session time stop: the re-entry flow from an oversold turn is front-loaded into one week of sessions.",
+    "regime": "Any regime; RSI(2) mean reversion works in ranging and mildly trending environments and fails in strong breakouts.",
+    "timeframe": "1d signal on daily session bars, 1d management; 5 bars are five weekday sessions."
+  },
+  "pre_registration": {
+    "family_id": "fut1-rsi2-10-8",
+    "hypothesis_id": "rsi2-extreme-oversold-long",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: RSI(2) < 10, long, next-bar-open entry, tp_atr=1.0, sl_atr=1.0, time_stop_bars=5, replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1."
+  }
+}

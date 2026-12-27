@@ -458,7 +458,8 @@ def test_verdict_has_no_n_eff_25_floor_but_missing_n_eff_fails_closed():
             "PBO_variants": 5, "split_half": [0.5, 0.8],
             "luck_percentile": 0.96, "t_source": "independent",
             "excess_bps": 5.0, "top_trade_share_of_net": 0.1,
-            "power_declared": True, "power_mde_bps": 280.0, "power_n_eff": 30}
+            "power_declared": True, "power_mde_bps": 280.0, "power_n_eff": 30,
+            "n_eff_observations": 20.0}
     assert scoring._verdict(dict(base, N_eff_trials=30), 100) == "PROVEN_T2"
     assert scoring._verdict(dict(base, N_eff_trials=5), 100) == "PROVEN_T2"
     assert scoring._verdict(dict(base, N_eff_trials=None), 100) == "UNDER-POWERED"

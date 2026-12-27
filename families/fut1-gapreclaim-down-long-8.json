@@ -1,0 +1,136 @@
+{
+  "family_id": "fut1-gapreclaim-down-long-8",
+  "season": "FUT-1",
+  "hypothesis_id": "gapreclaim-down-long",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "es-gapreclaim-down-long",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "cl-gapreclaim-down-long",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "gc-gapreclaim-down-long",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "hg-gapreclaim-down-long",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zw-gapreclaim-down-long",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zb-gapreclaim-down-long",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eurusd-gapreclaim-down-long",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "jpyusd-gapreclaim-down-long",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap_reclaim",
+        "direction": "down",
+        "min_gap": 0.005
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

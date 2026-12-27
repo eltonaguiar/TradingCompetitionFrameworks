@@ -1,0 +1,144 @@
+{
+  "family_id": "fut1-gap-up-long-8",
+  "season": "FUT-1",
+  "hypothesis_id": "gap-up-long",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "es-gap-up-long",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "cl-gap-up-long",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "gc-gap-up-long",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "hg-gap-up-long",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zw-gap-up-long",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zb-gap-up-long",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eurusd-gap-up-long",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "jpyusd-gap-up-long",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "gap",
+        "op": ">",
+        "value": 0.005,
+        "reference": "prev_close"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

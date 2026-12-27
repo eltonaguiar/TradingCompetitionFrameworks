@@ -132,7 +132,7 @@
           "sr_2x": -0.2001
         }
       ],
-      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
       "pooled": {
         "n": 172,
         "G": 10,
@@ -444,7 +444,7 @@
           "sr_2x": -0.4437
         }
       ],
-      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
       "pooled": {
         "n": 168,
         "G": 10,
@@ -479,7 +479,7 @@
     },
     {
       "family_id": "fut1-smacross-10-20-8",
-      "definition_sha256": "a031e44d576a5b8c0b13683ce99f2e401978bae4d0862f1894a56de285136ef7",
+      "definition_sha256": "09de6e21cea60b3d8ae0f2e96de32bae5d0d11714617ad0c8dda266b992ccc5a",
       "hypothesis_id": "sma-cross-10-20-long",
       "universe": null,
       "trials_declared": 104,
@@ -756,7 +756,7 @@
           "sr_2x": -0.0247
         }
       ],
-      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
       "pooled": {
         "n": 57,
         "G": 9,
@@ -1068,7 +1068,7 @@
           "sr_2x": 0.6571
         }
       ],
-      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated), N_eff >= 25 (harness UNDER-POWERED gate)",
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
       "pooled": {
         "n": 34,
         "G": 8,
@@ -1549,7 +1549,7 @@
           -93.72,
           203.4
         ],
-        "design_effect": 0.311,
+        "design_effect": 1.0,
         "t_clustered_1x": 1.331,
         "split_half_2x_bps": [
           77.27,
@@ -1567,6 +1567,3438 @@
       },
       "pbo": 0.3429,
       "family_sr_2x": 0.8975,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-barstrength-25-short-8",
+      "definition_sha256": "5d372d7a0bef51ba4c53db0b7aef818b1b5870e02a0eb9274f8a8ba14ed16783",
+      "hypothesis_id": "barstrength-025-short",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-bs25-short",
+          "symbol": "ES_FUT",
+          "rule_hash": "8bc01a03e4af6a7394d8",
+          "entry_hash": "0a960e3a3458ec975a8b9988cf76cf93bf8c21c462721ee95d335c008364dbca"
+        },
+        {
+          "entry_id": "cl-bs25-short",
+          "symbol": "CL_FUT",
+          "rule_hash": "1578f1d2d15f889d4bfb",
+          "entry_hash": "f0a6ba0bb593567c9d671c836618d3bb930a699c53588c24f55f3d3fc814e079"
+        },
+        {
+          "entry_id": "gc-bs25-short",
+          "symbol": "GC_FUT",
+          "rule_hash": "24313c21ed8c2234b38e",
+          "entry_hash": "bde50c51dbe6039fed492f0f6c6df185c183a88a69c4addd6d0576834e6da855"
+        },
+        {
+          "entry_id": "hg-bs25-short",
+          "symbol": "HG_FUT",
+          "rule_hash": "b9702a1133591f8f1f0c",
+          "entry_hash": "d41c78fc9dee2ae87f8871203106391d5d28e13fcc0118f913a5809545ca2f06"
+        },
+        {
+          "entry_id": "zw-bs25-short",
+          "symbol": "ZW_FUT",
+          "rule_hash": "c4e5a4ffa1f152447a0a",
+          "entry_hash": "d6356f53b86864fecd382e9a4d31ab78380ffd7df7475aac4d4f54827919839d"
+        },
+        {
+          "entry_id": "zb-bs25-short",
+          "symbol": "ZB_FUT",
+          "rule_hash": "13a2bb1f720d39c3d923",
+          "entry_hash": "3c3a94ded7e218c8f1a6b68709de2b27c8351f2f805a8e69fef83021aa56084a"
+        },
+        {
+          "entry_id": "eurusd-bs25-short",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "50ffc7281d183cf69072",
+          "entry_hash": "56135f9aef21899bb3fdfa77c38d76d9f37e76fe191257b2fa2ad22fb6f01474"
+        },
+        {
+          "entry_id": "jpyusd-bs25-short",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "755da4c7bdd8597186c4",
+          "entry_hash": "5c3bc7b6bc35edcf711597a95f2bd1e9e1d38a04b2b34cd327a3f13c52289e0d"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-bs25-short",
+          "rule_hash": "8bc01a03e4af6a7394d8",
+          "entry_hash": "0a960e3a3458ec975a8b9988cf76cf93bf8c21c462721ee95d335c008364dbca",
+          "n": 25,
+          "mean_2x_bps": 9.34,
+          "sr_2x": 0.068
+        },
+        {
+          "entry_id": "cl-bs25-short",
+          "rule_hash": "1578f1d2d15f889d4bfb",
+          "entry_hash": "f0a6ba0bb593567c9d671c836618d3bb930a699c53588c24f55f3d3fc814e079",
+          "n": 27,
+          "mean_2x_bps": -97.55,
+          "sr_2x": -0.161
+        },
+        {
+          "entry_id": "gc-bs25-short",
+          "rule_hash": "24313c21ed8c2234b38e",
+          "entry_hash": "bde50c51dbe6039fed492f0f6c6df185c183a88a69c4addd6d0576834e6da855",
+          "n": 27,
+          "mean_2x_bps": 67.9,
+          "sr_2x": 0.3053
+        },
+        {
+          "entry_id": "hg-bs25-short",
+          "rule_hash": "b9702a1133591f8f1f0c",
+          "entry_hash": "d41c78fc9dee2ae87f8871203106391d5d28e13fcc0118f913a5809545ca2f06",
+          "n": 30,
+          "mean_2x_bps": -36.9,
+          "sr_2x": -0.1718
+        },
+        {
+          "entry_id": "zw-bs25-short",
+          "rule_hash": "c4e5a4ffa1f152447a0a",
+          "entry_hash": "d6356f53b86864fecd382e9a4d31ab78380ffd7df7475aac4d4f54827919839d",
+          "n": 28,
+          "mean_2x_bps": -57.77,
+          "sr_2x": -0.185
+        },
+        {
+          "entry_id": "zb-bs25-short",
+          "rule_hash": "13a2bb1f720d39c3d923",
+          "entry_hash": "3c3a94ded7e218c8f1a6b68709de2b27c8351f2f805a8e69fef83021aa56084a",
+          "n": 22,
+          "mean_2x_bps": -6.76,
+          "sr_2x": -0.0789
+        },
+        {
+          "entry_id": "eurusd-bs25-short",
+          "rule_hash": "50ffc7281d183cf69072",
+          "entry_hash": "56135f9aef21899bb3fdfa77c38d76d9f37e76fe191257b2fa2ad22fb6f01474",
+          "n": 28,
+          "mean_2x_bps": 7.86,
+          "sr_2x": 0.1467
+        },
+        {
+          "entry_id": "jpyusd-bs25-short",
+          "rule_hash": "755da4c7bdd8597186c4",
+          "entry_hash": "5c3bc7b6bc35edcf711597a95f2bd1e9e1d38a04b2b34cd327a3f13c52289e0d",
+          "n": 32,
+          "mean_2x_bps": 10.54,
+          "sr_2x": 0.1988
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 219,
+        "G": 10,
+        "mean_2x_bps": -13.17,
+        "ci95_2x_bps": [
+          -64.27,
+          37.94
+        ],
+        "ci95_2x_iid_bps": [
+          -49.12,
+          22.79
+        ],
+        "design_effect": 2.021,
+        "t_clustered_1x": -0.451,
+        "split_half_2x_bps": [
+          -30.12,
+          3.63
+        ],
+        "mde80_bps": 73.0
+      },
+      "deflation": {
+        "dsr_N": 0.2729,
+        "dsr_neff": 0.3571,
+        "rho_bar": 0.182,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 5.27,
+        "n_eff_measured": true
+      },
+      "pbo": 0.3254,
+      "family_sr_2x": 0.0153,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-barstrength-90-short-8",
+      "definition_sha256": "dd40e301c4275ce8378dcfce40610a9d0c5bed24b59fe4f33ef8853b54363b76",
+      "hypothesis_id": "bar-strength-90-short",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "fut1-es-barstrength-90-short",
+          "symbol": "ES_FUT",
+          "rule_hash": "4692e83dd12bd5932f2c",
+          "entry_hash": "440772eefadf86707bfa7aa313e9d79ba6cc4d9b6513d79eba7c1a86dc00bf80"
+        },
+        {
+          "entry_id": "fut1-cl-barstrength-90-short",
+          "symbol": "CL_FUT",
+          "rule_hash": "b9dcb3161e3d4d53e4cc",
+          "entry_hash": "5cda83a366300fa5ea9f68750497885f8f889f2537f9f75fb49daf3043b74844"
+        },
+        {
+          "entry_id": "fut1-gc-barstrength-90-short",
+          "symbol": "GC_FUT",
+          "rule_hash": "ef41e8ac926a8c029a32",
+          "entry_hash": "1de0843651f32267803bd1cef598de11b0433a4cc6d5c40d6a213c6e6d6927e1"
+        },
+        {
+          "entry_id": "fut1-hg-barstrength-90-short",
+          "symbol": "HG_FUT",
+          "rule_hash": "ccc27e2bcb922822728a",
+          "entry_hash": "c1051c637b4b872dba65af192671fe8b561dd1d3b989457e01e41757b6ea6b6a"
+        },
+        {
+          "entry_id": "fut1-zw-barstrength-90-short",
+          "symbol": "ZW_FUT",
+          "rule_hash": "5397907f0c7e532b4e6d",
+          "entry_hash": "be96c5b8676285853abc6678b84451a35ca1c88ae0198c6a9291df72a048483c"
+        },
+        {
+          "entry_id": "fut1-zb-barstrength-90-short",
+          "symbol": "ZB_FUT",
+          "rule_hash": "b4e8e7ba207823cd5327",
+          "entry_hash": "a0c8b0ffa0ad335ac8b1014e9243701172f9dd1be104a32d1fbea054c58b4756"
+        },
+        {
+          "entry_id": "fut1-eurusd-barstrength-90-short",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "1cb7ad79d9ac13b0facb",
+          "entry_hash": "f67f3f0be36351557bee23f2d032117f2bff8f102defe69318c767e769e6585a"
+        },
+        {
+          "entry_id": "fut1-jpyusd-barstrength-90-short",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "8528d1834194ad20cb90",
+          "entry_hash": "89fed5942b06d55d650ab6484a82844c807a3cfb585671cd175f70b8d527b1f6"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "fut1-es-barstrength-90-short",
+          "rule_hash": "4692e83dd12bd5932f2c",
+          "entry_hash": "440772eefadf86707bfa7aa313e9d79ba6cc4d9b6513d79eba7c1a86dc00bf80",
+          "n": 9,
+          "mean_2x_bps": -118.88,
+          "sr_2x": -0.9325
+        },
+        {
+          "entry_id": "fut1-cl-barstrength-90-short",
+          "rule_hash": "b9dcb3161e3d4d53e4cc",
+          "entry_hash": "5cda83a366300fa5ea9f68750497885f8f889f2537f9f75fb49daf3043b74844",
+          "n": 6,
+          "mean_2x_bps": -215.32,
+          "sr_2x": -0.2864
+        },
+        {
+          "entry_id": "fut1-gc-barstrength-90-short",
+          "rule_hash": "ef41e8ac926a8c029a32",
+          "entry_hash": "1de0843651f32267803bd1cef598de11b0433a4cc6d5c40d6a213c6e6d6927e1",
+          "n": 8,
+          "mean_2x_bps": 238.22,
+          "sr_2x": 0.8109
+        },
+        {
+          "entry_id": "fut1-hg-barstrength-90-short",
+          "rule_hash": "ccc27e2bcb922822728a",
+          "entry_hash": "c1051c637b4b872dba65af192671fe8b561dd1d3b989457e01e41757b6ea6b6a",
+          "n": 22,
+          "mean_2x_bps": 22.33,
+          "sr_2x": 0.0796
+        },
+        {
+          "entry_id": "fut1-zw-barstrength-90-short",
+          "rule_hash": "5397907f0c7e532b4e6d",
+          "entry_hash": "be96c5b8676285853abc6678b84451a35ca1c88ae0198c6a9291df72a048483c",
+          "n": 12,
+          "mean_2x_bps": 1.92,
+          "sr_2x": 0.0051
+        },
+        {
+          "entry_id": "fut1-zb-barstrength-90-short",
+          "rule_hash": "b4e8e7ba207823cd5327",
+          "entry_hash": "a0c8b0ffa0ad335ac8b1014e9243701172f9dd1be104a32d1fbea054c58b4756",
+          "n": 7,
+          "mean_2x_bps": 31.69,
+          "sr_2x": 0.2397
+        },
+        {
+          "entry_id": "fut1-eurusd-barstrength-90-short",
+          "rule_hash": "1cb7ad79d9ac13b0facb",
+          "entry_hash": "f67f3f0be36351557bee23f2d032117f2bff8f102defe69318c767e769e6585a",
+          "n": 8,
+          "mean_2x_bps": 30.61,
+          "sr_2x": 0.5771
+        },
+        {
+          "entry_id": "fut1-jpyusd-barstrength-90-short",
+          "rule_hash": "8528d1834194ad20cb90",
+          "entry_hash": "89fed5942b06d55d650ab6484a82844c807a3cfb585671cd175f70b8d527b1f6",
+          "n": 8,
+          "mean_2x_bps": -5.36,
+          "sr_2x": -0.0714
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 80,
+        "G": 9,
+        "mean_2x_bps": 6.02,
+        "ci95_2x_bps": [
+          -62.84,
+          74.89
+        ],
+        "ci95_2x_iid_bps": [
+          -62.84,
+          74.89
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": 0.262,
+        "split_half_2x_bps": [
+          -28.88,
+          40.93
+        ],
+        "mde80_bps": 98.4
+      },
+      "deflation": {
+        "dsr_N": 0.3517,
+        "dsr_neff": null,
+        "rho_bar": -0.029,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.3571,
+      "family_sr_2x": 0.0528,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-rsi2-10-8",
+      "definition_sha256": "f182476c7b73affd752fb1fffed48b572edf5d6c18714b2fd92fdb3965d3e2f0",
+      "hypothesis_id": "rsi2-extreme-oversold-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "fut1-es-rsi2-10-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "d24ea4b8c8925f1e10bd",
+          "entry_hash": "2805b4efea4322f0c915d80e5e10305793630055ad34c4f0e19c846da9d95476"
+        },
+        {
+          "entry_id": "fut1-cl-rsi2-10-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "9f39be17ec2cf2b0757d",
+          "entry_hash": "7abc5875db397ee26c582fd204732eb9418cb9b309991638943a135045b88692"
+        },
+        {
+          "entry_id": "fut1-gc-rsi2-10-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "a1f876f3d5f7567f3b23",
+          "entry_hash": "d931ed676d435997c4035e239c61dc4edd71bea05365aa302f53c9aa17998cd7"
+        },
+        {
+          "entry_id": "fut1-hg-rsi2-10-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "44695a1c83f406f45c3e",
+          "entry_hash": "1dee9722fdb26d127e89f75afa843ff52137258ffd18daffb22d8552f2fe0c22"
+        },
+        {
+          "entry_id": "fut1-zw-rsi2-10-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "5a1a06abd63d59f3c717",
+          "entry_hash": "757ce12a9e256c216ca873cfcb7e51fbb7a8b30bdb425b8cd7e3e02a2b2444a4"
+        },
+        {
+          "entry_id": "fut1-zb-rsi2-10-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "16d7e1bec12522c2a3be",
+          "entry_hash": "36c5f00872ffc2a8c1c34497e614947a7f149ef0af6e5999d50e6afcad29b1be"
+        },
+        {
+          "entry_id": "fut1-eurusd-rsi2-10-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "3f46de211ab871c2acfa",
+          "entry_hash": "759ddea80af6486f8b2dbb2d696d5c6f4004531376e9a8c18671d10d5ccf0ece"
+        },
+        {
+          "entry_id": "fut1-jpyusd-rsi2-10-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "ba19bd60d54a2cfe0b2b",
+          "entry_hash": "68ce349b9ad03fe3a6189af87e31d4548ae3cfc82916e52bef40c1e88341a474"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "fut1-es-rsi2-10-long",
+          "rule_hash": "d24ea4b8c8925f1e10bd",
+          "entry_hash": "2805b4efea4322f0c915d80e5e10305793630055ad34c4f0e19c846da9d95476",
+          "n": 14,
+          "mean_2x_bps": 5.21,
+          "sr_2x": 0.0346
+        },
+        {
+          "entry_id": "fut1-cl-rsi2-10-long",
+          "rule_hash": "9f39be17ec2cf2b0757d",
+          "entry_hash": "7abc5875db397ee26c582fd204732eb9418cb9b309991638943a135045b88692",
+          "n": 13,
+          "mean_2x_bps": -73.27,
+          "sr_2x": -0.1202
+        },
+        {
+          "entry_id": "fut1-gc-rsi2-10-long",
+          "rule_hash": "a1f876f3d5f7567f3b23",
+          "entry_hash": "d931ed676d435997c4035e239c61dc4edd71bea05365aa302f53c9aa17998cd7",
+          "n": 15,
+          "mean_2x_bps": -56.67,
+          "sr_2x": -0.2652
+        },
+        {
+          "entry_id": "fut1-hg-rsi2-10-long",
+          "rule_hash": "44695a1c83f406f45c3e",
+          "entry_hash": "1dee9722fdb26d127e89f75afa843ff52137258ffd18daffb22d8552f2fe0c22",
+          "n": 10,
+          "mean_2x_bps": -39.62,
+          "sr_2x": -0.1531
+        },
+        {
+          "entry_id": "fut1-zw-rsi2-10-long",
+          "rule_hash": "5a1a06abd63d59f3c717",
+          "entry_hash": "757ce12a9e256c216ca873cfcb7e51fbb7a8b30bdb425b8cd7e3e02a2b2444a4",
+          "n": 14,
+          "mean_2x_bps": 65.44,
+          "sr_2x": 0.2429
+        },
+        {
+          "entry_id": "fut1-zb-rsi2-10-long",
+          "rule_hash": "16d7e1bec12522c2a3be",
+          "entry_hash": "36c5f00872ffc2a8c1c34497e614947a7f149ef0af6e5999d50e6afcad29b1be",
+          "n": 12,
+          "mean_2x_bps": -21.59,
+          "sr_2x": -0.2471
+        },
+        {
+          "entry_id": "fut1-eurusd-rsi2-10-long",
+          "rule_hash": "3f46de211ab871c2acfa",
+          "entry_hash": "759ddea80af6486f8b2dbb2d696d5c6f4004531376e9a8c18671d10d5ccf0ece",
+          "n": 18,
+          "mean_2x_bps": -3.67,
+          "sr_2x": -0.0708
+        },
+        {
+          "entry_id": "fut1-jpyusd-rsi2-10-long",
+          "rule_hash": "ba19bd60d54a2cfe0b2b",
+          "entry_hash": "68ce349b9ad03fe3a6189af87e31d4548ae3cfc82916e52bef40c1e88341a474",
+          "n": 14,
+          "mean_2x_bps": -16.76,
+          "sr_2x": -0.3221
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 110,
+        "G": 10,
+        "mean_2x_bps": -16.09,
+        "ci95_2x_bps": [
+          -67.62,
+          35.45
+        ],
+        "ci95_2x_iid_bps": [
+          -64.39,
+          32.21
+        ],
+        "design_effect": 1.138,
+        "t_clustered_1x": -0.558,
+        "split_half_2x_bps": [
+          -3.86,
+          -28.32
+        ],
+        "mde80_bps": 73.6
+      },
+      "deflation": {
+        "dsr_N": 0.2563,
+        "dsr_neff": 0.3224,
+        "rho_bar": 0.111,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 8.4,
+        "n_eff_measured": true
+      },
+      "pbo": 0.3849,
+      "family_sr_2x": -0.1126,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-rsi80-8",
+      "definition_sha256": "857990ad7937380f433e6f350213d5a51fe9dde3f57b3423c371de1eeffedc56",
+      "hypothesis_id": "rsi2-extreme-overbought-short",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "fut1-es-rsi80-short",
+          "symbol": "ES_FUT",
+          "rule_hash": "2385894c52ae6c46e1fa",
+          "entry_hash": "26f10020b1f146184a049077752f5af5185e4fa464e1d8609e0d40124a5a8f83"
+        },
+        {
+          "entry_id": "fut1-cl-rsi80-short",
+          "symbol": "CL_FUT",
+          "rule_hash": "ce1fc6189c9cf005f7dc",
+          "entry_hash": "9dc5310d9edd582871ba63619bf4c95c255994c5ea366bebe848780def2bccab"
+        },
+        {
+          "entry_id": "fut1-gc-rsi80-short",
+          "symbol": "GC_FUT",
+          "rule_hash": "c8e01fb57f996ebc1f95",
+          "entry_hash": "66f69dec42a7b9220f7d8018d4ab6822416744dcaa8db2dc79d9b8e617001238"
+        },
+        {
+          "entry_id": "fut1-hg-rsi80-short",
+          "symbol": "HG_FUT",
+          "rule_hash": "da4c9b36e70106be361c",
+          "entry_hash": "d682a2aefdb8228cea0a916f8247054d11320fbe769609c2bb5fab60e64837dc"
+        },
+        {
+          "entry_id": "fut1-zw-rsi80-short",
+          "symbol": "ZW_FUT",
+          "rule_hash": "cfe998d74a45d2b1cfb9",
+          "entry_hash": "98d7dfcd1eeb7787f825054d7c70692d956e4d94a01178aa303b14bce1db38c8"
+        },
+        {
+          "entry_id": "fut1-zb-rsi80-short",
+          "symbol": "ZB_FUT",
+          "rule_hash": "63265fd7c52bce07d45a",
+          "entry_hash": "66c8c60a81dce064418aa34a7eefa599a968a944d3ca710dbe46cb5406599f9a"
+        },
+        {
+          "entry_id": "fut1-eurusd-rsi80-short",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "29712f434bbc2afd6984",
+          "entry_hash": "95434b89b8ea5f3da28d8493717b4c90a0f0a6b71b9327c082471f287ca70153"
+        },
+        {
+          "entry_id": "fut1-jpyusd-rsi80-short",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "bbab4eb205eb2c8c50e0",
+          "entry_hash": "20770402018672d277f73909ffd91b7c27c613d034f8b238fc7abbec131fbf27"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "fut1-es-rsi80-short",
+          "rule_hash": "2385894c52ae6c46e1fa",
+          "entry_hash": "26f10020b1f146184a049077752f5af5185e4fa464e1d8609e0d40124a5a8f83",
+          "n": 23,
+          "mean_2x_bps": -15.34,
+          "sr_2x": -0.1125
+        },
+        {
+          "entry_id": "fut1-cl-rsi80-short",
+          "rule_hash": "ce1fc6189c9cf005f7dc",
+          "entry_hash": "9dc5310d9edd582871ba63619bf4c95c255994c5ea366bebe848780def2bccab",
+          "n": 18,
+          "mean_2x_bps": -188.95,
+          "sr_2x": -0.3683
+        },
+        {
+          "entry_id": "fut1-gc-rsi80-short",
+          "rule_hash": "c8e01fb57f996ebc1f95",
+          "entry_hash": "66f69dec42a7b9220f7d8018d4ab6822416744dcaa8db2dc79d9b8e617001238",
+          "n": 17,
+          "mean_2x_bps": 38.17,
+          "sr_2x": 0.1805
+        },
+        {
+          "entry_id": "fut1-hg-rsi80-short",
+          "rule_hash": "da4c9b36e70106be361c",
+          "entry_hash": "d682a2aefdb8228cea0a916f8247054d11320fbe769609c2bb5fab60e64837dc",
+          "n": 21,
+          "mean_2x_bps": -6.07,
+          "sr_2x": -0.0306
+        },
+        {
+          "entry_id": "fut1-zw-rsi80-short",
+          "rule_hash": "cfe998d74a45d2b1cfb9",
+          "entry_hash": "98d7dfcd1eeb7787f825054d7c70692d956e4d94a01178aa303b14bce1db38c8",
+          "n": 16,
+          "mean_2x_bps": -40.78,
+          "sr_2x": -0.157
+        },
+        {
+          "entry_id": "fut1-zb-rsi80-short",
+          "rule_hash": "63265fd7c52bce07d45a",
+          "entry_hash": "66c8c60a81dce064418aa34a7eefa599a968a944d3ca710dbe46cb5406599f9a",
+          "n": 17,
+          "mean_2x_bps": 6.02,
+          "sr_2x": 0.0654
+        },
+        {
+          "entry_id": "fut1-eurusd-rsi80-short",
+          "rule_hash": "29712f434bbc2afd6984",
+          "entry_hash": "95434b89b8ea5f3da28d8493717b4c90a0f0a6b71b9327c082471f287ca70153",
+          "n": 13,
+          "mean_2x_bps": 0.55,
+          "sr_2x": 0.0096
+        },
+        {
+          "entry_id": "fut1-jpyusd-rsi80-short",
+          "rule_hash": "bbab4eb205eb2c8c50e0",
+          "entry_hash": "20770402018672d277f73909ffd91b7c27c613d034f8b238fc7abbec131fbf27",
+          "n": 14,
+          "mean_2x_bps": 15.83,
+          "sr_2x": 0.2994
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 139,
+        "G": 10,
+        "mean_2x_bps": -25.57,
+        "ci95_2x_bps": [
+          -67.14,
+          16.0
+        ],
+        "ci95_2x_iid_bps": [
+          -66.14,
+          15.01
+        ],
+        "design_effect": 1.05,
+        "t_clustered_1x": -1.139,
+        "split_half_2x_bps": [
+          -43.19,
+          -8.2
+        ],
+        "mde80_bps": 59.4
+      },
+      "deflation": {
+        "dsr_N": 0.217,
+        "dsr_neff": 0.2425,
+        "rho_bar": 0.023,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 30.72,
+        "n_eff_measured": true
+      },
+      "pbo": 0.5556,
+      "family_sr_2x": -0.0142,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-smacross-20-50-short-8",
+      "definition_sha256": "72315ea90dc153160d712278ec0e5cf856ab1e39024a8b4e24baf25e55f901cc",
+      "hypothesis_id": "sma-cross-20-50-short",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "fut1-es-smacross-20-50-short",
+          "symbol": "ES_FUT",
+          "rule_hash": "6133d4ac75b936df27d9",
+          "entry_hash": "a02fbb78f910568729d6388042b269e4240fc2df74ea5d685b465c8bd838c14e"
+        },
+        {
+          "entry_id": "fut1-cl-smacross-20-50-short",
+          "symbol": "CL_FUT",
+          "rule_hash": "a47ea5a11bc5bcc5309e",
+          "entry_hash": "2c5a0171a75f077efbb88ccb271a45ba38a4c9fc28ca2843cac95b88b1f4afd4"
+        },
+        {
+          "entry_id": "fut1-gc-smacross-20-50-short",
+          "symbol": "GC_FUT",
+          "rule_hash": "3794c81b6ac75d8167cb",
+          "entry_hash": "9dbf5199f87f60367515b49259ad7591fcc4c879ea69b90fc77fde87168ec415"
+        },
+        {
+          "entry_id": "fut1-hg-smacross-20-50-short",
+          "symbol": "HG_FUT",
+          "rule_hash": "12b5f6e04f299eb55a64",
+          "entry_hash": "beb1e36299030c707aaaaf153d3a357b77ed44947d3d4ac39cd02a111f56f7a8"
+        },
+        {
+          "entry_id": "fut1-zw-smacross-20-50-short",
+          "symbol": "ZW_FUT",
+          "rule_hash": "a134624066a4b0f877aa",
+          "entry_hash": "c04ae022bd31fbf2240c6dab636ff8fea9c4e2b6e95729f19ffb56c9b8a4bd88"
+        },
+        {
+          "entry_id": "fut1-zb-smacross-20-50-short",
+          "symbol": "ZB_FUT",
+          "rule_hash": "61761f05ece1dcaf0969",
+          "entry_hash": "c375f7c28e47e47884ed52d70d84403dec3adf291ae93959330ab6419a1d66e3"
+        },
+        {
+          "entry_id": "fut1-eurusd-smacross-20-50-short",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "5ec21a7b4fe5d07cab26",
+          "entry_hash": "a4d3b0b1eb98d5d87208e8658b9da98368f846184b41955d3c693e56ff76b222"
+        },
+        {
+          "entry_id": "fut1-jpyusd-smacross-20-50-short",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "9cee3e40c44444152767",
+          "entry_hash": "876744d78e43c610b7c748cff2fe484d1b4ecd2afd9f36326b6bb7231862db95"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "fut1-es-smacross-20-50-short",
+          "rule_hash": "6133d4ac75b936df27d9",
+          "entry_hash": "a02fbb78f910568729d6388042b269e4240fc2df74ea5d685b465c8bd838c14e",
+          "n": 1,
+          "mean_2x_bps": -169.69,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "fut1-cl-smacross-20-50-short",
+          "rule_hash": "a47ea5a11bc5bcc5309e",
+          "entry_hash": "2c5a0171a75f077efbb88ccb271a45ba38a4c9fc28ca2843cac95b88b1f4afd4",
+          "n": 2,
+          "mean_2x_bps": 582.5,
+          "sr_2x": 0.5626
+        },
+        {
+          "entry_id": "fut1-gc-smacross-20-50-short",
+          "rule_hash": "3794c81b6ac75d8167cb",
+          "entry_hash": "9dbf5199f87f60367515b49259ad7591fcc4c879ea69b90fc77fde87168ec415",
+          "n": 1,
+          "mean_2x_bps": 79.23,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "fut1-hg-smacross-20-50-short",
+          "rule_hash": "12b5f6e04f299eb55a64",
+          "entry_hash": "beb1e36299030c707aaaaf153d3a357b77ed44947d3d4ac39cd02a111f56f7a8",
+          "n": 3,
+          "mean_2x_bps": -186.04,
+          "sr_2x": -4.1443
+        },
+        {
+          "entry_id": "fut1-zw-smacross-20-50-short",
+          "rule_hash": "a134624066a4b0f877aa",
+          "entry_hash": "c04ae022bd31fbf2240c6dab636ff8fea9c4e2b6e95729f19ffb56c9b8a4bd88",
+          "n": 2,
+          "mean_2x_bps": 117.67,
+          "sr_2x": 0.2131
+        },
+        {
+          "entry_id": "fut1-zb-smacross-20-50-short",
+          "rule_hash": "61761f05ece1dcaf0969",
+          "entry_hash": "c375f7c28e47e47884ed52d70d84403dec3adf291ae93959330ab6419a1d66e3",
+          "n": 1,
+          "mean_2x_bps": 152.97,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "fut1-eurusd-smacross-20-50-short",
+          "rule_hash": "5ec21a7b4fe5d07cab26",
+          "entry_hash": "a4d3b0b1eb98d5d87208e8658b9da98368f846184b41955d3c693e56ff76b222",
+          "n": 2,
+          "mean_2x_bps": 85.81,
+          "sr_2x": 9.5041
+        },
+        {
+          "entry_id": "fut1-jpyusd-smacross-20-50-short",
+          "rule_hash": "9cee3e40c44444152767",
+          "entry_hash": "876744d78e43c610b7c748cff2fe484d1b4ecd2afd9f36326b6bb7231862db95",
+          "n": 2,
+          "mean_2x_bps": 12.24,
+          "sr_2x": 0.1176
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 14,
+        "G": 5,
+        "mean_2x_bps": 78.63,
+        "ci95_2x_bps": [
+          -136.31,
+          293.57
+        ],
+        "ci95_2x_iid_bps": [
+          -136.31,
+          293.57
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": 0.939,
+        "split_half_2x_bps": [
+          179.82,
+          -22.56
+        ],
+        "mde80_bps": 307.1
+      },
+      "deflation": {
+        "dsr_N": 0.5376,
+        "dsr_neff": 0.592,
+        "rho_bar": 0.088,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 10.33,
+        "n_eff_measured": true
+      },
+      "pbo": 0.8571,
+      "family_sr_2x": 1.2506,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-smacross-5-20-8",
+      "definition_sha256": "ea5d127fdaa39f833711b34c20f42a1ef1712d9955cb5303263f0f593bd5446a",
+      "hypothesis_id": "sma-cross-5-20-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "fut1-es-smacross-5-20-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "0597ab97bf8bdec85250",
+          "entry_hash": "83b7212cf8c9e622436192d4afef3db1a43482232f19b93506cfdee1b00aa372"
+        },
+        {
+          "entry_id": "fut1-cl-smacross-5-20-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "8bb38b9155b0ea21e552",
+          "entry_hash": "991126b27f11d029ee9d2d7ef35d86b662d4cadfcb1b499c2abc008f8522152f"
+        },
+        {
+          "entry_id": "fut1-gc-smacross-5-20-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "d0568ff521a54f679b87",
+          "entry_hash": "003e591067fc0f8a8581b02a77111503eaf575fef96ca5fa5d82571ad685d2fe"
+        },
+        {
+          "entry_id": "fut1-hg-smacross-5-20-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "dd01de2ca3f48048ec7f",
+          "entry_hash": "0cd4b4be594f9c4698186d5027455ec690fefe846b3b7fe7084a333028208735"
+        },
+        {
+          "entry_id": "fut1-zw-smacross-5-20-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "857bb126368fc6dffc23",
+          "entry_hash": "b93b0f1081c1ab61a0a671cc5fe4aadbab03ae5f7dd11106497c5501ea588ff6"
+        },
+        {
+          "entry_id": "fut1-zb-smacross-5-20-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "54ad236d5ce8a1195e0a",
+          "entry_hash": "185a9e752e7f7094ee78d61bf7a5964ae5725dd80ce0807c350e10e4c4541197"
+        },
+        {
+          "entry_id": "fut1-eurusd-smacross-5-20-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "6683fad79ee4424f2946",
+          "entry_hash": "fb836d9d683cf7e59a1194bd7060677d8fc8d6cb56ad58a0b89563072abbbeb7"
+        },
+        {
+          "entry_id": "fut1-jpyusd-smacross-5-20-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "9d0ceda99fc972b68168",
+          "entry_hash": "23f3df376436820bc2bcb56e4fba39698563f98ce0276207e83266fdb3430618"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "fut1-es-smacross-5-20-long",
+          "rule_hash": "0597ab97bf8bdec85250",
+          "entry_hash": "83b7212cf8c9e622436192d4afef3db1a43482232f19b93506cfdee1b00aa372",
+          "n": 6,
+          "mean_2x_bps": -20.15,
+          "sr_2x": -0.0974
+        },
+        {
+          "entry_id": "fut1-cl-smacross-5-20-long",
+          "rule_hash": "8bb38b9155b0ea21e552",
+          "entry_hash": "991126b27f11d029ee9d2d7ef35d86b662d4cadfcb1b499c2abc008f8522152f",
+          "n": 4,
+          "mean_2x_bps": 170.0,
+          "sr_2x": 0.1894
+        },
+        {
+          "entry_id": "fut1-gc-smacross-5-20-long",
+          "rule_hash": "d0568ff521a54f679b87",
+          "entry_hash": "003e591067fc0f8a8581b02a77111503eaf575fef96ca5fa5d82571ad685d2fe",
+          "n": 5,
+          "mean_2x_bps": -60.24,
+          "sr_2x": -0.1887
+        },
+        {
+          "entry_id": "fut1-hg-smacross-5-20-long",
+          "rule_hash": "dd01de2ca3f48048ec7f",
+          "entry_hash": "0cd4b4be594f9c4698186d5027455ec690fefe846b3b7fe7084a333028208735",
+          "n": 10,
+          "mean_2x_bps": -59.36,
+          "sr_2x": -0.2372
+        },
+        {
+          "entry_id": "fut1-zw-smacross-5-20-long",
+          "rule_hash": "857bb126368fc6dffc23",
+          "entry_hash": "b93b0f1081c1ab61a0a671cc5fe4aadbab03ae5f7dd11106497c5501ea588ff6",
+          "n": 5,
+          "mean_2x_bps": 221.75,
+          "sr_2x": 0.4837
+        },
+        {
+          "entry_id": "fut1-zb-smacross-5-20-long",
+          "rule_hash": "54ad236d5ce8a1195e0a",
+          "entry_hash": "185a9e752e7f7094ee78d61bf7a5964ae5725dd80ce0807c350e10e4c4541197",
+          "n": 6,
+          "mean_2x_bps": -40.12,
+          "sr_2x": -0.3084
+        },
+        {
+          "entry_id": "fut1-eurusd-smacross-5-20-long",
+          "rule_hash": "6683fad79ee4424f2946",
+          "entry_hash": "fb836d9d683cf7e59a1194bd7060677d8fc8d6cb56ad58a0b89563072abbbeb7",
+          "n": 5,
+          "mean_2x_bps": -4.02,
+          "sr_2x": -0.046
+        },
+        {
+          "entry_id": "fut1-jpyusd-smacross-5-20-long",
+          "rule_hash": "9d0ceda99fc972b68168",
+          "entry_hash": "23f3df376436820bc2bcb56e4fba39698563f98ce0276207e83266fdb3430618",
+          "n": 5,
+          "mean_2x_bps": 15.73,
+          "sr_2x": 0.1404
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 46,
+        "G": 9,
+        "mean_2x_bps": 12.84,
+        "ci95_2x_bps": [
+          -89.62,
+          115.31
+        ],
+        "ci95_2x_iid_bps": [
+          -83.75,
+          109.44
+        ],
+        "design_effect": 1.125,
+        "t_clustered_1x": 0.273,
+        "split_half_2x_bps": [
+          59.65,
+          -33.96
+        ],
+        "mde80_bps": 146.4
+      },
+      "deflation": {
+        "dsr_N": 0.371,
+        "dsr_neff": 0.4128,
+        "rho_bar": 0.039,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": 20.62,
+        "n_eff_measured": true
+      },
+      "pbo": 0.4857,
+      "family_sr_2x": -0.008,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-barstrength-40-long-8",
+      "definition_sha256": "b89a89cb73244d781567b0be528f517377778853a567f66cf4d9d59de6b0b446",
+      "hypothesis_id": "barstrength-040-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-bs40-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "41317f273fec18d8fa60",
+          "entry_hash": "310bcc4d60207b4c08ede73e14f9b7c5de3e30938668413e725a8e4884fc41c5"
+        },
+        {
+          "entry_id": "cl-bs40-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "33da9c74320dd6050a48",
+          "entry_hash": "f6f6f28ec4f8c3668e6d9c0c206255e4909ae355c20acf5d87725cfd35911c68"
+        },
+        {
+          "entry_id": "gc-bs40-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "d6bdfa65f771ac2fb2dd",
+          "entry_hash": "503f68192b992e860ab3728da168893989d26cde47b81f57ca0ca519ac392284"
+        },
+        {
+          "entry_id": "hg-bs40-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "bb8dd7740594f791f9f2",
+          "entry_hash": "9c7aef093f0233fa282c0ff3a422fef3d57573965eca519a7c9253aab301af38"
+        },
+        {
+          "entry_id": "zw-bs40-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "ebfa73c73bba09c4cf1d",
+          "entry_hash": "e138e750ad27da2ac3a1d861df6e365d400889e3cb084e3762e2d62b83b24090"
+        },
+        {
+          "entry_id": "zb-bs40-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "59da70420af3b51d9a96",
+          "entry_hash": "32c119cb70843565a0e91a7550ffe137ebb760ef5b193232ff4a2c4400e9af85"
+        },
+        {
+          "entry_id": "eurusd-bs40-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "f4e012e9a7de71ed3edc",
+          "entry_hash": "2472a56ced40439c182b60965bf23aa1460eaf554ce59f3bbfe26b92e7b892fe"
+        },
+        {
+          "entry_id": "jpyusd-bs40-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "24d4fbcd9ae79b6fc86a",
+          "entry_hash": "38744787bab3324ca41575c901de24674cac48b8d95421905fe03bb152e8046a"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-bs40-long",
+          "rule_hash": "41317f273fec18d8fa60",
+          "entry_hash": "310bcc4d60207b4c08ede73e14f9b7c5de3e30938668413e725a8e4884fc41c5",
+          "n": 44,
+          "mean_2x_bps": -2.18,
+          "sr_2x": -0.0169
+        },
+        {
+          "entry_id": "cl-bs40-long",
+          "rule_hash": "33da9c74320dd6050a48",
+          "entry_hash": "f6f6f28ec4f8c3668e6d9c0c206255e4909ae355c20acf5d87725cfd35911c68",
+          "n": 41,
+          "mean_2x_bps": -17.68,
+          "sr_2x": -0.0318
+        },
+        {
+          "entry_id": "gc-bs40-long",
+          "rule_hash": "d6bdfa65f771ac2fb2dd",
+          "entry_hash": "503f68192b992e860ab3728da168893989d26cde47b81f57ca0ca519ac392284",
+          "n": 38,
+          "mean_2x_bps": -36.73,
+          "sr_2x": -0.1511
+        },
+        {
+          "entry_id": "hg-bs40-long",
+          "rule_hash": "bb8dd7740594f791f9f2",
+          "entry_hash": "9c7aef093f0233fa282c0ff3a422fef3d57573965eca519a7c9253aab301af38",
+          "n": 42,
+          "mean_2x_bps": -15.74,
+          "sr_2x": -0.0815
+        },
+        {
+          "entry_id": "zw-bs40-long",
+          "rule_hash": "ebfa73c73bba09c4cf1d",
+          "entry_hash": "e138e750ad27da2ac3a1d861df6e365d400889e3cb084e3762e2d62b83b24090",
+          "n": 30,
+          "mean_2x_bps": 2.16,
+          "sr_2x": 0.0081
+        },
+        {
+          "entry_id": "zb-bs40-long",
+          "rule_hash": "59da70420af3b51d9a96",
+          "entry_hash": "32c119cb70843565a0e91a7550ffe137ebb760ef5b193232ff4a2c4400e9af85",
+          "n": 33,
+          "mean_2x_bps": -19.03,
+          "sr_2x": -0.214
+        },
+        {
+          "entry_id": "eurusd-bs40-long",
+          "rule_hash": "f4e012e9a7de71ed3edc",
+          "entry_hash": "2472a56ced40439c182b60965bf23aa1460eaf554ce59f3bbfe26b92e7b892fe",
+          "n": 40,
+          "mean_2x_bps": -12.68,
+          "sr_2x": -0.2604
+        },
+        {
+          "entry_id": "jpyusd-bs40-long",
+          "rule_hash": "24d4fbcd9ae79b6fc86a",
+          "entry_hash": "38744787bab3324ca41575c901de24674cac48b8d95421905fe03bb152e8046a",
+          "n": 33,
+          "mean_2x_bps": -19.9,
+          "sr_2x": -0.364
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 301,
+        "G": 10,
+        "mean_2x_bps": -15.3,
+        "ci95_2x_bps": [
+          -49.67,
+          19.07
+        ],
+        "ci95_2x_iid_bps": [
+          -43.97,
+          13.37
+        ],
+        "design_effect": 1.437,
+        "t_clustered_1x": -0.792,
+        "split_half_2x_bps": [
+          -0.61,
+          -29.7
+        ],
+        "mde80_bps": 49.1
+      },
+      "deflation": {
+        "dsr_N": 0.2623,
+        "dsr_neff": 0.3257,
+        "rho_bar": 0.104,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 8.9,
+        "n_eff_measured": true
+      },
+      "pbo": 0.9167,
+      "family_sr_2x": -0.139,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-barstrength-55-long-8",
+      "definition_sha256": "00466e544ab5a54a590f89eeca1329c449f783ffbbc5e0f8a5c5dcfa4d035fe2",
+      "hypothesis_id": "barstrength-055-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-bs55-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "f43f181a62a6d7ef13c1",
+          "entry_hash": "727f072c66eb8fec20342611001146c19b84615440df567f13fe13a8c8a6788f"
+        },
+        {
+          "entry_id": "cl-bs55-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "c365f261a2a7b1862c2e",
+          "entry_hash": "ccd73a6a517a7e8ce6c8efc8ed159a96fcc7a85c96b15932d7c6492041c6aeb3"
+        },
+        {
+          "entry_id": "gc-bs55-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "f31be36f26ad9cfe953b",
+          "entry_hash": "774708be4a442e9b689426f35d60d7e94a0e9645ba1352d5b18f2015562dfd26"
+        },
+        {
+          "entry_id": "hg-bs55-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "2d62cad149ce140bde28",
+          "entry_hash": "1667104ae19b828bc245d3a886382031545f066681e1f4bfef88ac97a2961b1a"
+        },
+        {
+          "entry_id": "zw-bs55-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "96eb48e75dca013bd8bc",
+          "entry_hash": "5c606a2534de64383c79d11bed4fd2cec73da09a94393722df290fe6ac5b945a"
+        },
+        {
+          "entry_id": "zb-bs55-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "ce1c941fbc13a980346d",
+          "entry_hash": "623e98e16d3bbd6aa38ee5b82c42b4f73e373bbf9f9a783bb4eaa725960462ac"
+        },
+        {
+          "entry_id": "eurusd-bs55-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "5b3a539f152ec843b40c",
+          "entry_hash": "9e16c3ea4e96ba3eeb88363406c18ffe7dd26f0f9743452323f060f70acad454"
+        },
+        {
+          "entry_id": "jpyusd-bs55-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "85eeaf4adfd1e22b0ef6",
+          "entry_hash": "4ffcbf46797ddcc7c076fd1c9b271f36becd7640b131a5a5e2f7fbe40d13c965"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-bs55-long",
+          "rule_hash": "f43f181a62a6d7ef13c1",
+          "entry_hash": "727f072c66eb8fec20342611001146c19b84615440df567f13fe13a8c8a6788f",
+          "n": 40,
+          "mean_2x_bps": -4.69,
+          "sr_2x": -0.0354
+        },
+        {
+          "entry_id": "cl-bs55-long",
+          "rule_hash": "c365f261a2a7b1862c2e",
+          "entry_hash": "ccd73a6a517a7e8ce6c8efc8ed159a96fcc7a85c96b15932d7c6492041c6aeb3",
+          "n": 37,
+          "mean_2x_bps": -25.71,
+          "sr_2x": -0.0465
+        },
+        {
+          "entry_id": "gc-bs55-long",
+          "rule_hash": "f31be36f26ad9cfe953b",
+          "entry_hash": "774708be4a442e9b689426f35d60d7e94a0e9645ba1352d5b18f2015562dfd26",
+          "n": 32,
+          "mean_2x_bps": -28.26,
+          "sr_2x": -0.118
+        },
+        {
+          "entry_id": "hg-bs55-long",
+          "rule_hash": "2d62cad149ce140bde28",
+          "entry_hash": "1667104ae19b828bc245d3a886382031545f066681e1f4bfef88ac97a2961b1a",
+          "n": 43,
+          "mean_2x_bps": -30.6,
+          "sr_2x": -0.1453
+        },
+        {
+          "entry_id": "zw-bs55-long",
+          "rule_hash": "96eb48e75dca013bd8bc",
+          "entry_hash": "5c606a2534de64383c79d11bed4fd2cec73da09a94393722df290fe6ac5b945a",
+          "n": 32,
+          "mean_2x_bps": -54.57,
+          "sr_2x": -0.2063
+        },
+        {
+          "entry_id": "zb-bs55-long",
+          "rule_hash": "ce1c941fbc13a980346d",
+          "entry_hash": "623e98e16d3bbd6aa38ee5b82c42b4f73e373bbf9f9a783bb4eaa725960462ac",
+          "n": 28,
+          "mean_2x_bps": -16.12,
+          "sr_2x": -0.1779
+        },
+        {
+          "entry_id": "eurusd-bs55-long",
+          "rule_hash": "5b3a539f152ec843b40c",
+          "entry_hash": "9e16c3ea4e96ba3eeb88363406c18ffe7dd26f0f9743452323f060f70acad454",
+          "n": 34,
+          "mean_2x_bps": -18.0,
+          "sr_2x": -0.3835
+        },
+        {
+          "entry_id": "jpyusd-bs55-long",
+          "rule_hash": "85eeaf4adfd1e22b0ef6",
+          "entry_hash": "4ffcbf46797ddcc7c076fd1c9b271f36becd7640b131a5a5e2f7fbe40d13c965",
+          "n": 28,
+          "mean_2x_bps": -17.81,
+          "sr_2x": -0.3279
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 274,
+        "G": 10,
+        "mean_2x_bps": -24.33,
+        "ci95_2x_bps": [
+          -61.54,
+          12.88
+        ],
+        "ci95_2x_iid_bps": [
+          -54.67,
+          6.0
+        ],
+        "design_effect": 1.505,
+        "t_clustered_1x": -1.207,
+        "split_half_2x_bps": [
+          -11.39,
+          -36.9
+        ],
+        "mde80_bps": 53.2
+      },
+      "deflation": {
+        "dsr_N": 0.2313,
+        "dsr_neff": 0.2992,
+        "rho_bar": 0.137,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 6.87,
+        "n_eff_measured": true
+      },
+      "pbo": 0.9603,
+      "family_sr_2x": -0.1801,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-barstrength-75-long-8",
+      "definition_sha256": "708f1b1de11def3a9adfb5e63b8a01906be3f0238296697b1a71831be34c7323",
+      "hypothesis_id": "barstrength-075-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-bs75-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "719a4acb7a46ee6a88e4",
+          "entry_hash": "147251095515f460451216f84b56d68c75c93d1e76f981661ffbe4398608d1a0"
+        },
+        {
+          "entry_id": "cl-bs75-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "6939ddf0bb6a84cc1db0",
+          "entry_hash": "9feb3861c4faa06823cbab06ba09d429902f1fd74be13396e493380ab347b262"
+        },
+        {
+          "entry_id": "gc-bs75-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "e423613e25f1359c357e",
+          "entry_hash": "964042c331bfd8eef03b676bef067e8b43ff520ec5dcd0ab250a0a9f0c8698d5"
+        },
+        {
+          "entry_id": "hg-bs75-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "7c9c5e91642729078cc6",
+          "entry_hash": "98dc87e8c11ace4bd800bac5c4ebe17b5451afdfd12bca8a62bd60e90b974c6c"
+        },
+        {
+          "entry_id": "zw-bs75-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "399c8e0a05c3227b3f0a",
+          "entry_hash": "2ee5914faa4152afb44cba345e69c9d57dfc38e988b3814b4b63bd8638a880bb"
+        },
+        {
+          "entry_id": "zb-bs75-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "ebe85127ef7ae53822fa",
+          "entry_hash": "37277652e32e622a5e9b631dd660ac4d593579888bbfc078d3c8e0cbc0688d14"
+        },
+        {
+          "entry_id": "eurusd-bs75-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "e28dc60716bbbbeef0df",
+          "entry_hash": "ac451db6f2c33b78dfe1ec9e70f700bcc32bc4b377764081aa9657539e93aea9"
+        },
+        {
+          "entry_id": "jpyusd-bs75-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "3e309c94da562a09c61b",
+          "entry_hash": "91816b8b3d98471cd8817f12e5d9aaaa4cec6631470e8c4b74bce0ab37a0acf5"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-bs75-long",
+          "rule_hash": "719a4acb7a46ee6a88e4",
+          "entry_hash": "147251095515f460451216f84b56d68c75c93d1e76f981661ffbe4398608d1a0",
+          "n": 31,
+          "mean_2x_bps": 2.53,
+          "sr_2x": 0.0195
+        },
+        {
+          "entry_id": "cl-bs75-long",
+          "rule_hash": "6939ddf0bb6a84cc1db0",
+          "entry_hash": "9feb3861c4faa06823cbab06ba09d429902f1fd74be13396e493380ab347b262",
+          "n": 31,
+          "mean_2x_bps": -168.03,
+          "sr_2x": -0.3155
+        },
+        {
+          "entry_id": "gc-bs75-long",
+          "rule_hash": "e423613e25f1359c357e",
+          "entry_hash": "964042c331bfd8eef03b676bef067e8b43ff520ec5dcd0ab250a0a9f0c8698d5",
+          "n": 28,
+          "mean_2x_bps": -72.96,
+          "sr_2x": -0.3082
+        },
+        {
+          "entry_id": "hg-bs75-long",
+          "rule_hash": "7c9c5e91642729078cc6",
+          "entry_hash": "98dc87e8c11ace4bd800bac5c4ebe17b5451afdfd12bca8a62bd60e90b974c6c",
+          "n": 39,
+          "mean_2x_bps": -22.79,
+          "sr_2x": -0.1071
+        },
+        {
+          "entry_id": "zw-bs75-long",
+          "rule_hash": "399c8e0a05c3227b3f0a",
+          "entry_hash": "2ee5914faa4152afb44cba345e69c9d57dfc38e988b3814b4b63bd8638a880bb",
+          "n": 24,
+          "mean_2x_bps": -49.9,
+          "sr_2x": -0.181
+        },
+        {
+          "entry_id": "zb-bs75-long",
+          "rule_hash": "ebe85127ef7ae53822fa",
+          "entry_hash": "37277652e32e622a5e9b631dd660ac4d593579888bbfc078d3c8e0cbc0688d14",
+          "n": 22,
+          "mean_2x_bps": -19.24,
+          "sr_2x": -0.215
+        },
+        {
+          "entry_id": "eurusd-bs75-long",
+          "rule_hash": "e28dc60716bbbbeef0df",
+          "entry_hash": "ac451db6f2c33b78dfe1ec9e70f700bcc32bc4b377764081aa9657539e93aea9",
+          "n": 25,
+          "mean_2x_bps": -25.15,
+          "sr_2x": -0.5565
+        },
+        {
+          "entry_id": "jpyusd-bs75-long",
+          "rule_hash": "3e309c94da562a09c61b",
+          "entry_hash": "91816b8b3d98471cd8817f12e5d9aaaa4cec6631470e8c4b74bce0ab37a0acf5",
+          "n": 16,
+          "mean_2x_bps": -22.42,
+          "sr_2x": -0.4156
+        }
+      ],
+      "outcome": "not_filed: kill criterion met - n=216, 2x mean -49.4 bp, clustered 2x CI [-84.5, -14.3] entirely below zero (harness verdict KILLED); retire the mechanism, do not refile it",
+      "pooled": {
+        "n": 216,
+        "G": 10,
+        "mean_2x_bps": -49.4,
+        "ci95_2x_bps": [
+          -84.47,
+          -14.33
+        ],
+        "ci95_2x_iid_bps": [
+          -84.47,
+          -14.33
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": -2.74,
+        "split_half_2x_bps": [
+          -48.57,
+          -50.23
+        ],
+        "mde80_bps": 50.1
+      },
+      "deflation": {
+        "dsr_N": 0.1515,
+        "dsr_neff": 0.1578,
+        "rho_bar": 0.005,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 69.39,
+        "n_eff_measured": true
+      },
+      "pbo": 0.5992,
+      "family_sr_2x": -0.2599,
+      "verdict": "KILLED"
+    },
+    {
+      "family_id": "fut1-candlestick-hammer-long-8",
+      "definition_sha256": "2975c9e3f7ee346ddcccff0922dbd79a1fdb27c87632f3e0cf348ebe578fa110",
+      "hypothesis_id": "candlestick-hammer-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-cdl-hammer-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "2362a937a46dfe941e4e",
+          "entry_hash": "15a2cd649d4c73202a567b5adc5d298ae479e5e0840d91e7cc090f814daf64bd"
+        },
+        {
+          "entry_id": "cl-cdl-hammer-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "32d214264db410eb5256",
+          "entry_hash": "98d6618d5445a78f6432da53a33a8e204b8d268bc26c0d562cad2f724e781d37"
+        },
+        {
+          "entry_id": "gc-cdl-hammer-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "579b6d5ecc4fcb47ea92",
+          "entry_hash": "3df4133942bc58688971ee14c377851c57fb26775d16f54a33667f67583bc7cd"
+        },
+        {
+          "entry_id": "hg-cdl-hammer-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "72a6cabc9002301faa18",
+          "entry_hash": "493e9d398ed5b22954eda548264a6f4b982965d39ab792150fb47e5edcde144e"
+        },
+        {
+          "entry_id": "zw-cdl-hammer-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "cd31c028372ccc629116",
+          "entry_hash": "d0f6478450eb748476e26beb54ec7222056cacb7e16778159d288797ba702288"
+        },
+        {
+          "entry_id": "zb-cdl-hammer-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "8b59be6f9410a20395eb",
+          "entry_hash": "b8b26d7b19f90aa1804ddb4dc84ef1293eee19b498b1b61f8befbaaf53f6213a"
+        },
+        {
+          "entry_id": "eurusd-cdl-hammer-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "e1c5ada519ef0e714886",
+          "entry_hash": "ba60a0379c8bfd1167f1928a7a410bed387902097f9c518837681e52964695dc"
+        },
+        {
+          "entry_id": "jpyusd-cdl-hammer-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "3b8db6d6718e698a8de5",
+          "entry_hash": "818264c831a5b6c5b7d0b7676abc6c42614aca1228a4c5aca9b8df817426d3f4"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-cdl-hammer-long",
+          "rule_hash": "2362a937a46dfe941e4e",
+          "entry_hash": "15a2cd649d4c73202a567b5adc5d298ae479e5e0840d91e7cc090f814daf64bd",
+          "n": 7,
+          "mean_2x_bps": 12.2,
+          "sr_2x": 0.0811
+        },
+        {
+          "entry_id": "cl-cdl-hammer-long",
+          "rule_hash": "32d214264db410eb5256",
+          "entry_hash": "98d6618d5445a78f6432da53a33a8e204b8d268bc26c0d562cad2f724e781d37",
+          "n": 3,
+          "mean_2x_bps": 39.03,
+          "sr_2x": 0.0566
+        },
+        {
+          "entry_id": "gc-cdl-hammer-long",
+          "rule_hash": "579b6d5ecc4fcb47ea92",
+          "entry_hash": "3df4133942bc58688971ee14c377851c57fb26775d16f54a33667f67583bc7cd",
+          "n": 3,
+          "mean_2x_bps": -180.78,
+          "sr_2x": -1.7248
+        },
+        {
+          "entry_id": "hg-cdl-hammer-long",
+          "rule_hash": "72a6cabc9002301faa18",
+          "entry_hash": "493e9d398ed5b22954eda548264a6f4b982965d39ab792150fb47e5edcde144e",
+          "n": 11,
+          "mean_2x_bps": 22.13,
+          "sr_2x": 0.1121
+        },
+        {
+          "entry_id": "zw-cdl-hammer-long",
+          "rule_hash": "cd31c028372ccc629116",
+          "entry_hash": "d0f6478450eb748476e26beb54ec7222056cacb7e16778159d288797ba702288",
+          "n": 5,
+          "mean_2x_bps": -148.15,
+          "sr_2x": -0.3406
+        },
+        {
+          "entry_id": "zb-cdl-hammer-long",
+          "rule_hash": "8b59be6f9410a20395eb",
+          "entry_hash": "b8b26d7b19f90aa1804ddb4dc84ef1293eee19b498b1b61f8befbaaf53f6213a",
+          "n": 9,
+          "mean_2x_bps": -29.53,
+          "sr_2x": -0.3609
+        },
+        {
+          "entry_id": "eurusd-cdl-hammer-long",
+          "rule_hash": "e1c5ada519ef0e714886",
+          "entry_hash": "ba60a0379c8bfd1167f1928a7a410bed387902097f9c518837681e52964695dc",
+          "n": 7,
+          "mean_2x_bps": -29.56,
+          "sr_2x": -0.7802
+        },
+        {
+          "entry_id": "jpyusd-cdl-hammer-long",
+          "rule_hash": "3b8db6d6718e698a8de5",
+          "entry_hash": "818264c831a5b6c5b7d0b7676abc6c42614aca1228a4c5aca9b8df817426d3f4",
+          "n": 1,
+          "mean_2x_bps": 1.92,
+          "sr_2x": null
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 46,
+        "G": 9,
+        "mean_2x_bps": -28.43,
+        "ci95_2x_bps": [
+          -96.74,
+          39.87
+        ],
+        "ci95_2x_iid_bps": [
+          -96.74,
+          39.87
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": -0.816,
+        "split_half_2x_bps": [
+          -43.92,
+          -12.94
+        ],
+        "mde80_bps": 97.6
+      },
+      "deflation": {
+        "dsr_N": 0.2094,
+        "dsr_neff": 0.2283,
+        "rho_bar": 0.016,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": 39.49,
+        "n_eff_measured": true
+      },
+      "pbo": 0.8857,
+      "family_sr_2x": -0.4224,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-event-monthend-long-8",
+      "definition_sha256": "8d1404e6d6cabc2521e35f4a1b07bcc880a5f981487ae9c57eaf59ccdb1784ed",
+      "hypothesis_id": "event-monthend-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-event-monthend-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "80fa0e13cc0146f079d8",
+          "entry_hash": "97869015950f54df56ea82dbcce7d67b18338235e2df8618a820d562dcb6af0d"
+        },
+        {
+          "entry_id": "cl-event-monthend-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "6c89e4eede9b9471b6aa",
+          "entry_hash": "04e346597a4c32e45ef9264b650f539556881107e120bbc53d5b44396e92fc7e"
+        },
+        {
+          "entry_id": "gc-event-monthend-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "208b8a15f27b9b50961d",
+          "entry_hash": "87466d04e3d81bed0a6ebfcf8b5ad441f50686d2bd79aa54c3074351093e7181"
+        },
+        {
+          "entry_id": "hg-event-monthend-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "efb6fb29c2b1e4d186cb",
+          "entry_hash": "609a96444d515e639740dababbc0fc5429f03653d18863c85889e76169095cbb"
+        },
+        {
+          "entry_id": "zw-event-monthend-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "0602ec9f1d6f3fd60707",
+          "entry_hash": "bf0f7f9643c1071ea17a89adbfb8b421000197329e0a9f9bae9ad801df5d043e"
+        },
+        {
+          "entry_id": "zb-event-monthend-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "94b0a2b087a2abf525c7",
+          "entry_hash": "fac6ace76a187d81e4a12d4f54e45ad285213cb881e648aa4773f277da0a17c4"
+        },
+        {
+          "entry_id": "eurusd-event-monthend-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "9b35a74d049a59fe83b3",
+          "entry_hash": "2e58b3e357a83331d967012051ea81827cd957c0e94e11db1f3f263908a26809"
+        },
+        {
+          "entry_id": "jpyusd-event-monthend-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "52b04f94a7a251e30301",
+          "entry_hash": "2aeaae849522ef65df76bc32f1ab78ce6dd0a6f1b3d6a8ffeceba838966e479e"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-event-monthend-long",
+          "rule_hash": "80fa0e13cc0146f079d8",
+          "entry_hash": "97869015950f54df56ea82dbcce7d67b18338235e2df8618a820d562dcb6af0d",
+          "n": 7,
+          "mean_2x_bps": 37.45,
+          "sr_2x": 0.2777
+        },
+        {
+          "entry_id": "cl-event-monthend-long",
+          "rule_hash": "6c89e4eede9b9471b6aa",
+          "entry_hash": "04e346597a4c32e45ef9264b650f539556881107e120bbc53d5b44396e92fc7e",
+          "n": 7,
+          "mean_2x_bps": 113.32,
+          "sr_2x": 0.1802
+        },
+        {
+          "entry_id": "gc-event-monthend-long",
+          "rule_hash": "208b8a15f27b9b50961d",
+          "entry_hash": "87466d04e3d81bed0a6ebfcf8b5ad441f50686d2bd79aa54c3074351093e7181",
+          "n": 7,
+          "mean_2x_bps": 131.43,
+          "sr_2x": 0.5962
+        },
+        {
+          "entry_id": "hg-event-monthend-long",
+          "rule_hash": "efb6fb29c2b1e4d186cb",
+          "entry_hash": "609a96444d515e639740dababbc0fc5429f03653d18863c85889e76169095cbb",
+          "n": 7,
+          "mean_2x_bps": 39.86,
+          "sr_2x": 0.1851
+        },
+        {
+          "entry_id": "zw-event-monthend-long",
+          "rule_hash": "0602ec9f1d6f3fd60707",
+          "entry_hash": "bf0f7f9643c1071ea17a89adbfb8b421000197329e0a9f9bae9ad801df5d043e",
+          "n": 7,
+          "mean_2x_bps": 208.39,
+          "sr_2x": 0.9568
+        },
+        {
+          "entry_id": "zb-event-monthend-long",
+          "rule_hash": "94b0a2b087a2abf525c7",
+          "entry_hash": "fac6ace76a187d81e4a12d4f54e45ad285213cb881e648aa4773f277da0a17c4",
+          "n": 7,
+          "mean_2x_bps": -4.26,
+          "sr_2x": -0.0461
+        },
+        {
+          "entry_id": "eurusd-event-monthend-long",
+          "rule_hash": "9b35a74d049a59fe83b3",
+          "entry_hash": "2e58b3e357a83331d967012051ea81827cd957c0e94e11db1f3f263908a26809",
+          "n": 7,
+          "mean_2x_bps": -17.1,
+          "sr_2x": -0.3447
+        },
+        {
+          "entry_id": "jpyusd-event-monthend-long",
+          "rule_hash": "52b04f94a7a251e30301",
+          "entry_hash": "2aeaae849522ef65df76bc32f1ab78ce6dd0a6f1b3d6a8ffeceba838966e479e",
+          "n": 7,
+          "mean_2x_bps": -9.96,
+          "sr_2x": -0.1642
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 56,
+        "G": 7,
+        "mean_2x_bps": 62.39,
+        "ci95_2x_bps": [
+          -5.96,
+          130.74
+        ],
+        "ci95_2x_iid_bps": [
+          -5.96,
+          130.74
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": 2.321,
+        "split_half_2x_bps": [
+          70.69,
+          56.17
+        ],
+        "mde80_bps": 97.6
+      },
+      "deflation": {
+        "dsr_N": 0.5811,
+        "dsr_neff": 0.5999,
+        "rho_bar": 0.015,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 41.4,
+        "n_eff_measured": true
+      },
+      "pbo": 0.3857,
+      "family_sr_2x": 0.2051,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-failedbreakout-20-long-8",
+      "definition_sha256": "d88d97e190ab6dc47271f8ebfa577c07f755d2e580c473efba79abc345fb4ba0",
+      "hypothesis_id": "failedbreakout-20-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-fb-20-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "8bfedd52246e6f2c5a50",
+          "entry_hash": "650d33ce39ac1d46b491e6343e71265c0534643b5c2bff5b50aa233725d4beba"
+        },
+        {
+          "entry_id": "cl-fb-20-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "7ff5f9a59e20e2bd4278",
+          "entry_hash": "0a6c3e7d529e43c06d44780ac0e0815bbab6bf9fa0c15dbf866ed113c6e2041d"
+        },
+        {
+          "entry_id": "gc-fb-20-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "4c0c5451c9b42bf8df29",
+          "entry_hash": "3a0da1d1dab5774e0c46b1e7dc198a71360e42dd0c06d44ae26b36879175e284"
+        },
+        {
+          "entry_id": "hg-fb-20-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "5a0d402880765c2a3b6b",
+          "entry_hash": "a7247ab90330766e191a9e66e4f4ec257fd61b898be41b0bbbeef4a2bd4878a3"
+        },
+        {
+          "entry_id": "zw-fb-20-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "0ac20640d8d6f5a5a637",
+          "entry_hash": "6e84e1517d475cd8278b76a6b6056261f130c6cfd57732f6aad11fc8872e06d4"
+        },
+        {
+          "entry_id": "zb-fb-20-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "7f9571c7d83e3204de07",
+          "entry_hash": "8c5a82d664d98db5527086355c3416cb20dbb243b9f15c44b3f45ee3df345513"
+        },
+        {
+          "entry_id": "eurusd-fb-20-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "b419018fea1b5aacdf65",
+          "entry_hash": "a28db36c891451fdca35ec18a3e5438d5ca758db8b00b91ebe7722c72e155531"
+        },
+        {
+          "entry_id": "jpyusd-fb-20-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "5397e0d625b4b8e4fe3d",
+          "entry_hash": "a4bca703bda8bcf86e3ac391a5732288c5d2543046ffd4c246cde208d9377756"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-fb-20-long",
+          "rule_hash": "8bfedd52246e6f2c5a50",
+          "entry_hash": "650d33ce39ac1d46b491e6343e71265c0534643b5c2bff5b50aa233725d4beba",
+          "n": 8,
+          "mean_2x_bps": 9.81,
+          "sr_2x": 0.0605
+        },
+        {
+          "entry_id": "cl-fb-20-long",
+          "rule_hash": "7ff5f9a59e20e2bd4278",
+          "entry_hash": "0a6c3e7d529e43c06d44780ac0e0815bbab6bf9fa0c15dbf866ed113c6e2041d",
+          "n": 8,
+          "mean_2x_bps": -221.34,
+          "sr_2x": -0.4149
+        },
+        {
+          "entry_id": "gc-fb-20-long",
+          "rule_hash": "4c0c5451c9b42bf8df29",
+          "entry_hash": "3a0da1d1dab5774e0c46b1e7dc198a71360e42dd0c06d44ae26b36879175e284",
+          "n": 10,
+          "mean_2x_bps": 34.12,
+          "sr_2x": 0.1377
+        },
+        {
+          "entry_id": "hg-fb-20-long",
+          "rule_hash": "5a0d402880765c2a3b6b",
+          "entry_hash": "a7247ab90330766e191a9e66e4f4ec257fd61b898be41b0bbbeef4a2bd4878a3",
+          "n": 3,
+          "mean_2x_bps": 74.61,
+          "sr_2x": 0.3412
+        },
+        {
+          "entry_id": "zw-fb-20-long",
+          "rule_hash": "0ac20640d8d6f5a5a637",
+          "entry_hash": "6e84e1517d475cd8278b76a6b6056261f130c6cfd57732f6aad11fc8872e06d4",
+          "n": 10,
+          "mean_2x_bps": -16.51,
+          "sr_2x": -0.0657
+        },
+        {
+          "entry_id": "zb-fb-20-long",
+          "rule_hash": "7f9571c7d83e3204de07",
+          "entry_hash": "8c5a82d664d98db5527086355c3416cb20dbb243b9f15c44b3f45ee3df345513",
+          "n": 9,
+          "mean_2x_bps": -21.6,
+          "sr_2x": -0.238
+        },
+        {
+          "entry_id": "eurusd-fb-20-long",
+          "rule_hash": "b419018fea1b5aacdf65",
+          "entry_hash": "a28db36c891451fdca35ec18a3e5438d5ca758db8b00b91ebe7722c72e155531",
+          "n": 13,
+          "mean_2x_bps": -12.08,
+          "sr_2x": -0.2418
+        },
+        {
+          "entry_id": "jpyusd-fb-20-long",
+          "rule_hash": "5397e0d625b4b8e4fe3d",
+          "entry_hash": "a4bca703bda8bcf86e3ac391a5732288c5d2543046ffd4c246cde208d9377756",
+          "n": 8,
+          "mean_2x_bps": 6.64,
+          "sr_2x": 0.1021
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 69,
+        "G": 9,
+        "mean_2x_bps": -23.05,
+        "ci95_2x_bps": [
+          -83.29,
+          37.18
+        ],
+        "ci95_2x_iid_bps": [
+          -79.65,
+          33.54
+        ],
+        "design_effect": 1.133,
+        "t_clustered_1x": -0.704,
+        "split_half_2x_bps": [
+          2.36,
+          -47.74
+        ],
+        "mde80_bps": 86.1
+      },
+      "deflation": {
+        "dsr_N": 0.2399,
+        "dsr_neff": null,
+        "rho_bar": -0.015,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.7571,
+      "family_sr_2x": -0.0399,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-gap-up-long-8",
+      "definition_sha256": "530a4dfeba02109a7e74c7e3449e8e4b00010b30527366ef4398dba8b58b6897",
+      "hypothesis_id": "gap-up-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-gap-up-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "e81f941b809f20df1a57",
+          "entry_hash": "a615e54f0e755d4a13ffb08418e9674ebf696380bf653c3f637f8b89ef2596f8"
+        },
+        {
+          "entry_id": "cl-gap-up-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "8a176ca9eb0bec24b142",
+          "entry_hash": "e1e80fda1e67b3dbd284419e0d930ece65fd26b17a8ba4e8495cc4d55dfb56f2"
+        },
+        {
+          "entry_id": "gc-gap-up-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "589666528f4b9312cff0",
+          "entry_hash": "a0c902cf82a7f0a7b26566e03c2b5ec38d3348acde2cb1e824ec99821f227de2"
+        },
+        {
+          "entry_id": "hg-gap-up-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "4c13b7707080d9fbb25d",
+          "entry_hash": "a258884ffd5a01952d479bc77cf2e2fdb9d99d57a384dc2e1fa77ac8092ffd32"
+        },
+        {
+          "entry_id": "zw-gap-up-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "645e91d18ce614f14766",
+          "entry_hash": "1aae61c511ea15b9553fac09b621f2c7d4a6e2525587aac69f0b2ad4872ab666"
+        },
+        {
+          "entry_id": "zb-gap-up-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "ebdda935fda9a4e0e6ac",
+          "entry_hash": "dd1ef17b73f7b94c9c29b5a0387b712073d6b94f5071f5412acdce07c12161b6"
+        },
+        {
+          "entry_id": "eurusd-gap-up-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "41530e48c919f3a901c0",
+          "entry_hash": "bcc3035e45f15c718612d701ed65385fa9acaf120b2818553169bb4ff52cb16a"
+        },
+        {
+          "entry_id": "jpyusd-gap-up-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "db46171859299b3c0cc9",
+          "entry_hash": "1410d6909c41f473e15e0756727b877b21c4f8ce629520c6fef3c84956c71521"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-gap-up-long",
+          "rule_hash": "e81f941b809f20df1a57",
+          "entry_hash": "a615e54f0e755d4a13ffb08418e9674ebf696380bf653c3f637f8b89ef2596f8",
+          "n": 6,
+          "mean_2x_bps": -111.64,
+          "sr_2x": -0.8333
+        },
+        {
+          "entry_id": "cl-gap-up-long",
+          "rule_hash": "8a176ca9eb0bec24b142",
+          "entry_hash": "e1e80fda1e67b3dbd284419e0d930ece65fd26b17a8ba4e8495cc4d55dfb56f2",
+          "n": 33,
+          "mean_2x_bps": -95.91,
+          "sr_2x": -0.167
+        },
+        {
+          "entry_id": "gc-gap-up-long",
+          "rule_hash": "589666528f4b9312cff0",
+          "entry_hash": "a0c902cf82a7f0a7b26566e03c2b5ec38d3348acde2cb1e824ec99821f227de2",
+          "n": 16,
+          "mean_2x_bps": -108.95,
+          "sr_2x": -0.4704
+        },
+        {
+          "entry_id": "hg-gap-up-long",
+          "rule_hash": "4c13b7707080d9fbb25d",
+          "entry_hash": "a258884ffd5a01952d479bc77cf2e2fdb9d99d57a384dc2e1fa77ac8092ffd32",
+          "n": 26,
+          "mean_2x_bps": -32.59,
+          "sr_2x": -0.1644
+        },
+        {
+          "entry_id": "zw-gap-up-long",
+          "rule_hash": "645e91d18ce614f14766",
+          "entry_hash": "1aae61c511ea15b9553fac09b621f2c7d4a6e2525587aac69f0b2ad4872ab666",
+          "n": 10,
+          "mean_2x_bps": 285.28,
+          "sr_2x": 9.7929
+        },
+        {
+          "entry_id": "zb-gap-up-long",
+          "rule_hash": "ebdda935fda9a4e0e6ac",
+          "entry_hash": "dd1ef17b73f7b94c9c29b5a0387b712073d6b94f5071f5412acdce07c12161b6",
+          "n": 2,
+          "mean_2x_bps": 51.53,
+          "sr_2x": 1.0356
+        },
+        {
+          "entry_id": "eurusd-gap-up-long",
+          "rule_hash": "41530e48c919f3a901c0",
+          "entry_hash": "bcc3035e45f15c718612d701ed65385fa9acaf120b2818553169bb4ff52cb16a",
+          "n": 1,
+          "mean_2x_bps": -56.13,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "jpyusd-gap-up-long",
+          "rule_hash": "db46171859299b3c0cc9",
+          "entry_hash": "1410d6909c41f473e15e0756727b877b21c4f8ce629520c6fef3c84956c71521",
+          "n": 2,
+          "mean_2x_bps": -84.55,
+          "sr_2x": -57.211
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 96,
+        "G": 10,
+        "mean_2x_bps": -38.49,
+        "ci95_2x_bps": [
+          -116.71,
+          39.73
+        ],
+        "ci95_2x_iid_bps": [
+          -114.56,
+          37.59
+        ],
+        "design_effect": 1.057,
+        "t_clustered_1x": -0.929,
+        "split_half_2x_bps": [
+          -57.68,
+          -19.3
+        ],
+        "mde80_bps": 111.7
+      },
+      "deflation": {
+        "dsr_N": 0.2249,
+        "dsr_neff": null,
+        "rho_bar": -0.009,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.0159,
+      "family_sr_2x": -6.8596,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-gapreclaim-down-long-8",
+      "definition_sha256": "200a0b8dd805180c7ffa484f6b31d90f8300c61f128e525f61ab50ab1343df64",
+      "hypothesis_id": "gapreclaim-down-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-gapreclaim-down-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "2353947ce3e13fc06710",
+          "entry_hash": "f37166e1eb76983a3094dcb1b3728bb02478b02b3df40fd5aef071ac0200d442"
+        },
+        {
+          "entry_id": "cl-gapreclaim-down-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "f2b483a77af71e3e3392",
+          "entry_hash": "0e2eafaebed1493da14143a162502899e2022c74cb6361e4f028f7883e0f1291"
+        },
+        {
+          "entry_id": "gc-gapreclaim-down-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "ba45f6a887022ec714ed",
+          "entry_hash": "5d4131f49c331e06162cf9fab4b330db6a1ca690987b7c287acc3c81cade61b0"
+        },
+        {
+          "entry_id": "hg-gapreclaim-down-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "2bee9e81756f5a7bef69",
+          "entry_hash": "d64715d8b007db8af4134615bbc93fe6d0863b2ccebfaa706b043129b61001e0"
+        },
+        {
+          "entry_id": "zw-gapreclaim-down-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "6785e51d429b9a2ad572",
+          "entry_hash": "25a2c752131a990f643ff0e3ad631004731c3f0590ac87721c80d00c10b8c50d"
+        },
+        {
+          "entry_id": "zb-gapreclaim-down-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "ed306a8154e8dc1691a9",
+          "entry_hash": "268669a58d8c529f7695827f0a7eedbc45a4c8e7db644ef11b74ff1b735f5d23"
+        },
+        {
+          "entry_id": "eurusd-gapreclaim-down-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "7dba62099d1c76dc0379",
+          "entry_hash": "8ca451e0da635171cebc06e9a90545eb33bac860693ef4f81cb7a52100f8cb08"
+        },
+        {
+          "entry_id": "jpyusd-gapreclaim-down-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "2df2f4bbc09f4e24e733",
+          "entry_hash": "17c37bdb563c57eb1367a54409e04d8b2e23e1ad574ad476f80f5cbb86e6eedd"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-gapreclaim-down-long",
+          "rule_hash": "2353947ce3e13fc06710",
+          "entry_hash": "f37166e1eb76983a3094dcb1b3728bb02478b02b3df40fd5aef071ac0200d442",
+          "n": 1,
+          "mean_2x_bps": 172.84,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "cl-gapreclaim-down-long",
+          "rule_hash": "f2b483a77af71e3e3392",
+          "entry_hash": "0e2eafaebed1493da14143a162502899e2022c74cb6361e4f028f7883e0f1291",
+          "n": 7,
+          "mean_2x_bps": -84.47,
+          "sr_2x": -0.1211
+        },
+        {
+          "entry_id": "gc-gapreclaim-down-long",
+          "rule_hash": "ba45f6a887022ec714ed",
+          "entry_hash": "5d4131f49c331e06162cf9fab4b330db6a1ca690987b7c287acc3c81cade61b0",
+          "n": 7,
+          "mean_2x_bps": -144.41,
+          "sr_2x": -0.7302
+        },
+        {
+          "entry_id": "hg-gapreclaim-down-long",
+          "rule_hash": "2bee9e81756f5a7bef69",
+          "entry_hash": "d64715d8b007db8af4134615bbc93fe6d0863b2ccebfaa706b043129b61001e0",
+          "n": 7,
+          "mean_2x_bps": -10.57,
+          "sr_2x": -0.0482
+        },
+        {
+          "entry_id": "zw-gapreclaim-down-long",
+          "rule_hash": "6785e51d429b9a2ad572",
+          "entry_hash": "25a2c752131a990f643ff0e3ad631004731c3f0590ac87721c80d00c10b8c50d",
+          "n": 2,
+          "mean_2x_bps": -39.69,
+          "sr_2x": -0.095
+        },
+        {
+          "entry_id": "zb-gapreclaim-down-long",
+          "rule_hash": "ed306a8154e8dc1691a9",
+          "entry_hash": "268669a58d8c529f7695827f0a7eedbc45a4c8e7db644ef11b74ff1b735f5d23",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "eurusd-gapreclaim-down-long",
+          "rule_hash": "7dba62099d1c76dc0379",
+          "entry_hash": "8ca451e0da635171cebc06e9a90545eb33bac860693ef4f81cb7a52100f8cb08",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "jpyusd-gapreclaim-down-long",
+          "rule_hash": "2df2f4bbc09f4e24e733",
+          "entry_hash": "17c37bdb563c57eb1367a54409e04d8b2e23e1ad574ad476f80f5cbb86e6eedd",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 24,
+        "G": 10,
+        "mean_2x_bps": -65.95,
+        "ci95_2x_bps": [
+          -227.36,
+          95.47
+        ],
+        "ci95_2x_iid_bps": [
+          -227.36,
+          95.47
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": -1.021,
+        "split_half_2x_bps": [
+          -77.54,
+          -54.35
+        ],
+        "mde80_bps": 230.6
+      },
+      "deflation": {
+        "dsr_N": 0.1807,
+        "dsr_neff": null,
+        "rho_bar": -0.017,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.8571,
+      "family_sr_2x": -0.2486,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-patheff-030-long-8",
+      "definition_sha256": "615e1490d144881520860a2b5f4003dd3da9ac3fcea41d8ff702c0e3b58589d3",
+      "hypothesis_id": "patheff-030-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-patheff-030-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "ba2b76720037597911db",
+          "entry_hash": "11bc62b83760d1b8d372038a44ff5478dbe5060a019e4c2ad6ba09992981a36a"
+        },
+        {
+          "entry_id": "cl-patheff-030-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "2d134e452c5e88833136",
+          "entry_hash": "568f63fddfce129b4df54d035e765267574cdcdb4d723d652b065b849c823241"
+        },
+        {
+          "entry_id": "gc-patheff-030-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "a389a6fe1f2b383b30f1",
+          "entry_hash": "cf2b26549b7d0045485f2f36c1ee38f1e95f9976a9d2bd44fd6282bc5f03e7a6"
+        },
+        {
+          "entry_id": "hg-patheff-030-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "6ffc10de87edb9e27e20",
+          "entry_hash": "02ad438cacb82f3927779025173eae8dcff4def29eedd68935c9606c9d93aea6"
+        },
+        {
+          "entry_id": "zw-patheff-030-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "7b36c9dc033c14a3d5be",
+          "entry_hash": "e900ea30dc9709a5b4bb45ccd61ebb18d56eacd4e8caa7691185cf246b145801"
+        },
+        {
+          "entry_id": "zb-patheff-030-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "8b69b18624d6fd6b27ff",
+          "entry_hash": "901625dc46ec451860a2d0e7709c86407222a55a560cb941ca1db784df8942a7"
+        },
+        {
+          "entry_id": "eurusd-patheff-030-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "0355036905b7b3026018",
+          "entry_hash": "a0ce06c23430bf3958112dbdd24410630be5136b5bbd90726150e76f52ecffc6"
+        },
+        {
+          "entry_id": "jpyusd-patheff-030-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "6b9b1b3cb8d868933854",
+          "entry_hash": "78f001ddd662827031afc4113230f1a636096a7e2706a0d7cb0ca27738ea83b7"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-patheff-030-long",
+          "rule_hash": "ba2b76720037597911db",
+          "entry_hash": "11bc62b83760d1b8d372038a44ff5478dbe5060a019e4c2ad6ba09992981a36a",
+          "n": 15,
+          "mean_2x_bps": 26.95,
+          "sr_2x": 0.221
+        },
+        {
+          "entry_id": "cl-patheff-030-long",
+          "rule_hash": "2d134e452c5e88833136",
+          "entry_hash": "568f63fddfce129b4df54d035e765267574cdcdb4d723d652b065b849c823241",
+          "n": 15,
+          "mean_2x_bps": -37.01,
+          "sr_2x": -0.0687
+        },
+        {
+          "entry_id": "gc-patheff-030-long",
+          "rule_hash": "a389a6fe1f2b383b30f1",
+          "entry_hash": "cf2b26549b7d0045485f2f36c1ee38f1e95f9976a9d2bd44fd6282bc5f03e7a6",
+          "n": 11,
+          "mean_2x_bps": -47.97,
+          "sr_2x": -0.2045
+        },
+        {
+          "entry_id": "hg-patheff-030-long",
+          "rule_hash": "6ffc10de87edb9e27e20",
+          "entry_hash": "02ad438cacb82f3927779025173eae8dcff4def29eedd68935c9606c9d93aea6",
+          "n": 16,
+          "mean_2x_bps": -36.22,
+          "sr_2x": -0.1887
+        },
+        {
+          "entry_id": "zw-patheff-030-long",
+          "rule_hash": "7b36c9dc033c14a3d5be",
+          "entry_hash": "e900ea30dc9709a5b4bb45ccd61ebb18d56eacd4e8caa7691185cf246b145801",
+          "n": 13,
+          "mean_2x_bps": 90.15,
+          "sr_2x": 0.3431
+        },
+        {
+          "entry_id": "zb-patheff-030-long",
+          "rule_hash": "8b69b18624d6fd6b27ff",
+          "entry_hash": "901625dc46ec451860a2d0e7709c86407222a55a560cb941ca1db784df8942a7",
+          "n": 9,
+          "mean_2x_bps": 8.05,
+          "sr_2x": 0.084
+        },
+        {
+          "entry_id": "eurusd-patheff-030-long",
+          "rule_hash": "0355036905b7b3026018",
+          "entry_hash": "a0ce06c23430bf3958112dbdd24410630be5136b5bbd90726150e76f52ecffc6",
+          "n": 8,
+          "mean_2x_bps": -3.74,
+          "sr_2x": -0.0708
+        },
+        {
+          "entry_id": "jpyusd-patheff-030-long",
+          "rule_hash": "6b9b1b3cb8d868933854",
+          "entry_hash": "78f001ddd662827031afc4113230f1a636096a7e2706a0d7cb0ca27738ea83b7",
+          "n": 10,
+          "mean_2x_bps": -50.28,
+          "sr_2x": -1.0148
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 97,
+        "G": 9,
+        "mean_2x_bps": -5.63,
+        "ci95_2x_bps": [
+          -57.52,
+          46.26
+        ],
+        "ci95_2x_iid_bps": [
+          -57.52,
+          46.26
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": -0.175,
+        "split_half_2x_bps": [
+          -8.71,
+          -2.74
+        ],
+        "mde80_bps": 74.1
+      },
+      "deflation": {
+        "dsr_N": 0.3101,
+        "dsr_neff": null,
+        "rho_bar": -0.069,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.5286,
+      "family_sr_2x": -0.1124,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-patheff-060-long-8",
+      "definition_sha256": "1aae94b10e31930c2e3e11cad9e40e5b950f498d603a7e6798ad11d9a7dd5814",
+      "hypothesis_id": "patheff-060-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-patheff-060-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "37724d14b95a64df2a9f",
+          "entry_hash": "da856026f741c37d5576735607cbe99aba7e1cc35a7d2d14cc52ef5441997b90"
+        },
+        {
+          "entry_id": "cl-patheff-060-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "71e215db7d5975c2bb48",
+          "entry_hash": "e57be0b2370cfe7d3d16c664fa3d25f4f7afe4bfdb54f8d9ef8ef63d98415808"
+        },
+        {
+          "entry_id": "gc-patheff-060-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "ddb1e52f42e9fa6efdbc",
+          "entry_hash": "968b25c5ee2e08e55bff9d1eeda8bfaae7c2b04937c00b1f4f55f135c199f2ed"
+        },
+        {
+          "entry_id": "hg-patheff-060-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "c65dc8bdd41eda568f47",
+          "entry_hash": "02ee4021c870816ff93a551926d198df39ce66d4082fbec50057fb3e14cac3f7"
+        },
+        {
+          "entry_id": "zw-patheff-060-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "4b53f1e72fce3b137736",
+          "entry_hash": "1dd1757bcd333ceb6d6f0100fc9b732b94537f25e007dd0f81dc664f46a2a5d3"
+        },
+        {
+          "entry_id": "zb-patheff-060-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "12ee4bd02071bf47757e",
+          "entry_hash": "efdff5b5626d3d0dc6eed175bfa19d090905be10f6be7b21ff5098084c16b207"
+        },
+        {
+          "entry_id": "eurusd-patheff-060-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "8c2c7173d2600d61d9b4",
+          "entry_hash": "8720abc1a1284fd44c50af52cc7a8f0cb5496a866c486754c4a772a91b2a8749"
+        },
+        {
+          "entry_id": "jpyusd-patheff-060-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "1ce78242f5bfacd14789",
+          "entry_hash": "55e02e6ec57551cec4f0a8ffe7fc6fc720eb69a60e73af54c5184048fad12918"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-patheff-060-long",
+          "rule_hash": "37724d14b95a64df2a9f",
+          "entry_hash": "da856026f741c37d5576735607cbe99aba7e1cc35a7d2d14cc52ef5441997b90",
+          "n": 2,
+          "mean_2x_bps": 190.36,
+          "sr_2x": 13.617
+        },
+        {
+          "entry_id": "cl-patheff-060-long",
+          "rule_hash": "71e215db7d5975c2bb48",
+          "entry_hash": "e57be0b2370cfe7d3d16c664fa3d25f4f7afe4bfdb54f8d9ef8ef63d98415808",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "gc-patheff-060-long",
+          "rule_hash": "ddb1e52f42e9fa6efdbc",
+          "entry_hash": "968b25c5ee2e08e55bff9d1eeda8bfaae7c2b04937c00b1f4f55f135c199f2ed",
+          "n": 2,
+          "mean_2x_bps": 57.49,
+          "sr_2x": 0.1456
+        },
+        {
+          "entry_id": "hg-patheff-060-long",
+          "rule_hash": "c65dc8bdd41eda568f47",
+          "entry_hash": "02ee4021c870816ff93a551926d198df39ce66d4082fbec50057fb3e14cac3f7",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "zw-patheff-060-long",
+          "rule_hash": "4b53f1e72fce3b137736",
+          "entry_hash": "1dd1757bcd333ceb6d6f0100fc9b732b94537f25e007dd0f81dc664f46a2a5d3",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "zb-patheff-060-long",
+          "rule_hash": "12ee4bd02071bf47757e",
+          "entry_hash": "efdff5b5626d3d0dc6eed175bfa19d090905be10f6be7b21ff5098084c16b207",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "eurusd-patheff-060-long",
+          "rule_hash": "8c2c7173d2600d61d9b4",
+          "entry_hash": "8720abc1a1284fd44c50af52cc7a8f0cb5496a866c486754c4a772a91b2a8749",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "jpyusd-patheff-060-long",
+          "rule_hash": "1ce78242f5bfacd14789",
+          "entry_hash": "55e02e6ec57551cec4f0a8ffe7fc6fc720eb69a60e73af54c5184048fad12918",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 4,
+        "G": 3,
+        "mean_2x_bps": 123.92,
+        "ci95_2x_bps": [
+          -111.89,
+          359.73
+        ],
+        "ci95_2x_iid_bps": [
+          -111.89,
+          359.73
+        ],
+        "design_effect": 1.0,
+        "t_clustered_1x": 2.506,
+        "split_half_2x_bps": [
+          190.36,
+          57.49
+        ],
+        "mde80_bps": 336.9
+      },
+      "deflation": {
+        "dsr_N": 0.6734,
+        "dsr_neff": null,
+        "rho_bar": -0.06,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": null,
+        "n_eff_measured": true
+      },
+      "pbo": 0.5286,
+      "family_sr_2x": 6.8813,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-relvol-15-long-8",
+      "definition_sha256": "c2c065f26b6a1f4fb1aadbe2fa6a87d2db188b733ac6776f9724a2496cc31537",
+      "hypothesis_id": "relvol-15-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-relvol-15-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "cf40b96a9a6ce574b7f2",
+          "entry_hash": "27ef90c19848440f9e77936b9a3081899a033324c092deda59c812aa0d732aa3"
+        },
+        {
+          "entry_id": "cl-relvol-15-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "7166039ae64e81326df2",
+          "entry_hash": "037b883f61665ed95ef3de67c032fc630c1b4df043db4c3978cc4ccb18d3cfe3"
+        },
+        {
+          "entry_id": "gc-relvol-15-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "9cbec917b0e793dea0c3",
+          "entry_hash": "93c124ee7ad64cdcdd6cda07d7f5b645aafd01fa8f7a931525e67dd68a10fc2e"
+        },
+        {
+          "entry_id": "hg-relvol-15-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "f6afb320d634d6115908",
+          "entry_hash": "db42936aa808c9b5605dd65366ef3f13813bd7e49b06c9b57064d5dea9566f0b"
+        },
+        {
+          "entry_id": "zw-relvol-15-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "3b48049528cc3c0bb884",
+          "entry_hash": "192537a4ce975a27cf24448d3aab9ba5e00be2307f55b775c52f3b27f2de6ea9"
+        },
+        {
+          "entry_id": "zb-relvol-15-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "e7dc9b44560e79d357ab",
+          "entry_hash": "979ff99c7b59d84bc713052df9a138018b06c7241561678c1b3a0d113af4c817"
+        },
+        {
+          "entry_id": "eurusd-relvol-15-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "c0f22f2709c8e5184146",
+          "entry_hash": "03473072a2e438c2e3239b50d17a0f13083ccf2e82ad58829698d0bd68c077b3"
+        },
+        {
+          "entry_id": "jpyusd-relvol-15-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "e96be48be18f72ced7ee",
+          "entry_hash": "c29ed133bd59f9b87f16d99138da72ab44d571afb99a3abcef5aaecee265c604"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-relvol-15-long",
+          "rule_hash": "cf40b96a9a6ce574b7f2",
+          "entry_hash": "27ef90c19848440f9e77936b9a3081899a033324c092deda59c812aa0d732aa3",
+          "n": 8,
+          "mean_2x_bps": 52.72,
+          "sr_2x": 0.3597
+        },
+        {
+          "entry_id": "cl-relvol-15-long",
+          "rule_hash": "7166039ae64e81326df2",
+          "entry_hash": "037b883f61665ed95ef3de67c032fc630c1b4df043db4c3978cc4ccb18d3cfe3",
+          "n": 7,
+          "mean_2x_bps": 75.66,
+          "sr_2x": 0.1623
+        },
+        {
+          "entry_id": "gc-relvol-15-long",
+          "rule_hash": "9cbec917b0e793dea0c3",
+          "entry_hash": "93c124ee7ad64cdcdd6cda07d7f5b645aafd01fa8f7a931525e67dd68a10fc2e",
+          "n": 7,
+          "mean_2x_bps": 37.95,
+          "sr_2x": 0.1527
+        },
+        {
+          "entry_id": "hg-relvol-15-long",
+          "rule_hash": "f6afb320d634d6115908",
+          "entry_hash": "db42936aa808c9b5605dd65366ef3f13813bd7e49b06c9b57064d5dea9566f0b",
+          "n": 21,
+          "mean_2x_bps": 21.0,
+          "sr_2x": 0.1053
+        },
+        {
+          "entry_id": "zw-relvol-15-long",
+          "rule_hash": "3b48049528cc3c0bb884",
+          "entry_hash": "192537a4ce975a27cf24448d3aab9ba5e00be2307f55b775c52f3b27f2de6ea9",
+          "n": 22,
+          "mean_2x_bps": -16.99,
+          "sr_2x": -0.07
+        },
+        {
+          "entry_id": "zb-relvol-15-long",
+          "rule_hash": "e7dc9b44560e79d357ab",
+          "entry_hash": "979ff99c7b59d84bc713052df9a138018b06c7241561678c1b3a0d113af4c817",
+          "n": 16,
+          "mean_2x_bps": -26.84,
+          "sr_2x": -0.3059
+        },
+        {
+          "entry_id": "eurusd-relvol-15-long",
+          "rule_hash": "c0f22f2709c8e5184146",
+          "entry_hash": "03473072a2e438c2e3239b50d17a0f13083ccf2e82ad58829698d0bd68c077b3",
+          "n": 23,
+          "mean_2x_bps": -2.28,
+          "sr_2x": -0.0469
+        },
+        {
+          "entry_id": "jpyusd-relvol-15-long",
+          "rule_hash": "e96be48be18f72ced7ee",
+          "entry_hash": "c29ed133bd59f9b87f16d99138da72ab44d571afb99a3abcef5aaecee265c604",
+          "n": 25,
+          "mean_2x_bps": -5.24,
+          "sr_2x": -0.1014
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 129,
+        "G": 9,
+        "mean_2x_bps": 5.2,
+        "ci95_2x_bps": [
+          -30.55,
+          40.96
+        ],
+        "ci95_2x_iid_bps": [
+          -26.0,
+          36.41
+        ],
+        "design_effect": 1.313,
+        "t_clustered_1x": 0.363,
+        "split_half_2x_bps": [
+          29.65,
+          -18.87
+        ],
+        "mde80_bps": 51.1
+      },
+      "deflation": {
+        "dsr_N": 0.363,
+        "dsr_neff": 0.408,
+        "rho_bar": 0.047,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": 17.9,
+        "n_eff_measured": true
+      },
+      "pbo": 0.9143,
+      "family_sr_2x": 0.032,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-rsi14-oversold-8",
+      "definition_sha256": "8068fe5fcc5380f701d029641cf08c0b240798773db9f6e138a5fc02236dc8d4",
+      "hypothesis_id": "rsi14-oversold-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-rsi14-30-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "143f088779317b6bb78c",
+          "entry_hash": "797b476211468ed6264aa5b9f8610a7c2e28dccdae190bfcbe22ab86bbb58985"
+        },
+        {
+          "entry_id": "cl-rsi14-30-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "ff4d0872e29e44e25152",
+          "entry_hash": "b3f1ed330cb00672ebd6ea57de6c96038a04e333a574f58308826dbd96dff97d"
+        },
+        {
+          "entry_id": "gc-rsi14-30-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "610fd63b6e613a50dee2",
+          "entry_hash": "ff9273a01aa28d24468fe63c05f6f8adcd0fc177a65fa13fcab2253158671e76"
+        },
+        {
+          "entry_id": "hg-rsi14-30-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "078645836864449a6a79",
+          "entry_hash": "e480204d06c8ffcff66c6309dc2c0e3cdc066f154e2b0a863257d94cce2b82df"
+        },
+        {
+          "entry_id": "zw-rsi14-30-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "8a2d751b123a93dfd2df",
+          "entry_hash": "8294b173527b48d9c8ce0dc48a6f13ce42b101d937ff05b8e6cf365d7d7e7c56"
+        },
+        {
+          "entry_id": "zb-rsi14-30-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "0503249d4b5512552519",
+          "entry_hash": "0cecebac4ba7613333ef65617779f958c514f67c5851e41d293aa2f1f0acef99"
+        },
+        {
+          "entry_id": "eurusd-rsi14-30-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "321402778f67b11613d1",
+          "entry_hash": "f23eb1fd1949c33c689fb62a07e398cda37aae385e910d3ea1b779907ecae8ce"
+        },
+        {
+          "entry_id": "jpyusd-rsi14-30-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "538686dc6112430d8f3d",
+          "entry_hash": "61624e034736183d717c12724e0f6c192a3753bb791654ec939fb02e6944b50d"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-rsi14-30-long",
+          "rule_hash": "143f088779317b6bb78c",
+          "entry_hash": "797b476211468ed6264aa5b9f8610a7c2e28dccdae190bfcbe22ab86bbb58985",
+          "n": 2,
+          "mean_2x_bps": 203.2,
+          "sr_2x": 7.9722
+        },
+        {
+          "entry_id": "cl-rsi14-30-long",
+          "rule_hash": "ff4d0872e29e44e25152",
+          "entry_hash": "b3f1ed330cb00672ebd6ea57de6c96038a04e333a574f58308826dbd96dff97d",
+          "n": 2,
+          "mean_2x_bps": -47.19,
+          "sr_2x": -0.0487
+        },
+        {
+          "entry_id": "gc-rsi14-30-long",
+          "rule_hash": "610fd63b6e613a50dee2",
+          "entry_hash": "ff9273a01aa28d24468fe63c05f6f8adcd0fc177a65fa13fcab2253158671e76",
+          "n": 6,
+          "mean_2x_bps": 165.02,
+          "sr_2x": 0.7839
+        },
+        {
+          "entry_id": "hg-rsi14-30-long",
+          "rule_hash": "078645836864449a6a79",
+          "entry_hash": "e480204d06c8ffcff66c6309dc2c0e3cdc066f154e2b0a863257d94cce2b82df",
+          "n": 2,
+          "mean_2x_bps": -44.62,
+          "sr_2x": -0.1156
+        },
+        {
+          "entry_id": "zw-rsi14-30-long",
+          "rule_hash": "8a2d751b123a93dfd2df",
+          "entry_hash": "8294b173527b48d9c8ce0dc48a6f13ce42b101d937ff05b8e6cf365d7d7e7c56",
+          "n": 6,
+          "mean_2x_bps": -70.66,
+          "sr_2x": -0.3466
+        },
+        {
+          "entry_id": "zb-rsi14-30-long",
+          "rule_hash": "0503249d4b5512552519",
+          "entry_hash": "0cecebac4ba7613333ef65617779f958c514f67c5851e41d293aa2f1f0acef99",
+          "n": 7,
+          "mean_2x_bps": -23.41,
+          "sr_2x": -0.2359
+        },
+        {
+          "entry_id": "eurusd-rsi14-30-long",
+          "rule_hash": "321402778f67b11613d1",
+          "entry_hash": "f23eb1fd1949c33c689fb62a07e398cda37aae385e910d3ea1b779907ecae8ce",
+          "n": 12,
+          "mean_2x_bps": -27.69,
+          "sr_2x": -0.5546
+        },
+        {
+          "entry_id": "jpyusd-rsi14-30-long",
+          "rule_hash": "538686dc6112430d8f3d",
+          "entry_hash": "61624e034736183d717c12724e0f6c192a3753bb791654ec939fb02e6944b50d",
+          "n": 3,
+          "mean_2x_bps": -10.26,
+          "sr_2x": -0.2667
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 40,
+        "G": 9,
+        "mean_2x_bps": 6.55,
+        "ci95_2x_bps": [
+          -70.48,
+          83.59
+        ],
+        "ci95_2x_iid_bps": [
+          -61.88,
+          74.99
+        ],
+        "design_effect": 1.267,
+        "t_clustered_1x": 0.203,
+        "split_half_2x_bps": [
+          15.86,
+          -1.87
+        ],
+        "mde80_bps": 110.0
+      },
+      "deflation": {
+        "dsr_N": 0.3646,
+        "dsr_neff": 0.4133,
+        "rho_bar": 0.055,
+        "rho_source": "measured: mean pairwise config correlation over 9 periods",
+        "n_eff": 15.71,
+        "n_eff_measured": true
+      },
+      "pbo": 0.4143,
+      "family_sr_2x": 0.8985,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-rsi14-overbought-8",
+      "definition_sha256": "4603234d7afe7164eb17f373e308389f26fc14e5dab2d8f6a92ff337f7216430",
+      "hypothesis_id": "rsi14-overbought-short",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-rsi14-70-short",
+          "symbol": "ES_FUT",
+          "rule_hash": "0b1a111b49344d7b4bcb",
+          "entry_hash": "ba66422650620110f01094631b4ef43e8a5d577cebffc6870a9e48605e5f498b"
+        },
+        {
+          "entry_id": "cl-rsi14-70-short",
+          "symbol": "CL_FUT",
+          "rule_hash": "c76db028714375920c1a",
+          "entry_hash": "6805706a41007833b8e1516d5d52149034daaf4ade258b6ff26d6e704ff883ba"
+        },
+        {
+          "entry_id": "gc-rsi14-70-short",
+          "symbol": "GC_FUT",
+          "rule_hash": "bae5046f44bac78f45f3",
+          "entry_hash": "1c7f761ebda80af46bf686cdd6d3824765c2e6b8ba4f2dfe0400baacddd608f3"
+        },
+        {
+          "entry_id": "hg-rsi14-70-short",
+          "symbol": "HG_FUT",
+          "rule_hash": "b75aaf82d50575489fa5",
+          "entry_hash": "de2fb8d8cac15ffd895847a1dc4fa52c1aeca9582e0dc5f328c062151c0eeb78"
+        },
+        {
+          "entry_id": "zw-rsi14-70-short",
+          "symbol": "ZW_FUT",
+          "rule_hash": "26bfb052a85d4f67c872",
+          "entry_hash": "c161b0292a23329ceab8054bd3b07ccdba793f0379164bfcb3785f7ddb0716f1"
+        },
+        {
+          "entry_id": "zb-rsi14-70-short",
+          "symbol": "ZB_FUT",
+          "rule_hash": "c5358d39d5d98ea08a2c",
+          "entry_hash": "9469048c3b3992157aaaf1632be67ff168af1faa33a7a2c4bdfed3361f52f060"
+        },
+        {
+          "entry_id": "eurusd-rsi14-70-short",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "9fd349e5eceb46f762cb",
+          "entry_hash": "844d7397db229b029d49549c56fb66cb63799ec136fb85beeb8febc082ff20d4"
+        },
+        {
+          "entry_id": "jpyusd-rsi14-70-short",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "e9271834e6ec9cb1646f",
+          "entry_hash": "de416e1594d67f59a7de4d2848950c444686a8549de86ceb283cd2adb3e0aa15"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-rsi14-70-short",
+          "rule_hash": "0b1a111b49344d7b4bcb",
+          "entry_hash": "ba66422650620110f01094631b4ef43e8a5d577cebffc6870a9e48605e5f498b",
+          "n": 7,
+          "mean_2x_bps": -80.62,
+          "sr_2x": -0.9445
+        },
+        {
+          "entry_id": "cl-rsi14-70-short",
+          "rule_hash": "c76db028714375920c1a",
+          "entry_hash": "6805706a41007833b8e1516d5d52149034daaf4ade258b6ff26d6e704ff883ba",
+          "n": 3,
+          "mean_2x_bps": -113.06,
+          "sr_2x": -0.2329
+        },
+        {
+          "entry_id": "gc-rsi14-70-short",
+          "rule_hash": "bae5046f44bac78f45f3",
+          "entry_hash": "1c7f761ebda80af46bf686cdd6d3824765c2e6b8ba4f2dfe0400baacddd608f3",
+          "n": 3,
+          "mean_2x_bps": 68.43,
+          "sr_2x": 0.2656
+        },
+        {
+          "entry_id": "hg-rsi14-70-short",
+          "rule_hash": "b75aaf82d50575489fa5",
+          "entry_hash": "de2fb8d8cac15ffd895847a1dc4fa52c1aeca9582e0dc5f328c062151c0eeb78",
+          "n": 1,
+          "mean_2x_bps": 186.39,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "zw-rsi14-70-short",
+          "rule_hash": "26bfb052a85d4f67c872",
+          "entry_hash": "c161b0292a23329ceab8054bd3b07ccdba793f0379164bfcb3785f7ddb0716f1",
+          "n": 5,
+          "mean_2x_bps": -75.18,
+          "sr_2x": -0.242
+        },
+        {
+          "entry_id": "zb-rsi14-70-short",
+          "rule_hash": "c5358d39d5d98ea08a2c",
+          "entry_hash": "9469048c3b3992157aaaf1632be67ff168af1faa33a7a2c4bdfed3361f52f060",
+          "n": 0,
+          "mean_2x_bps": null,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "eurusd-rsi14-70-short",
+          "rule_hash": "9fd349e5eceb46f762cb",
+          "entry_hash": "844d7397db229b029d49549c56fb66cb63799ec136fb85beeb8febc082ff20d4",
+          "n": 1,
+          "mean_2x_bps": 22.84,
+          "sr_2x": null
+        },
+        {
+          "entry_id": "jpyusd-rsi14-70-short",
+          "rule_hash": "e9271834e6ec9cb1646f",
+          "entry_hash": "de416e1594d67f59a7de4d2848950c444686a8549de86ceb283cd2adb3e0aa15",
+          "n": 4,
+          "mean_2x_bps": 5.08,
+          "sr_2x": 0.0598
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 24,
+        "G": 6,
+        "mean_2x_bps": -35.19,
+        "ci95_2x_bps": [
+          -150.6,
+          80.22
+        ],
+        "ci95_2x_iid_bps": [
+          -126.09,
+          55.71
+        ],
+        "design_effect": 1.612,
+        "t_clustered_1x": -0.574,
+        "split_half_2x_bps": [
+          28.06,
+          -98.44
+        ],
+        "mde80_bps": 164.9
+      },
+      "deflation": {
+        "dsr_N": 0.2496,
+        "dsr_neff": 0.2773,
+        "rho_bar": 0.041,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 19.98,
+        "n_eff_measured": true
+      },
+      "pbo": 0.9429,
+      "family_sr_2x": -0.2188,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-smacross-10-20-long-wider-8",
+      "definition_sha256": "7ad3b9330bd8b86504f8e491043ac448f2a74aafff0fdb4f9bfd4ceda58789c1",
+      "hypothesis_id": "smacross-10-20-long-wider",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-smacross-10-20-long-wider",
+          "symbol": "ES_FUT",
+          "rule_hash": "d6f80a54ab4f13b1cf36",
+          "entry_hash": "b717281c64bf1f9fbc263239263f6055ceb1a7fe8baa41ca95f4de42b9095833"
+        },
+        {
+          "entry_id": "cl-smacross-10-20-long-wider",
+          "symbol": "CL_FUT",
+          "rule_hash": "cffdc0162f8516cf101b",
+          "entry_hash": "893a76dbfb562a3ae5af51c5ada7ba5a14a6dfa4732b8bf9474a03c900e10193"
+        },
+        {
+          "entry_id": "gc-smacross-10-20-long-wider",
+          "symbol": "GC_FUT",
+          "rule_hash": "46f550ef7ac02ba0dcf6",
+          "entry_hash": "09dc462bb4f14d40f179e80f87205f76c8eafe070af7ce94e749bc422da39599"
+        },
+        {
+          "entry_id": "hg-smacross-10-20-long-wider",
+          "symbol": "HG_FUT",
+          "rule_hash": "ec510957cad23398bbd0",
+          "entry_hash": "8ea98408c681e5f2134ec74cc1face375f657cf587cdd0145724e40601ef08dc"
+        },
+        {
+          "entry_id": "zw-smacross-10-20-long-wider",
+          "symbol": "ZW_FUT",
+          "rule_hash": "bd8099a8ca8d8092b623",
+          "entry_hash": "3cdd99260afcbc1b0d85f74ad377c10e3ef7412802180d3618d4c59701a6bf45"
+        },
+        {
+          "entry_id": "zb-smacross-10-20-long-wider",
+          "symbol": "ZB_FUT",
+          "rule_hash": "dc35b5bb01ea671ec4b8",
+          "entry_hash": "58bccbd813b289cacd1684a7dd98192077d0e176c224217852885d7dcd9b0005"
+        },
+        {
+          "entry_id": "eurusd-smacross-10-20-long-wider",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "731573d12f7cca31e36c",
+          "entry_hash": "6fa7cdac891ca1655227612af030fde27770d5b752e4e40b947c94f58d41206f"
+        },
+        {
+          "entry_id": "jpyusd-smacross-10-20-long-wider",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "a2e95181a3a0dc1f3a5c",
+          "entry_hash": "531916eca0fcb0a6c0a52aa459c22090ecce95f54e8c4e2f5274763e0bdc4c13"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-smacross-10-20-long-wider",
+          "rule_hash": "d6f80a54ab4f13b1cf36",
+          "entry_hash": "b717281c64bf1f9fbc263239263f6055ceb1a7fe8baa41ca95f4de42b9095833",
+          "n": 4,
+          "mean_2x_bps": 67.56,
+          "sr_2x": 0.3148
+        },
+        {
+          "entry_id": "cl-smacross-10-20-long-wider",
+          "rule_hash": "cffdc0162f8516cf101b",
+          "entry_hash": "893a76dbfb562a3ae5af51c5ada7ba5a14a6dfa4732b8bf9474a03c900e10193",
+          "n": 4,
+          "mean_2x_bps": 149.16,
+          "sr_2x": 0.1671
+        },
+        {
+          "entry_id": "gc-smacross-10-20-long-wider",
+          "rule_hash": "46f550ef7ac02ba0dcf6",
+          "entry_hash": "09dc462bb4f14d40f179e80f87205f76c8eafe070af7ce94e749bc422da39599",
+          "n": 4,
+          "mean_2x_bps": 13.95,
+          "sr_2x": 0.0428
+        },
+        {
+          "entry_id": "hg-smacross-10-20-long-wider",
+          "rule_hash": "ec510957cad23398bbd0",
+          "entry_hash": "8ea98408c681e5f2134ec74cc1face375f657cf587cdd0145724e40601ef08dc",
+          "n": 6,
+          "mean_2x_bps": 161.36,
+          "sr_2x": 0.6
+        },
+        {
+          "entry_id": "zw-smacross-10-20-long-wider",
+          "rule_hash": "bd8099a8ca8d8092b623",
+          "entry_hash": "3cdd99260afcbc1b0d85f74ad377c10e3ef7412802180d3618d4c59701a6bf45",
+          "n": 4,
+          "mean_2x_bps": 539.96,
+          "sr_2x": 10.4368
+        },
+        {
+          "entry_id": "zb-smacross-10-20-long-wider",
+          "rule_hash": "dc35b5bb01ea671ec4b8",
+          "entry_hash": "58bccbd813b289cacd1684a7dd98192077d0e176c224217852885d7dcd9b0005",
+          "n": 5,
+          "mean_2x_bps": -15.03,
+          "sr_2x": -0.1103
+        },
+        {
+          "entry_id": "eurusd-smacross-10-20-long-wider",
+          "rule_hash": "731573d12f7cca31e36c",
+          "entry_hash": "6fa7cdac891ca1655227612af030fde27770d5b752e4e40b947c94f58d41206f",
+          "n": 2,
+          "mean_2x_bps": 8.16,
+          "sr_2x": 0.0958
+        },
+        {
+          "entry_id": "jpyusd-smacross-10-20-long-wider",
+          "rule_hash": "a2e95181a3a0dc1f3a5c",
+          "entry_hash": "531916eca0fcb0a6c0a52aa459c22090ecce95f54e8c4e2f5274763e0bdc4c13",
+          "n": 4,
+          "mean_2x_bps": -17.0,
+          "sr_2x": -0.1603
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 33,
+        "G": 8,
+        "mean_2x_bps": 118.9,
+        "ci95_2x_bps": [
+          -32.42,
+          270.23
+        ],
+        "ci95_2x_iid_bps": [
+          -6.14,
+          243.95
+        ],
+        "design_effect": 1.464,
+        "t_clustered_1x": 1.558,
+        "split_half_2x_bps": [
+          146.59,
+          92.85
+        ],
+        "mde80_bps": 216.2
+      },
+      "deflation": {
+        "dsr_N": 0.6757,
+        "dsr_neff": 0.6858,
+        "rho_bar": 0.006,
+        "rho_source": "measured: mean pairwise config correlation over 8 periods",
+        "n_eff": 63.38,
+        "n_eff_measured": true
+      },
+      "pbo": 0.2143,
+      "family_sr_2x": 1.4233,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-smacross-5-10-8",
+      "definition_sha256": "9eccd58de05d2bd9901cd6295923ea0a327268baf738c937e426f2414579a810",
+      "hypothesis_id": "smacross-5-10-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-smacross-5-10-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "9bb1a5ada4fd5e3fac1a",
+          "entry_hash": "111398dcd6ccd7956d57ed3af9af0982c12166fc8eb0af7a5810ee14be4a4941"
+        },
+        {
+          "entry_id": "cl-smacross-5-10-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "c011f60c5cbb67087a38",
+          "entry_hash": "6e5fc2680d6f53faa72158f938e4235dd26481b7a7f67647a8e499a5551ca7ef"
+        },
+        {
+          "entry_id": "gc-smacross-5-10-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "a9fcbfac2f2ff7ac31a2",
+          "entry_hash": "e5b49d4240a472d768be0926bf7caad30ff1a5096cbf653442640509fcd4c766"
+        },
+        {
+          "entry_id": "hg-smacross-5-10-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "69b7f7462a63c06020fe",
+          "entry_hash": "23608a0dc18d52c0a45b7e820df5c1209aac57977d6a7310766b57f90291df5f"
+        },
+        {
+          "entry_id": "zw-smacross-5-10-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "7be66b22278df8ce0d48",
+          "entry_hash": "5057e583e450e7cce5652177921dc0f20ed98718da21331b61cb7678be87645b"
+        },
+        {
+          "entry_id": "zb-smacross-5-10-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "972c3b6c5c4d64770256",
+          "entry_hash": "db347408f2d0d986161833bd35879d084cf129afac2fe8fa5d7c2c322dbcbeda"
+        },
+        {
+          "entry_id": "eurusd-smacross-5-10-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "d897701d1aa9e927467e",
+          "entry_hash": "0b9113e4d3d5cae4d5e4be56ee6c44033cd3c0d683bdd0aa580925aa669ba9a3"
+        },
+        {
+          "entry_id": "jpyusd-smacross-5-10-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "e4da1202ce5f5874a8c2",
+          "entry_hash": "f98c20311c57a62d74eb3b9bbe9a09817354936ea0de61c6522f122535253ba4"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-smacross-5-10-long",
+          "rule_hash": "9bb1a5ada4fd5e3fac1a",
+          "entry_hash": "111398dcd6ccd7956d57ed3af9af0982c12166fc8eb0af7a5810ee14be4a4941",
+          "n": 10,
+          "mean_2x_bps": -0.86,
+          "sr_2x": -0.0061
+        },
+        {
+          "entry_id": "cl-smacross-5-10-long",
+          "rule_hash": "c011f60c5cbb67087a38",
+          "entry_hash": "6e5fc2680d6f53faa72158f938e4235dd26481b7a7f67647a8e499a5551ca7ef",
+          "n": 9,
+          "mean_2x_bps": 210.79,
+          "sr_2x": 0.3464
+        },
+        {
+          "entry_id": "gc-smacross-5-10-long",
+          "rule_hash": "a9fcbfac2f2ff7ac31a2",
+          "entry_hash": "e5b49d4240a472d768be0926bf7caad30ff1a5096cbf653442640509fcd4c766",
+          "n": 12,
+          "mean_2x_bps": -62.52,
+          "sr_2x": -0.2478
+        },
+        {
+          "entry_id": "hg-smacross-5-10-long",
+          "rule_hash": "69b7f7462a63c06020fe",
+          "entry_hash": "23608a0dc18d52c0a45b7e820df5c1209aac57977d6a7310766b57f90291df5f",
+          "n": 12,
+          "mean_2x_bps": -18.6,
+          "sr_2x": -0.0909
+        },
+        {
+          "entry_id": "zw-smacross-5-10-long",
+          "rule_hash": "7be66b22278df8ce0d48",
+          "entry_hash": "5057e583e450e7cce5652177921dc0f20ed98718da21331b61cb7678be87645b",
+          "n": 9,
+          "mean_2x_bps": 69.04,
+          "sr_2x": 0.2607
+        },
+        {
+          "entry_id": "zb-smacross-5-10-long",
+          "rule_hash": "972c3b6c5c4d64770256",
+          "entry_hash": "db347408f2d0d986161833bd35879d084cf129afac2fe8fa5d7c2c322dbcbeda",
+          "n": 9,
+          "mean_2x_bps": -8.54,
+          "sr_2x": -0.0833
+        },
+        {
+          "entry_id": "eurusd-smacross-5-10-long",
+          "rule_hash": "d897701d1aa9e927467e",
+          "entry_hash": "0b9113e4d3d5cae4d5e4be56ee6c44033cd3c0d683bdd0aa580925aa669ba9a3",
+          "n": 11,
+          "mean_2x_bps": -19.33,
+          "sr_2x": -0.4061
+        },
+        {
+          "entry_id": "jpyusd-smacross-5-10-long",
+          "rule_hash": "e4da1202ce5f5874a8c2",
+          "entry_hash": "f98c20311c57a62d74eb3b9bbe9a09817354936ea0de61c6522f122535253ba4",
+          "n": 12,
+          "mean_2x_bps": -2.72,
+          "sr_2x": -0.0495
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails n>=100 (n>=60 interim for slow classes), 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 84,
+        "G": 10,
+        "mean_2x_bps": 14.46,
+        "ci95_2x_bps": [
+          -61.68,
+          90.59
+        ],
+        "ci95_2x_iid_bps": [
+          -40.52,
+          69.44
+        ],
+        "design_effect": 1.918,
+        "t_clustered_1x": 0.409,
+        "split_half_2x_bps": [
+          50.42,
+          -19.83
+        ],
+        "mde80_bps": 108.8
+      },
+      "deflation": {
+        "dsr_N": 0.3844,
+        "dsr_neff": 0.4876,
+        "rho_bar": 0.222,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 4.35,
+        "n_eff_measured": true
+      },
+      "pbo": 0.3135,
+      "family_sr_2x": -0.0346,
+      "verdict": "NOT PROVEN"
+    },
+    {
+      "family_id": "fut1-streak-bs060-2bars-long-8",
+      "definition_sha256": "4f66c9a6f5ff436340f18c8ed64f9a34b19701a6044df3dfadb2df8d97fc8be0",
+      "hypothesis_id": "streak-bs060-2bars-long",
+      "universe": null,
+      "trials_declared": 104,
+      "n_configs": 8,
+      "configs": [
+        {
+          "entry_id": "es-streak-bs060-2bars-long",
+          "symbol": "ES_FUT",
+          "rule_hash": "67ee39867b21898cecc9",
+          "entry_hash": "fa2c99cdb206d88a6f107def57667b8b3c619c56a67f945b1bcfa616937a641e"
+        },
+        {
+          "entry_id": "cl-streak-bs060-2bars-long",
+          "symbol": "CL_FUT",
+          "rule_hash": "3a00dcb6ef664da128ba",
+          "entry_hash": "35f384870c6dd93ccea166fb4e1a2b5e119ad7186fe542bdbbe1a1c6c4540035"
+        },
+        {
+          "entry_id": "gc-streak-bs060-2bars-long",
+          "symbol": "GC_FUT",
+          "rule_hash": "29a16a9bc24e127b4365",
+          "entry_hash": "937e1b86883aa90b6d8736cd9f6cbf17960bcd713f6d2801441d254dc9a2dc59"
+        },
+        {
+          "entry_id": "hg-streak-bs060-2bars-long",
+          "symbol": "HG_FUT",
+          "rule_hash": "33b6ce2fee4793994ec7",
+          "entry_hash": "a068d1bff737356cf93b2f90f5dcb712bf562a17a829cd4f1808628866f9759b"
+        },
+        {
+          "entry_id": "zw-streak-bs060-2bars-long",
+          "symbol": "ZW_FUT",
+          "rule_hash": "56a2a45b231f89a785ab",
+          "entry_hash": "0e14dbb83f9b300bb58a0eb58f5490a7c262f57c4fa81d71d56a6cb1e057cf53"
+        },
+        {
+          "entry_id": "zb-streak-bs060-2bars-long",
+          "symbol": "ZB_FUT",
+          "rule_hash": "599f01e3aa6b8b1de0df",
+          "entry_hash": "26d024e476a1398ed5b24a044bf76b58f224f38fd0a03506edc23800403e52ca"
+        },
+        {
+          "entry_id": "eurusd-streak-bs060-2bars-long",
+          "symbol": "EURUSD_FUT",
+          "rule_hash": "faa681f023ea550a4e54",
+          "entry_hash": "72afee8aa7ac060cc0dd4a837d3e944011253ddd6468b8ed315484ce11eb16df"
+        },
+        {
+          "entry_id": "jpyusd-streak-bs060-2bars-long",
+          "symbol": "JPYUSD_FUT",
+          "rule_hash": "3b5ba541d38aaff264cb",
+          "entry_hash": "19fb82074610f7d8063b7fdf44509e5e71abdd6b51080d0faabea16b7f4983fc"
+        }
+      ],
+      "cells": [
+        {
+          "entry_id": "es-streak-bs060-2bars-long",
+          "rule_hash": "67ee39867b21898cecc9",
+          "entry_hash": "fa2c99cdb206d88a6f107def57667b8b3c619c56a67f945b1bcfa616937a641e",
+          "n": 22,
+          "mean_2x_bps": 29.77,
+          "sr_2x": 0.2358
+        },
+        {
+          "entry_id": "cl-streak-bs060-2bars-long",
+          "rule_hash": "3a00dcb6ef664da128ba",
+          "entry_hash": "35f384870c6dd93ccea166fb4e1a2b5e119ad7186fe542bdbbe1a1c6c4540035",
+          "n": 18,
+          "mean_2x_bps": -26.59,
+          "sr_2x": -0.0464
+        },
+        {
+          "entry_id": "gc-streak-bs060-2bars-long",
+          "rule_hash": "29a16a9bc24e127b4365",
+          "entry_hash": "937e1b86883aa90b6d8736cd9f6cbf17960bcd713f6d2801441d254dc9a2dc59",
+          "n": 19,
+          "mean_2x_bps": -112.03,
+          "sr_2x": -0.4353
+        },
+        {
+          "entry_id": "hg-streak-bs060-2bars-long",
+          "rule_hash": "33b6ce2fee4793994ec7",
+          "entry_hash": "a068d1bff737356cf93b2f90f5dcb712bf562a17a829cd4f1808628866f9759b",
+          "n": 21,
+          "mean_2x_bps": 30.13,
+          "sr_2x": 0.163
+        },
+        {
+          "entry_id": "zw-streak-bs060-2bars-long",
+          "rule_hash": "56a2a45b231f89a785ab",
+          "entry_hash": "0e14dbb83f9b300bb58a0eb58f5490a7c262f57c4fa81d71d56a6cb1e057cf53",
+          "n": 9,
+          "mean_2x_bps": 41.71,
+          "sr_2x": 0.146
+        },
+        {
+          "entry_id": "zb-streak-bs060-2bars-long",
+          "rule_hash": "599f01e3aa6b8b1de0df",
+          "entry_hash": "26d024e476a1398ed5b24a044bf76b58f224f38fd0a03506edc23800403e52ca",
+          "n": 18,
+          "mean_2x_bps": -24.85,
+          "sr_2x": -0.2705
+        },
+        {
+          "entry_id": "eurusd-streak-bs060-2bars-long",
+          "rule_hash": "faa681f023ea550a4e54",
+          "entry_hash": "72afee8aa7ac060cc0dd4a837d3e944011253ddd6468b8ed315484ce11eb16df",
+          "n": 13,
+          "mean_2x_bps": -15.78,
+          "sr_2x": -0.2857
+        },
+        {
+          "entry_id": "jpyusd-streak-bs060-2bars-long",
+          "rule_hash": "3b5ba541d38aaff264cb",
+          "entry_hash": "19fb82074610f7d8063b7fdf44509e5e71abdd6b51080d0faabea16b7f4983fc",
+          "n": 8,
+          "mean_2x_bps": 3.32,
+          "sr_2x": 0.056
+        }
+      ],
+      "outcome": "not_filed: no T2 - fails 2x CI lower bound > 0, DSR(N) >= 0.95, PBO <= 0.05, both halves positive (2x, cluster-clean), PSR beats luck ceiling (ceiling is not deflated)",
+      "pooled": {
+        "n": 128,
+        "G": 10,
+        "mean_2x_bps": -12.27,
+        "ci95_2x_bps": [
+          -62.68,
+          38.15
+        ],
+        "ci95_2x_iid_bps": [
+          -58.28,
+          33.75
+        ],
+        "design_effect": 1.2,
+        "t_clustered_1x": -0.422,
+        "split_half_2x_bps": [
+          -50.96,
+          26.43
+        ],
+        "mde80_bps": 72.0
+      },
+      "deflation": {
+        "dsr_N": 0.2751,
+        "dsr_neff": 0.319,
+        "rho_bar": 0.048,
+        "rho_source": "measured: mean pairwise config correlation over 10 periods",
+        "n_eff": 17.43,
+        "n_eff_measured": true
+      },
+      "pbo": 0.6825,
+      "family_sr_2x": -0.0546,
       "verdict": "NOT PROVEN"
     }
   ]

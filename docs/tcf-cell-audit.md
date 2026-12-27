@@ -289,6 +289,6 @@ python3 -m pytest harness/tests/test_cell_audit.py -q
 
 `scripts/cell_audit.py` imports `harness.engine` and `harness.scoring` unmodified and writes
 `/tmp/cell_audit.json` with every row above, plus the per-class tally the sections quote. It
-prints `cells audited: 35  MIN_RESOLVED=30 (largest n here: 25)` and the tally
-`KEEP 11  NOISE 17  KILL 7`; any other output means the book or the engine moved under this
+prints `cells audited: 45  MIN_RESOLVED=30 (largest n here: 25)` and the tally
+`KEEP 15  NOISE 22  KILL 8`; any other output means the book or the engine moved under this
 document.

@@ -1,0 +1,144 @@
+{
+  "family_id": "fut1-smacross-10-20-long-wider-8",
+  "season": "FUT-1",
+  "hypothesis_id": "smacross-10-20-long-wider",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "es-smacross-10-20-long-wider",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "cl-smacross-10-20-long-wider",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "gc-smacross-10-20-long-wider",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "hg-smacross-10-20-long-wider",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "zw-smacross-10-20-long-wider",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "zb-smacross-10-20-long-wider",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "eurusd-smacross-10-20-long-wider",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    },
+    {
+      "entry_id": "jpyusd-smacross-10-20-long-wider",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "cross",
+        "kind": "SMA",
+        "fast": 10,
+        "slow": 20
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      }
+    }
+  ]
+}

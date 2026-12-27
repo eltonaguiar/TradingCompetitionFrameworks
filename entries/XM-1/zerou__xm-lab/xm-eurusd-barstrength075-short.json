@@ -18,7 +18,7 @@
   },
   "invalidation": "the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
   "hypothesis_id": "fx-barstrength075-short-eurusd",
-  "kill_criterion": "retire if the forward n reaches 30 resolved trades and the forward mean net at 2x FOREX cost (15.066bp) is <= 0; below 30 forward trades the rule is UNTESTED, not retired.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost (FOREX, 15.066bp) is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
   "trials_declared": 8,
   "justification": {
     "why": "EURUSD IBS above 0.75 marks a strong close inside the bar's own range -- a buy-climax print on the New York day boundary. bar_strength reads where the bar closed within its own high/low range, a geometry no indicator/breakout/cross type can express, and FOREX has no bar_strength entry on XM-1 yet. SHORT fades the climax. side is side-blind: the same bars fire for LONG and SHORT, so side only picks the trade direction (engine reports WARN direction:, does not reject). A single-bar hold with 5-bar time stop never spans a padded bar fill risk beyond the next real open.",

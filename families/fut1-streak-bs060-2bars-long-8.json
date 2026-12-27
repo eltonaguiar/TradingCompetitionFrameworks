@@ -1,0 +1,176 @@
+{
+  "family_id": "fut1-streak-bs060-2bars-long-8",
+  "season": "FUT-1",
+  "hypothesis_id": "streak-bs060-2bars-long",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "es-streak-bs060-2bars-long",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "cl-streak-bs060-2bars-long",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "gc-streak-bs060-2bars-long",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "hg-streak-bs060-2bars-long",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zw-streak-bs060-2bars-long",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zb-streak-bs060-2bars-long",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eurusd-streak-bs060-2bars-long",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "jpyusd-streak-bs060-2bars-long",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "streak",
+        "condition": {
+          "type": "bar_strength",
+          "op": ">",
+          "value": 0.6
+        },
+        "bars": 2,
+        "direction": "either"
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

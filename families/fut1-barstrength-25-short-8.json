@@ -1,0 +1,136 @@
+{
+  "family_id": "fut1-barstrength-25-short-8",
+  "season": "FUT-1",
+  "hypothesis_id": "barstrength-025-short",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "es-bs25-short",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "cl-bs25-short",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "gc-bs25-short",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "hg-bs25-short",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zw-bs25-short",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "zb-bs25-short",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "eurusd-bs25-short",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    },
+    {
+      "entry_id": "jpyusd-bs25-short",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": "<",
+        "value": 0.25
+      },
+      "exit_rule": {
+        "tp_atr": 1.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 5
+      }
+    }
+  ]
+}

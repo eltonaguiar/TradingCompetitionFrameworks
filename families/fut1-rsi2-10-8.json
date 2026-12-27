@@ -1,0 +1,119 @@
+{
+  "family_id": "fut1-rsi2-10-8",
+  "season": "FUT-1",
+  "hypothesis_id": "rsi2-extreme-oversold-long",
+  "pre_registered_at": "2026-12-27T02:00:00Z",
+  "mechanism": "RSI(2) below 10 identifies an extremely oversold daily futures session; buying at the next session open captures a sharper mean-reversion bounce as short-covering and value buyers re-enter after an extreme drop",
+  "payer": "oversold momentum sellers and volatility-target funds forced to de-lever after an extreme two-day drop, who must buy back into the bounce",
+  "mde_target_bps": 70,
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "fut1-es-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-cl-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-gc-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-hg-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-zw-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-zb-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-eurusd-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-jpyusd-rsi2-10-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {"type": "indicator", "name": "RSI", "op": "<", "value": 10, "window": 2},
+      "exit_rule": {"tp_atr": 1.0, "sl_atr": 1.0, "time_stop_bars": 5},
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    }
+  ],
+  "power": {
+    "mde_bps": 70.0,
+    "power": 0.8,
+    "alpha": 0.05,
+    "expected_effective_n": 16,
+    "expected_ci95_bps": 49.0,
+    "expected_cost_bps_1x": 1.411,
+    "expected_cost_bps_2x": 2.823,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "regimes": ["trending", "range-bound"]
+  }
+}

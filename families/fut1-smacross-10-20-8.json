@@ -2,9 +2,9 @@
   "family_id": "fut1-smacross-10-20-8",
   "season": "FUT-1",
   "hypothesis_id": "sma-cross-10-20-long",
-  "pre_registered_at": "2026-12-26T23:00:00Z",
-  "mechanism": "A 10-session SMA crossing above a 20-session SMA signals a trend regime change to bullish; buying at the next session open captures momentum continuation as the shorter average confirms the longer average has turned up",
-  "payer": "breakdown sellers trapped below the cross, and mean-reversion shorts who must cover as the trend establishes",
+  "pre_registered_at": "2026-12-27T02:30:00Z",
+  "mechanism": "SMA(10) crossing above SMA(20) identifies a bullish trend regime change; buying at the next session open captures momentum continuation as the shorter average confirms the longer average has turned up",
+  "payer": "breakout sellers trapped below the cross, and mean-reversion shorts who must cover as the uptrend establishes",
   "mde_target_bps": 70,
   "trials_declared": 104,
   "configs": [
@@ -18,8 +18,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-cl-smacross-10-20-long",
@@ -31,8 +30,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-gc-smacross-10-20-long",
@@ -44,8 +42,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-hg-smacross-10-20-long",
@@ -57,8 +54,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-zw-smacross-10-20-long",
@@ -70,8 +66,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-zb-smacross-10-20-long",
@@ -83,8 +78,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-eurusd-smacross-10-20-long",
@@ -96,8 +90,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     },
     {
       "entry_id": "fut1-jpyusd-smacross-10-20-long",
@@ -109,8 +102,7 @@
       "exit_rule": {"tp_atr": 2.0, "sl_atr": 1.0, "time_stop_bars": 10},
       "rule_hash": "",
       "entry_hash": "",
-      "status": "claimed",
-      "result": {"n": 0, "mean_1x_bps": null, "mean_2x_bps": null}
+      "status": "claimed"
     }
   ],
   "power": {

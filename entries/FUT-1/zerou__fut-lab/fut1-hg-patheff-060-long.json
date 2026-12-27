@@ -1,0 +1,41 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "hg-patheff-060-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "HG_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "path_efficiency",
+    "op": ">=",
+    "value": 0.6,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 1.5,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "patheff-060-long",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "Path efficiency >= 0.6 over 20 bars identifies a clean directional move with little choppiness; buying at the next open rides the continuation of an efficient trend.",
+    "payer": "choppiness traders and mean-reversion sellers who fade an efficient move",
+    "entry_trigger": "Signed path efficiency (Kaufman ER) >= 0.6 over the trailing 20 close-to-close intervals on the closed signal bar; fill at the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry; target 1.5 ATR; ten-session time stop.",
+    "regime": "Strong trending regimes; fails in chop/range-bound markets.",
+    "timeframe": "1d signal on daily session bars, 1d management; 20 bars are 20 weekday sessions."
+  },
+  "pre_registration": {
+    "family_id": "fut1-patheff-060-long-8",
+    "hypothesis_id": "patheff-060-long",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: path_efficiency >= 0.6, window=20, long, next-bar-open entry, tp_atr=1.5, sl_atr=1.0, time_stop_bars=10, replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1."
+  }
+}
