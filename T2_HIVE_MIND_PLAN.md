@@ -100,6 +100,52 @@ Current cells: SMA 10/20, tp=2/sl=1, time_stop=10. Declared sweep: fast/slow ∈
 - Signal sweep re-run on attested bars at 2x cost (48 cells, DSR at N=9216): best is `rsi14<30` SHORT tp3/sl1/ts10, sr 0.178, DSR 0.350; `bar_strength>.75` SHORT tp3/sl1/ts10 sr 0.100, DSR 0.255. All below sr0 = 0.307.
 - `harness/forward.py` gained `load_scored_forward_bars`: frozen+forward bars with the supplemental funding reconciled on the frozen half only (forward bars keep their own funding; nothing unverified is applied). Verified on all three seasons.
 
+## Deep attested-path grid (2026-12-26, phases A-J)
+
+One script over `scoring.load_scored_bars` for all three seasons, 2x cost, per-symbol `cost_for`:
+60 signal definitions (RSI 2/14 x {<20,<30,>70,>80}, SMA/EMA crosses {5/10,10/20,20/50},
+breakout 10/20/50 + buffer, failed_breakout, streak on bar_strength, 5 event kinds, gap with
+prev_high/prev_low references, gap_reclaim, carry, funding_acceleration, bar_strength,
+relative_volume, path_efficiency, 8 candlestick patterns) x 2 sides x 8 exits
+{(1,1,5),(2,1,10),(3,1,10),(4,1,20),(2,2,10),(1,2,5),(3,2,15),(5,1,20)} x 3 filters
+{none, breadth w20<0.4, breadth w20>0.6}.
+
+| metric | value |
+|---|---|
+| cells with n>=30 | 2027 |
+| cells above sr0 (0.307 at N=9216) | 53 |
+| cells above DSR 0.5 | 45 |
+| best DSR | 0.690 (`gap<-.02` SHORT 2/2/10, sr 0.479, n=47, 9 months, clustered t +3.46) |
+| best clustered t | +5.45 (`third_friday` LONG, only 3-4 month clusters) |
+
+Best cell full block (`gap<-.02` SHORT tp2/sl2/ts10, no filter): n=47, months=9, mean 2x +223.2 bp,
+sd 466, sr 0.479, win 0.70, clustered t +3.46 over 9 clusters, block-bootstrap CI [+62.4, +379.6],
+DSR 0.690 at N=9216 / 0.686 at N=11243, PSR 0.917.
+
+Robustness cuts on the top 12 (split-half, leave-one-symbol-out, drop best 1 and 5 trades,
+month jackknife, bootstrap CI): 11 of 12 stay positive on every cut; `CDLPIERCING` SHORT 3/1/10
+fails the CI lower bound (-11.2). Per-season means are positive in every season that has trades,
+but each season contributes only 9-34 trades and the top cell is FUT-1-driven
+(FUT-1 sr 1.04, XM-1 sr 0.24, OMS-1 n=0 - no OMS-1 symbol produced a gap below -2% trade under that exit).
+
+Interpretation: 53 cells above sr0 out of 2027 is not evidence by itself - the grid is a search over
+~2000 cells, so a handful above a single-trial threshold is expected. The best DSR 0.69 is below
+the 0.95 bar, and at T=9 the DSR ceiling for any sr is what binds: to reach DSR 0.95 the cell would
+need sr ~0.78 at N=9216. Nothing here is registerable.
+
+Baselines measured the same way: buy-and-hold net of 2x cost averages -48.8% over 33 symbol-seasons
+(1/33 positive) - the frozen windows are bear-heavy, so SHORT-side cells inherit a tailwind, which
+is exactly why the gap/candlestick SHORT cells cluster at the top. Random-entry null (400 draws,
+same exits/costs): sr median -0.70, max -0.66, so the strategy cells are well above random.
+
+Cumulative declared trials: 9216 + 2027 = 11243; sr0 moves 0.3073 -> 0.3111.
+
+Forward book: FUT-1 3 bars/symbol, OMS-1 4, XM-1 4 (after the 200-bar frozen offset). No evidence
+weight yet; `load_scored_forward_bars` verified on all three seasons.
+
+Ledger untouched: no family cleared the bar. `prior_trials` understates N by ~208 (FUT-1 holds 624
+declared vs 416 when 8800 was pre-registered) - recorded, not rewritten post-hoc.
+
 ## Next for zerou/fut-lab
 SMA cross pooled across seasons: t=0.47 - it does not replicate. Nothing screened has a positive clustered-significant mean, so no family is registered. Next honest lever is T: more entry months (more seasons of the same class), not more trades.
 
