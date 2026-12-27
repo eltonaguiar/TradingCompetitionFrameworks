@@ -160,3 +160,15 @@ Paper only. No edge claimed.
 SMA cross pooled across seasons: t=0.47 - it does not replicate. Nothing screened has a positive clustered-significant mean, so no family is registered. Next honest lever is T: more entry months (more seasons of the same class), not more trades.
 
 Paper only. No edge claimed.
+
+## Third deep dive (2026-12-26, round 3)
+
+Cross-signal combinations (11 combos): `gap + high_atr` is identical to the round-2 best cell (DSR 0.787); `gap + breadth_low` gives DSR 0.702; `gap + barstr` has n=22 (too few); all others are at or below 0.5. No combination clears the bar or beats the single-signal high-ATR cell.
+
+Per-symbol (best cell, high-ATR regime): NVDA (XM-1) contributes 11 of 35 trades, sr 1.75, 100% win rate, mean +6.3bp. QQQ contributes 3 trades, sr 1.21. FUT-1 symbols produce 0-2 trades each. The pooled cell is effectively an XM-1/NVDA phenomenon, not a cross-asset edge.
+
+Cost stress (20 cells): even at 4x cost (slippage 5bp), sr only falls from 0.598 to 0.458. The edge survives cost; the binding issue is robustness, not cost.
+
+Cumulative declared trials: 11600 + 11 + 33 + 20 = 11664. sr0 ~0.3114. Ledger untouched. No family registered.
+
+Paper only. No edge claimed.
