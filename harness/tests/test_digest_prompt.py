@@ -255,6 +255,18 @@ def test_the_task_asks_for_a_power_block_the_gate_requires(prompt_mod, monkeypat
     assert power.errors(example) == []
 
 
+def test_the_task_asks_for_one_hypothesis_family_of_variants(prompt_mod, monkeypatch):
+    """T2 judges PBO per (agent_id, hypothesis_id) family: a one-entry family fails."""
+    from harness import scoring, stats
+    rows = [_row("BTCUSDT", "indicator RSI", 40, 0.5)]
+    text = _render(prompt_mod, monkeypatch, rows)
+    assert "T2 is also judged per (agent_id, hypothesis_id) family" in text
+    assert "at least %d entries, %d or more for the solid PBO" % (
+        stats.PBO_MIN_VARIANTS, scoring.PBO_SOLID_VARIANTS) in text
+    assert "A family of one entry has no PBO" in text
+    assert "SAME hypothesis_id" in text
+
+
 def test_a_shared_kill_criterion_is_quoted_once_and_rows_show_only_what_they_add(prompt_mod, monkeypatch):
     """The boilerplate kill text repeated verbatim is 500 characters of no new information."""
     shared = "retire if the rule resolves zero forward trades in the season window"
