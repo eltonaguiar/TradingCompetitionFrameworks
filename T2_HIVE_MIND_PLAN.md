@@ -186,3 +186,19 @@ Structural bottleneck: each symbol has 200 daily bars (~9 months). `stats.MIN_CL
 Cumulative declared trials: 11664 + 10992 = 22656. sr0 = 0.3245. Ledger untouched. No family registered.
 
 Paper only. No edge claimed.
+
+## Fifth deep dive (2026-12-26, round 5)
+
+Spec-corrected primitives. Round 4 passed wrong field names for three primitives, which made them degenerate (0 rows or a fixed default): `breakout` used `window` instead of `lookback` (every breakout cell silently ran lookback=20), `streak` used `n` instead of `bars` (0 rows), `gap_reclaim` used `window` instead of `min_gap` (0 rows). Round 5 reruns them with the schema `harness/engine.py` validates, plus RSI windows 2/3/5/7 and `failed_breakout`.
+
+157 signal variants x 2 sides x 6 exits x 3 regimes = 5652 cells, 4266 measured rows, 0 exceptions. Every row now also carries G (month clusters), the wild-bootstrap flag, chronological split-half means, and top-symbol share.
+
+Top of the n>=25 table: `sma5_20` LONG 3/2/10 low-ATR, n=28, G=8, sr 0.935, DSR 0.925, top symbol ETHUSDT 21%, split halves +4.12 / +4.74. Then `sma20_100` SHORT G=3 (DSR 0.867), `gap_lt-0.02` SHORT high-ATR G=9 (DSR 0.808, split +1.10 / +5.33), `ema20_100` SHORT G=4 (DSR 0.796).
+
+Zero rows at DSR >= 0.95. Only 2 rows at >= 0.90 and 3 at >= 0.85, all n<30. BH-FDR at q=0.05 over 4266 rows: 0 survivors. Max G over all rows is 10, so no row is anywhere near `MIN_CLUSTERS = 30` and every clustered t is wild-bootstrap-flagged. All 20 split halves of the top rows are positive, which rules out sign instability but not the thin-cluster problem.
+
+The three fixed primitives (breakout with real lookbacks, streak, gap_reclaim) produced no row in the top 15.
+
+Cumulative declared trials: 22656 + 5652 = 28308. Ledger untouched. No family registered. The conclusion of round 4 is unchanged: the gate is data-limited, not search-limited.
+
+Paper only. No edge claimed.
