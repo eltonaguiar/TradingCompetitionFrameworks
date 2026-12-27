@@ -260,3 +260,16 @@ F. **Luck ceiling.** 95th percentile of the best DSR among 4266 zero-skill agent
 Cumulative declared trials: 28308. Ledger untouched. No family registered.
 
 Paper only. No edge claimed.
+
+## Ninth deep dive (2026-12-26, round 9): the 20000-cell grid
+
+Grid: 157 signals x 2 sides x 12 exits x 3 regimes x 2 cost multipliers (2x framework, 8x stress) = 22608 cells; the first **20000 evaluated, 0 exceptions**. Every row carries n, sr, month clusters G, in-sample/out-of-sample sr (split at each symbol's midpoint, exits may not cross it), split-half means, top-symbol share and a one-sided p.
+
+- **BH-FDR q=0.05 over 16334 rows with a p-value: 508 survivors.** Caveat: those rows are heavily correlated (the same signal under 12 exits x 3 regimes x 2 costs), so BH's independence assumption is violated and this count is anti-conservative. The survivors span 56 distinct signals, median n=86, max G=10; their top symbols are BTCUSDT (159), ETHUSDT (100), DOGEUSDT (57).
+- **Rows at DSR >= 0.95 with the final trial count N=48308: 0.** Max G over all 20000 rows is still 10, against `MIN_CLUSTERS = 30`.
+- Best n>=25 row: `sma5_20` LONG exit 3/2/20 low-ATR, cost 2x: n=28, sr 1.168, G=8, IS 1.633 / OOS 0.531, split halves +3.88 / +6.42, top share 0.21. It survives 8x cost (sr 1.064) but its G is 8.
+- Largest-n survivor: `rsi2_lt30` SHORT 3/2/20, n=2292, sr 0.111, G=10 - a huge sample with a negligible Sharpe.
+
+Cumulative declared trials: 48308. Ledger untouched. No family registered: the survivors are FDR-flagged but every one is blocked by the cluster requirement, and none clears DSR at the final trial count.
+
+Paper only. No edge claimed.
