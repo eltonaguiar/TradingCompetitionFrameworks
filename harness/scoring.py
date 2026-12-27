@@ -323,6 +323,38 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
     by_entry = defaultdict(list)
     for t in trades:
         by_entry[t["entry_id"]].append(t)
+    # PBO and the power declaration are judged per (agent_id, hypothesis_id)
+    # family, not per entry: an entry of a 3-variant family belongs to a
+    # measured 3-variant family, and its blockers must say so. Computed once
+    # per family from the agent's own replay, then applied to every row below.
+    by_hyp = defaultdict(list)
+    for _path, e in pairs:
+        by_hyp[e.get("hypothesis_id")].append(e)
+    fam_pbo = {}
+    fam_power = {}
+    for hid, fam in by_hyp.items():
+        ids = {x.get("entry_id") for x in fam}
+        fam_trades = [t for t in trades if t["entry_id"] in ids]
+        fam_pbo[hid] = _pbo_families(fam, fam_trades, bars_by_symbol)
+        fam_power[hid] = power.family_power(fam)
+
+    def _apply_family(row, hid):
+        fams = fam_pbo.get(hid)
+        if fams is None:
+            return
+        row["PBO_families"] = fams
+        measured = [f for f in fams if f["pbo"] is not None]
+        if measured:
+            worst = max(measured, key=lambda f: (f["pbo"], -f["variants"]))
+            row["PBO"] = worst["pbo"]
+            row["PBO_variants"] = worst["variants"]
+        else:
+            row["PBO"] = None
+            row["PBO_variants"] = max([f["variants"] for f in fams], default=1)
+        fp = fam_power.get(hid) or {}
+        row["power_declared"] = fp.get("declared")
+        row["power_mde_bps"] = fp.get("mde_bps")
+        row["power_n_eff"] = fp.get("n_eff")
     declared = [e.get("trials_declared") for e in entries
                 if isinstance(e.get("trials_declared"), int) and e["trials_declared"] > 0]
     N = max([len(entries)] + declared)
@@ -378,7 +410,8 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
             "verdict": "INSUFFICIENT_N",
         }
         if n == 0:
-            row["t2_blockers"] = t2_blockers(row)
+            _apply_family(row, e.get("hypothesis_id"))
+            row["verdict"] = _verdict(row, n)
             rows.append(row)
             continue
         stats_row = _trade_stats(ts, nets, [e], bars_by_symbol, n_eff,
@@ -386,6 +419,7 @@ def strategy_rows(agent_id, pairs, trades, bars_by_symbol, fire_rates=None,
         row.update(stats_row)
         row["mean_net_bps"] = stats_row["expectancy_bps"]
         row["mean_net_bps_2x"] = stats_row["expectancy_bps_2x"]
+        _apply_family(row, e.get("hypothesis_id"))
         row["verdict"] = _verdict(row, n)
         rows.append(row)
     return rows
