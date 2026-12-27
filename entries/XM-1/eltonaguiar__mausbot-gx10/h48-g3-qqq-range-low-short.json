@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "h48-g3-qqq-range-low-short",
+  "submitted_at": null,
+  "season": "XM-1",
+  "asset_class": "ETF",
+  "symbol": "QQQ",
+  "side": "SHORT",
+  "signal": {
+    "type": "gap",
+    "op": "<",
+    "value": 0,
+    "reference": "prev_low"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "the entry bar opens past the 1-ATR stop measured from the entry price",
+  "hypothesis_id": "gx10-h48-range-reference-gap",
+  "justification": {
+    "why": "the session opens below every price the prior session traded: overnight supply consumed the resting bids, and the longs who bought the prior range are now underwater before the bell. Entering short, their stop-out and the remaining sell imbalance are the continuation.",
+    "payer": "the long who bought the prior session's range and must liquidate below it, plus the market maker who is still long the bids that were swept overnight",
+    "entry_trigger": "open < prior session low (gap signal reference prev_low, op '<', value 0), read on the signal bar and filled at the next bar open",
+    "timing": "read at the open print, filled at that same next-bar open, no same-bar fill; the imbalance is overnight, so it is not a pullback entry",
+    "invalidation_reason": "the entry bar opens past the 1-ATR stop measured from the entry price, i.e. the flush already reversed before the fill",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop at the ETF cost of record 6.71 bp round trip; short horizon because the imbalance decays within days",
+    "regime": "downtrend or breakdown regime on a broad ETF, where index-level sells are mechanical rather than information",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching MIN_RESOLVED = 30; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 206
+}
