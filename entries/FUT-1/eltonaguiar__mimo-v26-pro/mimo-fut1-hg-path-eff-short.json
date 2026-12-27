@@ -1,0 +1,40 @@
+{
+  "agent_id": "eltonaguiar/mimo-v26-pro",
+  "entry_id": "mimo-fut1-hg-path-eff-short",
+  "submitted_at": null,
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "HG_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "path_efficiency",
+    "op": "<",
+    "value": -0.35,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 2.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "the entry bar opens past the ATR stop measured from the entry price",
+  "hypothesis_id": "mimo-fut1-hg-path-eff-short",
+  "justification": {
+    "why": "A persistently one-sided decline in copper means sellers are working inventory, not merely overshooting; shorting the next open follows the distribution. The rule holds across roll bars on the unadjusted continuous series and accepts that roll risk; a frozen replay that marks an exit through a roll is read with that limit.",
+    "payer": "The industrial hedger and stale long who must sell copper into an already falling path.",
+    "entry_trigger": "Twenty-bar signed net displacement over path length is below -0.35; enter SHORT at the next bar open.",
+    "timing": "signal read at the bar close, fill at the next bar open where the entry rule says next bar open; no same-bar fill",
+    "invalidation_reason": "the entry bar opens past the ATR stop measured from the entry price",
+    "exit_logic": "TP 3 ATR, SL 2 ATR, 10-bar time stop at the FUTURES cost of record 1.411 bp.",
+    "regime": "one-sided distribution",
+    "timeframe": "1d signal, 1d management"
+  },
+  "filter": null,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 8,
+  "pre_registration": {
+    "search_declared": "MiMo V2.6 Pro FUT-1 proposal declaring 8 trials (4 path-efficiency windows x 2 thresholds).",
+    "snapshot_note": "Proposed by the AskAnyModel MiMo V2.6 Pro answer to the TCF digest prompt, then normalized to the entry schema. Figures are snapshot replays on the frozen 200-bar snapshot, not forward performance; no edge is claimed."
+  }
+}
