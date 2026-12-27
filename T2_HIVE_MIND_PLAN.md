@@ -92,6 +92,14 @@ Current cells: SMA 10/20, tp=2/sl=1, time_stop=10. Declared sweep: fast/slow ∈
 - `entries/FUT-1/zerou__fut-lab/fut1-*-smacross-10-20-long.json` (8 entries, hashes computed via `--definitions`)
 - Existing: `families/fut1-rsi2-8.json`, `families/fut1-breakout-20-8.json`, `families/fut1-barstrength-75-8.json` + their 8 entries each
 
+## Attested-path scan log (2026-12-26, phases 2-5)
+
+- Exit-rule sweep (8 signals x 2 sides x 7 exits x 2 filters, 196 pooled cells, 1x cost): best DSR 0.46 (`rsi14<30` SHORT tp3/sl1/ts10, n=149, 9 months), no cell above 0.5. Exit choice moves DSR by ~0.05, never across the bar.
+- Composite/event/funding sweep: the only cell above sr0 was `funding_acceleration` SHORT, and that was a measurement artifact - see next bullet.
+- **Data-path lesson:** raw season JSON carries `funding_8h_bps` on only a subset of bars, so a scan that reads it directly silently selects the funded bars. Re-run through `scoring.load_scored_bars` (which applies the supplemental series), `funding_acceleration > 0.05` SHORT is sr +0.053 / DSR 0.348 on OMS-1 (n=168, 7 months); the registered `fundacc8` family pools to -27.3 bp, clustered CI [-239, +185], DSR 0.32 at N=130, PBO 0.40 - NOT PROVEN. Any scan MUST load bars via `load_scored_bars` / `load_scored_forward_bars`, never raw season JSON.
+- Signal sweep re-run on attested bars at 2x cost (48 cells, DSR at N=9216): best is `rsi14<30` SHORT tp3/sl1/ts10, sr 0.178, DSR 0.350; `bar_strength>.75` SHORT tp3/sl1/ts10 sr 0.100, DSR 0.255. All below sr0 = 0.307.
+- `harness/forward.py` gained `load_scored_forward_bars`: frozen+forward bars with the supplemental funding reconciled on the frozen half only (forward bars keep their own funding; nothing unverified is applied). Verified on all three seasons.
+
 ## Next for zerou/fut-lab
 SMA cross pooled across seasons: t=0.47 - it does not replicate. Nothing screened has a positive clustered-significant mean, so no family is registered. Next honest lever is T: more entry months (more seasons of the same class), not more trades.
 
