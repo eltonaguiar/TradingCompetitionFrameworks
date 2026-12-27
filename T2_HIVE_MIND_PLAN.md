@@ -216,3 +216,20 @@ This strengthens the round-4 conclusion and removes the one path that was believ
 Cumulative declared trials: 28308. Ledger untouched. No family registered.
 
 Paper only. No edge claimed.
+
+## Seventh deep dive (2026-12-26, round 7)
+
+Selection-aware falsification of the four best round-5 cells. Unlike the round-4 placebo (random entry bars, which discards the signal's own clustering), this shifts each symbol's fired bars by a random circular offset: the symbol mix, the number of fires per symbol and the intra-symbol clustering are all preserved, so the null tests whether the timing carries information rather than whether trades exist. 200 draws, seed 7, plus a leave-one-symbol-out jackknife.
+
+| cell | n | sr | placebo mean | p95 | max | pct | jk min (symbol) | sign flip |
+|---|---|---|---|---|---|---|---|---|
+| sma5_20 LONG 3/2/10 low-ATR | 28 | 0.935 | -0.192 | 0.265 | 0.529 | 1.000 | 0.780 (SOLUSDT) | no |
+| sma20_100 SHORT 1/2/10 | 29 | 1.047 | -0.010 | 0.333 | 0.919 | 1.000 | 0.978 (SOLUSDT) | no |
+| gap_lt-0.02 SHORT 3/2/10 high-ATR | 35 | 0.613 | 0.001 | 0.277 | 0.512 | 1.000 | 0.238 (NVDA) | no |
+| ema20_100 SHORT 3/2/10 | 33 | 0.706 | -0.032 | 0.285 | 0.445 | 1.000 | 0.641 (BTCUSDT) | no |
+
+All four are at the 100th percentile and none flips sign under the jackknife. For `gap_lt-0.02` the minimum is at NVDA (0.238, down from 0.613), confirming the round-3 concentration finding; the others are stable across symbols. This makes timing information credible but does not change the cluster count: G is 8, 3, 9, 4 respectively, all below `MIN_CLUSTERS = 30`, so no cell is gateable and the DSR of 0.925 (best) still fails the 0.95 bar. With 22656-base + 5652 round-5 trials, a 100th-percentile placebo is expected for the best of 4266 rows under the null; it is not independent evidence.
+
+Cumulative declared trials: 28308. Ledger untouched. No family registered.
+
+Paper only. No edge claimed.
