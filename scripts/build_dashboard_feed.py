@@ -305,11 +305,13 @@ def build_forward_book(comp, args, snapshot_bars, items):
         return block
 
     try:
-        combined, offsets = forward.concat_forward(snapshot_bars, fwd)
+        funding_doc = forward.load_funding_supplement(args.data_root, season)
+        combined, offsets = forward.concat_forward(snapshot_bars, fwd,
+                                                   funding_doc=funding_doc)
     except forward.ForwardDataError as exc:
         block["errors"].append(str(exc))
-        block["note"] = ("The appended bars do not continue the frozen series, so no "
-                         "forward number is published.")
+        block["note"] = ("The appended bars do not continue the frozen series or their "
+                         "funding is unreconciled, so no forward number is published.")
         return block
 
     appends = doc.get("appends") or []

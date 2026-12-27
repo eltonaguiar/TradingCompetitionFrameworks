@@ -32,6 +32,8 @@ FORWARD_SUFFIX = "-forward"
 MANIFEST_NAME = "FORWARD_MANIFEST.json"
 APPENDS_DIR = "appends"
 SNAPSHOT_MANIFEST = "SNAPSHOT_MANIFEST.json"
+FUNDING_FIELD = "funding_8h_bps"
+FORWARD_SUPPLEMENTAL_NAME = "funding_8h_bps.json"
 
 
 class ForwardDataError(ValueError):
@@ -168,15 +170,109 @@ def load_forward_bars(data_root, season):
     return out, doc
 
 
-def concat_forward(frozen, forward):
+def funding_supplement_path(data_root, season):
+    return os.path.join(data_root, "season-%s-forward-supplemental" % season,
+                        FORWARD_SUPPLEMENTAL_NAME)
+
+
+def load_funding_supplement(data_root, season):
+    """The forward funding supplemental document, or None when absent."""
+    path = funding_supplement_path(data_root, season)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise ForwardDataError("cannot read forward funding supplement: %s" % exc) from None
+    if not isinstance(doc, dict) or doc.get("season") != season:
+        raise ForwardDataError("forward funding supplement does not name season %r" % season)
+    if not isinstance(doc.get("bars") or {}, dict):
+        raise ForwardDataError("forward funding supplement bars must be a mapping")
+    return doc
+
+
+def apply_funding_supplement(forward, doc, field=FUNDING_FIELD):
+    """Fill missing forward funding from a validated supplement; never mutate input.
+
+    A stored forward value wins and must agree with the supplement. At least one
+    stored forward print must reconcile when the supplement supplies values, so a
+    document that agrees with nothing cannot silently fill the series.
+    """
+    if not doc:
+        return forward
+    bars_doc = doc.get("bars") or {}
+    out = {}
+    checked = supplied = 0
+    mismatches = []
+    for symbol, bars in forward.items():
+        series = bars_doc.get(symbol)
+        if series is None:
+            series = {}
+        if not isinstance(series, dict):
+            raise ForwardDataError("forward funding supplement for %s must be a mapping" % symbol)
+        new_bars = []
+        for bar in bars:
+            bar = dict(bar)
+            value = series.get(bar.get("ts"))
+            if value is not None:
+                try:
+                    value = float(value)
+                except (TypeError, ValueError):
+                    raise ForwardDataError("forward funding supplement for %s/%s is not numeric"
+                                           % (symbol, bar.get("ts"))) from None
+                if bar.get(field) is not None:
+                    checked += 1
+                    if abs(float(bar[field]) - value) > 1e-6:
+                        mismatches.append("%s/%s stored %s != supplement %s"
+                                          % (symbol, bar.get("ts"), bar[field], value))
+                elif not bar.get("padded"):
+                    bar[field] = value
+                    supplied += 1
+            new_bars.append(bar)
+        out[symbol] = new_bars
+    if mismatches:
+        raise ForwardDataError("forward funding supplement disagrees with stored bars: %s"
+                               % "; ".join(mismatches[:5]))
+    if supplied and checked == 0:
+        raise ForwardDataError("forward funding supplement has no stored forward print to reconcile against")
+    return out
+
+
+def funding_gaps(frozen, forward, field=FUNDING_FIELD):
+    """Real appended bars missing funding that the frozen series carries.
+
+    Padded bars are exempt: they carry no session and never fill. A symbol whose
+    frozen bars have no funding is not required to carry any forward.
+    """
+    gaps = []
+    for symbol in sorted(set(frozen) & set(forward)):
+        frozen_has = any(b.get(field) is not None for b in frozen.get(symbol) or [])
+        if not frozen_has:
+            continue
+        missing = [b.get("ts") for b in forward[symbol]
+                   if not b.get("padded") and b.get(field) is None]
+        if missing:
+            gaps.append("%s: %d appended real bar(s) lack %s (%s%s)" % (
+                symbol, len(missing), field, ", ".join(missing[:3]),
+                ", ..." if len(missing) > 3 else ""))
+    return gaps
+
+
+def concat_forward(frozen, forward, funding_doc=None):
     """(combined bars per symbol, offsets) - frozen first, appends after.
 
     ``offsets[symbol]`` is the index of the first appended bar in the combined
     series: the place a rule may start reading without touching snapshot bars.
     A symbol with forward bars but no frozen bars is an error (an append is a
     continuation, never a new series), and so is an append that does not start
-    strictly after the frozen tail.
+    strictly after the frozen tail. Forward funding is reconciled before the
+    join: a symbol whose frozen series carries funding must carry it on every
+    real appended bar, or carry rules would read a different input series on the
+    two halves of the replay.
     """
+    if funding_doc is not None:
+        forward = apply_funding_supplement(forward, funding_doc)
     combined, offsets = {}, {}
     for symbol, bars in frozen.items():
         extra = forward.get(symbol) or []
@@ -193,6 +289,9 @@ def concat_forward(frozen, forward):
         if last_frozen is not None and not extra[0]["ts"] > last_frozen:
             raise ForwardDataError("%s: first appended bar %s does not follow the frozen tail %s"
                                    % (symbol, extra[0]["ts"], last_frozen))
+    gaps = funding_gaps(frozen, forward)
+    if gaps:
+        raise ForwardDataError("forward funding is unreconciled: %s" % "; ".join(gaps))
     return combined, offsets
 
 
