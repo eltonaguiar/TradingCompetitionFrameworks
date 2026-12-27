@@ -233,3 +233,30 @@ All four are at the 100th percentile and none flips sign under the jackknife. Fo
 Cumulative declared trials: 28308. Ledger untouched. No family registered.
 
 Paper only. No edge claimed.
+
+## Eighth deep dive (2026-12-26, round 8)
+
+Selection-level tests that rounds 4-7 could not do, since they all ranked on the full sample.
+
+A. **Walk-forward selection.** Split each symbol's bars in half by index (exits may not cross the split). Rank a 144-config pool (12 signals x 2 sides x 3 exits x 2 regimes) on the in-sample half, then score the winner out of sample. The best in-sample config (failed_breakout LONG 2/2/10 high-ATR, is-sr 0.42, n=45) scores **oos-sr -0.45**, ranking **117 of 141** out of sample (17th percentile). The in-sample vs out-of-sample Sharpe correlation across the pool is **-0.049**. Selection does not transfer.
+
+B. **PBO (CSCV).** Month-return matrix of the gap family (12 variants x 10 months, S=8): **PBO = 0.53**. A coin flip: the in-sample winner is about as likely to underperform out of sample as to beat it.
+
+C/D. **Month jackknife, month-block bootstrap, DSR sensitivity to sr_pool_std** for the four top cells:
+
+| cell | n | months | sr | jk min month | boot 95% CI | share boots > 0 | DSR @ .05 / .08 / .10 / .12 / .15 |
+|---|---|---|---|---|---|---|---|
+| sma5_20 LONG 3/2/10 low-ATR | 28 | 8 | 0.935 | 0.856 (2026-07) | 0.634 .. 1.218 | 1.000 | 0.958 / 0.924 / 0.893 / 0.852 / 0.775 |
+| sma20_100 SHORT 1/2/10 | 29 | 3 | 1.047 | 0.890 (2026-11) | 0.100 .. 1.295 | 1.000 | 0.904 / 0.867 / 0.838 / 0.805 / 0.748 |
+| gap<-.02 SHORT 3/2/10 high-ATR | 35 | 9 | 0.613 | 0.212 (2026-11) | -0.109 .. 0.900 | 0.943 | 0.893 / 0.807 / 0.731 / 0.643 / 0.497 |
+| ema20_100 SHORT 3/2/10 | 33 | 4 | 0.706 | 0.337 (2026-11) | 0.135 .. 1.131 | 0.996 | 0.863 / 0.795 / 0.741 / 0.679 / 0.578 |
+
+Only `sma5_20` reaches DSR 0.95, and only if the assumed cross-sectional Sharpe std is 0.05 instead of the framework's 0.08. The gap cell's bootstrap CI includes zero. 2026-11 is the weakest month for three of the four.
+
+E. **Are the top cells one factor?** Month-return correlation: gap<-.02 ~ ema20_100 = **0.98**, sma5_20 ~ gap = 0.43. Two of the four "independent" candidates are the same bet, so the effective number of distinct top cells is 3, not 4.
+
+F. **Luck ceiling.** 95th percentile of the best DSR among 4266 zero-skill agents (one-bar random-side picks, 35 entries each, equal-weight market return): **0.99999**. The best observed DSR (0.925) is far below what pure luck produces when 4266 agents are tried. This is the strongest statement of the round: at this trial count a DSR near 0.93 is unremarkable.
+
+Cumulative declared trials: 28308. Ledger untouched. No family registered.
+
+Paper only. No edge claimed.
