@@ -770,5 +770,44 @@ class ForwardScoringTests(unittest.TestCase):
         self.assertTrue(trades)
 
 
+class RealForwardFundingTests(unittest.TestCase):
+    """The committed forward appends must reconcile with the frozen snapshots.
+
+    The 2026-12-26 append (cef60ac) wrote BONK/PEPE/SHIB bars without the 00:00
+    UTC funding print, so concat_forward refused the whole OMS-1 forward series
+    and the feed's forward_leaderboard lost every OMS-1 row. The supplement now
+    covers 2026-12-26; this test fails if a future append breaks the join again.
+    """
+
+    def test_every_season_forward_series_joins_the_frozen_snapshot(self):
+        from harness import scoring
+        for season in ("OMS-1", "XM-1", "FUT-1"):
+            bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), season)
+            try:
+                fwd, doc = forward.load_forward_bars(os.path.join(ROOT, "data"), season)
+            except forward.ForwardDataError as exc:
+                self.fail("%s: %s" % (season, exc))
+            if doc is None:
+                continue
+            supp = forward.load_funding_supplement(os.path.join(ROOT, "data"), season)
+            combined, offsets = forward.concat_forward(bars, fwd, funding_doc=supp)
+            for symbol, extra in fwd.items():
+                self.assertEqual(offsets[symbol], len(bars[symbol]))
+                self.assertEqual(len(combined[symbol]), len(bars[symbol]) + len(extra))
+
+    def test_oms1_appended_crypto_bars_carry_funding(self):
+        from harness import scoring
+        bars = scoring.load_scored_bars(os.path.join(ROOT, "data"), "OMS-1")
+        fwd, doc = forward.load_forward_bars(os.path.join(ROOT, "data"), "OMS-1")
+        supp = forward.load_funding_supplement(os.path.join(ROOT, "data"), "OMS-1")
+        combined, offsets = forward.concat_forward(bars, fwd, funding_doc=supp)
+        for symbol in ("BONKUSDT", "PEPEUSDT", "SHIBUSDT", "BTCUSDT", "WIFUSDT"):
+            got = combined[symbol][offsets[symbol]:]
+            self.assertTrue(got, symbol)
+            for bar in got:
+                if not bar.get("padded"):
+                    self.assertIsNotNone(bar.get("funding_8h_bps"), (symbol, bar["ts"]))
+
+
 if __name__ == "__main__":
     unittest.main()
