@@ -1,0 +1,195 @@
+{
+  "family_id": "fut1-barstrength-75-short-ts20-8",
+  "season": "FUT-1",
+  "hypothesis_id": "bar-strength-75-short-ts20",
+  "pre_registered_at": "2026-12-27T22:00:00Z",
+  "mechanism": "A daily close in the top quartile of the bar's range (bar_strength > 0.75) signals strong buyer conviction; selling at the next session open fades the momentum on the assumption a strong close exhausts itself and reverses as climax buyers are trapped and profit-taking hits.",
+  "payer": "climax buyers chasing a strong close, and breakout traders trapped long who must sell out as the trend stalls and reverses.",
+  "mde_target_bps": 70,
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "fut1-es-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-cl-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-gc-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-hg-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-zw-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-zb-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-eurusd-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    },
+    {
+      "entry_id": "fut1-jpyusd-barstrength-75-short-ts20",
+      "owner": "zerou/fut-lab",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "SHORT",
+      "signal": {
+        "type": "bar_strength",
+        "op": ">",
+        "value": 0.75
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 20
+      },
+      "rule_hash": "",
+      "entry_hash": "",
+      "status": "claimed"
+    }
+  ],
+  "power": {
+    "mde_bps": 70.0,
+    "power": 0.8,
+    "alpha": 0.05,
+    "expected_effective_n": 16,
+    "expected_ci95_bps": 49.0,
+    "expected_cost_bps_1x": 1.411,
+    "expected_cost_bps_2x": 2.823,
+    "symbols": [
+      "ES_FUT",
+      "CL_FUT",
+      "GC_FUT",
+      "HG_FUT",
+      "ZW_FUT",
+      "ZB_FUT",
+      "EURUSD_FUT",
+      "JPYUSD_FUT"
+    ],
+    "regimes": [
+      "trending",
+      "range-bound"
+    ]
+  }
+}

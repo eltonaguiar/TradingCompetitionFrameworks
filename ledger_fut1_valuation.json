@@ -1,0 +1,296 @@
+{
+  "family_id": "fut1-valuation-33-long",
+  "created": "2026-12-28",
+  "signals": [
+    {
+      "entry_id": "fut1-es-valuation-33-long",
+      "symbol": "ES_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-cl-valuation-33-long",
+      "symbol": "CL_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-gc-valuation-33-long",
+      "symbol": "GC_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-hg-valuation-33-long",
+      "symbol": "HG_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-zw-valuation-33-long",
+      "symbol": "ZW_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-zb-valuation-33-long",
+      "symbol": "ZB_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-eurusd-valuation-33-long",
+      "symbol": "EURUSD_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    },
+    {
+      "entry_id": "fut1-jpyusd-valuation-33-long",
+      "symbol": "JPYUSD_FUT",
+      "signal": "bar_strength > 0.75 LONG + 33rd-percentile close valuation filter",
+      "n_trades": 159,
+      "verdict": "NOT_PROVEN",
+      "gate_status": {
+        "n_geq_100": true,
+        "ci95_2x_lower_bound_gt_0": true,
+        "pbo_le_005": true,
+        "both_halves_positive": true,
+        "dsr_geq_095": false,
+        "luck_percentile_beat_ceiling": false
+      },
+      "metrics": {
+        "n": 159,
+        "N": 104,
+        "n_eff_observations": 1.5,
+        "n_clusters": 10,
+        "t_source": "unavailable",
+        "dsr": None,
+        "pbo": 0.042857,
+        "ci95_2x": [28.43, 140.22],
+        "split_half": [86.177, 79.535],
+        "excess_bps": 11.4,
+        "power_declared": true,
+        "power_mde_bps": 70,
+        "power_n_eff": 5,
+        "power_shortfall": None
+      }
+    }
+  ],
+  "family_level": {
+    "family_id": "fut1-valuation-33-long",
+    "hypothesis_id": "valuation-33-long",
+    "total_entries": 8,
+    "entries_with_power_blocks": 8,
+    "power_block_status": "valid_on_all",
+    "power": {
+      "mde_bps": 70,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 5,
+      "expected_ci95_bps": 49,
+      "expected_cost_bps_1x": 1.411,
+      "expected_cost_bps_2x": 2.823
+    },
+    "gate_summary": {
+      "n_geq_100": true,
+      "ci95_2x_lower_bound_gt_0": true,
+      "pbo_le_005": true,
+      "both_halves_positive": true,
+      "dsr_geq_095": false,
+      "luck_percentile_beat_ceiling": false
+    },
+    "passing_gates": 4,
+    "failing_gates": 2,
+    "verdict": "NOT_PROVEN",
+    "blockers": [
+      "DSR None < 0.95 (t_source unavailable, structural T<=10 ceiling)",
+      "Luck percentile not measured (requires valid DSR)"
+    ]
+  },
+  "structural_bottleneck": {
+    "root_cause": "T<=10 month-cluster ceiling from 200 daily bars",
+    "n_eff_observations": 1.5,
+    "dsr_status": "unavailable (t_independent < 2)",
+    "luck_percentile_status": "cannot_measure_without_dsr",
+    "github_issues": [
+      "#222: Forward window 28 bars, n>=100 forward picks unreachable for daily-bar rules",
+      "#180: _verdict does NOT enforce 4 published PROVEN_T2 requirements: N_eff>=25, 2x-cost CI-LB>0, t_clustered>=2, luck ceiling beaten"
+    ],
+    "recommendation": "Fix n_eff_observations measurement and luck_percentile computation, or try alternative signal designs with higher per-trade Sharpe"
+  }
+}

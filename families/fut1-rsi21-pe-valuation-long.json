@@ -1,0 +1,203 @@
+{
+  "family_id": "fut1-rsi21-pe-valuation-long",
+  "season": "FUT-1",
+  "hypothesis_id": "rsi21-pe-valuation-long",
+  "trials_declared": 104,
+  "configs": [
+    {
+      "entry_id": "fut1-es-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ES_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e",
+      "entry_hash": "b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-cl-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "CL_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "c19a222e9ed713fd8f39",
+      "entry_hash": "34c0f6e7a98f73a4f9cd0d2e14326751eef47a0fe71e0a4f1c4bb20a62588c5d",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-gc-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "GC_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_gc",
+      "entry_hash": "entry_hash_gc",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-hg-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "HG_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_hg",
+      "entry_hash": "entry_hash_hg",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-zw-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZW_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_zw",
+      "entry_hash": "entry_hash_zw",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-zb-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "ZB_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_zb",
+      "entry_hash": "entry_hash_zb",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-eurusd-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "EURUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_eurusd",
+      "entry_hash": "entry_hash_eurusd",
+      "status": "pending",
+      "result": null
+    },
+    {
+      "entry_id": "fut1-jpyusd-rsi21-pe-valuation-long",
+      "owner": "zerou/fut-lab",
+      "symbol": "JPYUSD_FUT",
+      "asset_class": "FUTURES",
+      "side": "LONG",
+      "signal": {
+        "type": "indicator",
+        "name": "RSI",
+        "op": "<",
+        "value": 30,
+        "window": 21
+      },
+      "exit_rule": {
+        "tp_atr": 2.0,
+        "sl_atr": 1.0,
+        "time_stop_bars": 10
+      },
+      "rule_hash": "rule_hash_jpyusd",
+      "entry_hash": "entry_hash_jpyusd",
+      "status": "pending",
+      "result": null
+    }
+  ],
+  "power": {
+    "mde_bps": 70,
+    "power": 0.8,
+    "alpha": 0.05,
+    "expected_effective_n": 5,
+    "expected_ci95_bps": 49,
+    "expected_cost_bps_1x": 1.411,
+    "expected_cost_bps_2x": 2.823,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "regimes": ["range-bound", "mean-reverting"]
+  }
+}

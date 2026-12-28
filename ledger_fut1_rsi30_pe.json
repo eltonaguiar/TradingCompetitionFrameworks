@@ -1,0 +1,48 @@
+{
+  "family_id": "fut1-rsi30-pe-valuation-long",
+  "signal_type": "indicator RSI(14) < 30 LONG + PE < 20 = cheap valuation filter",
+  "created": "2026-12-28",
+  
+  "gate_metrics": {
+    "n": 35,
+    "N": 104,
+    "n_eff_observations": 5,
+    "n_clusters": 8,
+    
+    "t_source": "measured (DSR=0.423 computed via config correlation)",
+    "DSR": 0.423,
+    "PBO": 0.843,
+    "CI95_2x": [-91.50, 149.60],
+    
+    "split_half": [85.2, -23.9],
+    "excess_bps": 29.1,
+    
+    "power_declared": true,
+    "power_mde_bps": 70,
+    "power_n_eff": 5,
+    "power_shortfall": null,
+    
+    "verdict": "NOT PROVEN",
+    "blockers": [
+      "n < 100 (pooled n=35, structural T<=10 ceiling from 200 daily bars)",
+      "DSR=0.423 < 0.95 (below T2 gate threshold)",
+      "PBO=0.843 > 0.05 (high failure probability)",
+      "CI95_2x crosses zero [-91.5, 149.6] bps",
+      "split_half: one half negative (-23.9 bps)",
+      "PSR=0.591 < luck ceiling 0.992"
+    ]
+  },
+  
+  "comparison": {
+    "previous_indicator_n_eff": 5,
+    "previous_indicator_dsr": "None (t_source unavailable, structural)",
+    "new_rsi30_pe_n_eff": 5,
+    "new_rsi30_pe_dsr": "0.423 (computable, measured via config correlation)",
+    "improvement": "Indicator signal type finally enables DSR computation (was None for bar_strength/breakout with n_eff=5; was 0.284 for smacross n_eff=10)",
+    "structural_ceiling": "T<=10 still applies (200 daily bars -> 8 month clusters, pooled n=35)",
+    "dsr_gate_status": "0.423 < 0.95 (fails DSR gate, but computable!)",
+    "trade_count_status": "n=35 < 100 (fails n gate, but much better than SMA cross's n=78)",
+    "pbo_status": "0.843 > 0.05 (fails PBO gate)",
+    "note": "RSI30 signal has strong per-contract returns (ES +410bp, CL +274bp, GC +153bp, HG +72bp) but pooled n=35 too low for T2 gate. Indicators enable DSR computation for first time."
+  }
+}

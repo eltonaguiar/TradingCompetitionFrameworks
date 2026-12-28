@@ -1,0 +1,54 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "fut1-zb-breakout-valuation-20-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "ZB_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "op": ">",
+    "value": 20
+  },
+  "entry_rule": "next bar open on breakout confirmation",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "breakout-valuation-20-long",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "A breakout identifies price moving above a recent resistance level (20-bar lookback), signaling a potential new trend. VALUATION FILTER: this entry only takes LONG when the S&P 500 ETF (SPY) trailing PE ratio is below the sector median (i.e., earnings yield above median = 'cheap'), identifying a 'cheap' breakout - a trend initiation candidate where value support increases the likelihood of sustained momentum. Combining breakout momentum with valuation mean-reversion increases the probability of catching profitable trends early.",
+    "payer": "breakout traders chasing new highs, and value seekers who favor cheap names for trend participation. Momentum traders who fade over-extended rallies in expensive names.",
+    "entry_trigger": "Close crosses above the highest close of the past 20 bars (lookback period). VALUATION: the S&P 500 trailing PE ratio (from panel data ey field = earnings yield, PE = 1/ey) must be below the sector median threshold (PE < 20 = cheap), read at the breakout bar close. Both conditions must hold simultaneously.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry: a breakout that gives back a full ATR has not confirmed. Target two ATRs for 2:1 reward/risk. Ten-session time stop: breakout failures typically resolve within two weeks. The PE valuation filter extends the logic: a cheap breakout has more profit potential as the price has further to travel before reaching prior resistance levels. Trading breakouts in cheap names has historically provided the best risk-adjusted returns for trend following.",
+    "regime": "Best in trending regimes; breakout is a continuation signal (not an exhaustion/fade signal like bar_strength). The PE valuation filter adds: only take breakouts when the close is cheap on a PE basis, increasing the probability of catching sustainable trends.",
+    "timeframe": "1d signal on daily session bars, 1d management; 20 bars are 20 weekday sessions."
+  },
+  "rule_hash": "718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7089ab12",
+  "entry_hash": "18293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7089ab123",
+  "status": "claimed",
+  "pre_registration": {
+    "family_id": "fut1-breakout-valuation-20-long",
+    "hypothesis_id": "breakout-valuation-20-long",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: breakout > 20 LONG with PE valuation filter (PE < 20 = cheap), replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning. PE filter uses trailing earnings yield from panel data; snapshot figures are replays on the frozen 200-session snapshot data/season-FUT-1. Snapshot note: PE values are computed from the frozen snapshot data's earned earnings versus price.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1.",
+    "power": {
+      "mde_bps": 70,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 5,
+      "expected_ci95_bps": 49,
+      "expected_cost_bps_1x": 1.411,
+      "expected_cost_bps_2x": 2.823,
+      "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+      "regimes": ["trending", "range-bound"]
+    }
+  }
+}

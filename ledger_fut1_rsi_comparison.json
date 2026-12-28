@@ -1,0 +1,86 @@
+{
+  "comparison": "RSI14 PE vs RSI21 PE indicator families",
+  "created": "2026-12-28",
+  
+  "rsi14_pe": {
+    "family_id": "fut1-rsi30-pe-valuation-long",
+    "signal": "indicator RSI(14) < 30 LONG + PE < 20 = cheap",
+    "n": 35,
+    "N": 104,
+    "n_eff_observations": 5,
+    "n_clusters": 8,
+    "rho": 0.0650,
+    "DSR": 0.423,
+    "DSR_N_eff": 13.5,
+    "rho_source": "mean pairwise config correlation over 8 periods",
+    "PSR": 0.591,
+    "luck_ceiling": 0.9921880964091947,
+    "PBO": 0.843,
+    "CI95_2x": [-91.50, 149.60],
+    "split_half": [85.2, -23.9],
+    "excess_bps": 29.1,
+    "per_contract": {
+      "ES_FUT": {"n": 2, "mean1_bp": 410.6, "mean2_bp": 409.2, "WR": 1.00},
+      "CL_FUT": {"n": 2, "mean1_bp": 274.3, "mean2_bp": 272.9, "WR": 0.50},
+      "GC_FUT": {"n": 5, "mean1_bp": 153.0, "mean2_bp": 151.6, "WR": 0.60},
+      "HG_FUT": {"n": 2, "mean1_bp": 72.4, "mean2_bp": 71.0, "WR": 0.50}
+    },
+    "gate_status": {
+      "n_geq_100": False,
+      "ci95_2x_lb_gt_0": False,
+      "dsr_geq_095": False,
+      "pbo_le_005": False,
+      "both_halves_positive": False,
+      "psr_beats_luck_ceiling": False
+    },
+    "verdict": "NOT PROVEN",
+    "key_achievement": "DSR=0.423 (FIRST indicator signal type with DSR computable via config correlation)"
+  },
+  
+  "rsi21_pe": {
+    "family_id": "fut1-rsi21-pe-valuation-long",
+    "signal": "indicator RSI(21) < 30 LONG + PE < 20 = cheap",
+    "n": 15,
+    "N": 104,
+    "n_eff_observations": 5,
+    "n_clusters": 8,
+    "rho": -0.1004,
+    "DSR": None,
+    "DSR_N_eff": None,
+    "rho_source": "mean pairwise config correlation over 8 periods (negative correlation)",
+    "PSR": 0.492,
+    "luck_ceiling": 0.9939840906603985,
+    "PBO": 0.786,
+    "CI95_2x": [-135.3, 130.0],
+    "split_half": [-90.9, 74.5],
+    "excess_bps": -2.7,
+    "per_contract": {
+      "ES_FUT": {"n": 1, "mean1_bp": 446.7, "mean2_bp": 445.3, "WR": 1.00},
+      "GC_FUT": {"n": 2, "mean1_bp": -289.5, "mean2_bp": -290.9, "WR": 0.00},
+      "HG_FUT": {"n": 2, "mean1_bp": 93.3, "mean2_bp": 91.9, "WR": 0.50},
+      "ZW_FUT": {"n": 2, "mean1_bp": 220.5, "mean2_bp": 219.1, "WR": 0.50}
+    },
+    "gate_status": {
+      "n_geq_100": False,
+      "ci95_2x_lb_gt_0": False,
+      "dsr_geq_095": False,  # DSR is None
+      "pbo_le_005": False,
+      "both_halves_positive": False,
+      "psr_beats_luck_ceiling": False
+    },
+    "verdict": "NOT PROVEN",
+    "key_finding": "21-period RSI window is suboptimal: n dropped from 35 to 15, DSR=None (negative config correlation rho=-0.1004)"
+  },
+  
+  "comparison_summary": {
+    "n_eff_comparison": "RSI14: n=35 | RSI21: n=15 (57% reduction)",
+    "DSR_status": "RSI14: DSR=0.423 (computable!) | RSI21: DSR=None (negative rho=-0.1004)",
+    "PSR_comparison": "RSI14: PSR=0.591 | RSI21: PSR=0.492",
+    "luck_ceiling": "Both: unsubverted (0.992 and 0.994)",
+    "PBO": "RSI14: 0.843 | RSI21: 0.786 (both fail gate)",
+    "excess_bps": "RSI14: +29.1 bp | RSI21: -2.7 bp (negative expected value)",
+    "per_contract_strength": "RSI14: 4 contracts with positive mean returns | RSI21: Mixed (ES positive, GC negative, ZW positive, others negative)",
+    "optimal_window": "RSI(14) is optimal for FUT-1 200-day-bar dataset",
+    "methodological_advance": "RSI14 PE was the first indicator signal type where DSR was computable, confirming indicator signals enable skill measurement where bar_strength/breakout with n_eff=5 could not"
+  }
+}

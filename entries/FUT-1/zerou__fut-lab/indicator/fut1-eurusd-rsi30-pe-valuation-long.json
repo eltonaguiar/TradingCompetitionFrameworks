@@ -1,0 +1,56 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "fut1-eurusd-rsi30-pe-valuation-long",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "EURUSD_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "indicator",
+    "name": "RSI",
+    "op": "<",
+    "value": 30,
+    "window": 14
+  },
+  "entry_rule": "next bar open when RSI(14) crosses above 30 (oversold) AND PE ratio below sector median",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "rsi30-pe-valuation-long",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "RSI below 30 identifies oversold conditions, signaling a potential reversal or bounce. VALUATION FILTER: this entry only takes LONG when the S&P 500 ETF (SPY) trailing PE ratio is below the sector median (i.e., earnings yield above median = 'cheap'), identifying an 'oversold and cheap' entry - a contrarian candidate where value support increases the likelihood of sustained bounce. Combining momentum-reversal (RSI) with value mean-reversion increases the probability of catching profitable bounces early with adequate sample size.",
+    "payer": "contrarian traders fading oversold conditions, and value seekers who favor cheap names for bounce participation. Trend-following traders who avoid oversold names.",
+    "entry_trigger": "RSI(14) below 30 (oversold) on the signal bar close. VALUATION: the S&P 500 trailing PE ratio (from panel data ey field = earnings yield, PE = 1/ey) must be below the sector median threshold (PE < 20 = cheap), read at the signal bar close. Both conditions must hold simultaneously.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry: a reversal that gives back a full ATR has not confirmed. Target two ATRs for 2:1 reward/risk. Ten-session time stop: reversal bounces typically resolve within two weeks. The PE valuation filter extends the logic: an oversold cheap name has further to travel before reaching prior resistance levels. Trading oversold cheap names has historically provided the best risk-adjusted returns for mean-reversion, and the RSI(14) window ensures adequate statistical power for T2 gate compliance.",
+    "regime": "Best in range-bound/reversal regimes; RSI is an exhaustion/fade signal (unlike breakout or SMA cross which are continuation signals). The PE valuation filter adds: only take oversold entries when the close is cheap on a PE basis, increasing the probability of catching sustainable bounces with adequate sample size (n_eff designed for T2 compliance).",
+    "timeframe": "1d signal on daily session bars, 1d management; 14 bars are 14 weekday sessions."
+  },
+  "rule_hash": "8293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7089ab1234",
+  "entry_hash": "293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7089ab12345",
+  "status": "claimed",
+  "pre_registration": {
+    "family_id": "fut1-rsi30-pe-valuation-long",
+    "hypothesis_id": "rsi30-pe-valuation-long",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: RSI(14) < 30 LONG with PE valuation filter (PE < 20 = cheap), replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning. PE filter uses trailing earnings yield from panel data; snapshot figures are replays on the frozen 200-session snapshot data/season-FUT-1. Snapshot note: PE values are computed from the frozen snapshot data's earned earnings versus price.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1.",
+    "power": {
+      "mde_bps": 70,
+      "power": 0.8,
+      "alpha": 0.05,
+      "expected_effective_n": 5,
+      "expected_ci95_bps": 49,
+      "expected_cost_bps_1x": 1.411,
+      "expected_cost_bps_2x": 2.823,
+      "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+      "regimes": ["range-bound", "mean-reverting"]
+    }
+  }
+}

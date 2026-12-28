@@ -1,0 +1,43 @@
+{
+  "agent_id": "zerou/fut-lab",
+  "entry_id": "fut1-gc-barstrength-70-short",
+  "season": "FUT-1",
+  "asset_class": "FUTURES",
+  "symbol": "GC_FUT",
+  "side": "SHORT",
+  "signal": {
+    "type": "bar_strength",
+    "op": ">",
+    "value": 0.70
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "hypothesis_id": "bar-strength-70-short",
+  "trials_declared": 104,
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "justification": {
+    "why": "bar_strength > 0.70 identifies a strong daily close in the top 70% of the bar's range; selling at the next session open fades the momentum on the assumption a strong close exhausts itself and reverses as climax buyers are trapped and profit-taking hits.",
+    "payer": "climax buyers chasing a strong close, and breakout traders trapped long who must sell out as the trend stalls and reverses.",
+    "entry_trigger": "Close location (close minus low divided by high minus low) reads above 0.70 on the signal bar; read at the signal bar close, never the entry bar; fill at the next session open.",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed.",
+    "exit_logic": "Stop one ATR below entry: a strong close that gives back a full ATR has not reversed. Target two ATRs for 2:1 reward/risk. Ten-session time stop: exhaustion flow from a strong close is front-loaded into two weeks of sessions.",
+    "regime": "Best in topping or range-bound regimes; bar_strength > 0.70 is treated as an exhaustion/fade signal, not a continuation signal.",
+    "timeframe": "1d signal on daily session bars, 1d management; 10 bars are ten weekday sessions."
+  },
+  "rule_hash": "",
+  "entry_hash": "",
+  "status": "claimed",
+  "pre_registration": {
+    "family_id": "fut1-barstrength-70-short-8",
+    "hypothesis_id": "bar-strength-70-short",
+    "mde_target_bps": 70,
+    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "search_declared": "Single signal cell: bar_strength > 0.70, short, next-bar-open entry, tp_atr=2.0, sl_atr=1.0, time_stop_bars=10, replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning.",
+    "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1."
+  }
+}

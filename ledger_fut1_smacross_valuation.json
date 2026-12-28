@@ -1,0 +1,40 @@
+{
+  "family_id": "fut1-smacross-valuation-5-10-long",
+  "signal_type": "SMA cross (fast=5, slow=10) LONG + PE < 20 valuation filter",
+  "created": "2026-12-28",
+  "gate_metrics": {
+    "n": 78,
+    "N": 104,
+    "n_eff_observations": 10,
+    "n_clusters": 10,
+    "t_source": "measured (n_eff=10 enables DSR computation)",
+    "DSR": 0.2837,
+    "PBO": 0.948,
+    "CI95_2x": [-113.39, 86.05],
+    "split_half": [7.95, -34.21],
+    "excess_bps": null,
+    "power_declared": true,
+    "power_mde_bps": 70,
+    "power_n_eff": 10,
+    "power_shortfall": null,
+    "verdict": "NOT PROVEN",
+    "blockers": [
+      "n < 100 (pooled n=78, structural T<=10 ceiling from 200 daily bars)",
+      "DSR=0.284 < 0.95 (below T2 gate threshold)",
+      "PBO=0.948 > 0.05 (high failure probability)",
+      "CI95_2x crosses zero [-113, 86] bps",
+      "split_half: one half negative (-34.21 bps)"
+    ]
+  },
+  "comparison": {
+    "previous_valuation_n_eff": 5,
+    "previous_valuation_dsr": "None (t_source unavailable)",
+    "new_smacross_valuation_n_eff": 10,
+    "new_smacross_valuation_dsr": "0.284 (computable, measured)",
+    "improvement": "2x effective observations enables DSR computation",
+    "structural_ceiling": "T<=10 still applies (200 daily bars -> 10 month clusters, pooled n=78)",
+    "dsr_gate_status": "0.284 < 0.95 (fails DSR gate)",
+    "trade_count_status": "n=78 < 100 (fails n gate)",
+    "pbo_status": "0.948 > 0.05 (fails PBO gate)"
+  }
+}

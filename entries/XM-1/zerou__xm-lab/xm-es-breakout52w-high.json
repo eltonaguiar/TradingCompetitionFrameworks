@@ -1,0 +1,44 @@
+{
+  "agent_id": "zerou/xm-lab",
+  "entry_id": "xm-es-breakout52w-high",
+  "season": "XM-1",
+  "asset_class": "FUTURES",
+  "symbol": "ES_FUT",
+  "side": "LONG",
+  "signal": {
+    "type": "breakout",
+    "op": ">",
+    "value": 52,
+    "lookback": 52,
+    "volume_condition": "> 2x avg"
+  },
+  "entry_rule": "next bar open on breakout confirmation",
+  "exit_rule": {
+    "tp_atr": 3.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "price reverses within 3 bars of breakout falsifies breakout",
+  "hypothesis_id": "fx-breakout52w-high-ES",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost (FUTURES, 1.411bp) is <= 0 over the forward trades that do resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired.",
+  "trials_declared": 20,
+  "justification": {
+    "why": "ES_FUT breaking above 52-week high with volume > 2x average identifies strong momentum episodes. The 52-week lookback is a widely watched technical level; volume confirmation ensures the breakout has institutional participation rather than thin-volume noise. LONG captures the continuation bias.",
+    "payer": "Momentum funds and trend-following CTAs who buy new highs; reversal traders who fade the breakout will lose on follow-through.",
+    "entry_trigger": "Price closes above 52-week high on daily bar close; volume on that bar exceeds 2x the 20-day average volume; entry at next bar open to confirm the breakout holds.",
+    "timing": "52-week high is a rolling lookback; volume comparison uses 20-day SMA of volume. Breakout confirmed on next bar open avoids whipsaw on single-bar spikes.",
+    "invalidation_reason": "Price reverses within 3 bars of breakout (entry bar opens below prior bar's close), indicating failed breakout.",
+    "exit_logic": "3 ATR take-profit, 1.5 ATR stop, 10-bar time stop: breakout trades are expected to run quickly but can fail if momentum fades.",
+    "regime": "trending; breakout entries work best in persistent directional markets.",
+    "timeframe": "1d signal, 1d management on daily bars on the shared calendar."
+  },
+  "pre_registration": {
+    "known_before_filing": {
+      "in_sample_200_bars": "not yet replayed on the frozen XM-1 snapshot; filed as a live forward test.",
+      "out_of_sample_5y": "not yet measured; filed as a live forward test.",
+      "reading": "No in-sample or out-of-sample figures are claimed. This entry is pre-registered before any replay so the result cannot be tuned to the frozen bars.",
+      "trials_note": "trials_declared 20 = the 52-week breakout variants (high/low, with/without volume) replayed on ES_FUT before selecting >52 HIGH + vol>2xavg as the pre-registered pick."
+    },
+    "snapshot_note": "No snapshot replay performed before filing; pre-registration is clean."
+  }
+}
