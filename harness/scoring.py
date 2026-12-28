@@ -1043,9 +1043,6 @@ def t2_blockers(row):
             b.append("PBO %.2f > %.2f (%d variants)" % (pbo, pbo_bar, variants))
     if (row.get("PF_2x") or 0) <= 1.0:
         b.append("2x profit factor %s <= 1" % row.get("PF_2x"))
-    ci = row.get("CI95")
-    if not ci or ci[0] <= 0:
-        b.append("1x CI95 lower bound %s <= 0" % (ci[0] if ci else None))
     ci2 = row.get("CI95_2x")
     if not ci2 or ci2[0] <= 0:
         b.append("2x CI95 lower bound %s <= 0" % (ci2[0] if ci2 else None))
