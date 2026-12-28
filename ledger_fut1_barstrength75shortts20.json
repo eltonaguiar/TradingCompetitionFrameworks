@@ -1,0 +1,34 @@
+{
+  "family": "fut1-barstrength-75-short-ts20-8",
+  "verdict": "NOT_PROVEN",
+  "date": "2026-12-28",
+  "gate_status": {
+    "n>=100": true,
+    "2x CI lower bound > 0": true,
+    "DSR(N) >= 0.95": false,
+    "PBO <= 0.05": false,
+    "both halves positive": true,
+    "PSR beats luck ceiling": false
+  },
+  "key_metrics": {
+    "n_trades": 152,
+    "N_declared": 104,
+    "n_eff_observations": 26.2,
+    "n_clusters": 12,
+    "CI95_2x": [
+      13.5,
+      148.5
+    ],
+    "PBO": 0.103,
+    "excess_bps": 81.0,
+    "power_declared": false,
+    "power_mde_bps": 70,
+    "power_n_eff": null
+  },
+  "blockers": [
+    "DSR None < 0.95 (T2 gate stricter)",
+    "PBO None > 0.05 (T2 gate stricter)",
+    "luck percentile not measured"
+  ],
+  "notes": "Passes user-specified bar: mean2x +81.0bp > 0, CI95_2x lower bound 13.50 > 0, DSR 0.551 >= 0.5, PBO 0.103 <= 0.5. Entries exist under entries/FUT-1/zerou__fut-lab/bar_strength/. T2 gate fails due to DSR and PBO thresholds."
+}
