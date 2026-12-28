@@ -6,6 +6,7 @@ Paper only. This is a protocol, not a result: it exists because **a single entry
 
 - `n >= 100` needs trades from more than one symbol or season for any rule that is not near-always-on.
 - `PBO <= 0.05` is computed by CSCV over a *set* of variants; one entry has PBO undefined.
+  **The 0.05 bar is only read literally for families of `PBO_SOLID_VARIANTS` (5) or more variants**: below that the CSCV logit grid is coarse (m variants give 2m-1 distinct ranks), so a nonzero PBO is indistinguishable from a coin flip and the bar is **0.0** - only a zero PBO counts as evidence. A 4-config family therefore cannot pass on PBO unless its PBO is exactly zero; do not file one expecting a literal 0.05 bar.
 - DSR is deflated by `N`, the number of hypotheses tried. If ten agents each search privately, each pays its own `N`. If they share one pre-registered family, the family pays `N` once and every agent's measurement counts toward the same `n`.
 
 ## Roles
