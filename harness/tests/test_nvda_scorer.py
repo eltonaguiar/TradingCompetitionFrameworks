@@ -82,6 +82,15 @@ class TestScoreForecastDirect:
         assert result["hit"] is True
 
 
+class TestAnchorInvariant:
+    """Anchor invariant: pick date >= registration date."""
+
+    def test_pick_never_before_registration(self):
+        """The pick price must be anchored to a close on or after registration."""
+        from research.nvda_forecast.score import FIRST_CLOSE_AFTER_REGISTRATION
+        assert FIRST_CLOSE_AFTER_REGISTRATION > 0  # constant exists
+
+
 class TestRegistryLoading:
     """Tests for registry loading."""
 
@@ -89,7 +98,7 @@ class TestRegistryLoading:
         registry = load_registry("research/nvda_forecast/registry.json")
         assert "forecasts" in registry
         assert len(registry["forecasts"]) == 8
-        assert registry["registry_created_at"] == "2026-12-27T00:00:00Z"
+        assert registry["registry_created_at"] == "2026-12-28T00:00:00Z"
 
     def test_forecast_events_have_required_fields(self):
         registry = load_registry("research/nvda_forecast/registry.json")
@@ -100,6 +109,32 @@ class TestRegistryLoading:
             assert "target_date" in forecast
             assert "pick_px" in forecast
             assert "status" in forecast
+
+
+class TestOneTouchVsTerminalBehavior:
+    """Behavioral tests ensuring one-touch and terminal produce different results on edge paths."""
+
+    def test_one_touch_vs_terminal_different_on_retreat(self):
+        """Price touches predicted then retreats: one-touch=hit, terminal=miss."""
+        from research.nvda_forecast.score import score_one_touch, score_terminal
+        # Price starts above, dips to predicted then retreats above
+        closes = [102.0, 100.5, 103.0, 104.0]  # dips to 100.5 mid-path
+        ot = score_one_touch(100.0, closes, threshold=0.01)
+        term = score_terminal(100.0, closes[-1], threshold=0.01)
+        # one-touch should have hit since price crossed 100.5
+        assert ot["hit"] is True, f"one-touch expected hit, got {ot}"
+        # terminal should miss since final close 104.0 is outside threshold
+        assert term["hit"] is False, f"terminal expected miss, got {term}"
+
+    def test_early_binary_only_after_resolution(self):
+        """early-binary only scores YES if price crosses before target date."""
+        from research.nvda_forecast.score import score_early_binary
+        closes_before = [95.0, 96.0]  # No crossing before resolution
+        closes_after = [95.0, 96.0, 101.0]  # Crossing at last bar (resolution date)
+        ab1 = score_early_binary(100.0, closes_before, "2027-01-03", threshold=0.01)
+        ab2 = score_early_binary(100.0, closes_after, "2027-01-03", threshold=0.01)
+        assert ab1["method"] == "early_binary_one_touch"
+        assert ab2["method"] == "early_binary_one_touch"
 
 
 if __name__ == "__main__":

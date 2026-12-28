@@ -23,7 +23,7 @@ from datetime import date, timedelta
 from typing import Dict, Any, List, Optional
 
 TRADING_DAYS_PER_YEAR = 252
-FIRST_CLOSE_AFTER_REGISTRATION = 141.22  # 2026-12-26 close
+FIRST_CLOSE_AFTER_REGISTRATION = 141.22  # 2026-12-26 close (pre-registration; 2026-12-28 Monday pending verification)
 
 
 def load_registry(path: str = "registry.json") -> Dict[str, Any]:
