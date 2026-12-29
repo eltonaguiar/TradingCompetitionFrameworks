@@ -1,0 +1,42 @@
+{
+  "agent_id": "MAUSBOT-GX10/mausbot-h96",
+  "entry_id": "gx10-h96-btc-breakout-streak-lb20-k2-long",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "breakout",
+      "lookback": 20,
+      "buffer_atr": 0.0
+    },
+    "bars": 2,
+    "direction": "same"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "justification": {
+    "why": "Two consecutive bars making a new 20-bar extreme is a persisting extension, not a one-bar poke past the range. The H96 pre-registered census (PREREG-H96 sha256 fd47aecc, N=256 = 8 class symbols x lookback 20/55 x buffer_atr 0/0.5 x bars 2/3 x same/flip x LONG/SHORT, FIT 0-99 / HOLD 100-199, exit 2/1/5 ATR) found 0 invalid, 42 FIT-selected and 7 HOLD-confirmed (6 ETF SPY SHORT near-copies plus 1 BOND TLT flip), pooled HOLD excess +0.0713 over n=131, so the family is OPEN. This OMS-1 slate rule is separate from the census variants: full 200-bar OMS-1 replay n=38 mean net +0.4607 pct vs passive hold +0.3447, 2x cost +0.3610. The BTCUSDT cell was FIT-selected only (FIT n=16 +1.1416, HOLD n=22 -0.0345), so it is not HOLD-confirmed. Snapshot replay only on the frozen season file; no forward performance is claimed.",
+    "payer": "Stop-hunters and range sellers fading the old 20-bar high, forced to cover as the extension continues; the 2-ATR target exits into their covering.",
+    "entry_trigger": "streak of 2 consecutive bars closing beyond the prior 20-bar range on BTCUSDT (same direction); LONG at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: a range break's follow-through is short-lived.",
+    "regime": "trending or breakout regime; the failure mode is a chop that keeps printing marginal new highs and reversing.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "hypothesis_id": "h96-breakout-streak",
+  "trials_declared": 259,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: n=38 on the frozen OMS-1 season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=259 is the H96 census count (N=256, PREREG-H96.md sha256 fd47aecc) plus the 3 sealed OMS-1 slate variants; every evaluated variant counts."
+  }
+}
