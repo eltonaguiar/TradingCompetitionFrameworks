@@ -1,0 +1,44 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h94-btc-rsi30-streak2-long",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "indicator",
+      "name": "RSI",
+      "op": "<",
+      "value": 30,
+      "window": 14
+    },
+    "bars": 2,
+    "direction": "same"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "justification": {
+    "why": "Two consecutive BTCUSDT closes with RSI14 below 30 is a capitulation run, not a single stretched print. The H94 pre-registered census (PREREG-H94 sha ca3cf91a, N=64 = 8 class symbols x RSI pairs 30/70 and 20/80 x op x LONG/SHORT, FIT 0-99 / HOLD 100-199, exit 2/1/5 ATR) found 17 FIT-selected and 4 HOLD-confirmed, all four ETF SPY SHORT; pooled HOLD excess +0.145 over n=88, so the family is OPEN. This OMS-1 slate rule is separate from the census variants: full 200-bar OMS-1 replay n=40 mean net +0.214 pct vs passive hold +0.131, 2x cost +0.114. Snapshot replay only on the frozen season file; no forward performance is claimed, and with 67 variants evaluated the deflated-Sharpe bar for any one cell is high.",
+    "payer": "Panic sellers and forced stop flow that keep dumping into a two-session oversold run, filled by resting bids; the 2-ATR target exits into the snap-back they create.",
+    "entry_trigger": "streak of 2 consecutive RSI14 < 30 closes on BTCUSDT; LONG at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: a capitulation bounce is short-lived.",
+    "regime": "high-volatility sell-off in an otherwise liquid market; the failure mode is a sustained bear trend where the oversold run keeps going",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "hypothesis_id": "h94-rsi-streak",
+  "trials_declared": 67,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: n=40 on the frozen OMS-1 season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=67 is the H94 census count (N=64, PREREG-H94.md sha ca3cf91a) plus the 3 sealed OMS-1 slate variants; every evaluated variant counts."
+  }
+}
