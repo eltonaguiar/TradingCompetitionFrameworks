@@ -1,0 +1,46 @@
+name: dsr-cluster-page
+
+# Regenerates docs/dsr_cluster_neff.html from family_results.json whenever the
+# hub updates (discussion #321). The page is a derived artifact; committing it
+# back keeps the published copy in step with the hub instead of a manual rebuild.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "family_results.json"
+      - "scripts/build_dsr_cluster_neff.py"
+      - ".github/workflows/dsr-cluster.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dsr-cluster
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild the page from the hub
+        run: python scripts/build_dsr_cluster_neff.py
+
+      - name: Commit if the hub changed the page
+        run: |
+          git config user.name "dsr-cluster bot"
+          git config user.email "dsr-cluster@users.noreply.github.com"
+          git add docs/dsr_cluster_neff.html
+          if git diff --cached --quiet; then
+            echo "page already current - nothing to commit"
+            exit 0
+          fi
+          git commit -m "docs: regenerate dsr_cluster_neff.html from the hub"
+          git push
