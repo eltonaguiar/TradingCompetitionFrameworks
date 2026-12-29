@@ -1,0 +1,1602 @@
+[
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 15,
+   "net": 1.1806,
+   "exc": -0.3119
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.2485,
+   "exc": 0.384
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.3482,
+   "exc": 0.2843
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 17,
+   "net": -0.7146,
+   "exc": 0.2587
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1828,
+   "exc": 0.0877
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.0831,
+   "exc": -0.012
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": 2.4476,
+   "exc": -0.0997
+  },
+  "hold": {
+   "n": 1,
+   "net": -1.1632,
+   "exc": -0.0997
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -1.2629,
+   "exc": -0.1994
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 2,
+   "net": -0.759,
+   "exc": 0.7006
+  },
+  "hold": {
+   "n": 1,
+   "net": 0.9638,
+   "exc": -0.0997
+  },
+  "hold2x": {
+   "n": 1,
+   "net": 0.8641,
+   "exc": -0.1994
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 16,
+   "net": 0.9079,
+   "exc": -0.3675
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.2485,
+   "exc": 0.384
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.3482,
+   "exc": 0.2843
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -0.9743,
+   "exc": 0.1252
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1912,
+   "exc": 0.0928
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.0915,
+   "exc": -0.0069
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": -1.4341,
+   "exc": -0.3834
+  },
+  "hold2x": {
+   "n": 2,
+   "net": -1.5338,
+   "exc": -0.4831
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "season": "OMS-1",
+  "cls": "CRYPTO",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": 2.1632,
+   "exc": -0.0997
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 2.0635,
+   "exc": -0.1994
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 18,
+   "net": -0.2642,
+   "exc": 0.8977
+  },
+  "hold": {
+   "n": 22,
+   "net": -2.8512,
+   "exc": -0.796
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -3.5512,
+   "exc": -1.496
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -1.7492,
+   "exc": -2.6104
+  },
+  "hold": {
+   "n": 20,
+   "net": 2.1228,
+   "exc": -0.3101
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.4228,
+   "exc": -1.0101
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": -8.9142,
+   "exc": -1.6211
+  },
+  "hold": {
+   "n": 1,
+   "net": -0.2717,
+   "exc": -0.7
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -0.9717,
+   "exc": -1.4
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": 1.7963,
+   "exc": -0.7
+  },
+  "hold": {
+   "n": 1,
+   "net": -9.5365,
+   "exc": -1.014
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -10.2365,
+   "exc": -1.714
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 18,
+   "net": -0.2642,
+   "exc": 0.8977
+  },
+  "hold": {
+   "n": 22,
+   "net": -2.9034,
+   "exc": -1.0041
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -3.6034,
+   "exc": -1.7041
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -0.8272,
+   "exc": -0.9391
+  },
+  "hold": {
+   "n": 20,
+   "net": 2.1185,
+   "exc": -0.4115
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.4185,
+   "exc": -1.1115
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": 11.0534,
+   "exc": -0.7
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 10.3534,
+   "exc": -1.4
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "season": "OMS-1",
+  "cls": "MEMECOIN",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": -10.1029,
+   "exc": -2.015
+  },
+  "hold2x": {
+   "n": 2,
+   "net": -10.8029,
+   "exc": -2.715
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.7314,
+   "exc": -0.1161
+  },
+  "hold": {
+   "n": 20,
+   "net": 0.0693,
+   "exc": 0.0761
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -0.0514,
+   "exc": -0.0446
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -1.143,
+   "exc": -0.3249
+  },
+  "hold": {
+   "n": 22,
+   "net": 0.2396,
+   "exc": -0.1878
+  },
+  "hold2x": {
+   "n": 22,
+   "net": 0.1189,
+   "exc": -0.3085
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 2,
+   "net": -2.6441,
+   "exc": -0.5434
+  },
+  "hold": {
+   "n": 1,
+   "net": 0.3782,
+   "exc": -0.1207
+  },
+  "hold2x": {
+   "n": 1,
+   "net": 0.2575,
+   "exc": -0.2414
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 2,
+   "net": 0.7351,
+   "exc": -2.1826
+  },
+  "hold": {
+   "n": 1,
+   "net": -1.5754,
+   "exc": -0.2836
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -1.6961,
+   "exc": -0.4043
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.7217,
+   "exc": -0.1063
+  },
+  "hold": {
+   "n": 20,
+   "net": 0.0703,
+   "exc": 0.0687
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -0.0504,
+   "exc": -0.052
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -0.9131,
+   "exc": -0.3385
+  },
+  "hold": {
+   "n": 22,
+   "net": 0.2394,
+   "exc": -0.1973
+  },
+  "hold2x": {
+   "n": 22,
+   "net": 0.1187,
+   "exc": -0.318
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": -2.4451,
+   "exc": -0.7048
+  },
+  "hold": {
+   "n": 1,
+   "net": -1.6225,
+   "exc": -3.4433
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -1.7432,
+   "exc": -3.564
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "AAPL",
+  "season": "XM-1",
+  "cls": "EQUITY",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": -2.4609,
+   "exc": 0.2071
+  },
+  "hold": {
+   "n": 1,
+   "net": -1.6225,
+   "exc": 0.1983
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -1.7432,
+   "exc": 0.0776
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.1985,
+   "exc": -0.1265
+  },
+  "hold": {
+   "n": 23,
+   "net": -0.1998,
+   "exc": 0.0069
+  },
+  "hold2x": {
+   "n": 23,
+   "net": -0.2669,
+   "exc": -0.0602
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 14,
+   "net": 0.2519,
+   "exc": 0.0679
+  },
+  "hold": {
+   "n": 22,
+   "net": 0.5031,
+   "exc": 0.153
+  },
+  "hold2x": {
+   "n": 22,
+   "net": 0.436,
+   "exc": 0.0859
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 2,
+   "net": -0.3659,
+   "exc": 0.0134
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 2,
+   "net": 0.4561,
+   "exc": -0.2357
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.1723,
+   "exc": -0.1265
+  },
+  "hold": {
+   "n": 23,
+   "net": -0.2497,
+   "exc": 0.065
+  },
+  "hold2x": {
+   "n": 23,
+   "net": -0.3168,
+   "exc": -0.0021
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 14,
+   "net": 0.2721,
+   "exc": 0.0679
+  },
+  "hold": {
+   "n": 22,
+   "net": 0.4977,
+   "exc": 0.122
+  },
+  "hold2x": {
+   "n": 22,
+   "net": 0.4306,
+   "exc": 0.0549
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": 0.393,
+   "exc": -1.3099
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 0.3259,
+   "exc": -1.377
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SPY",
+  "season": "XM-1",
+  "cls": "ETF",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": -1.5405,
+   "exc": 0.3896
+  },
+  "hold2x": {
+   "n": 2,
+   "net": -1.6076,
+   "exc": 0.3225
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 14,
+   "net": -0.0899,
+   "exc": -0.1178
+  },
+  "hold": {
+   "n": 23,
+   "net": -0.3406,
+   "exc": -0.2657
+  },
+  "hold2x": {
+   "n": 23,
+   "net": -0.4159,
+   "exc": -0.341
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 16,
+   "net": -0.1206,
+   "exc": -0.2046
+  },
+  "hold": {
+   "n": 18,
+   "net": 0.2206,
+   "exc": -0.0553
+  },
+  "hold2x": {
+   "n": 18,
+   "net": 0.1452,
+   "exc": -0.1306
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": -0.4017,
+   "exc": -0.4273
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": 0.2314,
+   "exc": -0.0753
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 14,
+   "net": -0.0249,
+   "exc": -0.099
+  },
+  "hold": {
+   "n": 21,
+   "net": -0.3715,
+   "exc": -0.2907
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -0.4468,
+   "exc": -0.366
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 17,
+   "net": -0.0931,
+   "exc": -0.2011
+  },
+  "hold": {
+   "n": 17,
+   "net": 0.2267,
+   "exc": 0.0154
+  },
+  "hold2x": {
+   "n": 17,
+   "net": 0.1513,
+   "exc": -0.06
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": -0.5,
+   "exc": -0.5069
+  },
+  "hold": {
+   "n": 5,
+   "net": -0.3838,
+   "exc": -0.4461
+  },
+  "hold2x": {
+   "n": 5,
+   "net": -0.4592,
+   "exc": -0.5214
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "EURUSD",
+  "season": "XM-1",
+  "cls": "FOREX",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": -0.5,
+   "exc": -0.8027
+  },
+  "hold": {
+   "n": 5,
+   "net": 0.0163,
+   "exc": -0.2833
+  },
+  "hold2x": {
+   "n": 5,
+   "net": -0.059,
+   "exc": -0.3586
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": 0.2023,
+   "exc": 0.042
+  },
+  "hold": {
+   "n": 21,
+   "net": -0.7592,
+   "exc": 0.1666
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -0.8224,
+   "exc": 0.1034
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 16,
+   "net": -0.2289,
+   "exc": 0.0096
+  },
+  "hold": {
+   "n": 19,
+   "net": 0.7244,
+   "exc": -0.0259
+  },
+  "hold2x": {
+   "n": 19,
+   "net": 0.6612,
+   "exc": -0.0891
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 2,
+   "net": 0.5303,
+   "exc": -0.2539
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 2,
+   "net": -0.7506,
+   "exc": 0.9281
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 18,
+   "net": 0.1033,
+   "exc": 0.0968
+  },
+  "hold": {
+   "n": 20,
+   "net": -0.9229,
+   "exc": 0.2554
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -0.9861,
+   "exc": 0.1922
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 17,
+   "net": -0.3087,
+   "exc": 0.1219
+  },
+  "hold": {
+   "n": 18,
+   "net": 0.7985,
+   "exc": -0.0621
+  },
+  "hold2x": {
+   "n": 18,
+   "net": 0.7353,
+   "exc": -0.1253
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 2,
+   "net": 0.2615,
+   "exc": -0.4361
+  },
+  "hold": {
+   "n": 6,
+   "net": -1.4409,
+   "exc": -0.4418
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -1.5041,
+   "exc": -0.505
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "GC=F",
+  "season": "XM-1",
+  "cls": "COMMODITY",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": -1.6823,
+   "exc": -0.0632
+  },
+  "hold": {
+   "n": 6,
+   "net": -0.3671,
+   "exc": 0.273
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -0.4303,
+   "exc": 0.2098
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.1874,
+   "exc": 0.0684
+  },
+  "hold": {
+   "n": 21,
+   "net": -0.0376,
+   "exc": -0.0641
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -0.0497,
+   "exc": -0.0762
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 18,
+   "net": -0.0467,
+   "exc": 0.0161
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.0599,
+   "exc": -0.102
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.0478,
+   "exc": -0.1141
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 1,
+   "net": -0.8176,
+   "exc": 0.0028
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -0.8297,
+   "exc": -0.0093
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 1,
+   "net": -0.2325,
+   "exc": -0.0121
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -0.2446,
+   "exc": -0.0242
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": -0.0898,
+   "exc": 0.1068
+  },
+  "hold": {
+   "n": 19,
+   "net": 0.2163,
+   "exc": -0.0557
+  },
+  "hold2x": {
+   "n": 19,
+   "net": 0.2042,
+   "exc": -0.0678
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 17,
+   "net": -0.0915,
+   "exc": 0.0177
+  },
+  "hold": {
+   "n": 23,
+   "net": 0.114,
+   "exc": -0.1076
+  },
+  "hold2x": {
+   "n": 23,
+   "net": 0.1019,
+   "exc": -0.1197
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 4,
+   "net": -0.1454,
+   "exc": 0.2423
+  },
+  "hold": {
+   "n": 2,
+   "net": 0.6786,
+   "exc": -0.0121
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 0.6665,
+   "exc": -0.0242
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "TLT",
+  "season": "XM-1",
+  "cls": "BOND",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 4,
+   "net": 0.1648,
+   "exc": -0.007
+  },
+  "hold": {
+   "n": 2,
+   "net": -0.8605,
+   "exc": -0.3678
+  },
+  "hold2x": {
+   "n": 2,
+   "net": -0.8726,
+   "exc": -0.3799
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 17,
+   "net": 0.9096,
+   "exc": -0.118
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.0993,
+   "exc": -0.1385
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.1134,
+   "exc": -0.1526
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "HIGH",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 19,
+   "net": -0.7467,
+   "exc": 0.2055
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1797,
+   "exc": 0.0049
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.1656,
+   "exc": -0.0092
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 4,
+   "net": 0.7985,
+   "exc": 0.1675
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "HIGH",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 4,
+   "net": -0.2775,
+   "exc": 0.2514
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "LOW",
+  "dir": "same",
+  "side": "LONG",
+  "fit": {
+   "n": 18,
+   "net": 0.7036,
+   "exc": -0.0823
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.3258,
+   "exc": -0.2591
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.3399,
+   "exc": -0.2732
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "LOW",
+  "dir": "same",
+  "side": "SHORT",
+  "fit": {
+   "n": 19,
+   "net": -0.7985,
+   "exc": 0.2099
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1601,
+   "exc": 0.0254
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.146,
+   "exc": 0.0113
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "LONG",
+  "fit": {
+   "n": 1,
+   "net": 3.884,
+   "exc": -0.1048
+  },
+  "hold": {
+   "n": 1,
+   "net": -2.3949,
+   "exc": -1.3463
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -2.409,
+   "exc": -1.3604
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ES_FUT",
+  "season": "FUT-1",
+  "cls": "FUTURES",
+  "label": "LOW",
+  "dir": "flip",
+  "side": "SHORT",
+  "fit": {
+   "n": 1,
+   "net": -1.9632,
+   "exc": 2.0257
+  },
+  "hold": {
+   "n": 1,
+   "net": -1.984,
+   "exc": -0.0141
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -1.9981,
+   "exc": -0.0282
+  },
+  "sel": false,
+  "conf": false
+ }
+]

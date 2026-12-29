@@ -1,0 +1,13 @@
+N=64 invalid=0 selected=10 confirmed=2
+CONF ETF SPY HIGH same SHORT FIT {'n': 14, 'net': 0.2519, 'exc': 0.0679} HOLD {'n': 22, 'net': 0.5031, 'exc': 0.153} 2x {'n': 22, 'net': 0.436, 'exc': 0.0859}
+CONF ETF SPY LOW same SHORT FIT {'n': 14, 'net': 0.2721, 'exc': 0.0679} HOLD {'n': 22, 'net': 0.4977, 'exc': 0.122} 2x {'n': 22, 'net': 0.4306, 'exc': 0.0549}
+sel-only CRYPTO BTCUSDT HIGH same LONG FIT {'n': 15, 'net': 1.1806, 'exc': -0.3119} HOLD {'n': 24, 'net': -0.2485, 'exc': 0.384}
+sel-only CRYPTO BTCUSDT LOW same LONG FIT {'n': 16, 'net': 0.9079, 'exc': -0.3675} HOLD {'n': 24, 'net': -0.2485, 'exc': 0.384}
+sel-only COMMODITY GC=F HIGH same LONG FIT {'n': 17, 'net': 0.2023, 'exc': 0.042} HOLD {'n': 21, 'net': -0.7592, 'exc': 0.1666}
+sel-only COMMODITY GC=F LOW same LONG FIT {'n': 18, 'net': 0.1033, 'exc': 0.0968} HOLD {'n': 20, 'net': -0.9229, 'exc': 0.2554}
+sel-only BOND TLT LOW flip SHORT FIT {'n': 4, 'net': 0.1648, 'exc': -0.007} HOLD {'n': 2, 'net': -0.8605, 'exc': -0.3678}
+sel-only FUTURES ES_FUT HIGH same LONG FIT {'n': 17, 'net': 0.9096, 'exc': -0.118} HOLD {'n': 24, 'net': -0.0993, 'exc': -0.1385}
+sel-only FUTURES ES_FUT HIGH flip LONG FIT {'n': 4, 'net': 0.7985, 'exc': 0.1675} HOLD {'n': 0, 'net': None, 'exc': None}
+sel-only FUTURES ES_FUT LOW same LONG FIT {'n': 18, 'net': 0.7036, 'exc': -0.0823} HOLD {'n': 24, 'net': -0.3258, 'exc': -0.2591}
+pooled HOLD excess over confirmed: 0.1375 n= 44
+class ETF confirmed 2 pooled exc 0.1375
