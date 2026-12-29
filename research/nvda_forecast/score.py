@@ -8,12 +8,16 @@ Scoring methods:
 - one_touch:  "price hits or crosses the predicted level at any close on or before resolution date"
 - terminal:   "price closes exactly at or within threshold of predicted level on the resolution date only"
 
-Band sources:
-- E1-E4 (short-term, <=1 month): realized-vol band from close-to-close returns; option-implied band for comparison
-- E5-E8 (long-term, >=6 months): end-of-day close only; realized-vol and option-implied bands diverge beyond ~1 month
+Band sources (one source for every horizon E1-E8):
+- realized-vol band from close-to-close returns of the real (unpadded) closes in
+  data/season-XM-1/NVDA.json, log-normal: pick * exp(+-z * ann_vol * sqrt(sessions/252)).
+  Session counts per horizon are declared in research/nvda_forecast/bands.py (HORIZON_SESSIONS).
+- option-implied bands are NOT a source here: no options feed exists in the repo.
+  The earlier 46%/48% IV figures lived only in discussion comments and are not reproducible.
 
-Look-ahead rule: all picks anchored to the first close after registration (2026-12-26 close = $141.22).
-The prior value $141.83 (the 2026-12-24 close) was look-ahead relative to 2026-12-27 registration and is removed.
+Look-ahead rule: all picks anchored to the last real close before registration (2026-12-18 close = $141.22,
+carried forward by padded bars). The prior value $141.83 (the 2026-12-24 close) was look-ahead relative to
+2026-12-27 registration and is removed.
 
 Early-binary scoring path: if E1 resolves before its target date (e.g. markets close early), score against available close.
 """

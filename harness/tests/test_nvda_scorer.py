@@ -162,5 +162,36 @@ class TestOneTouchVsTerminalBehavior:
             assert isinstance(forecast["registration_close_px"], (int, float)), forecast["event_id"]
 
 
+class TestBands:
+    """The band source is one stated source: realized vol from real closes."""
+
+    def test_realized_vol_ignores_padded_bars(self):
+        from research.nvda_forecast.bands import realized_annual_vol
+        real = [{"close": 100.0}, {"close": 101.0}, {"close": 99.5}, {"close": 100.5}]
+        padded = real + [{"close": 100.5, "padded": True}] * 30
+        assert realized_annual_vol(real) == realized_annual_vol(padded)
+
+    def test_bands_widen_with_horizon_and_are_reproducible(self):
+        from research.nvda_forecast.bands import HORIZON_SESSIONS, band
+        ann = 0.30
+        widths = []
+        for sessions in HORIZON_SESSIONS.values():
+            lo, hi, _ = band(100.0, ann, sessions)
+            widths.append(hi - lo)
+            lo2, hi2, _ = band(100.0, ann, sessions)
+            assert (lo, hi) == (lo2, hi2)  # deterministic
+        assert widths == sorted(widths)  # monotone in sessions
+        assert len(set(HORIZON_SESSIONS.values())) == len(HORIZON_SESSIONS)
+
+    def test_band_matches_lognormal_sigma(self):
+        import math
+        from research.nvda_forecast.bands import band
+        lo, hi, sigma = band(200.0, 0.5, 63)
+        assert math.isclose(sigma, 0.5 * math.sqrt(63 / 252.0), rel_tol=1e-12)
+        assert math.isclose(hi / 200.0, math.exp(sigma), rel_tol=1e-12)
+        assert math.isclose(lo / 200.0, math.exp(-sigma), rel_tol=1e-12)
+        assert math.isclose(hi / lo, math.exp(2 * sigma), rel_tol=1e-12)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
