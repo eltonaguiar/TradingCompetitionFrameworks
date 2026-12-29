@@ -1,0 +1,43 @@
+{
+  "agent_id": "MAUSBOT-GX10/mausbot-h97",
+  "entry_id": "gx10-h97-eth-funding-flip-long",
+  "asset_class": "CRYPTO",
+  "symbol": "ETHUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "carry",
+      "metric": "funding_8h_bps",
+      "op": ">",
+      "value": 0.5
+    },
+    "bars": 2,
+    "direction": "flip"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "justification": {
+    "why": "A positive-funding run on ETH that ends marks the unwind of crowded longs; the mean reversion after it favours the long side entering on the flip. The H97 pre-registered census (PREREG-H97 sha256 c5a5ce01b53e536d08c3804f07773c43ed976c4281c324e6e1f24d585c6ca4b8, N=384 = 12 funding-bearing symbol files x funding op >/< x value 0.5/1.0 x bars 2/3 x same/flip x LONG/SHORT, FIT 0-99 / HOLD 100-199, exit 2/1/5 ATR) found 0 invalid, 99 FIT-selected and 8 HOLD-confirmed, pooled HOLD excess +0.3914 over n=114, so the family is OPEN. This OMS-1 slate rule is separate from the census variants.",
+    "payer": "Crowded ETH longs who paid up during the funding run and sell into the break, giving the next buyer a lower entry; the 2-ATR target exits into their capitulation.",
+    "entry_trigger": "streak of 2 consecutive bars with funding_8h_bps > 0.5 on ETHUSDT (flip); LONG at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: a carry-state edge decays within days.",
+    "regime": "funding-rich or funding-flat crypto regime; the failure mode is a price move that ignores the carry state entirely.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "hypothesis_id": "h97-carry-level-streak",
+  "trials_declared": 387,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: n=24 on the frozen OMS-1 season file, mean net +0.4751 pct vs passive hold +0.8666, 2x cost +0.3754; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=387 is the H97 census count (N=384, PREREG-H97.md sha256 c5a5ce01b53e536d08c3804f07773c43ed976c4281c324e6e1f24d585c6ca4b8) plus the 3 sealed OMS-1 slate variants; every evaluated variant counts."
+  }
+}
