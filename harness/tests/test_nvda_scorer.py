@@ -136,6 +136,31 @@ class TestOneTouchVsTerminalBehavior:
         assert ab1["method"] == "early_binary_one_touch"
         assert ab2["method"] == "early_binary_one_touch"
 
+    def test_early_binary_cannot_fire_before_resolution(self):
+        """A close that touches the pick before the resolution date is not a hit.
+
+        #325 fix 3: a hit recorded early can be undone by later closes, so
+        with ``as_of`` before the resolution date the result is pending.
+        """
+        from research.nvda_forecast.score import score_early_binary
+        pending = score_early_binary(100.0, [99.5], "2027-01-03", threshold=0.01, as_of="2026-12-29")
+        assert pending["pending"] is True
+        assert pending["hit"] is None
+        resolved = score_early_binary(100.0, [99.5], "2027-01-03", threshold=0.01, as_of="2027-01-03")
+        assert resolved["pending"] is False
+        assert resolved["hit"] is True
+
+    def test_registry_events_have_a_scorable_pick(self):
+        """Every registered event carries a numeric pick and anchor.
+
+        E1 resolves 2026-12-30; a null pick_px makes the event unscorable.
+        """
+        registry = load_registry("research/nvda_forecast/registry.json")
+        assert isinstance(registry["registration_close_px"], (int, float))
+        for forecast in registry["forecasts"]:
+            assert isinstance(forecast["pick_px"], (int, float)), forecast["event_id"]
+            assert isinstance(forecast["registration_close_px"], (int, float)), forecast["event_id"]
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

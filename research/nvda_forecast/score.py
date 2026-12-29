@@ -87,6 +87,7 @@ def score_early_binary(
     closes_available: List[float],
     resolution_date: str,
     threshold: float = 0.01,
+    as_of: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Early-binary scoring path: used when the target resolves before its
@@ -95,7 +96,25 @@ def score_early_binary(
 
     This is the fallback path when terminal scoring is impossible because
     the resolution close does not yet exist.
+
+    ``as_of`` (YYYY-MM-DD) is the date the closes are known through. When it
+    is given and is EARLIER than ``resolution_date``, the event has not
+    resolved yet: the result is marked ``pending`` and carries no hit, because
+    a hit recorded before the resolution date can be undone by later closes
+    (#325, fix 3 - binary scoring could fire early).
     """
+    if as_of is not None and as_of < resolution_date:
+        return {
+            "method": "early_binary_one_touch",
+            "predicted": predicted_price,
+            "best_close_available": None,
+            "min_pct_diff": None,
+            "threshold": threshold,
+            "hit": None,
+            "pending": True,
+            "resolution_date": resolution_date,
+            "as_of": as_of,
+        }
     min_pct_diff = float("inf")
     best_close = None
     for c in closes_available:
@@ -110,7 +129,9 @@ def score_early_binary(
         "min_pct_diff": min_pct_diff,
         "threshold": threshold,
         "hit": min_pct_diff <= threshold,
+        "pending": False,
         "resolution_date": resolution_date,
+        "as_of": as_of,
     }
 
 
@@ -244,8 +265,10 @@ if __name__ == "__main__":
     registry = load_registry(registry_path)
 
     # Print anchor info
-    print(f"Anchor close: ${registry['registration_close_px']:.2f}")
-    print(f"Anchor rule: {registry['anchor_rule']}")
+    anchor = registry.get("registration_close_px")
+    print(f"Anchor close: {'$%.2f' % anchor if anchor is not None else 'unset'}")
+    print(f"Anchor rule: {registry.get('anchor_rule')}")
     print(f"Horizons: {len(registry['forecasts'])}")
     for f in registry["forecasts"]:
-        print(f"  {f['event_id']}: target={f['target_date']}, pick=${f['pick_px']:.2f}, resolves={f['resolves_on']}")
+        pick = f.get("pick_px")
+        print(f"  {f['event_id']}: target={f['target_date']}, pick={'$%.2f' % pick if pick is not None else 'unset'}, resolves={f['resolves_on']}")

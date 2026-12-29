@@ -1,12 +1,12 @@
 # NVDA Price Forecast Registry
 
-Every pick below is a guess written down before the outcome. Registered 2026-12-27; prices as of the first close after registration (2026-12-26 close: $141.22).
+Every pick below is a guess written down before the outcome. Registered 2026-12-27; picks anchored to the last REAL close before registration: 2026-12-18 close $141.22 (the market data ends 2026-12-18; later bars, including "2026-12-26", are padded carry-forwards of the same value, not fresh prints).
 
 ## Forecast Events
 
 | Event | Horizon | Label | Registration Close | Pick | Resolves On | Status |
 |-------|---------|-------|-------------------|------|-------------|--------|
-| E1 | 72 hours | 3 days | $141.22 | $141.22 | 2026-12-30 | pending |
+| E1 | 72 hours | 3 sessions | $141.22 | $141.22 | 2026-12-30 | pending |
 | E2 | 1 week | 7 days | $141.22 | $141.22 | 2027-01-03 | pending |
 | E3 | 2 weeks | 14 days | $141.22 | $141.22 | 2027-01-10 | pending |
 | E4 | 1 month | ~30 days | $141.22 | $141.22 | 2027-01-27 | pending |
@@ -17,10 +17,10 @@ Every pick below is a guess written down before the outcome. Registered 2026-12-
 
 ## Anchoring Rules
 
-- All picks are anchored to the first close after registration date (2026-12-26 close = $141.22).
+- All picks are anchored to the last real close before registration (2026-12-18 close = $141.22, carried forward by padded bars).
 - The prior value $141.83 (the 2026-12-24 close) was **look-ahead** relative to a 2026-12-27 registration and has been removed from the table.
 - Registration date: 2026-12-27. Pick date must be on or after registration.
-- E1 resolves on 2026-12-30 (72 hours after registration).
+- E1 resolves on 2026-12-30: 3 sessions (72h from registration). The 72h window lands on the 2026-12-30 close, not on a 3rd calendar day.
 
 ## Scoring
 
