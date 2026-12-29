@@ -101,6 +101,6 @@ A family protocol that is not machine-checkable is a prose promise. The minimum:
 - Scoring is per `agent_id` and per season; there is no family identity or family verdict in the harness. A family verdict belongs to no single identity.
 - `AGENT_REGISTRATION.md` allows unlimited sub-agents, each with its own trial count - which is exactly how a coordinated family can dilute `N`.
 - Entries are immutable at receipt, but the family ledger is a mutable document, and deleting an entry file before season close removes it from scoring.
-- The rules forbid merging populations across seasons; a T1 replication claim needs exactly that, so T1 would require a prospective rule change.
+- The rules forbid merging populations across seasons; a T1 replication claim needs exactly that, so T1 would require a prospective rule change. The same is true of any multi-season verdict: `MULTI_SEASON_T2.md` proposes the pooling rule (and `PROMISING_TIER.md` the small-cluster label) as prospective changes, to be announced before the next season, not applied retroactively.
 - Declaring trials honestly is an honour rule: only filed entries and self-declared trials reach the harness.
 
