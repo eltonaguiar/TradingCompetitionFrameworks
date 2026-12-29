@@ -193,12 +193,12 @@ def audited():
 
 
 def test_the_audit_reaches_the_cell_count_the_doc_prints(audited):
-    assert len(audited) == 54
+    assert len(audited) == 61
 
 
 def test_the_verdict_tally_is_the_doc_s_tally(audited):
     tally = {v: sum(1 for r in audited if r["verdict"] == v) for v in ("KEEP", "NOISE", "KILL")}
-    assert tally == {"KEEP": 19, "NOISE": 26, "KILL": 9}
+    assert tally == {"KEEP": 24, "NOISE": 27, "KILL": 10}
 
 
 def test_a_market_entry_s_time_stop_has_exactly_zero_excess(audited):
@@ -228,7 +228,7 @@ def test_a_market_entry_s_time_stop_has_exactly_zero_excess(audited):
             market[0] += 1
             market[1] += len(stops)
             assert len(at_zero) == len(stops), r["entry_id"]
-    assert tuple(market) == (48, 218)
+    assert tuple(market) == (55, 245)
     assert tuple(limit) == (6, 19)
 
 
