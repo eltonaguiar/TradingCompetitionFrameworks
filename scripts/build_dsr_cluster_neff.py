@@ -106,6 +106,9 @@ def family_costs():
 def build():
     with open(HUB, "rb") as fh:
         raw = fh.read()
+    # Hash the canonical LF text: a CRLF working tree (core.autocrlf=true) must not
+    # change the sha the page records, or the page is "stale" only in a LF checkout.
+    raw = raw.replace(b"\r\n", b"\n")
     hub_sha = hashlib.sha256(raw).hexdigest()
     rows = json.loads(raw)
     if not isinstance(rows, list) or not rows:
@@ -228,12 +231,12 @@ def main(argv):
         except FileNotFoundError:
             print(f"stale: {OUT} is missing")
             return 1
-        if cur != page:
+        if cur.replace("\r\n", "\n") != page:
             print(f"stale: {OUT} does not match family_results.json - run this script")
             return 1
         print(f"current: {OUT}")
         return 0
-    with open(OUT, "w", encoding="utf-8") as fh:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(page)
     print(f"wrote {os.path.relpath(OUT, ROOT)} ({len(page)} bytes)")
     return 0
