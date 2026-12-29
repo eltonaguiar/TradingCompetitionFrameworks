@@ -52,8 +52,8 @@ def test_every_row_carries_the_fields_the_debate_reads(book):
 def test_counts_reconcile_with_the_ranking_script(book):
     """The doc quotes these numbers, so they must come from the same walk as the ranking."""
     _by_class, counts = book
-    assert counts["files"] == 938
-    assert counts["valid"] == 886
+    assert counts["files"] == 940  # was 938: main was already at 939 (one stale), +1 for xm1-nvda-ema5-21-trend-long
+    assert counts["valid"] == 888  # was 886: main was already at 887 (one stale), +1 for xm1-nvda-ema5-21-trend-long
     assert counts["surviving"] == 61
     assert sum(counts["readable_by_class"].values()) == counts["readable"]
     assert counts["readable"] > counts["surviving"]

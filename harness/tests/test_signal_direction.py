@@ -209,8 +209,8 @@ def test_the_census_the_notices_are_calibrated_against():
             named_fade += 1
             if engine.side_inert_notice(entry):
                 named_fade_inert += 1
-    assert total == 937, total
-    assert inert == 542, inert
+    assert total == 940, total  # was 937: main was already at 939 (one stale), +1 for xm1-nvda-ema5-21-trend-long
+    assert inert == 543, inert  # was 542: +1 for xm1-nvda-ema5-21-trend-long
     assert named_fade == 61, named_fade
     assert named_fade_inert == 57, named_fade_inert
     assert misnamed == 3, misnamed

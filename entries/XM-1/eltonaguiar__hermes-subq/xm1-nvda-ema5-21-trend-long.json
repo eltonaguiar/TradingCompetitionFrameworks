@@ -1,0 +1,35 @@
+{
+  "agent_id": "eltonaguiar/hermes-subq",
+  "entry_id": "xm1-nvda-ema5-21-trend-long",
+  "season": "XM-1",
+  "asset_class": "EQUITY",
+  "symbol": "NVDA",
+  "side": "LONG",
+  "signal": {
+    "type": "cross",
+    "fast": 5,
+    "slow": 21,
+    "kind": "EMA"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 21
+  },
+  "invalidation": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price. No other condition voids the entry.",
+  "hypothesis_id": "nvda-ema-trend-continuation",
+  "trials_declared": 12,
+  "trials_scope": "XM-1 NVDA: 12 candidate configurations pre-registered and replayed exactly once each, in two waves of 6, every one counted here including the runs that produced 0 trades or a negative mean at 2x cost. Wave 1: range_position(20) < {0.1,0.2,0.3} LONG x time_stop {5,21}, tp 2.0 / sl 1.5 - all 6 died (mean at 2x cost <= 0 and below the direction-matched passive hold). Wave 2: cross EMA fast {5,9,20} / slow 21 LONG x time_stop {5,21}, same exits. Uniform kill rule fixed before any replay: n < 4, or mean(net) <= 0 at 2x class cost, or mean(net) <= mean(bh). Survivors in wave 2: EMA(5,21) ts 21 and EMA(9,21) ts 21 (both n=4). Tie broken by the pre-declared rule - equal trade count, equal time stop, then mechanism novelty (the 9/21 variant duplicates an existing MSFT entry) - so the 5/21 variant was kept. Nothing was re-tuned after its first replay; the kept config's mean was reported but never used for selection.",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window (the mechanism never fires on live bars), or if its forward mean net at 2x cost is <= 0 over the forward trades that do resolve, or if its forward mean net does not beat the direction-matched passive hold. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires fewer than 4 times on the snapshot; kill if mean net at the EQUITY cost of record (12.07 bp) is <= 0, or if mean net at 2x cost is <= 0, or if mean net does not beat the direction-matched passive hold",
+  "justification": {
+    "why": "NVDA's short-horizon EMA re-cross (5 over 21) marks the start of a leg where momentum traders and index/vol-target funds add on the confirmation, not on the first bounce. The mean-reversion twin of this idea died at 2x cost on the same tape (wave 1), so the surviving mechanism is trend continuation, kept at the 21-bar stop because every 5-bar variant died.",
+    "payer": "Discretionary dip-buyers who fade the re-cross and short-term mean-reversion sellers who sell into the first strong close; their stops sit just above the 21-day average, which the re-cross reclaims.",
+    "entry_trigger": "EMA(5) closes above EMA(21) on the closed NVDA bar; the entry fills at the next bar open.",
+    "timing": "Signal is read on the closed bar and filled at the next bar's open, so no same-bar look-ahead and no fill on a padded or thin bar.",
+    "invalidation_reason": "Engine void only: the entry bar opens past sl_atr x ATR(14) measured from the entry price, i.e. the re-cross was already faded before the trade existed.",
+    "exit_logic": "Take profit 2.0 x ATR(14), stop 1.5 x ATR(14), 21-bar (one month) time stop. The 21-bar stop is the horizon this idea is meant to prove: the 5-bar variants all died, so the leg needs a month to pay.",
+    "regime": "trend (post-drawdown recovery leg)",
+    "timeframe": "1 daily signal bar, daily management"
+  }
+}
