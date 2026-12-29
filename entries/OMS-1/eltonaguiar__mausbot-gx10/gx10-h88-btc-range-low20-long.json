@@ -1,0 +1,38 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h88-btc-range-low20-long",
+  "asset_class": "CRYPTO",
+  "symbol": "BTCUSDT",
+  "side": "LONG",
+  "signal": {
+    "type": "range_position",
+    "op": "<",
+    "value": 0.2,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "justification": {
+    "why": "A BTCUSDT close in the bottom fifth of its 20-bar high/low envelope is a stretch below the window's fair level. The H88 pre-registered census (PREREG-H88 sha 33067dfd, N=48 = 8 class symbols x window 10/20/55 x LONG/SHORT, FIT 0-99 / HOLD 100-199) left 4 holdout-confirmed cells; this is the CRYPTO one. FIT n=4 mean net +0.682 pct, HOLD n=14 mean net +0.118 pct (excess +0.539, 2x cost +0.019). Full 200-bar replay n=18 mean net +0.244 pct, 2x cost +0.144. Snapshot replay only on the frozen season file; no forward performance is claimed, and with 48 variants evaluated the deflated-Sharpe bar for this cell is high.",
+    "payer": "Momentum sellers and stop flow that press a stretched close into the bottom of the range and get filled by resting bids.",
+    "entry_trigger": "range_position(20) < 0.2 on the closed BTCUSDT daily bar; entry at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: the snap-back from a range edge is short-lived.",
+    "regime": "ranging / mean-reverting regime; strong downtrends are the failure mode",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "hypothesis_id": "h88-range-position",
+  "trials_declared": 48,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: n=18 on the frozen 200-bar season file (FIT n=4, HOLD n=14); no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=48 is the H88 census count (8 symbols x 3 windows x 2 sides), sealed in PREREG-H88.md (sha 33067dfd) before the run. H87 (cross, N=64, PREREG-H87 sha 67079d72) ran first the same hour and confirmed 0; both count against this hour's search."
+  }
+}
