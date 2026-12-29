@@ -13,7 +13,7 @@
     "fast": 5,
     "slow": 10
   },
-  "entry_rule": "next bar open when fast MA crosses above slow MA",
+  "entry_rule": "next bar open",
   "exit_rule": {
     "tp_atr": 2.0,
     "sl_atr": 1.0,

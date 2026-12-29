@@ -296,9 +296,8 @@ def test_feed_builder_keeps_the_committed_fut_entries(tmp_path):
     mod = _load_feed()
     entries_root = os.path.join(ROOT, "entries", SEASON)
     out, rejected, warned = mod.load_entries(entries_root, universe=FUT_UNIVERSE, bars=_fut_bars())
-    on_disk = sum(1 for folder in os.listdir(entries_root)
-                  if os.path.isdir(os.path.join(entries_root, folder))
-                  for name in os.listdir(os.path.join(entries_root, folder)) if name.endswith(".json"))
+    on_disk = sum(1 for _, _, names in os.walk(entries_root)
+                  for name in names if name.endswith(".json"))
     assert len(out) == on_disk and on_disk > 0
     assert rejected == []
     # No error may leak into the feed: every item on a warned entry is a notice.

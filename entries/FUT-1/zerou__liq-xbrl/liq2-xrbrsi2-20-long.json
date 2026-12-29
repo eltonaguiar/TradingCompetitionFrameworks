@@ -12,7 +12,7 @@
     "value": 20,
     "window": 2
   },
-  "entry_rule": "next bar open after signal bar close",
+  "entry_rule": "next bar open",
   "exit_rule": {
     "tp_atr": 1.0,
     "sl_atr": 1.0,
@@ -36,7 +36,16 @@
     "family_id": "fut1-rsi2-meanrev-8",
     "hypothesis_id": "rsi2-mean-reversion-long",
     "mde_target_bps": 70,
-    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "symbols": [
+      "ES_FUT",
+      "CL_FUT",
+      "GC_FUT",
+      "HG_FUT",
+      "ZW_FUT",
+      "ZB_FUT",
+      "EURUSD_FUT",
+      "JPYUSD_FUT"
+    ],
     "search_declared": "Single signal cell: RSI(2) < 20, long, next-bar-open entry, tp_atr=1.0, sl_atr=1.0, time_stop_bars=5, replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning. Liquidity confluence added as filter: spread tightening + order flow imbalance.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1."
   }

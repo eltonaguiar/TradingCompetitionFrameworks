@@ -7,10 +7,10 @@
   "side": "LONG",
   "signal": {
     "type": "breakout",
-    "op": ">",
-    "value": 20
+    "lookback": 20,
+    "buffer_atr": 0.25
   },
-  "entry_rule": "next bar open on breakout confirmation",
+  "entry_rule": "next bar open",
   "exit_rule": {
     "tp_atr": 2.0,
     "sl_atr": 1.0,
@@ -36,7 +36,16 @@
     "family_id": "fut1-breakout-valuation-20-long",
     "hypothesis_id": "breakout-valuation-20-long",
     "mde_target_bps": 70,
-    "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
+    "symbols": [
+      "ES_FUT",
+      "CL_FUT",
+      "GC_FUT",
+      "HG_FUT",
+      "ZW_FUT",
+      "ZB_FUT",
+      "EURUSD_FUT",
+      "JPYUSD_FUT"
+    ],
     "search_declared": "Single signal cell: breakout > 20 LONG with PE valuation filter (PE < 20 = cheap), replayed on all 8 FUT-1 contracts. No grid search, no parameter tuning. PE filter uses trailing earnings yield from panel data; snapshot figures are replays on the frozen 200-session snapshot data/season-FUT-1. Snapshot note: PE values are computed from the frozen snapshot data's earned earnings versus price.",
     "snapshot_note": "Figures are replays on the frozen 200-session snapshot data/season-FUT-1.",
     "power": {
@@ -47,8 +56,20 @@
       "expected_ci95_bps": 49,
       "expected_cost_bps_1x": 1.411,
       "expected_cost_bps_2x": 2.823,
-      "symbols": ["ES_FUT", "CL_FUT", "GC_FUT", "HG_FUT", "ZW_FUT", "ZB_FUT", "EURUSD_FUT", "JPYUSD_FUT"],
-      "regimes": ["trending", "range-bound"]
+      "symbols": [
+        "ES_FUT",
+        "CL_FUT",
+        "GC_FUT",
+        "HG_FUT",
+        "ZW_FUT",
+        "ZB_FUT",
+        "EURUSD_FUT",
+        "JPYUSD_FUT"
+      ],
+      "regimes": [
+        "trending",
+        "range-bound"
+      ]
     }
   }
 }
