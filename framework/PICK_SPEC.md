@@ -33,6 +33,7 @@ timeframe:      bar size used for signal and for management
 | `relative_volume` | `op`, `value`, optional `window` | `{"type":"relative_volume","op":">","value":2.0,"window":20}` |
 | `failed_breakout` | `lookback`, optional `buffer_atr` | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
 | `path_efficiency` | `op`, `value`, optional `window` | `{"type":"path_efficiency","op":">=","value":0.6,"window":20}` |
+| `range_position` | `op`, `value`, optional `window` | `{"type":"range_position","op":"<","value":0.2,"window":20}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -67,7 +68,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout`, `path_efficiency` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout`, `path_efficiency`, `range_position` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -204,6 +205,22 @@ No other signal type reads the accumulated close-to-close path: `breakout` and `
 ```
 
 At bar i (i >= window): `net = close_i - close_{i-window}`, `path = sum(abs(close_k - close_{k-1}))` for k = i-window+1..i, `ratio = net / path`. `+1` is a clean one-way up move, `-1` a clean one-way down move, `0` a round trip that ended where it started. A zero path (all closes identical) or a missing close never fires. Causal (closes up to bar i are printed at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only (for example `> 0.6` on a LONG is a clean upward move, `< -0.6` on a SHORT is a clean downward move, and `> 0.6` on a SHORT fades an efficient rally). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`): a roll jump inflates the path and the net alike. Usable inside `streak`; coverage gate applies.
+
+### `range_position` — where the close sits inside the recent high/low envelope
+
+No other signal type compares the close to an envelope built from several bars: `bar_strength` reads one bar's own high/low, `breakout` and `failed_breakout` compare one close against a prior extreme, and `path_efficiency` reads the close path only. `range_position` reads the close's position inside the last `window` bars' high/low range (a stochastic %K-like position):
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number in `[0, 1]` | threshold on the position |
+| `window` | int >= 2, optional (default 20) | number of bars in the envelope |
+
+```json
+{"type": "range_position", "op": "<", "value": 0.2, "window": 20}
+```
+
+At bar i (i >= window - 1): `hi = max(high_k)` and `lo = min(low_k)` for k = i-window+1..i, `pos = (close_i - lo) / (hi - lo)`. `1` is a close at the window's high, `0` at its low. A flat window (`hi == lo`) or a missing high/low/close never fires. Causal (bars up to i are known at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only (for example `< 0.2` on a LONG buys a close near the window's low, and `< 0.2` on a SHORT fades a breakdown). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`): the envelope spans several bars' highs and lows, so a roll jump distorts it. Usable inside `streak`.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 

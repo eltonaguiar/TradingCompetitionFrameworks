@@ -44,7 +44,7 @@ SYMBOL_CLASS = {
 # `gap_reclaim` read the bar's open against the prior bar's close, so a roll gap
 # can make them fire too.
 ROLL_SENSITIVE_SIGNALS = ("breakout", "failed_breakout", "cross", "gap", "gap_reclaim",
-                            "path_efficiency")
+                            "path_efficiency", "range_position")
 
 # --------------------------------------------------------------- gap signals
 # The overnight-gap signal type reads the discontinuity at the bar's open:
@@ -317,6 +317,31 @@ RELATIVE_VOLUME_DEFAULT_WINDOW = 20
 PATH_EFFICIENCY_OPS = ("<", "<=", ">", ">=")
 PATH_EFFICIENCY_DEFAULT_WINDOW = 20
 PATH_EFFICIENCY_RANGE = (-1.0, 1.0)
+
+# ------------------------------------------------------ range-position signals
+# The range-position signal type reads where the close sits inside the recent
+# high/low envelope (a stochastic %K-like position):
+#
+#   {"type": "range_position", "op": "<", "value": 0.2, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number in [0, 1]: the threshold on the position
+#   window - int >= 2 (default 20): number of bars in the envelope
+#
+# At bar i (i >= window - 1):
+#   hi  = max(high_k) for k = i-window+1..i
+#   lo  = min(low_k)  for k = i-window+1..i
+#   pos = (close_i - lo) / (hi - lo), in [0, 1]; a flat window (hi == lo) has
+# no range and the signal never fires there. 1 is a close at the window's high,
+# 0 at its low. It exists because `bar_strength` reads one bar's own range: no
+# existing type compares the close to an envelope built from several bars. The
+# position is a property of the bar, not of a direction, so it is side-blind
+# like `indicator`: `side` picks the trade direction. Roll-sensitive like
+# `breakout` (the envelope spans several bars' highs and lows). Causal (bars up
+# to i are known at bar i's close; fill at bar i+1 open).
+RANGE_POSITION_OPS = ("<", "<=", ">", ">=")
+RANGE_POSITION_DEFAULT_WINDOW = 20
+RANGE_POSITION_RANGE = (0.0, 1.0)
 
 # Prefix of the roll notice validate_entry appends. It is not an error: an entry
 # that carries it is still valid, and callers that must tell the two apart
@@ -731,6 +756,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_failed_breakout_signal(sig))
         elif stype == "path_efficiency":
             errors.extend(_validate_path_efficiency_signal(sig))
+        elif stype == "range_position":
+            errors.extend(_validate_range_position_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -1067,6 +1094,8 @@ READING_TEXT = {
                                "SHORT": "a rising funding rate"},
     "relative_volume": {"LONG": "a volume drought", "SHORT": "a volume spike"},
     "path_efficiency": {"LONG": "a downward path", "SHORT": "an upward path"},
+    "range_position": {"LONG": "a low position in the range",
+                        "SHORT": "a high position in the range"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -1087,7 +1116,7 @@ def signal_implied_side(signal):
         return None
     if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap",
                                    "funding_acceleration", "relative_volume",
-                                   "path_efficiency"):
+                                   "path_efficiency", "range_position"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1269,6 +1298,8 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_failed_breakout_signal(condition))
         elif ctype == "path_efficiency":
             errors.extend(_validate_path_efficiency_signal(condition))
+        elif ctype == "range_position":
+            errors.extend(_validate_range_position_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1452,6 +1483,33 @@ def _validate_path_efficiency_signal(sig):
     return errors
 
 
+def _validate_range_position_signal(sig):
+    """Errors for a `range_position` signal: the close's position inside the window's envelope.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    in [0, 1] (the position is a fraction of the envelope, so a threshold
+    outside [0, 1] is meaningless rather than merely loose), and an optional int
+    `window` >= 2 (default 20); no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in RANGE_POSITION_OPS:
+        errors.append("range_position op must be one of %s (got %r)"
+                      % (", ".join(RANGE_POSITION_OPS), op))
+    val = sig.get("value")
+    lo, hi = RANGE_POSITION_RANGE
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not (lo <= float(val) <= hi):
+        errors.append("range_position value must be a number in [0, 1] (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("range_position window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("range_position signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _event_qualifier_passes(signal, bars, i):
     """Evaluate the optional qualifier of an `event` signal at bar i.
 
@@ -1552,6 +1610,11 @@ def _signal_label(signal):
         win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
             else "%r" % (win,)
         return "path_efficiency(%s) %s %s" % (win_txt, op, shown)
+    if signal.get("type") == "range_position":
+        win = signal.get("window", RANGE_POSITION_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "range_position(%s) %s %s" % (win_txt, op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1565,7 +1628,7 @@ def _inner_signal_text(cond):
     stype = cond.get("type")
     if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
                   "funding_acceleration", "relative_volume", "failed_breakout",
-                  "path_efficiency"):
+                  "path_efficiency", "range_position"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1611,6 +1674,8 @@ def _reading_text(signal, implied):
         kind = "relative_volume"
     elif signal.get("type") == "path_efficiency":
         kind = "path_efficiency"
+    elif signal.get("type") == "range_position":
+        kind = "range_position"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1623,7 +1688,8 @@ def _is_comparison(signal):
                                                               "bar_strength", "gap",
                                                               "funding_acceleration",
                                                               "relative_volume",
-                                                              "path_efficiency")
+                                                              "path_efficiency",
+                                                              "range_position")
 
 
 def _is_side_blind(signal):
@@ -1645,7 +1711,8 @@ def _is_side_blind(signal):
                                                                    "gap_reclaim",
                                                                    "funding_acceleration",
                                                                    "relative_volume",
-                                                                   "path_efficiency")
+                                                                   "path_efficiency",
+                                                                   "range_position")
 
 
 def side_inert_notice(entry):
@@ -1905,6 +1972,26 @@ def _signal_fires(signal, bars, i, side=None):
         if path <= 0:
             return False
         v = (c1 - c0) / path
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "range_position":
+        window = int(signal.get("window", RANGE_POSITION_DEFAULT_WINDOW))
+        if i < window - 1:
+            return False
+        hi = lo = None
+        for j in range(i - window + 1, i + 1):
+            h = bars[j].get("high")
+            l = bars[j].get("low")
+            if h is None or l is None:
+                return False
+            hi = h if hi is None or h > hi else hi
+            lo = l if lo is None or l < lo else lo
+        c = bars[i].get("close")
+        if c is None or hi == lo:
+            return False
+        v = (c - lo) / (hi - lo)
         target = signal.get("value")
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
