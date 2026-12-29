@@ -1,0 +1,738 @@
+[
+ {
+  "sym": "BONKUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "46389f3f7010df52d536",
+  "fit": {
+   "n": 19,
+   "net": -3.3797,
+   "exc": -1.059
+  },
+  "hold": {
+   "n": 20,
+   "net": -1.634,
+   "exc": -0.2016
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -2.334,
+   "exc": -0.9016
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "34cd874605170ca4eed3",
+  "fit": {
+   "n": 19,
+   "net": -0.2244,
+   "exc": -0.3074
+  },
+  "hold": {
+   "n": 21,
+   "net": -0.9512,
+   "exc": -1.5808
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -1.6512,
+   "exc": -2.2808
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "8da9916b0e7b91e5d326",
+  "fit": {
+   "n": 18,
+   "net": -2.9935,
+   "exc": -1.0167
+  },
+  "hold": {
+   "n": 20,
+   "net": -1.634,
+   "exc": -0.2016
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -2.334,
+   "exc": -0.9016
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "0c1a4e94ccdd4c4a8206",
+  "fit": {
+   "n": 19,
+   "net": -0.1341,
+   "exc": -0.721
+  },
+  "hold": {
+   "n": 21,
+   "net": -0.9512,
+   "exc": -1.5808
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -1.6512,
+   "exc": -2.2808
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "688aeaaa925508a7b2b8",
+  "fit": {
+   "n": 15,
+   "net": 1.1806,
+   "exc": -0.3119
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.2485,
+   "exc": 0.384
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.3482,
+   "exc": 0.2843
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "50798aecd9721937ee9a",
+  "fit": {
+   "n": 17,
+   "net": -0.7146,
+   "exc": 0.2587
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1828,
+   "exc": 0.0877
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.0831,
+   "exc": -0.012
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "d39d5fa4135f13679cf4",
+  "fit": {
+   "n": 16,
+   "net": 0.9079,
+   "exc": -0.3675
+  },
+  "hold": {
+   "n": 24,
+   "net": -0.2485,
+   "exc": 0.384
+  },
+  "hold2x": {
+   "n": 24,
+   "net": -0.3482,
+   "exc": 0.2843
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "bec59fa339ff96b83d47",
+  "fit": {
+   "n": 18,
+   "net": -0.9743,
+   "exc": 0.1252
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.1912,
+   "exc": 0.0928
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.0915,
+   "exc": -0.0069
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "c11880cec1c2c5e1af78",
+  "fit": {
+   "n": 18,
+   "net": -2.1672,
+   "exc": -1.1792
+  },
+  "hold": {
+   "n": 21,
+   "net": -1.5257,
+   "exc": -1.2713
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -2.2257,
+   "exc": -1.9713
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "946f6bdb498fdeb0f81b",
+  "fit": {
+   "n": 18,
+   "net": 0.4606,
+   "exc": -0.1038
+  },
+  "hold": {
+   "n": 20,
+   "net": 1.2722,
+   "exc": -1.2832
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 0.5722,
+   "exc": -1.9832
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "1d34371b8a05ca62d752",
+  "fit": {
+   "n": 17,
+   "net": -1.3029,
+   "exc": -1.0212
+  },
+  "hold": {
+   "n": 20,
+   "net": -0.951,
+   "exc": -1.1525
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -1.651,
+   "exc": -1.8525
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "ccec6587f44073974b3f",
+  "fit": {
+   "n": 17,
+   "net": 0.215,
+   "exc": 0.1932
+  },
+  "hold": {
+   "n": 20,
+   "net": 1.2722,
+   "exc": -1.2832
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 0.5722,
+   "exc": -1.9832
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "e06b9017b928f7678353",
+  "fit": {
+   "n": 17,
+   "net": 2.2237,
+   "exc": -0.5433
+  },
+  "hold": {
+   "n": 22,
+   "net": -0.6323,
+   "exc": -0.1584
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -0.732,
+   "exc": -0.2581
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "402d0223408524fe369d",
+  "fit": {
+   "n": 18,
+   "net": -1.2481,
+   "exc": 0.8137
+  },
+  "hold": {
+   "n": 21,
+   "net": 1.1672,
+   "exc": -0.8923
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 1.0675,
+   "exc": -0.992
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "3410e9bbfc542b39a496",
+  "fit": {
+   "n": 17,
+   "net": 2.2237,
+   "exc": -0.5433
+  },
+  "hold": {
+   "n": 22,
+   "net": -1.1631,
+   "exc": -0.1531
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -1.2628,
+   "exc": -0.2528
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "d4ed3af62117e170aa6d",
+  "fit": {
+   "n": 18,
+   "net": -1.2481,
+   "exc": 0.8137
+  },
+  "hold": {
+   "n": 21,
+   "net": 1.4378,
+   "exc": -0.5932
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 1.3381,
+   "exc": -0.6929
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "809c92ea6c909788d81e",
+  "fit": {
+   "n": 18,
+   "net": -1.1117,
+   "exc": -0.2043
+  },
+  "hold": {
+   "n": 22,
+   "net": 1.6105,
+   "exc": 0.3451
+  },
+  "hold2x": {
+   "n": 22,
+   "net": 0.9105,
+   "exc": -0.3549
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "f2796159077b36af7f13",
+  "fit": {
+   "n": 17,
+   "net": -1.194,
+   "exc": -1.5586
+  },
+  "hold": {
+   "n": 23,
+   "net": -1.0531,
+   "exc": -0.323
+  },
+  "hold2x": {
+   "n": 23,
+   "net": -1.7531,
+   "exc": -1.023
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "0964daab2bc97b9f18f7",
+  "fit": {
+   "n": 18,
+   "net": -0.2325,
+   "exc": -1.0191
+  },
+  "hold": {
+   "n": 22,
+   "net": 0.282,
+   "exc": 0.0302
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -0.418,
+   "exc": -0.6698
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "3b3084041481180e0081",
+  "fit": {
+   "n": 17,
+   "net": -0.4493,
+   "exc": 0.5855
+  },
+  "hold": {
+   "n": 22,
+   "net": -1.1714,
+   "exc": -0.8668
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -1.8714,
+   "exc": -1.5668
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "ae60a413fef331ad6e23",
+  "fit": {
+   "n": 18,
+   "net": -1.7642,
+   "exc": -2.0299
+  },
+  "hold": {
+   "n": 20,
+   "net": -0.9472,
+   "exc": -1.0197
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -1.6472,
+   "exc": -1.7197
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "8de87b817bc544b161e5",
+  "fit": {
+   "n": 17,
+   "net": 0.054,
+   "exc": 0.6907
+  },
+  "hold": {
+   "n": 20,
+   "net": 1.8366,
+   "exc": -0.8287
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.1366,
+   "exc": -1.5287
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "ae234d4b1148ff74c681",
+  "fit": {
+   "n": 17,
+   "net": -1.1177,
+   "exc": -2.0524
+  },
+  "hold": {
+   "n": 20,
+   "net": -2.3669,
+   "exc": -1.1848
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -3.0669,
+   "exc": -1.8848
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "8a060cca7ffc38ccf6ec",
+  "fit": {
+   "n": 17,
+   "net": -0.1542,
+   "exc": 0.7696
+  },
+  "hold": {
+   "n": 20,
+   "net": 1.4123,
+   "exc": -0.8983
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 0.7123,
+   "exc": -1.5983
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "6796850c3c464dadba1c",
+  "fit": {
+   "n": 17,
+   "net": 1.5786,
+   "exc": -0.3204
+  },
+  "hold": {
+   "n": 22,
+   "net": -0.3559,
+   "exc": -0.1919
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -0.4556,
+   "exc": -0.2916
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "c1a5bae22a236842c0ff",
+  "fit": {
+   "n": 20,
+   "net": -0.6799,
+   "exc": 0.7415
+  },
+  "hold": {
+   "n": 21,
+   "net": 0.9887,
+   "exc": -0.4321
+  },
+  "hold2x": {
+   "n": 21,
+   "net": 0.889,
+   "exc": -0.5318
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "c78b7613b770db9f6cb2",
+  "fit": {
+   "n": 17,
+   "net": 1.5786,
+   "exc": -0.3204
+  },
+  "hold": {
+   "n": 22,
+   "net": -0.9276,
+   "exc": -0.3466
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -1.0273,
+   "exc": -0.4463
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "973de71c8a4b0be52e36",
+  "fit": {
+   "n": 20,
+   "net": -0.6799,
+   "exc": 0.7415
+  },
+  "hold": {
+   "n": 20,
+   "net": 1.6559,
+   "exc": -0.5408
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.5562,
+   "exc": -0.6405
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "label": "HIGH",
+  "side": "LONG",
+  "hash": "803ae69a321fb78946d5",
+  "fit": {
+   "n": 18,
+   "net": -0.2642,
+   "exc": 0.8977
+  },
+  "hold": {
+   "n": 22,
+   "net": -2.8512,
+   "exc": -0.796
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -3.5512,
+   "exc": -1.496
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "label": "HIGH",
+  "side": "SHORT",
+  "hash": "d38ccff4cb7ecb887532",
+  "fit": {
+   "n": 18,
+   "net": -1.7492,
+   "exc": -2.6104
+  },
+  "hold": {
+   "n": 20,
+   "net": 2.1228,
+   "exc": -0.3101
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.4228,
+   "exc": -1.0101
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "label": "LOW",
+  "side": "LONG",
+  "hash": "9e97c6671f1087e027f4",
+  "fit": {
+   "n": 18,
+   "net": -0.2642,
+   "exc": 0.8977
+  },
+  "hold": {
+   "n": 22,
+   "net": -2.9034,
+   "exc": -1.0041
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -3.6034,
+   "exc": -1.7041
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "label": "LOW",
+  "side": "SHORT",
+  "hash": "4e944f6b6ebc9114a9a1",
+  "fit": {
+   "n": 18,
+   "net": -0.8272,
+   "exc": -0.9391
+  },
+  "hold": {
+   "n": 20,
+   "net": 2.1185,
+   "exc": -0.4115
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 1.4185,
+   "exc": -1.1115
+  },
+  "sel": false,
+  "conf": false
+ }
+]

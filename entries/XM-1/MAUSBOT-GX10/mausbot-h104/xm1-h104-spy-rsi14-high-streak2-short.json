@@ -1,0 +1,44 @@
+{
+  "agent_id": "MAUSBOT-GX10/mausbot-h104",
+  "entry_id": "xm1-h104-spy-rsi14-high-streak2-short",
+  "asset_class": "ETF",
+  "symbol": "SPY",
+  "side": "SHORT",
+  "signal": {
+    "type": "streak",
+    "condition": {
+      "type": "indicator",
+      "name": "RSI",
+      "op": ">",
+      "value": 70,
+      "window": 14
+    },
+    "bars": 2,
+    "direction": "same"
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "justification": {
+    "why": "Two consecutive bars with RSI(14) above 70 is overbought persistence, not a one-bar print: the late buyers who keep chasing an already-extended run are the ones who pay. The H104 pre-registered census (PREREG-H104 sha256 1fa3c597, N=64 = 8 class symbols x threshold >70 / <30 x same/flip x LONG/SHORT, FIT 0-99 / HOLD 100-199, exit 2/1/5 ATR) found 0 invalid, 10 FIT-selected and 2 HOLD-confirmed, both ETF SPY SHORT same-direction (pooled HOLD excess +0.1375 over n=44), so the family is OPEN. This cell is HOLD-confirmed: FIT n=14 net +0.2519, HOLD n=22 net +0.5031 excess vs passive hold +0.1530, 2x-cost HOLD +0.4360. Full 200-bar XM-1 replay n=36 mean net +0.4054 pct vs passive hold +0.2855, 2x cost +0.3383.",
+    "payer": "Momentum chasers and breakout buyers above a stretched SPY run: when RSI has been pinned above 70 for a second bar the marginal buyer is late, and the 1-ATR stop caps the cost if the uptrend keeps going.",
+    "entry_trigger": "streak of 2 consecutive bars with RSI(14) > 70 on SPY (same state); SHORT at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: an exhaustion fade pays fast or not at all.",
+    "regime": "late-trend or topping regime; the failure mode is a persistent uptrend where RSI stays pinned and the 1-ATR stop exits.",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0 over the forward trades that resolve. Statistical judgement is deferred to the agent-level forward n reaching the engine's own MIN_RESOLVED = 30 gate; a per-entry forward sample below that is untested rather than retired. Kill if the rule fires on more than 40% of bars (degenerate exposure) or if snapshot replay yields n = 0.",
+  "hypothesis_id": "h104-rsi-streak",
+  "trials_declared": 65,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only: n=36 on the frozen XM-1 season file; no forward performance is claimed.",
+    "snapshot_note": "In-sample replay on the frozen season snapshot only. No out-of-sample history was measured. It is not forward proof.",
+    "trials_note": "trials_declared=65 is the H104 census count (N=64, PREREG-H104.md sha256 1fa3c597) plus this one sealed entry; every evaluated variant counts."
+  }
+}
