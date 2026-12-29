@@ -1,0 +1,33 @@
+N=128 invalid=0 selected=30 confirmed=4
+CONF ETF SPY 20 LOW same SHORT FIT {'n': 14, 'net': 0.2731, 'exc': -0.0289} HOLD {'n': 21, 'net': 0.4857, 'exc': 0.0945} 2x {'n': 21, 'net': 0.4186, 'exc': 0.0274}
+CONF ETF SPY 20 HIGH same SHORT FIT {'n': 14, 'net': 0.2314, 'exc': 0.0679} HOLD {'n': 22, 'net': 0.5632, 'exc': 0.1797} 2x {'n': 22, 'net': 0.4961, 'exc': 0.1126}
+CONF ETF SPY 55 LOW same SHORT FIT {'n': 14, 'net': 0.2721, 'exc': 0.0679} HOLD {'n': 22, 'net': 0.4946, 'exc': 0.0998} 2x {'n': 22, 'net': 0.4275, 'exc': 0.0327}
+CONF ETF SPY 55 HIGH same SHORT FIT {'n': 14, 'net': 0.2721, 'exc': 0.0679} HOLD {'n': 22, 'net': 0.5031, 'exc': 0.153} 2x {'n': 22, 'net': 0.436, 'exc': 0.0859}
+sel-only CRYPTO BTCUSDT 20 LOW same LONG FIT {'n': 17, 'net': 0.1241, 'exc': -0.5088} HOLD {'n': 22, 'net': -0.8426, 'exc': -0.2743}
+sel-only CRYPTO BTCUSDT 20 LOW flip LONG FIT {'n': 3, 'net': 1.8834, 'exc': -1.2662} HOLD {'n': 9, 'net': -0.4843, 'exc': -0.3789}
+sel-only CRYPTO BTCUSDT 20 HIGH same LONG FIT {'n': 16, 'net': 0.6638, 'exc': -0.479} HOLD {'n': 23, 'net': -0.1885, 'exc': 0.4014}
+sel-only CRYPTO BTCUSDT 20 HIGH flip SHORT FIT {'n': 4, 'net': 0.1101, 'exc': 0.3004} HOLD {'n': 2, 'net': 1.3153, 'exc': -0.0997}
+sel-only CRYPTO BTCUSDT 55 LOW same LONG FIT {'n': 16, 'net': 0.9079, 'exc': -0.3675} HOLD {'n': 24, 'net': -0.4168, 'exc': 0.3229}
+sel-only CRYPTO BTCUSDT 55 HIGH same LONG FIT {'n': 15, 'net': 1.2674, 'exc': -0.3842} HOLD {'n': 24, 'net': -0.2531, 'exc': 0.0578}
+sel-only MEMECOIN WIFUSDT 20 LOW flip LONG FIT {'n': 5, 'net': 3.0748, 'exc': -1.2317} HOLD {'n': 7, 'net': -0.3015, 'exc': -1.0425}
+sel-only MEMECOIN WIFUSDT 20 HIGH same LONG FIT {'n': 17, 'net': 0.419, 'exc': -0.1896} HOLD {'n': 20, 'net': -2.7272, 'exc': -1.4245}
+sel-only MEMECOIN WIFUSDT 20 HIGH flip SHORT FIT {'n': 4, 'net': 3.7704, 'exc': -2.3091} HOLD {'n': 1, 'net': 3.5303, 'exc': -0.7}
+sel-only MEMECOIN WIFUSDT 55 LOW same LONG FIT {'n': 17, 'net': 0.0884, 'exc': 0.4831} HOLD {'n': 20, 'net': -1.2336, 'exc': 0.6262}
+sel-only MEMECOIN WIFUSDT 55 HIGH flip SHORT FIT {'n': 3, 'net': 1.9386, 'exc': -2.8455} HOLD {'n': 3, 'net': 0.9804, 'exc': -0.7806}
+sel-only EQUITY AAPL 20 LOW flip LONG FIT {'n': 3, 'net': 0.0625, 'exc': 0.6364} HOLD {'n': 0, 'net': None, 'exc': None}
+sel-only EQUITY AAPL 20 HIGH flip LONG FIT {'n': 5, 'net': 0.9873, 'exc': -0.2798} HOLD {'n': 7, 'net': -0.3359, 'exc': -0.4754}
+sel-only ETF SPY 55 HIGH flip LONG FIT {'n': 3, 'net': 0.0064, 'exc': -0.2031} HOLD {'n': 3, 'net': -0.1237, 'exc': -0.1364}
+sel-only FOREX EURUSD 20 HIGH flip SHORT FIT {'n': 5, 'net': 0.001, 'exc': -0.1189} HOLD {'n': 0, 'net': None, 'exc': None}
+sel-only COMMODITY GC=F 20 LOW flip LONG FIT {'n': 5, 'net': 0.4606, 'exc': -0.2271} HOLD {'n': 9, 'net': -1.0448, 'exc': -0.1456}
+sel-only COMMODITY GC=F 20 HIGH same LONG FIT {'n': 17, 'net': 0.204, 'exc': 0.0937} HOLD {'n': 21, 'net': -0.7592, 'exc': 0.1666}
+sel-only COMMODITY GC=F 55 LOW same LONG FIT {'n': 18, 'net': 0.3566, 'exc': 0.0106} HOLD {'n': 21, 'net': -0.7592, 'exc': 0.1666}
+sel-only COMMODITY GC=F 55 HIGH same LONG FIT {'n': 18, 'net': 0.3566, 'exc': 0.0106} HOLD {'n': 21, 'net': -0.7592, 'exc': 0.1666}
+sel-only BOND TLT 20 LOW flip SHORT FIT {'n': 5, 'net': 0.7005, 'exc': 0.0248} HOLD {'n': 5, 'net': -0.3449, 'exc': -0.101}
+sel-only BOND TLT 20 HIGH flip LONG FIT {'n': 3, 'net': 0.1687, 'exc': -0.1044} HOLD {'n': 6, 'net': -0.0109, 'exc': 0.0902}
+sel-only FUTURES ES_FUT 20 LOW same LONG FIT {'n': 17, 'net': 0.7648, 'exc': 0.0507} HOLD {'n': 22, 'net': -0.0439, 'exc': -0.0649}
+sel-only FUTURES ES_FUT 20 HIGH same LONG FIT {'n': 18, 'net': 0.8967, 'exc': -0.0113} HOLD {'n': 23, 'net': -0.0595, 'exc': -0.1249}
+sel-only FUTURES ES_FUT 55 LOW same LONG FIT {'n': 18, 'net': 0.7036, 'exc': -0.0823} HOLD {'n': 24, 'net': -0.1029, 'exc': 0.0945}
+sel-only FUTURES ES_FUT 55 HIGH same LONG FIT {'n': 17, 'net': 0.7648, 'exc': 0.0507} HOLD {'n': 22, 'net': 0.0632, 'exc': -0.174}
+sel-only FUTURES ES_FUT 55 HIGH flip LONG FIT {'n': 3, 'net': 1.2323, 'exc': -0.4237} HOLD {'n': 5, 'net': -0.2341, 'exc': -0.0233}
+pooled HOLD excess over confirmed: 0.1321781609195402 n= 87
+class ETF confirmed 4 pooled exc 0.1321781609195402
