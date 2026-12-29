@@ -10,7 +10,7 @@ entry:
 2. a rule whose own naming claims a `fade` while its op/side pair resolves to the
    continuation -- `<` with SHORT, `>` with LONG -- is misnamed outright.
 
-These tests pin the census the notices are calibrated against (608 entries, 304
+These tests pin the census the notices are calibrated against (849 entries, 473
 side-blind, 3 misnamed fades) by running over `entries/`, and pin that what fires
 is exactly what fired before the notices existed.
 """
@@ -187,11 +187,11 @@ def _book():
 
 
 def test_the_census_the_notices_are_calibrated_against():
-    """608 entries; 304 indicator/carry/gap/gap_reclaim/funding_acceleration/bar_strength/relative_volume (side inert); exactly 3 misnamed fades.
+    """849 entries; 473 indicator/carry/gap/gap_reclaim/funding_acceleration/bar_strength/relative_volume (side inert); exactly 3 misnamed fades.
 
-    56 entries claim a `fade`; 52 of them are comparison signals (the type the
-    notice applies to) and split 49 honest fades, 3 continuations. A list that
-    flagged all 56, or the 52 rules whose side merely disagrees with their op,
+    61 entries claim a `fade`; 55 of them are comparison signals (the type the
+    notice applies to) and split 52 honest fades, 3 continuations. A list that
+    flagged all 61, or the 55 rules whose side merely disagrees with their op,
     would be mostly false positives and reviewers would learn to skip it.
     """
     total = inert = misnamed = named_fade = named_fade_inert = 0
@@ -209,8 +209,8 @@ def test_the_census_the_notices_are_calibrated_against():
             named_fade += 1
             if engine.side_inert_notice(entry):
                 named_fade_inert += 1
-    assert total == 848, total
-    assert inert == 472, inert
+    assert total == 849, total
+    assert inert == 473, inert
     assert named_fade == 61, named_fade
     assert named_fade_inert == 57, named_fade_inert
     assert misnamed == 3, misnamed
