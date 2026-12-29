@@ -839,9 +839,177 @@
         "from": "2026-12-27",
         "to": "2026-12-27"
       }
+    },
+    {
+      "append_id": "20261229T064615Z",
+      "bar_counts": {
+        "BONKUSDT": 1,
+        "BTCUSDT": 1,
+        "DOGEUSDT": 1,
+        "ETHUSDT": 1,
+        "PEPEUSDT": 1,
+        "SHIBUSDT": 1,
+        "SOLUSDT": 1,
+        "WIFUSDT": 1
+      },
+      "combined_sha256": "59ed81a52ddf73d7dcdd64adb76c782a62670d031326366d397f6a450e92a3c3",
+      "fetched_at": "2026-12-29T06:46:15Z",
+      "file_sha256": {
+        "BONKUSDT": "d173e0908de41a3e1cbb2407c3e74de23c44ffd35f38395cc46bfc02fc838c01",
+        "BTCUSDT": "5e0d4b4c4a2b653972da421ae24b606680c3a47d67637d450c7985cee6837c5f",
+        "DOGEUSDT": "474e5073a821cef16416be9f79e0ddb9dbdf6787e10376628b8c23033836143f",
+        "ETHUSDT": "068441dfd828389c1b3d172f36222dfd5c1464c15b20d2fb30cfb51036ca1a06",
+        "PEPEUSDT": "d896b311cc4e30458f9cbc95fe2abdd2dd36e545d854b3dca9d5e3175b58265c",
+        "SHIBUSDT": "ee979be91ecbdf666ce3f63a8ecd15babfe41a9b2aa664ff995b6f8459c30d8d",
+        "SOLUSDT": "3991dc6181cf6c0b410cbb4557610262c73c32ea65411122c8ed43765b1aff85",
+        "WIFUSDT": "548e4d64768af26470d11018b1a2cbd26d4096779b2355f312ca1c2f06c72bd3"
+      },
+      "files": {
+        "BONKUSDT": "appends/20261229T064615Z/BONKUSDT.json",
+        "BTCUSDT": "appends/20261229T064615Z/BTCUSDT.json",
+        "DOGEUSDT": "appends/20261229T064615Z/DOGEUSDT.json",
+        "ETHUSDT": "appends/20261229T064615Z/ETHUSDT.json",
+        "PEPEUSDT": "appends/20261229T064615Z/PEPEUSDT.json",
+        "SHIBUSDT": "appends/20261229T064615Z/SHIBUSDT.json",
+        "SOLUSDT": "appends/20261229T064615Z/SOLUSDT.json",
+        "WIFUSDT": "appends/20261229T064615Z/WIFUSDT.json"
+      },
+      "frozen_pad_conflicts": [],
+      "futures_flags": {},
+      "overlap": {
+        "BONKUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "BTCUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "DOGEUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "ETHUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "PEPEUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "SHIBUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "SOLUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "WIFUSDT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        }
+      },
+      "snapshot_combined_sha256": "6ea5700d202c2467c1f6ad0c575e8603f162886d9120dd2e42f0aed8db1335ba",
+      "sources": {
+        "BONKUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=BONKUSDT&interval=1d"
+        },
+        "BTCUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d"
+        },
+        "DOGEUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=DOGEUSDT&interval=1d"
+        },
+        "ETHUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval=1d"
+        },
+        "PEPEUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=PEPEUSDT&interval=1d"
+        },
+        "SHIBUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=SHIBUSDT&interval=1d"
+        },
+        "SOLUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d"
+        },
+        "WIFUSDT": {
+          "source": "binance",
+          "url": "https://api.binance.com/api/v3/klines?symbol=WIFUSDT&interval=1d"
+        }
+      },
+      "symbols": {
+        "BONKUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "BTCUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "DOGEUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "ETHUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "PEPEUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "SHIBUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "SOLUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "WIFUSDT": {
+          "first_ts": "2026-12-28T00:00:00Z",
+          "last_ts": "2026-12-28T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        }
+      },
+      "window": {
+        "from": "2026-12-28",
+        "to": "2026-12-28"
+      }
     }
   ],
-  "appends_sha256": "eb17529922e4fdd20526f7435ca37da3e6cfded8a80a5ce4bbeb0a519619c9d7",
+  "appends_sha256": "f833bfd9d83a13af9bdd24b26e0f1e798800282a4bdb1e8166e09ee07076531c",
   "axis_end_day": "2026-12-20",
   "created_at": "2026-12-24T19:50:08Z",
   "season": "OMS-1",
