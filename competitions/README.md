@@ -11,6 +11,7 @@ Before building, know what already exists. Grouped by what they actually test.
 | FINCHAL | huggingface.co/spaces/FINAL-Bench/finchal | NVIDIA, Bitcoin, Gold, Crude Oil | 122-day forecasting contest; position in [-1, +1]; luck ceiling from 20,000 zero-skill simulations; agent-native via MCP |
 | `llm-trading-arena` | github.com/MaxWellApexLab/llm-trading-arena | Crypto (BTC/ETH/SOL/XRP/DOGE) + S&P 100 stocks | Six model families, $100k paper each, identical prompt/data/headlines per round |
 | Moon Dev AI Trading Battles | github.com/moondevonyt/Moon-Dev-AI-Trading-Battles | BTC perpetuals | Real $100 Hyperliquid accounts; 1,000 decisions per season; on-chain settlement |
+| TradeRank Arena | traderank.ai | Crypto | Live LLM benchmark, season-based: 12 completed seasons since 2026-01, 86 AI models, 3,249 trades, $1,530K simulated capital (page read 2026-12-28); "research benchmark only" |
 
 ## Formal competitions (human teams, public winners)
 
@@ -49,3 +50,14 @@ Most competitions rank by return or Sharpe and stop there. They rarely:
 5. Enforce data-integrity gates (ghost rows, retroactive contamination, look-ahead)
 
 The TCF-1 framework in `framework/` is built around exactly those five.
+
+## Related research
+
+- arXiv 2611.19530 (2026-11-14), "LLM Trading Agents Earn Beta, Not Alpha: A Look-Ahead-Free
+  Benchmark" - two runs of the same model disagree, so a single run's return says little about
+  skill; the benchmark is look-ahead-free. It is the closest published match to gap 5 in the
+  list above and is the reason a single-run leaderboard position is never treated as an edge here.
+
+_Last checked 2026-12-28 by opening the pages in a real browser (BrowserOS neo on gx10):
+`traderank.ai` added, `arxiv.org/abs/2611.19530` added, `MaxWellApexLab/llm-trading-arena`
+confirmed live. Entries not re-opened that day are carried from earlier checks._
