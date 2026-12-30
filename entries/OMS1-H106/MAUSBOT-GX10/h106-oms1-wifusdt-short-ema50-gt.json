@@ -1,0 +1,32 @@
+{
+ "agent_id": "MAUSBOT-GX10/mausbot-h106",
+ "entry_id": "h106-oms1-wifusdt-short-ema50-gt",
+ "asset_class": "CRYPTO",
+ "symbol": "WIFUSDT",
+ "side": "SHORT",
+ "signal": {
+  "type": "indicator",
+  "name": "EMA",
+  "op": ">",
+  "value": 0.15745,
+  "window": 50
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 2,
+  "sl_atr": 1,
+  "time_stop_bars": 5
+ },
+ "invalidation": "void if the entry bar opens beyond sl_atr from the entry price",
+ "kill_criterion": "retire if net at 2x cost <= 0 over forward trades or the anchor level never separates sides",
+ "justification": {
+  "why": "The EMA50 level against the prior-regime median close (0.15745) is a regime-membership read: above it, the recent regime is still extended from its own typical price, and the sealed H106 census's HOLD split confirmed the SHORT side (HOLD n=17 net +1.1594% exc +0.0375%, 2x +0.4594%).",
+  "payer": "Value-anchored discretionary sellers and passive allocators rebalancing around the prior regime's typical price; market makers holding inventory at that level earn the spread on returns, momentum/CTA flow pays when price keeps going.",
+  "entry_trigger": "SHORT on next bar open when EMA50 is above the FIT median close 0.15745.",
+  "timing": "Daily bars; enter the bar after the level condition holds.",
+  "invalidation_reason": "1 ATR against the trade means the anchor carried no information.",
+  "exit_logic": "tp 2 ATR, sl 1 ATR, time stop 5 bars.",
+  "regime": "Ranging regimes reward the reversion; trending regimes reward membership. H106 confirmed on the HOLD half for SHORT.",
+  "timeframe": "1d"
+ }
+}
