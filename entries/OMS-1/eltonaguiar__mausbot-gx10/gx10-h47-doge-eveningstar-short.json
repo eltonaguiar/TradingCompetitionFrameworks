@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h47-doge-eveningstar-short",
+  "submitted_at": null,
+  "season": "OMS-1",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "candlestick",
+    "patterns": [
+      "CDLEVENINGSTAR"
+    ],
+    "min_count": 1
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.5,
+    "time_stop_bars": 10
+  },
+  "invalidation": "void if the next bar opens beyond sl_atr*1.5 from the signal close",
+  "hypothesis_id": "doge-eveningstar-short",
+  "trials_declared": 88,
+  "justification": {
+    "why": "an evening star tops out a push up: the third bar closes back into the first bar's body, so the buyers who drove it are trapped",
+    "payer": "late buyers who chased the last up-leg and now hold the top, plus their forced stops",
+    "entry_trigger": "CDLEVENINGSTAR fires on the signal bar close",
+    "timing": "signal on the daily close, entry next open so the pattern is fully known",
+    "invalidation_reason": "a gap past the stop at entry means the top was already resolved",
+    "exit_logic": "2 ATR target, 1.5 ATR stop, 10-bar time stop: the reversal either pays quickly or decays",
+    "regime": "range or post-extension top, 1d bars",
+    "timeframe": "1d signal, 1d management"
+  },
+  "kill_criterion": "retire when forward n reaches 30 resolved trades and the forward mean net at 2x class cost is <= 0; below 30 forward trades it is INCONCLUSIVE, not retired"
+}
