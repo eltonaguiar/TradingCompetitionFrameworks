@@ -1,0 +1,36 @@
+{
+ "agent_id": "MAUSBOT-GX10/mausbot-h107",
+ "entry_id": "h107-oms1-shibusdt-short-carrylt3-either",
+ "asset_class": "MEMECOIN",
+ "symbol": "SHIBUSDT",
+ "side": "SHORT",
+ "signal": {
+  "type": "streak",
+  "condition": {
+   "type": "carry",
+   "metric": "funding_8h_bps",
+   "op": "<",
+   "value": 0
+  },
+  "bars": 3,
+  "direction": "either"
+ },
+ "entry_rule": "next bar open",
+ "exit_rule": {
+  "tp_atr": 2,
+  "sl_atr": 1,
+  "time_stop_bars": 5
+ },
+ "invalidation": "void if the entry bar opens beyond sl_atr from the entry price",
+ "kill_criterion": "retire if net at 2x cost <= 0 over forward trades or the funding streak never separates sides",
+ "justification": {
+  "why": "A 3-bar run of funding < 0 is leveraged flow staying in place, confirmed by the sealed H107 census HOLD split.",
+  "payer": "Leveraged longs or shorts paying funding on one side, liquidity providers earning it on the other, with liquidations amplifying when the paying side is forced out.",
+  "entry_trigger": "SHORT on next bar open after a 3-bar funding < 0 run, direction either.",
+  "timing": "Daily bars; enter the bar after the streak condition holds.",
+  "invalidation_reason": "1 ATR against the trade means the funding run carried no information.",
+  "exit_logic": "tp 2 ATR, sl 1 ATR, time stop 5 bars.",
+  "regime": "One-signed funding persists in trends and mean-reverts in chop; the census decides which side pays.",
+  "timeframe": "1d"
+ }
+}

@@ -1,0 +1,3330 @@
+[
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 177,
+  "fit": {
+   "n": 16,
+   "net": 0.4523,
+   "exc": -0.5469
+  },
+  "hold": {
+   "n": 21,
+   "net": -1.2478,
+   "exc": 0.1419
+  },
+  "hold2x": {
+   "n": 21,
+   "net": -1.3475,
+   "exc": 0.0422
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 177,
+  "fit": {
+   "n": 17,
+   "net": -1.008,
+   "exc": 0.1632
+  },
+  "hold": {
+   "n": 19,
+   "net": -0.3684,
+   "exc": 0.0656
+  },
+  "hold2x": {
+   "n": 19,
+   "net": -0.4681,
+   "exc": -0.0341
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 177,
+  "fit": {
+   "n": 2,
+   "net": -2.4497,
+   "exc": -0.562
+  },
+  "hold": {
+   "n": 6,
+   "net": -1.3676,
+   "exc": -0.4118
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -1.4673,
+   "exc": -0.5115
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 177,
+  "fit": {
+   "n": 2,
+   "net": 1.788,
+   "exc": -0.0997
+  },
+  "hold": {
+   "n": 6,
+   "net": 1.3252,
+   "exc": -1.0908
+  },
+  "hold2x": {
+   "n": 6,
+   "net": 1.2255,
+   "exc": -1.1905
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 177,
+  "fit": {
+   "n": 17,
+   "net": -0.083,
+   "exc": -0.5428
+  },
+  "hold": {
+   "n": 20,
+   "net": -1.1,
+   "exc": -0.3231
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -1.1997,
+   "exc": -0.4228
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 177,
+  "fit": {
+   "n": 17,
+   "net": -1.083,
+   "exc": 0.134
+  },
+  "hold": {
+   "n": 18,
+   "net": -0.5176,
+   "exc": 0.0188
+  },
+  "hold2x": {
+   "n": 18,
+   "net": -0.6173,
+   "exc": -0.0809
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 177,
+  "fit": {
+   "n": 2,
+   "net": -2.4497,
+   "exc": -0.562
+  },
+  "hold": {
+   "n": 6,
+   "net": -1.3676,
+   "exc": -0.4118
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -1.4673,
+   "exc": -0.5115
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 177,
+  "fit": {
+   "n": 2,
+   "net": 1.788,
+   "exc": -0.0997
+  },
+  "hold": {
+   "n": 5,
+   "net": 0.4957,
+   "exc": -1.289
+  },
+  "hold2x": {
+   "n": 5,
+   "net": 0.396,
+   "exc": -1.3887
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 4,
+   "net": -2.7549,
+   "exc": -1.4673
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -2.8546,
+   "exc": -1.567
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 4,
+   "net": 0.8914,
+   "exc": -1.6204
+  },
+  "hold2x": {
+   "n": 4,
+   "net": 0.7917,
+   "exc": -1.7201
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 23,
+  "fit": {
+   "n": 2,
+   "net": -0.2821,
+   "exc": -0.0997
+  },
+  "hold": {
+   "n": 7,
+   "net": -3.5689,
+   "exc": -0.3369
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -3.6686,
+   "exc": -0.4366
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 23,
+  "fit": {
+   "n": 2,
+   "net": 0.0827,
+   "exc": -0.0997
+  },
+  "hold": {
+   "n": 6,
+   "net": 3.9447,
+   "exc": 0.324
+  },
+  "hold2x": {
+   "n": 6,
+   "net": 3.845,
+   "exc": 0.2243
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 1,
+   "net": 1.6305,
+   "exc": -0.0997
+  },
+  "hold2x": {
+   "n": 1,
+   "net": 1.5308,
+   "exc": -0.1994
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 1,
+   "net": -2.8572,
+   "exc": -0.3881
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -2.9569,
+   "exc": -0.4878
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 4,
+   "net": -1.9402,
+   "exc": -0.4471
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -2.0399,
+   "exc": -0.5468
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BTCUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 23,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 4,
+   "net": 2.3682,
+   "exc": 0.4325
+  },
+  "hold2x": {
+   "n": 4,
+   "net": 2.2685,
+   "exc": 0.3328
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 164,
+  "fit": {
+   "n": 17,
+   "net": 1.812,
+   "exc": -0.6587
+  },
+  "hold": {
+   "n": 19,
+   "net": -2.3217,
+   "exc": -0.3262
+  },
+  "hold2x": {
+   "n": 19,
+   "net": -2.4214,
+   "exc": -0.4259
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 164,
+  "fit": {
+   "n": 19,
+   "net": -1.4268,
+   "exc": 0.6165
+  },
+  "hold": {
+   "n": 19,
+   "net": 2.293,
+   "exc": 0.5727
+  },
+  "hold2x": {
+   "n": 19,
+   "net": 2.1933,
+   "exc": 0.473
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 164,
+  "fit": {
+   "n": 6,
+   "net": 1.321,
+   "exc": -1.9612
+  },
+  "hold": {
+   "n": 10,
+   "net": 1.4069,
+   "exc": 0.731
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 1.3072,
+   "exc": 0.6313
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 164,
+  "fit": {
+   "n": 6,
+   "net": -2.3995,
+   "exc": -0.1165
+  },
+  "hold": {
+   "n": 10,
+   "net": 0.2051,
+   "exc": -0.9866
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 0.1054,
+   "exc": -1.0863
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 164,
+  "fit": {
+   "n": 14,
+   "net": 0.6611,
+   "exc": -0.2142
+  },
+  "hold": {
+   "n": 18,
+   "net": -0.8205,
+   "exc": 0.3208
+  },
+  "hold2x": {
+   "n": 18,
+   "net": -0.9202,
+   "exc": 0.2211
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 164,
+  "fit": {
+   "n": 15,
+   "net": -0.5788,
+   "exc": -0.0324
+  },
+  "hold": {
+   "n": 19,
+   "net": 0.7506,
+   "exc": 0.0476
+  },
+  "hold2x": {
+   "n": 19,
+   "net": 0.6509,
+   "exc": -0.0521
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 164,
+  "fit": {
+   "n": 5,
+   "net": 2.2914,
+   "exc": -2.2836
+  },
+  "hold": {
+   "n": 9,
+   "net": 2.1028,
+   "exc": 0.6685
+  },
+  "hold2x": {
+   "n": 9,
+   "net": 2.0031,
+   "exc": 0.5688
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 164,
+  "fit": {
+   "n": 6,
+   "net": -2.3995,
+   "exc": -0.1165
+  },
+  "hold": {
+   "n": 9,
+   "net": -0.8181,
+   "exc": -0.5906
+  },
+  "hold2x": {
+   "n": 9,
+   "net": -0.9178,
+   "exc": -0.6903
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 36,
+  "fit": {
+   "n": 1,
+   "net": 10.3838,
+   "exc": -0.0044
+  },
+  "hold": {
+   "n": 3,
+   "net": -0.3649,
+   "exc": 1.6414
+  },
+  "hold2x": {
+   "n": 3,
+   "net": -0.4646,
+   "exc": 1.5417
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 36,
+  "fit": {
+   "n": 1,
+   "net": -5.3415,
+   "exc": 0.083
+  },
+  "hold": {
+   "n": 3,
+   "net": 1.3037,
+   "exc": -0.3599
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 1.204,
+   "exc": -0.4596
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 36,
+  "fit": {
+   "n": 5,
+   "net": 0.8439,
+   "exc": -3.1365
+  },
+  "hold": {
+   "n": 10,
+   "net": -0.7776,
+   "exc": -0.2244
+  },
+  "hold2x": {
+   "n": 10,
+   "net": -0.8773,
+   "exc": -0.3241
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 36,
+  "fit": {
+   "n": 5,
+   "net": -0.5697,
+   "exc": 3.4479
+  },
+  "hold": {
+   "n": 11,
+   "net": 2.5567,
+   "exc": 0.4652
+  },
+  "hold2x": {
+   "n": 11,
+   "net": 2.457,
+   "exc": 0.3655
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 36,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": 0.6542,
+   "exc": 2.9017
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 0.5545,
+   "exc": 2.802
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 36,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 2,
+   "net": 3.8557,
+   "exc": 1.6082
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 3.756,
+   "exc": 1.5085
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 36,
+  "fit": {
+   "n": 1,
+   "net": 10.4728,
+   "exc": -1.3726
+  },
+  "hold": {
+   "n": 3,
+   "net": -0.7609,
+   "exc": -0.2908
+  },
+  "hold2x": {
+   "n": 3,
+   "net": -0.8606,
+   "exc": -0.3905
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "ETHUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 36,
+  "fit": {
+   "n": 1,
+   "net": -5.386,
+   "exc": 2.7928
+  },
+  "hold": {
+   "n": 3,
+   "net": 4.8928,
+   "exc": 4.8527
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 4.7931,
+   "exc": 4.753
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 142,
+  "fit": {
+   "n": 13,
+   "net": 0.3736,
+   "exc": -0.3449
+  },
+  "hold": {
+   "n": 22,
+   "net": -1.1963,
+   "exc": -0.3142
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -1.296,
+   "exc": -0.4139
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 142,
+  "fit": {
+   "n": 16,
+   "net": -1.8569,
+   "exc": -0.6086
+  },
+  "hold": {
+   "n": 17,
+   "net": 1.0285,
+   "exc": -1.1496
+  },
+  "hold2x": {
+   "n": 17,
+   "net": 0.9288,
+   "exc": -1.2493
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 142,
+  "fit": {
+   "n": 9,
+   "net": -1.4643,
+   "exc": -0.3242
+  },
+  "hold": {
+   "n": 11,
+   "net": -0.3425,
+   "exc": -1.2281
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -0.4422,
+   "exc": -1.3278
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 142,
+  "fit": {
+   "n": 9,
+   "net": 1.9487,
+   "exc": -0.077
+  },
+  "hold": {
+   "n": 12,
+   "net": 0.4353,
+   "exc": -0.5806
+  },
+  "hold2x": {
+   "n": 12,
+   "net": 0.3356,
+   "exc": -0.6803
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 142,
+  "fit": {
+   "n": 11,
+   "net": 2.3746,
+   "exc": 0.4168
+  },
+  "hold": {
+   "n": 17,
+   "net": -2.2225,
+   "exc": -0.4952
+  },
+  "hold2x": {
+   "n": 17,
+   "net": -2.3222,
+   "exc": -0.5949
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 142,
+  "fit": {
+   "n": 14,
+   "net": -0.9956,
+   "exc": 0.3369
+  },
+  "hold": {
+   "n": 13,
+   "net": 3.6136,
+   "exc": -0.5059
+  },
+  "hold2x": {
+   "n": 13,
+   "net": 3.5139,
+   "exc": -0.6056
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 142,
+  "fit": {
+   "n": 8,
+   "net": -3.196,
+   "exc": -0.8299
+  },
+  "hold": {
+   "n": 11,
+   "net": -1.6118,
+   "exc": -0.7
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -1.7115,
+   "exc": -0.7997
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 142,
+  "fit": {
+   "n": 8,
+   "net": 0.5143,
+   "exc": -0.4424
+  },
+  "hold": {
+   "n": 12,
+   "net": -0.0477,
+   "exc": -0.5798
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -0.1474,
+   "exc": -0.6795
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 58,
+  "fit": {
+   "n": 4,
+   "net": 2.6471,
+   "exc": -2.45
+  },
+  "hold": {
+   "n": 5,
+   "net": -1.9295,
+   "exc": -1.5685
+  },
+  "hold2x": {
+   "n": 5,
+   "net": -2.0292,
+   "exc": -1.6682
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 58,
+  "fit": {
+   "n": 4,
+   "net": -3.5371,
+   "exc": -0.3463
+  },
+  "hold": {
+   "n": 5,
+   "net": -0.1048,
+   "exc": -0.0925
+  },
+  "hold2x": {
+   "n": 5,
+   "net": -0.2045,
+   "exc": -0.1922
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 58,
+  "fit": {
+   "n": 10,
+   "net": 0.0133,
+   "exc": -1.3791
+  },
+  "hold": {
+   "n": 12,
+   "net": -2.1357,
+   "exc": -1.4488
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -2.2354,
+   "exc": -1.5485
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 58,
+  "fit": {
+   "n": 10,
+   "net": 0.6426,
+   "exc": 1.0969
+  },
+  "hold": {
+   "n": 11,
+   "net": 0.6492,
+   "exc": -1.6394
+  },
+  "hold2x": {
+   "n": 11,
+   "net": 0.5495,
+   "exc": -1.7391
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 58,
+  "fit": {
+   "n": 2,
+   "net": 8.9094,
+   "exc": -2.7401
+  },
+  "hold": {
+   "n": 1,
+   "net": -6.424,
+   "exc": 1.9558
+  },
+  "hold2x": {
+   "n": 1,
+   "net": -6.5237,
+   "exc": 1.8561
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 58,
+  "fit": {
+   "n": 2,
+   "net": -4.6043,
+   "exc": 4.6382
+  },
+  "hold": {
+   "n": 1,
+   "net": 12.549,
+   "exc": 6.0712
+  },
+  "hold2x": {
+   "n": 1,
+   "net": 12.4493,
+   "exc": 5.9715
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 58,
+  "fit": {
+   "n": 4,
+   "net": 3.3235,
+   "exc": -2.3665
+  },
+  "hold": {
+   "n": 6,
+   "net": -2.1776,
+   "exc": -0.6336
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -2.2773,
+   "exc": -0.7333
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SOLUSDT",
+  "cls": "CRYPTO",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 58,
+  "fit": {
+   "n": 4,
+   "net": -5.1432,
+   "exc": 0.9268
+  },
+  "hold": {
+   "n": 6,
+   "net": -0.1065,
+   "exc": -2.1015
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -0.2062,
+   "exc": -2.2012
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 104,
+  "fit": {
+   "n": 11,
+   "net": 1.011,
+   "exc": -0.8874
+  },
+  "hold": {
+   "n": 11,
+   "net": -2.5113,
+   "exc": -0.2176
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -3.2113,
+   "exc": -0.9176
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 104,
+  "fit": {
+   "n": 12,
+   "net": -1.3694,
+   "exc": 0.6111
+  },
+  "hold": {
+   "n": 12,
+   "net": -1.5881,
+   "exc": -3.5254
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -2.2881,
+   "exc": -4.2254
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 104,
+  "fit": {
+   "n": 11,
+   "net": -4.8549,
+   "exc": -0.2146
+  },
+  "hold": {
+   "n": 14,
+   "net": -2.0256,
+   "exc": -1.3426
+  },
+  "hold2x": {
+   "n": 14,
+   "net": -2.7256,
+   "exc": -2.0426
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 104,
+  "fit": {
+   "n": 11,
+   "net": 3.3883,
+   "exc": -1.0535
+  },
+  "hold": {
+   "n": 14,
+   "net": 3.1315,
+   "exc": -0.3464
+  },
+  "hold2x": {
+   "n": 14,
+   "net": 2.4315,
+   "exc": -1.0464
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 104,
+  "fit": {
+   "n": 9,
+   "net": 3.174,
+   "exc": 1.1149
+  },
+  "hold": {
+   "n": 7,
+   "net": -1.5898,
+   "exc": -1.126
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -2.2898,
+   "exc": -1.826
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 104,
+  "fit": {
+   "n": 9,
+   "net": -0.7511,
+   "exc": 0.6292
+  },
+  "hold": {
+   "n": 7,
+   "net": -0.3799,
+   "exc": -1.698
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -1.0799,
+   "exc": -2.398
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 104,
+  "fit": {
+   "n": 10,
+   "net": -4.8125,
+   "exc": -0.166
+  },
+  "hold": {
+   "n": 10,
+   "net": -1.6224,
+   "exc": 0.944
+  },
+  "hold2x": {
+   "n": 10,
+   "net": -2.3224,
+   "exc": 0.244
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 104,
+  "fit": {
+   "n": 9,
+   "net": 2.3942,
+   "exc": -1.1321
+  },
+  "hold": {
+   "n": 10,
+   "net": 2.3822,
+   "exc": -0.438
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 1.6822,
+   "exc": -1.138
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 96,
+  "fit": {
+   "n": 10,
+   "net": -4.2779,
+   "exc": 0.7662
+  },
+  "hold": {
+   "n": 9,
+   "net": -0.2078,
+   "exc": 0.499
+  },
+  "hold2x": {
+   "n": 9,
+   "net": -0.9078,
+   "exc": -0.201
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 96,
+  "fit": {
+   "n": 9,
+   "net": 3.9327,
+   "exc": -0.3217
+  },
+  "hold": {
+   "n": 10,
+   "net": -2.7092,
+   "exc": -1.2678
+  },
+  "hold2x": {
+   "n": 10,
+   "net": -3.4092,
+   "exc": -1.9678
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 96,
+  "fit": {
+   "n": 12,
+   "net": -2.0,
+   "exc": -0.7887
+  },
+  "hold": {
+   "n": 13,
+   "net": -3.0361,
+   "exc": -1.5397
+  },
+  "hold2x": {
+   "n": 13,
+   "net": -3.7361,
+   "exc": -2.2397
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 96,
+  "fit": {
+   "n": 11,
+   "net": 2.7931,
+   "exc": -1.2366
+  },
+  "hold": {
+   "n": 14,
+   "net": 1.9212,
+   "exc": -1.6004
+  },
+  "hold2x": {
+   "n": 14,
+   "net": 1.2212,
+   "exc": -2.3004
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 96,
+  "fit": {
+   "n": 6,
+   "net": -3.9404,
+   "exc": -1.1117
+  },
+  "hold": {
+   "n": 6,
+   "net": -1.6353,
+   "exc": -1.1631
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -2.3353,
+   "exc": -1.8631
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 96,
+  "fit": {
+   "n": 5,
+   "net": -0.1629,
+   "exc": -2.0415
+  },
+  "hold": {
+   "n": 7,
+   "net": -2.0662,
+   "exc": -0.6384
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -2.7662,
+   "exc": -1.3384
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 96,
+  "fit": {
+   "n": 7,
+   "net": -1.0629,
+   "exc": 1.016
+  },
+  "hold": {
+   "n": 6,
+   "net": 2.2524,
+   "exc": -2.5511
+  },
+  "hold2x": {
+   "n": 6,
+   "net": 1.5524,
+   "exc": -3.2511
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "BONKUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 96,
+  "fit": {
+   "n": 7,
+   "net": 2.8143,
+   "exc": -1.5414
+  },
+  "hold": {
+   "n": 7,
+   "net": 1.036,
+   "exc": -0.6683
+  },
+  "hold2x": {
+   "n": 7,
+   "net": 0.336,
+   "exc": -1.3683
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 160,
+  "fit": {
+   "n": 15,
+   "net": -0.9754,
+   "exc": -0.8734
+  },
+  "hold": {
+   "n": 19,
+   "net": -2.7786,
+   "exc": -0.7242
+  },
+  "hold2x": {
+   "n": 19,
+   "net": -3.4786,
+   "exc": -1.4242
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 160,
+  "fit": {
+   "n": 18,
+   "net": 0.5872,
+   "exc": -0.2657
+  },
+  "hold": {
+   "n": 17,
+   "net": 0.6411,
+   "exc": -0.5924
+  },
+  "hold2x": {
+   "n": 17,
+   "net": -0.0589,
+   "exc": -1.2924
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 160,
+  "fit": {
+   "n": 8,
+   "net": -2.0786,
+   "exc": -1.0828
+  },
+  "hold": {
+   "n": 11,
+   "net": -3.7783,
+   "exc": -1.9964
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -4.4783,
+   "exc": -2.6964
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 160,
+  "fit": {
+   "n": 7,
+   "net": -1.4703,
+   "exc": -1.4894
+  },
+  "hold": {
+   "n": 10,
+   "net": 3.2849,
+   "exc": -0.2512
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 2.5849,
+   "exc": -0.9512
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 160,
+  "fit": {
+   "n": 14,
+   "net": -1.4722,
+   "exc": -1.2268
+  },
+  "hold": {
+   "n": 15,
+   "net": -1.7252,
+   "exc": -1.383
+  },
+  "hold2x": {
+   "n": 15,
+   "net": -2.4252,
+   "exc": -2.083
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 160,
+  "fit": {
+   "n": 13,
+   "net": 1.162,
+   "exc": -0.0265
+  },
+  "hold": {
+   "n": 15,
+   "net": -0.8302,
+   "exc": 0.1722
+  },
+  "hold2x": {
+   "n": 15,
+   "net": -1.5302,
+   "exc": -0.5278
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 160,
+  "fit": {
+   "n": 8,
+   "net": -2.0786,
+   "exc": -1.0828
+  },
+  "hold": {
+   "n": 10,
+   "net": -3.5462,
+   "exc": -2.0247
+  },
+  "hold2x": {
+   "n": 10,
+   "net": -4.2462,
+   "exc": -2.7247
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 160,
+  "fit": {
+   "n": 7,
+   "net": -1.4703,
+   "exc": -1.4894
+  },
+  "hold": {
+   "n": 10,
+   "net": 3.2849,
+   "exc": -0.2512
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 2.5849,
+   "exc": -0.9512
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 40,
+  "fit": {
+   "n": 4,
+   "net": -1.566,
+   "exc": -2.1754
+  },
+  "hold": {
+   "n": 3,
+   "net": 2.9925,
+   "exc": -1.2339
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 2.2925,
+   "exc": -1.9339
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 40,
+  "fit": {
+   "n": 3,
+   "net": 0.0551,
+   "exc": -0.9926
+  },
+  "hold": {
+   "n": 4,
+   "net": -2.7328,
+   "exc": -4.503
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -3.4328,
+   "exc": -5.203
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 40,
+  "fit": {
+   "n": 7,
+   "net": -2.0339,
+   "exc": -0.7788
+  },
+  "hold": {
+   "n": 12,
+   "net": -4.0674,
+   "exc": -1.9411
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -4.7674,
+   "exc": -2.6411
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 40,
+  "fit": {
+   "n": 6,
+   "net": -0.818,
+   "exc": -0.2447
+  },
+  "hold": {
+   "n": 11,
+   "net": 2.2671,
+   "exc": -2.0148
+  },
+  "hold2x": {
+   "n": 11,
+   "net": 1.5671,
+   "exc": -2.7148
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 40,
+  "fit": {
+   "n": 1,
+   "net": -4.7245,
+   "exc": -2.5215
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 40,
+  "fit": {
+   "n": 1,
+   "net": 0.8756,
+   "exc": -0.7
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 40,
+  "fit": {
+   "n": 3,
+   "net": -4.7803,
+   "exc": -1.3033
+  },
+  "hold": {
+   "n": 3,
+   "net": 2.7171,
+   "exc": -0.7829
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 2.0171,
+   "exc": -1.4829
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "DOGEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 40,
+  "fit": {
+   "n": 3,
+   "net": 3.1221,
+   "exc": -0.7
+  },
+  "hold": {
+   "n": 4,
+   "net": -3.1061,
+   "exc": -4.1618
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -3.8061,
+   "exc": -4.8618
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 121,
+  "fit": {
+   "n": 12,
+   "net": -0.199,
+   "exc": -1.9685
+  },
+  "hold": {
+   "n": 17,
+   "net": 1.1233,
+   "exc": -1.153
+  },
+  "hold2x": {
+   "n": 17,
+   "net": 0.4233,
+   "exc": -1.853
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 121,
+  "fit": {
+   "n": 12,
+   "net": -0.3668,
+   "exc": 0.9715
+  },
+  "hold": {
+   "n": 16,
+   "net": -0.8803,
+   "exc": -0.9138
+  },
+  "hold2x": {
+   "n": 16,
+   "net": -1.5803,
+   "exc": -1.6138
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 121,
+  "fit": {
+   "n": 10,
+   "net": 0.035,
+   "exc": -1.2993
+  },
+  "hold": {
+   "n": 11,
+   "net": -1.5719,
+   "exc": 0.3649
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -2.2719,
+   "exc": -0.3351
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 121,
+  "fit": {
+   "n": 9,
+   "net": -3.4153,
+   "exc": -0.6692
+  },
+  "hold": {
+   "n": 11,
+   "net": 0.5897,
+   "exc": 0.5503
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -0.1103,
+   "exc": -0.1497
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 121,
+  "fit": {
+   "n": 11,
+   "net": -3.9259,
+   "exc": -0.1616
+  },
+  "hold": {
+   "n": 13,
+   "net": 3.903,
+   "exc": 1.2741
+  },
+  "hold2x": {
+   "n": 13,
+   "net": 3.203,
+   "exc": 0.5741
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 121,
+  "fit": {
+   "n": 10,
+   "net": -0.3024,
+   "exc": -1.402
+  },
+  "hold": {
+   "n": 13,
+   "net": -1.7532,
+   "exc": 0.6667
+  },
+  "hold2x": {
+   "n": 13,
+   "net": -2.4532,
+   "exc": -0.0333
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 121,
+  "fit": {
+   "n": 8,
+   "net": 0.3934,
+   "exc": -0.8423
+  },
+  "hold": {
+   "n": 9,
+   "net": -5.572,
+   "exc": -0.5594
+  },
+  "hold2x": {
+   "n": 9,
+   "net": -6.272,
+   "exc": -1.2594
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 121,
+  "fit": {
+   "n": 7,
+   "net": -5.3428,
+   "exc": -1.4508
+  },
+  "hold": {
+   "n": 9,
+   "net": 3.3104,
+   "exc": 0.3695
+  },
+  "hold2x": {
+   "n": 9,
+   "net": 2.6104,
+   "exc": -0.3305
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 79,
+  "fit": {
+   "n": 4,
+   "net": 0.9703,
+   "exc": -0.746
+  },
+  "hold": {
+   "n": 10,
+   "net": 1.0688,
+   "exc": 0.192
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 0.3688,
+   "exc": -0.508
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 79,
+  "fit": {
+   "n": 4,
+   "net": 0.1195,
+   "exc": -0.054
+  },
+  "hold": {
+   "n": 9,
+   "net": -1.0047,
+   "exc": -0.4334
+  },
+  "hold2x": {
+   "n": 9,
+   "net": -1.7047,
+   "exc": -1.1334
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 79,
+  "fit": {
+   "n": 9,
+   "net": 1.3761,
+   "exc": -0.4759
+  },
+  "hold": {
+   "n": 11,
+   "net": 1.0492,
+   "exc": -1.6427
+  },
+  "hold2x": {
+   "n": 11,
+   "net": 0.3492,
+   "exc": -2.3427
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 79,
+  "fit": {
+   "n": 9,
+   "net": -2.0684,
+   "exc": 0.2514
+  },
+  "hold": {
+   "n": 10,
+   "net": -2.7446,
+   "exc": -1.2273
+  },
+  "hold2x": {
+   "n": 10,
+   "net": -3.4446,
+   "exc": -1.9273
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 79,
+  "fit": {
+   "n": 4,
+   "net": 0.5231,
+   "exc": -0.3518
+  },
+  "hold": {
+   "n": 6,
+   "net": 3.1792,
+   "exc": -0.8501
+  },
+  "hold2x": {
+   "n": 6,
+   "net": 2.4792,
+   "exc": -1.5501
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 79,
+  "fit": {
+   "n": 3,
+   "net": -2.0423,
+   "exc": 0.322
+  },
+  "hold": {
+   "n": 6,
+   "net": -3.8643,
+   "exc": -2.3816
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -4.5643,
+   "exc": -3.0816
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 79,
+  "fit": {
+   "n": 3,
+   "net": 3.9687,
+   "exc": -1.1909
+  },
+  "hold": {
+   "n": 8,
+   "net": 1.718,
+   "exc": -1.9962
+  },
+  "hold2x": {
+   "n": 8,
+   "net": 1.018,
+   "exc": -2.6962
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "PEPEUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 79,
+  "fit": {
+   "n": 3,
+   "net": -5.2328,
+   "exc": 1.1258
+  },
+  "hold": {
+   "n": 7,
+   "net": -2.694,
+   "exc": -3.6777
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -3.394,
+   "exc": -4.3777
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 128,
+  "fit": {
+   "n": 15,
+   "net": -1.2688,
+   "exc": -0.7878
+  },
+  "hold": {
+   "n": 15,
+   "net": -2.7756,
+   "exc": -0.4234
+  },
+  "hold2x": {
+   "n": 15,
+   "net": -3.4756,
+   "exc": -1.1234
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 128,
+  "fit": {
+   "n": 14,
+   "net": 0.0124,
+   "exc": -0.056
+  },
+  "hold": {
+   "n": 14,
+   "net": 1.201,
+   "exc": 0.0112
+  },
+  "hold2x": {
+   "n": 14,
+   "net": 0.501,
+   "exc": -0.6888
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 128,
+  "fit": {
+   "n": 12,
+   "net": -0.027,
+   "exc": -2.6612
+  },
+  "hold": {
+   "n": 11,
+   "net": -3.5451,
+   "exc": -1.8968
+  },
+  "hold2x": {
+   "n": 11,
+   "net": -4.2451,
+   "exc": -2.5968
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 128,
+  "fit": {
+   "n": 13,
+   "net": -2.6176,
+   "exc": 0.8858
+  },
+  "hold": {
+   "n": 12,
+   "net": 0.2318,
+   "exc": -1.6747
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -0.4682,
+   "exc": -2.3747
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 128,
+  "fit": {
+   "n": 10,
+   "net": -2.4353,
+   "exc": -2.2624
+  },
+  "hold": {
+   "n": 13,
+   "net": -3.1905,
+   "exc": -0.6586
+  },
+  "hold2x": {
+   "n": 13,
+   "net": -3.8905,
+   "exc": -1.3586
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 128,
+  "fit": {
+   "n": 10,
+   "net": -0.0517,
+   "exc": 0.1914
+  },
+  "hold": {
+   "n": 13,
+   "net": 2.9062,
+   "exc": -0.2674
+  },
+  "hold2x": {
+   "n": 13,
+   "net": 2.2062,
+   "exc": -0.9674
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 128,
+  "fit": {
+   "n": 11,
+   "net": -0.7976,
+   "exc": -1.8861
+  },
+  "hold": {
+   "n": 8,
+   "net": -4.0336,
+   "exc": -1.5914
+  },
+  "hold2x": {
+   "n": 8,
+   "net": -4.7336,
+   "exc": -2.2914
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 128,
+  "fit": {
+   "n": 12,
+   "net": -2.3962,
+   "exc": -0.2371
+  },
+  "hold": {
+   "n": 8,
+   "net": 1.3,
+   "exc": -2.0834
+  },
+  "hold2x": {
+   "n": 8,
+   "net": 0.6,
+   "exc": -2.7834
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 72,
+  "fit": {
+   "n": 8,
+   "net": -2.2706,
+   "exc": -1.9321
+  },
+  "hold": {
+   "n": 5,
+   "net": -1.6969,
+   "exc": 1.9626
+  },
+  "hold2x": {
+   "n": 5,
+   "net": -2.3969,
+   "exc": 1.2626
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 72,
+  "fit": {
+   "n": 7,
+   "net": 1.123,
+   "exc": 0.0319
+  },
+  "hold": {
+   "n": 6,
+   "net": 0.5005,
+   "exc": -2.4995
+  },
+  "hold2x": {
+   "n": 6,
+   "net": -0.1995,
+   "exc": -3.1995
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 72,
+  "fit": {
+   "n": 11,
+   "net": 0.6052,
+   "exc": -2.2262
+  },
+  "hold": {
+   "n": 12,
+   "net": -3.3973,
+   "exc": -1.5238
+  },
+  "hold2x": {
+   "n": 12,
+   "net": -4.0973,
+   "exc": -2.2238
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 72,
+  "fit": {
+   "n": 11,
+   "net": -1.2633,
+   "exc": -1.0687
+  },
+  "hold": {
+   "n": 10,
+   "net": 1.5564,
+   "exc": -0.6226
+  },
+  "hold2x": {
+   "n": 10,
+   "net": 0.8564,
+   "exc": -1.3226
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 72,
+  "fit": {
+   "n": 3,
+   "net": -0.0097,
+   "exc": -0.391
+  },
+  "hold": {
+   "n": 4,
+   "net": -2.8622,
+   "exc": -1.6959
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -3.5622,
+   "exc": -2.3959
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 72,
+  "fit": {
+   "n": 3,
+   "net": 0.6003,
+   "exc": 0.0497
+  },
+  "hold": {
+   "n": 4,
+   "net": 1.8198,
+   "exc": 0.7718
+  },
+  "hold2x": {
+   "n": 4,
+   "net": 1.1198,
+   "exc": 0.0718
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 72,
+  "fit": {
+   "n": 7,
+   "net": -0.959,
+   "exc": -3.1882
+  },
+  "hold": {
+   "n": 4,
+   "net": 0.5431,
+   "exc": -0.688
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -0.1569,
+   "exc": -1.388
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "SHIBUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 72,
+  "fit": {
+   "n": 7,
+   "net": -0.1062,
+   "exc": 1.0464
+  },
+  "hold": {
+   "n": 4,
+   "net": -1.5189,
+   "exc": -0.5065
+  },
+  "hold2x": {
+   "n": 4,
+   "net": -2.2189,
+   "exc": -1.2065
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 170,
+  "fit": {
+   "n": 15,
+   "net": -2.0361,
+   "exc": 0.1226
+  },
+  "hold": {
+   "n": 22,
+   "net": -3.6255,
+   "exc": -2.5076
+  },
+  "hold2x": {
+   "n": 22,
+   "net": -4.3255,
+   "exc": -3.2076
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 170,
+  "fit": {
+   "n": 15,
+   "net": -0.252,
+   "exc": -1.9357
+  },
+  "hold": {
+   "n": 20,
+   "net": 3.124,
+   "exc": 0.5975
+  },
+  "hold2x": {
+   "n": 20,
+   "net": 2.424,
+   "exc": -0.1025
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 170,
+  "fit": {
+   "n": 8,
+   "net": 0.9069,
+   "exc": 0.1552
+  },
+  "hold": {
+   "n": 9,
+   "net": -2.6808,
+   "exc": 0.041
+  },
+  "hold2x": {
+   "n": 9,
+   "net": -3.3808,
+   "exc": -0.659
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 170,
+  "fit": {
+   "n": 7,
+   "net": 0.7844,
+   "exc": 0.0804
+  },
+  "hold": {
+   "n": 7,
+   "net": 6.5808,
+   "exc": 0.0267
+  },
+  "hold2x": {
+   "n": 7,
+   "net": 5.8808,
+   "exc": -0.6733
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 170,
+  "fit": {
+   "n": 14,
+   "net": -1.9883,
+   "exc": -0.0067
+  },
+  "hold": {
+   "n": 20,
+   "net": -3.9211,
+   "exc": -1.2727
+  },
+  "hold2x": {
+   "n": 20,
+   "net": -4.6211,
+   "exc": -1.9727
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 170,
+  "fit": {
+   "n": 14,
+   "net": 0.5817,
+   "exc": -0.8843
+  },
+  "hold": {
+   "n": 19,
+   "net": 2.081,
+   "exc": 0.035
+  },
+  "hold2x": {
+   "n": 19,
+   "net": 1.381,
+   "exc": -0.665
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 170,
+  "fit": {
+   "n": 8,
+   "net": 0.9069,
+   "exc": 0.1552
+  },
+  "hold": {
+   "n": 7,
+   "net": -3.1151,
+   "exc": 0.9169
+  },
+  "hold2x": {
+   "n": 7,
+   "net": -3.8151,
+   "exc": 0.2169
+  },
+  "sel": true,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": ">",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 170,
+  "fit": {
+   "n": 7,
+   "net": 0.7844,
+   "exc": 0.0804
+  },
+  "hold": {
+   "n": 6,
+   "net": 9.2636,
+   "exc": 0.2095
+  },
+  "hold2x": {
+   "n": 6,
+   "net": 8.5636,
+   "exc": -0.4905
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 30,
+  "fit": {
+   "n": 3,
+   "net": 4.8808,
+   "exc": 2.266
+  },
+  "hold": {
+   "n": 3,
+   "net": 7.9024,
+   "exc": 1.1966
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 7.2024,
+   "exc": 0.4966
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 30,
+  "fit": {
+   "n": 3,
+   "net": -3.5597,
+   "exc": -0.9449
+  },
+  "hold": {
+   "n": 2,
+   "net": 2.5874,
+   "exc": -0.3877
+  },
+  "hold2x": {
+   "n": 2,
+   "net": 1.8874,
+   "exc": -1.0877
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 30,
+  "fit": {
+   "n": 7,
+   "net": -1.1413,
+   "exc": -1.1457
+  },
+  "hold": {
+   "n": 8,
+   "net": -1.4753,
+   "exc": -0.2283
+  },
+  "hold2x": {
+   "n": 8,
+   "net": -2.1753,
+   "exc": -0.9283
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 2,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 30,
+  "fit": {
+   "n": 6,
+   "net": -1.6248,
+   "exc": -0.7845
+  },
+  "hold": {
+   "n": 7,
+   "net": 2.049,
+   "exc": -0.5493
+  },
+  "hold2x": {
+   "n": 7,
+   "net": 1.349,
+   "exc": -1.2493
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "LONG",
+  "inner_fires": 30,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "either",
+  "side": "SHORT",
+  "inner_fires": 30,
+  "fit": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "hold2x": {
+   "n": 0,
+   "net": null,
+   "exc": null
+  },
+  "sel": false,
+  "conf": false
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "LONG",
+  "inner_fires": 30,
+  "fit": {
+   "n": 3,
+   "net": 1.1941,
+   "exc": -0.7
+  },
+  "hold": {
+   "n": 3,
+   "net": 4.8228,
+   "exc": 0.7634
+  },
+  "hold2x": {
+   "n": 3,
+   "net": 4.1228,
+   "exc": 0.0634
+  },
+  "sel": true,
+  "conf": true
+ },
+ {
+  "sym": "WIFUSDT",
+  "cls": "MEMECOIN",
+  "op": "<",
+  "bars": 3,
+  "dir": "flip",
+  "side": "SHORT",
+  "inner_fires": 30,
+  "fit": {
+   "n": 3,
+   "net": -4.1382,
+   "exc": -1.4819
+  },
+  "hold": {
+   "n": 2,
+   "net": -2.8762,
+   "exc": -2.0648
+  },
+  "hold2x": {
+   "n": 2,
+   "net": -3.5762,
+   "exc": -2.7648
+  },
+  "sel": false,
+  "conf": false
+ }
+]
