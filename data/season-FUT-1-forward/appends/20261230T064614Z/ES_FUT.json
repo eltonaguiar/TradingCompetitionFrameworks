@@ -1,0 +1,14 @@
+[
+  {
+    "close": 7455.0,
+    "funding_8h_bps": null,
+    "high": 7488.0,
+    "low": 7438.0,
+    "open": 7483.0,
+    "ret": 0.0068541715906405105,
+    "roll_flag": true,
+    "thin_flag": false,
+    "ts": "2026-12-29T00:00:00Z",
+    "volume": 956591.0
+  }
+]

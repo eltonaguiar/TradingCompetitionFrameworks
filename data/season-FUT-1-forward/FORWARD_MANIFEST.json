@@ -602,9 +602,210 @@
         "from": "2026-12-28",
         "to": "2026-12-28"
       }
+    },
+    {
+      "append_id": "20261230T064614Z",
+      "bar_counts": {
+        "CL_FUT": 1,
+        "ES_FUT": 1,
+        "EURUSD_FUT": 1,
+        "GC_FUT": 1,
+        "HG_FUT": 1,
+        "JPYUSD_FUT": 1,
+        "ZB_FUT": 1,
+        "ZW_FUT": 1
+      },
+      "combined_sha256": "86eb487d8f17c25f3e2cd5413d0c07dfbadbc4a1c83aed37ee45da0e0fa0b28c",
+      "fetched_at": "2026-12-30T06:46:14Z",
+      "file_sha256": {
+        "CL_FUT": "5709870bb158476d541336dab39e4e3da2c37ff3f3568c028d8b67deb8224e62",
+        "ES_FUT": "cbd4d1105627d67c634944423bed8a8ea36417f5a75041ad12e2a5336cb324ab",
+        "EURUSD_FUT": "efe74b9c7484b84f07a1bf80330a627af4529a908e36d5d57b3bff9e883d4e0c",
+        "GC_FUT": "7058d3582f07a9c7e23ecc72b40071482dd4e8c5ee3523d0e633090f96cb3503",
+        "HG_FUT": "ead3e64290e90f58f37d1b4a48dc9773a782d8130907a9c9691941c0fbae3187",
+        "JPYUSD_FUT": "bea3d95494c19ee176cb2afac73e810eb82cb17bdfd534436912891013a1bf7f",
+        "ZB_FUT": "2681714bce27958998f6ad12e6cb1db4ebea8340aa45db23943147e6de633610",
+        "ZW_FUT": "a01d7dae4d3c525c69bedf3830754cc85200ee6ccb96730f335b037932bc8093"
+      },
+      "files": {
+        "CL_FUT": "appends/20261230T064614Z/CL_FUT.json",
+        "ES_FUT": "appends/20261230T064614Z/ES_FUT.json",
+        "EURUSD_FUT": "appends/20261230T064614Z/EURUSD_FUT.json",
+        "GC_FUT": "appends/20261230T064614Z/GC_FUT.json",
+        "HG_FUT": "appends/20261230T064614Z/HG_FUT.json",
+        "JPYUSD_FUT": "appends/20261230T064614Z/JPYUSD_FUT.json",
+        "ZB_FUT": "appends/20261230T064614Z/ZB_FUT.json",
+        "ZW_FUT": "appends/20261230T064614Z/ZW_FUT.json"
+      },
+      "frozen_pad_conflicts": [],
+      "futures_flags": {
+        "CL_FUT": {
+          "median_move": 0.0057472143460325364,
+          "median_volume": 267803.0
+        },
+        "ES_FUT": {
+          "median_move": 0.0007901106118441414,
+          "median_volume": 1557112.0
+        },
+        "EURUSD_FUT": {
+          "median_move": 0.00042864206271697736,
+          "median_volume": 2089.0
+        },
+        "GC_FUT": {
+          "median_move": 0.0026824836618714043,
+          "median_volume": 146949.0
+        },
+        "HG_FUT": {
+          "median_move": 0.006451285960495823,
+          "median_volume": 917.0
+        },
+        "JPYUSD_FUT": {
+          "median_move": 0.0004829031679846052,
+          "median_volume": 467.0
+        },
+        "ZB_FUT": {
+          "median_move": 0.0010975477359483343,
+          "median_volume": 428001.0
+        },
+        "ZW_FUT": {
+          "median_move": 0.0016729428260769397,
+          "median_volume": 64939.0
+        }
+      },
+      "overlap": {
+        "CL_FUT": {
+          "at": "2026-07-02",
+          "checked": 199,
+          "max_rel_dev": 6.4260624582948266e-09
+        },
+        "ES_FUT": {
+          "at": "2026-12-18",
+          "checked": 199,
+          "max_rel_dev": 5.630588818135661e-11
+        },
+        "EURUSD_FUT": {
+          "at": "2026-10-26",
+          "checked": 199,
+          "max_rel_dev": 5.282806123656716e-08
+        },
+        "GC_FUT": {
+          "at": "2026-11-20",
+          "checked": 199,
+          "max_rel_dev": 9.77840071061112e-11
+        },
+        "HG_FUT": {
+          "at": "2026-12-15",
+          "checked": 199,
+          "max_rel_dev": 4.4378093478284924e-08
+        },
+        "JPYUSD_FUT": {
+          "at": "2026-08-21",
+          "checked": 199,
+          "max_rel_dev": 3.687085224305308e-08
+        },
+        "ZB_FUT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        },
+        "ZW_FUT": {
+          "at": null,
+          "checked": 199,
+          "max_rel_dev": 0.0
+        }
+      },
+      "snapshot_combined_sha256": "eb4bd15dbd8108028f86288637d33b5c5c7d7c33c1e332f8d80d4ef0ec1a0fb5",
+      "sources": {
+        "CL_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d"
+        },
+        "ES_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d"
+        },
+        "EURUSD_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6E%3DF?interval=1d"
+        },
+        "GC_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?interval=1d"
+        },
+        "HG_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/HG%3DF?interval=1d"
+        },
+        "JPYUSD_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/6J%3DF?interval=1d"
+        },
+        "ZB_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZB%3DF?interval=1d"
+        },
+        "ZW_FUT": {
+          "source": "yahoo",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZW%3DF?interval=1d"
+        }
+      },
+      "symbols": {
+        "CL_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "ES_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "EURUSD_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "GC_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "HG_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "JPYUSD_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "ZB_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        },
+        "ZW_FUT": {
+          "first_ts": "2026-12-29T00:00:00Z",
+          "last_ts": "2026-12-29T00:00:00Z",
+          "padded_days": [],
+          "real_days": 1
+        }
+      },
+      "window": {
+        "from": "2026-12-29",
+        "to": "2026-12-29"
+      }
     }
   ],
-  "appends_sha256": "274cf8a9cee94a252ab8da23f9356989c5434b1ea95940d2cbf38be2ddfface1",
+  "appends_sha256": "1455b27e0e8c3fd23af44bb94f4c1e003c03c0700b99533e43f556d2446c61a9",
   "axis_end_day": "2026-12-21",
   "created_at": "2026-12-24T19:50:08Z",
   "season": "FUT-1",
