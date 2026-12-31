@@ -34,6 +34,7 @@ timeframe:      bar size used for signal and for management
 | `failed_breakout` | `lookback`, optional `buffer_atr` | `{"type":"failed_breakout","lookback":20,"buffer_atr":0.0}` |
 | `path_efficiency` | `op`, `value`, optional `window` | `{"type":"path_efficiency","op":">=","value":0.6,"window":20}` |
 | `range_position` | `op`, `value`, optional `window` | `{"type":"range_position","op":"<","value":0.2,"window":20}` |
+| `close_slope` | `op`, `value`, optional `window` | `{"type":"close_slope","op":">","value":0.25,"window":20}` |
 
 Every named indicator and pattern has one canonical implementation in the harness. There is no room for "my RSI is different from yours".
 
@@ -68,7 +69,7 @@ Every other type reads ONE bar. An `indicator` compares a single value, an `even
 
 | field | values | meaning |
 |---|---|---|
-| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout`, `path_efficiency`, `range_position` — validated by the same rules as a top-level signal of that type |
+| `condition` | a closed signal object | any **existing** signal expression — `indicator`, `breakout`, `cross`, `carry`, `candlestick`, `event`, `bar_strength`, `gap`, `gap_reclaim`, `funding_acceleration`, `relative_volume`, `failed_breakout`, `path_efficiency`, `range_position`, `close_slope` — validated by the same rules as a top-level signal of that type |
 | `bars` | int >= 2 | number of **consecutive** bars the streak covers, ending at the signal bar (bar i is part of the streak) |
 | `direction` | `either` / `same` / `flip` | `either`: the condition fires on all `bars` sessions. `same`: the condition's boolean state is the same on all `bars` sessions (all firing or all quiet). `flip`: the run ended on this bar — it held for `bars`-1 sessions and then stopped, i.e. the fade-the-streak side |
 
@@ -221,6 +222,22 @@ No other signal type compares the close to an envelope built from several bars: 
 ```
 
 At bar i (i >= window - 1): `hi = max(high_k)` and `lo = min(low_k)` for k = i-window+1..i, `pos = (close_i - lo) / (hi - lo)`. `1` is a close at the window's high, `0` at its low. A flat window (`hi == lo`) or a missing high/low/close never fires. Causal (bars up to i are known at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only (for example `< 0.2` on a LONG buys a close near the window's low, and `< 0.2` on a SHORT fades a breakdown). **Roll-sensitive** (`ROLL_SENSITIVE_SIGNALS`): the envelope spans several bars' highs and lows, so a roll jump distorts it. Usable inside `streak`.
+
+### `close_slope` — the fitted trend of the closes in ATR units
+
+No other signal type reads the trend of the closes as a fitted line: `cross` compares two averages at one bar, `indicator` SMA/EMA compares one average to a constant, and `path_efficiency` divides net displacement by path length (a shape, not a steepness). `close_slope` is the least-squares slope of the last `window` closes, divided by ATR(14) at the bar, so it is in ATR units per bar and comparable across symbols:
+
+| field | values | meaning |
+|---|---|---|
+| `op` | `<`, `<=`, `>`, `>=` | comparison against `value` |
+| `value` | a number | threshold on the slope, in ATR(14) per bar |
+| `window` | int >= 2, optional (default 20) | number of closes in the fit |
+
+```json
+{"type": "close_slope", "op": ">", "value": 0.25, "window": 20}
+```
+
+At bar i (i >= window - 1): `b = sum((k - mean_k) * (close_k - mean_close)) / sum((k - mean_k)^2)` over k = 0..window-1 for closes `i-window+1..i`, and `slope = b / ATR14_i`. A positive value is a rising fit, a negative one a falling fit, and `0.25` means about a quarter ATR of climb per bar. A missing close or a zero ATR never fires. Causal (closes up to i are printed at bar i's close); fill at bar i+1 open. **Side-blind** like `indicator` (`WARN direction:`): `side` picks the trade direction only (for example `> 0.25` on a LONG rides a rising fit, and `> 0.25` on a SHORT fades it). A roll day's jump distorts the fit, the same way it distorts `path_efficiency`. Usable inside `streak`.
 
 ## Optional cross-symbol filter (`filter`, issue #89)
 
