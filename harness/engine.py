@@ -339,6 +339,31 @@ PATH_EFFICIENCY_RANGE = (-1.0, 1.0)
 # like `indicator`: `side` picks the trade direction. Roll-sensitive like
 # `breakout` (the envelope spans several bars' highs and lows). Causal (bars up
 # to i are known at bar i's close; fill at bar i+1 open).
+# ------------------------------------------------------- close-slope signals
+# The close-slope signal type reads the normalized slope of a least-squares line
+# through the last `window` closes, in ATR(14) units per bar:
+#
+#   {"type": "close_slope", "op": ">", "value": 0.25, "window": 20}
+#
+#   op     - one of <, <=, >, >=
+#   value  - a number: the threshold on the slope in ATR(14) per bar
+#   window - int >= 2 (default 20): number of closes in the fit
+#
+# At bar i (i >= window - 1):
+#   k   = 0..window-1 over closes close_{i-window+1}..close_i
+#   b   = sum((k - mean_k) * (close - mean_close)) / sum((k - mean_k)^2)
+#   v   = b / ATR14_i
+# It exists because `cross` and `indicator` SMA/EMA compare LEVELS (an average
+# to another average or to a constant); none of them reads the fitted TREND of
+# the closes, and a level comparison can fire on a flat average while the
+# closes are still falling. The slope is a property of the path, not of a
+# direction, so it is side-blind like `indicator`: `side` picks the trade
+# direction. A roll day's jump does distort the fit. Causal (closes up to bar i
+# are printed at bar i's close; fill at bar i+1 open). A missing close or a
+# non-positive ATR never fires.
+CLOSE_SLOPE_OPS = ("<", "<=", ">", ">=")
+CLOSE_SLOPE_DEFAULT_WINDOW = 20
+
 RANGE_POSITION_OPS = ("<", "<=", ">", ">=")
 RANGE_POSITION_DEFAULT_WINDOW = 20
 RANGE_POSITION_RANGE = (0.0, 1.0)
@@ -758,6 +783,8 @@ def validate_entry(entry, universe=None, bars=None):
             errors.extend(_validate_path_efficiency_signal(sig))
         elif stype == "range_position":
             errors.extend(_validate_range_position_signal(sig))
+        elif stype == "close_slope":
+            errors.extend(_validate_close_slope_signal(sig))
         else:
             errors.append("unknown signal type: %r" % stype)
         # A comparison signal is side-blind, so `side` never gates it and a
@@ -1096,6 +1123,7 @@ READING_TEXT = {
     "path_efficiency": {"LONG": "a downward path", "SHORT": "an upward path"},
     "range_position": {"LONG": "a low position in the range",
                         "SHORT": "a high position in the range"},
+    "close_slope": {"LONG": "a falling trend", "SHORT": "a rising trend"},
 }
 
 # For an indicator whose name is not in that vocabulary: the shape error is
@@ -1116,7 +1144,7 @@ def signal_implied_side(signal):
         return None
     if signal.get("type") not in ("indicator", "carry", "bar_strength", "gap",
                                    "funding_acceleration", "relative_volume",
-                                   "path_efficiency", "range_position"):
+                                   "path_efficiency", "range_position", "close_slope"):
         return None
     return OP_IMPLIED_SIDE.get(signal.get("op"))
 
@@ -1300,6 +1328,8 @@ def _validate_streak_signal(sig):
             errors.extend(_validate_path_efficiency_signal(condition))
         elif ctype == "range_position":
             errors.extend(_validate_range_position_signal(condition))
+        elif ctype == "close_slope":
+            errors.extend(_validate_close_slope_signal(condition))
         else:
             errors.append("unknown inner signal type: %r" % ctype)
 
@@ -1483,6 +1513,31 @@ def _validate_path_efficiency_signal(sig):
     return errors
 
 
+def _validate_close_slope_signal(sig):
+    """Errors for a `close_slope` signal: least-squares slope of the closes in ATR units per bar.
+
+    Closed shape: an `op` from the four comparison operators, a numeric `value`
+    (any number: the slope is unbounded in ATR units, though it is small in
+    practice), and an optional int `window` >= 2 (default 20); no other fields.
+    """
+    errors = []
+    op = sig.get("op")
+    if op not in CLOSE_SLOPE_OPS:
+        errors.append("close_slope op must be one of %s (got %r)"
+                      % (", ".join(CLOSE_SLOPE_OPS), op))
+    val = sig.get("value")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        errors.append("close_slope value must be numeric (got %r)" % (val,))
+    if "window" in sig:
+        win = sig.get("window")
+        if isinstance(win, bool) or not isinstance(win, int) or win < 2:
+            errors.append("close_slope window must be an int >= 2 (got %r)" % (win,))
+    unknown = set(sig) - {"type", "op", "value", "window"}
+    if unknown:
+        errors.append("close_slope signal has unknown field(s): %s" % sorted(unknown))
+    return errors
+
+
 def _validate_range_position_signal(sig):
     """Errors for a `range_position` signal: the close's position inside the window's envelope.
 
@@ -1615,6 +1670,11 @@ def _signal_label(signal):
         win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
             else "%r" % (win,)
         return "range_position(%s) %s %s" % (win_txt, op, shown)
+    if signal.get("type") == "close_slope":
+        win = signal.get("window", CLOSE_SLOPE_DEFAULT_WINDOW)
+        win_txt = str(win) if isinstance(win, int) and not isinstance(win, bool) \
+            else "%r" % (win,)
+        return "close_slope(%s) %s %s" % (win_txt, op, shown)
     return "carry %s %s %s" % (signal.get("metric"), op, shown)
 
 
@@ -1628,7 +1688,7 @@ def _inner_signal_text(cond):
     stype = cond.get("type")
     if stype in ("indicator", "event", "streak", "bar_strength", "gap", "gap_reclaim",
                   "funding_acceleration", "relative_volume", "failed_breakout",
-                  "path_efficiency", "range_position"):
+                  "path_efficiency", "range_position", "close_slope"):
         return _signal_label(cond)
     if stype == "breakout":
         return "breakout lookback %s buffer %s ATR" % (
@@ -1676,6 +1736,8 @@ def _reading_text(signal, implied):
         kind = "path_efficiency"
     elif signal.get("type") == "range_position":
         kind = "range_position"
+    elif signal.get("type") == "close_slope":
+        kind = "close_slope"
     else:
         kind = "carry"
     return READING_TEXT.get(kind, GENERIC_READING)[implied]
@@ -1689,7 +1751,8 @@ def _is_comparison(signal):
                                                               "funding_acceleration",
                                                               "relative_volume",
                                                               "path_efficiency",
-                                                              "range_position")
+                                                              "range_position",
+                                                              "close_slope")
 
 
 def _is_side_blind(signal):
@@ -1712,7 +1775,8 @@ def _is_side_blind(signal):
                                                                    "funding_acceleration",
                                                                    "relative_volume",
                                                                    "path_efficiency",
-                                                                   "range_position")
+                                                                   "range_position",
+                                                                   "close_slope")
 
 
 def side_inert_notice(entry):
@@ -1972,6 +2036,31 @@ def _signal_fires(signal, bars, i, side=None):
         if path <= 0:
             return False
         v = (c1 - c0) / path
+        target = signal.get("value")
+        op = signal.get("op")
+        return {"<": v < target, "<=": v <= target,
+                ">": v > target, ">=": v >= target}[op]
+    if stype == "close_slope":
+        window = int(signal.get("window", CLOSE_SLOPE_DEFAULT_WINDOW))
+        if i < window - 1:
+            return False
+        a = indicators.atr(bars, 14)[i]
+        if a is None or a <= 0:
+            return False
+        xs = list(range(window))
+        ys = []
+        for j in range(i - window + 1, i + 1):
+            c = bars[j].get("close")
+            if c is None:
+                return False
+            ys.append(c)
+        mx = (window - 1) / 2.0
+        my = sum(ys) / window
+        num = sum((xs[k] - mx) * (ys[k] - my) for k in range(window))
+        den = sum((xs[k] - mx) ** 2 for k in range(window))
+        if den <= 0:
+            return False
+        v = (num / den) / a
         target = signal.get("value")
         op = signal.get("op")
         return {"<": v < target, "<=": v <= target,
