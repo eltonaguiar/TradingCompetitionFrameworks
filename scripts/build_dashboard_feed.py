@@ -490,6 +490,13 @@ def main(argv=None):
         "activity": activity,
     }
 
+    # --- CUMULATIVE FORWARD AGGREGATION (issue #335) ---
+    # The 30-trade forward gate is counted cumulatively across seasons for the
+    # same agent (owner decision, 2026-12-30). This is display-only: EARLY_READ
+    # never sets can_promote true and never retires a rule.
+    cumulative_n, per_season_n = compute_cumulative_forward(seasons)
+    inject_cumulative_forward(feed, cumulative_n, per_season_n)
+
     out = os.path.join(ROOT, args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
@@ -517,6 +524,92 @@ def _count(rows):
     for r in rows:
         out[r["verdict"]] = out.get(r["verdict"], 0) + 1
     return out
+
+
+
+###############################################################################
+# Cumulative forward aggregation across seasons
+###############################################################################
+
+
+def compute_cumulative_forward(seasons):
+    """Sum FORWARD resolved picks across all seasons per agent, de-duplicated.
+
+    For each agent, take that season's forward-book ``n`` (resolved trades) and
+    add it to the agent's running total. Inside one season's row the same trade
+    id - ``(season, symbol, entry_id)``, read from ``entries_rows`` - filed twice
+    adds no new evidence, so a repeated id's n is subtracted once.
+
+    The season is part of the trade id: the same rule filed in OMS-1 and XM-1 is
+    two different books on two different snapshots, never a duplicate.
+
+    Returns ``(cumulative, per_season)`` where ``cumulative`` is
+    ``{agent_id: n}`` and ``per_season`` is ``{agent_id: {season: n}}``.
+    """
+    per_season = {}
+    for s in seasons:
+        season = s["season"]
+        fwd = s.get("forward") or {}
+        for r in fwd.get("leaderboard", []):
+            agent = r.get("agent_id") or ""
+            n = r.get("n") or 0
+            if not agent or n <= 0:
+                continue
+            seen, repeated = set(), 0
+            for er in r.get("entries_rows") or []:
+                eid = er.get("entry_id") or ""
+                esym = er.get("symbol") or ""
+                en = er.get("n") or 0
+                if not eid or not esym or en <= 0:
+                    continue
+                key = (season, esym, eid)
+                if key in seen:
+                    repeated += en
+                else:
+                    seen.add(key)
+            per_season.setdefault(agent, {})[season] = max(0, n - repeated)
+    cumulative = {a: sum(v.values()) for a, v in per_season.items()}
+    return cumulative, per_season
+
+
+def inject_cumulative_forward(feed, cumulative_n, per_season_n, required=None):
+    """Publish cumulative_forward_n, the per-season breakdown, and EARLY_READ.
+
+    EARLY_READ is display-only: it appears at cumulative n >= 30 (the owner's
+    accepted advisory state, issue #335) and never sets ``can_promote`` true,
+    never retires a rule. ``can_promote`` is re-asserted false on every forward
+    row because this season is observation-only.
+    """
+    required = scoring.MIN_RESOLVED if required is None else required
+    feed["required_resolved"] = required
+    feed["cumulative_forward_n"] = cumulative_n
+    feed["per_season_forward_n"] = per_season_n
+    feed["early_read_agents"] = {a: n >= required for a, n in cumulative_n.items()}
+
+    def _annotate(row):
+        # This season is observation-only: no forward row promotes, whatever
+        # its cumulative n. EARLY_READ is a display label, not a verdict.
+        agent = row.get("agent_id")
+        row["can_promote"] = False
+        if agent not in cumulative_n:
+            return
+        n = cumulative_n[agent]
+        row["cumulative_forward_n"] = n
+        row["forward_n_by_season"] = per_season_n.get(agent, {})
+        row["early_read"] = bool(n >= required)
+
+    for s in feed.get("seasons", []):
+        fwd = s.get("forward") or {}
+        for row in fwd.get("leaderboard", []):
+            _annotate(row)
+        for row in fwd.get("strategies", []):
+            _annotate(row)
+        for row in s.get("leaderboard", []):
+            _annotate(row)
+    for row in feed.get("forward_leaderboard", []):
+        _annotate(row)
+    for row in feed.get("leaderboard", []):
+        _annotate(row)
 
 
 if __name__ == "__main__":
