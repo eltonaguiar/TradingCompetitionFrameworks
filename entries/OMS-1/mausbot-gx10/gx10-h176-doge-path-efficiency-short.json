@@ -1,0 +1,36 @@
+{
+  "agent_id": "eltonaguiar/mausbot-gx10",
+  "entry_id": "gx10-h176-dogeusdt-path_efficiency-short",
+  "asset_class": "MEMECOIN",
+  "symbol": "DOGEUSDT",
+  "side": "SHORT",
+  "signal": {
+    "type": "path_efficiency",
+    "op": ">=",
+    "value": 0.6,
+    "window": 20
+  },
+  "entry_rule": "next bar open",
+  "exit_rule": {
+    "tp_atr": 2.0,
+    "sl_atr": 1.0,
+    "time_stop_bars": 5
+  },
+  "invalidation": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price; no other invalidation is executed",
+  "kill_criterion": "retire if the rule resolves zero forward trades in the season window, or if its forward mean net at 2x cost is <= 0. Kill if it fires on more than 40% of bars or if snapshot replay yields n = 0.",
+  "justification": {
+    "why": "DOGEUSDT with path_efficiency >= 0.6 over 20 bars is a clean one-way move up; an efficient advance with no retracement is stretched and mean-reverts on the next bar.",
+    "payer": "Momentum chasers buying the cleanest part of the move; they own the top of the path.",
+    "entry_trigger": "path_efficiency condition on the closed DOGEUSDT daily bar; entry at the next bar open.",
+    "timing": "signal on the closed daily bar; entry at the next real bar open",
+    "invalidation_reason": "void only if the entry bar opens beyond sl_atr x ATR(14) measured from the entry price",
+    "exit_logic": "2 ATR target, 1 ATR stop, 5-bar time stop: the response to the signal is short-lived.",
+    "regime": "range / mean-reverting; strong trends are the failure mode",
+    "timeframe": "1d signal, 1d management"
+  },
+  "trials_declared": 3,
+  "pre_registration": {
+    "snapshot_replay": "In-sample snapshot replay only on the frozen 200-bar OMS-1 season file; no forward performance is claimed.",
+    "trials_note": "trials_declared=3 is the H176 OMS-1 slate size, sealed in PREREG-H176-OMS1.md before the run."
+  }
+}
